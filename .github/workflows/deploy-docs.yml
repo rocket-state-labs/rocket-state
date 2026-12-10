@@ -85,7 +85,7 @@ jobs:
           echo "key=docs-versions-$plan_hash" >> "$GITHUB_OUTPUT"
 
       - name: Restore the builds of older docs versions
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/docs-versions
           key: ${{ steps.versions.outputs.key }}
