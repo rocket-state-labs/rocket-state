@@ -847,7 +847,16 @@ describe('how long the state a page was hydrated with is kept', () => {
     restorePods();
     startHydration();
     document.body.innerHTML = '';
+    recordHeldForTheTest = undefined;
   });
+
+  /**
+   * The record of the page under test, held strongly for as long as the test runs. Once the
+   * badge has left, the engine holds it only weakly, and a garbage collection before the panel
+   * hydrates takes it: the panel then renders the values of now, which one test below asks for
+   * (with a `WeakRef` that has lost its target) and the others must not meet by chance.
+   */
+  let recordHeldForTheTest: tracking.StateRecord | undefined;
 
   const queue$ = pod('Triage');
   const catalog$ = pod([{ label: 'First' }]);
@@ -876,6 +885,7 @@ describe('how long the state a page was hydrated with is kept', () => {
     startHydration();
     const draft = page.draft();
     const unmount = await page.hydrateShell();
+    recordHeldForTheTest = tracking.stateRecord?.deref();
     (draft as HTMLInputElement).value = 'Typed before hydration';
     const { act } = await loadClient();
     await act(() => {
