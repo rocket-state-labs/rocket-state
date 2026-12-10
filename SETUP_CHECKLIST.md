@@ -8,8 +8,8 @@ The rules everything below serves:
 
 - **Only a maintainer merges into `main`.** No workflow pushes a commit to `main`, and no pull
   request is merged automatically.
-- **Only a maintainer releases.** A release is started by hand and approved in the `npm`
-  environment.
+- **Only the release owner releases.** A release is started by hand, by the one account
+  `release.yml` names, and approved by that account in the `npm` environment.
 - **No secret is ever near code from a pull request.** The two jobs that hold one (`release` and
   `deploy docs`) run for `main` only, inside an environment.
 
@@ -43,8 +43,9 @@ The rules everything below serves:
         leave **Allow GitHub Actions to create and approve pull requests** unticked. Each
         workflow asks for what it needs.
 - [ ] **Settings -> Environments:** two environments.
-      - `npm`: **Required reviewers**: the maintainers (leave **Prevent self-review** off, or a
-        sole maintainer cannot approve their own release); **Deployment branches and tags**:
+      - `npm`: **Required reviewers**: the release owner alone, the account the `release`
+        job of `release.yml` names (leave **Prevent self-review** off, or they cannot approve
+        their own release); **Deployment branches and tags**:
         **Selected branches and tags** -> `main`. No secret, except for the first release
         (below).
       - `docs`: **Deployment branches and tags**: **Selected branches and tags** -> `main`.

@@ -76,8 +76,8 @@ discuss changes to them in an issue first.
 ## Commit conventions and releases
 
 Every commit must follow [Conventional Commits](https://www.conventionalcommits.org/). commitlint
-checks this in the `commit-msg` hook and in CI. A release is cut by a maintainer, who starts the
-`Release & npm Publish` workflow by hand and approves it: semantic-release then reads the commit
+checks this in the `commit-msg` hook and in CI. A release is cut by the release owner, who starts the
+`Release & npm Publish` workflow by hand and approves it (a run anyone else starts is skipped): semantic-release then reads the commit
 types since the last release, picks the next version, publishes to npm, and creates a tag and a
 GitHub release with the notes. Nothing is released by a push, and a release pushes no commit to
 `main`. Nobody chooses a version by hand, except the first version of a release series (see the next

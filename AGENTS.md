@@ -251,10 +251,11 @@ Every commit must follow [Conventional Commits](https://www.conventionalcommits.
 Never choose a version by hand: the one version a person writes down is the first of a
 release series (below).
 
-**Only a maintainer merges into `main`, and only a maintainer releases.** No workflow pushes a
+**Only a maintainer merges into `main`, and only the release owner releases.** No workflow pushes a
 commit to `main` and no pull request is merged automatically. Pull requests are squash-merged,
 so the pull request's title is the commit that decides the release. A release is started by
-hand (`release.yml`, `workflow_dispatch`) and approved in the `npm` environment; it pushes a
+hand (`release.yml`, `workflow_dispatch`: a run started by anyone but the account that job
+names is skipped) and approved by that account in the `npm` environment; it pushes a
 tag and a GitHub Release, never a commit, so there is no `CHANGELOG.md` and `version` in the
 repository's `package.json` stays the first version of the series. Do not add a workflow that
 pushes to `main`, merges a pull request, or runs with a secret on `pull_request`.
