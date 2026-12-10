@@ -39,6 +39,24 @@ updates:
       - dependency-name: '@types/react-dom'
         update-types:
           - version-update:semver-major
+      # What the benchmarks measure, and what they measure with, changes only
+      # together with a benchmark run: BENCHMARKS.md names these versions, and
+      # its numbers are true of them alone. The libraries Rocket State is
+      # compared with:
+      - dependency-name: '@legendapp/state'
+      - dependency-name: '@legendapp/state-v3'
+      - dependency-name: zustand
+      - dependency-name: redux
+      - dependency-name: react-redux
+      - dependency-name: '@reduxjs/toolkit'
+      - dependency-name: jotai
+      - dependency-name: mobx
+      - dependency-name: mobx-react-lite
+      - dependency-name: valtio
+      - dependency-name: recoil
+      # The tools that drive Chrome and take the startup figures:
+      - dependency-name: puppeteer-core
+      - dependency-name: lighthouse
 
   - package-ecosystem: github-actions
     directory: /
