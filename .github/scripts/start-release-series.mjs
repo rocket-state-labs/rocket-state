@@ -125,7 +125,9 @@ function readLoginArguments() {
 if (isOnNpm(packageJson.name, firstVersion)) {
   console.log(`${packageJson.name}@${firstVersion} is on npm already: tagging it only.`);
 } else {
-  // `--tag` is always given: npm 11 refuses to publish a prerelease without one
+  // `--tag` is always given: npm 11 refuses to publish a prerelease without one. npm also
+  // refuses to attest the provenance of a package it has never seen unless the package says it
+  // is public, which `publishConfig.access` in package.json does.
   runOutside('npm', ['publish', '--tag', distTag, ...readLoginArguments()]);
 }
 
