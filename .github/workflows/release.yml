@@ -1,9 +1,11 @@
 name: Release & npm Publish
 
-# A release is cut by a maintainer, by hand: Actions -> "Release & npm Publish" ->
-# "Run workflow" on `main`. Nothing is published by a push. Only someone with write
-# access can start it, and the `npm` environment makes a required reviewer approve the
-# run before the job (and with it npm's trust and any secret) is reached.
+# A release is cut by the release owner, by hand: Actions -> "Release & npm Publish" ->
+# "Run workflow" on `main`. Nothing is published by a push. GitHub lets anyone with
+# write access press that button, so the job names the one account whose run it takes:
+# a run started, or run again, by anyone else is skipped. The `npm` environment then
+# makes that same account approve the run before the job (and with it npm's trust) is
+# reached, which holds even for a copy of this file on another branch.
 #
 # The run checks the tree, then lets semantic-release decide the version from the
 # Conventional Commits since the last release tag (fix/perf -> patch, feat -> minor,
@@ -35,8 +37,15 @@ concurrency:
 jobs:
   release:
     name: release
-    # Only from `main` of this repository, never from another branch or a fork.
-    if: github.ref == 'refs/heads/main' && github.event.repository.fork == false
+    # Only from `main` of this repository, never from another branch or a fork, and
+    # only for the release owner: `actor` started the run, `triggering_actor` ran it
+    # again. To hand releases to someone else, change the name here and the required
+    # reviewer of the `npm` environment together (SETUP_CHECKLIST.md).
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event.repository.fork == false &&
+      github.actor == 'sameerdewan' &&
+      github.triggering_actor == 'sameerdewan'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Required reviewers and "deploy from main only" are set on this environment
