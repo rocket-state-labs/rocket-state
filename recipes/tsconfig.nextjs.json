@@ -1,0 +1,22 @@
+{
+  // The Next.js recipe, checked against the library's source and the copy of Next.js
+  // that the project's own test app installs (`pnpm test:next` puts it there).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "types": ["node"],
+    "paths": {
+      "rocket-state": ["../src/index.ts"],
+      "rocket-state/react": ["../src/react/index.ts"],
+      "rocket-state/async": ["../src/async/index.ts"],
+      "rocket-state/reducer": ["../src/reducer/index.ts"],
+      "rocket-state/devtools": ["../src/devtools/index.ts"],
+      "rocket-state/collections": ["../src/collections/index.ts"],
+      "rocket-state/collections/react": ["../src/collections/react/index.ts"],
+      "next": ["../tests/next-app/node_modules/next"],
+      "next/*": ["../tests/next-app/node_modules/next/*"]
+    }
+  },
+  "include": ["apps/nextjs"],
+  "exclude": ["**/node_modules", "**/.next"]
+}

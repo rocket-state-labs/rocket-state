@@ -1,0 +1,1153 @@
+/*
+ * The live code section of the home page (`theme/demos/syntax/`, mounted by
+ * `landing/LandingSyntax.vue`). It is drawn by React, so its styles are here and
+ * not in a Vue component. Every class starts with `sx-`.
+ */
+
+.sx-stage {
+  --sx-flash: var(--rs-orange);
+  position: relative;
+  text-align: left;
+}
+
+/* ---------------------------------------------------------------- chapters */
+
+.sx-rail {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.sx-rail-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+}
+
+/* One line per chapter: what it is called. What a developer types in it is on the editor's bar. */
+.sx-rail-tab {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--rs-border);
+  border-radius: 11px;
+  background: var(--rs-paper);
+  font-family: var(--rs-font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--rs-text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease,
+    transform 0.18s ease;
+}
+
+.sx-rail-tab:hover {
+  border-color: var(--rs-border-strong);
+  color: var(--rs-text);
+  transform: translateY(-1px);
+}
+
+.sx-rail-tab:focus-visible,
+.sx-play:focus-visible,
+.sx-run:focus-visible {
+  outline: 2px solid var(--rs-orange);
+  outline-offset: 2px;
+}
+
+.sx-rail-tab i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--rs-paper-tint);
+  border: 1px solid var(--rs-border);
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+  /* The height of the badge inside its border: a taller line would hang out of the bottom */
+  line-height: 16px;
+  color: var(--rs-text-faint);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.sx-rail-tab.is-active {
+  border-color: var(--rs-ink);
+  color: var(--rs-text);
+  box-shadow: 0 8px 20px -12px rgba(22, 24, 28, 0.4);
+}
+
+.sx-rail-tab.is-active i {
+  background: var(--rs-orange);
+  border-color: var(--rs-orange);
+  color: #16181c;
+}
+
+/* The chapter in use is underlined in the logo's orange */
+.sx-rail-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--rs-orange);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sx-rail-tab.is-active::after {
+  transform: scaleX(1);
+}
+
+.sx-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  border: 1px solid var(--rs-ink);
+  border-radius: 11px;
+  /* It is a control, not a chapter: it wears ink where the chapters wear paper */
+  background: var(--rs-ink);
+  color: var(--rs-paper);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.18s ease;
+}
+
+.sx-play:hover {
+  border-color: var(--rs-ink-hover);
+  background: var(--rs-ink-hover);
+  transform: translateY(-1px);
+}
+
+.sx-play svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+/* -------------------------------------------------------------------- body */
+
+.sx-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr);
+  gap: 60px;
+  align-items: stretch;
+}
+
+.sx-editor,
+.sx-panel {
+  min-width: 0;
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgba(22, 24, 28, 0.06),
+    0 14px 30px -10px rgba(22, 24, 28, 0.22),
+    0 40px 70px -30px rgba(22, 24, 28, 0.3);
+}
+
+.dark .sx-editor,
+.dark .sx-panel {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 18px 40px -12px rgba(0, 0, 0, 0.7),
+    0 40px 80px -30px rgba(0, 0, 0, 0.8);
+}
+
+/* ------------------------------------------------------------------ editor */
+
+.sx-editor {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rs-panel-border);
+  background: var(--rs-panel);
+  color: var(--rs-panel-text);
+  overflow: hidden;
+}
+
+.sx-editor-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--rs-panel-border);
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+  color: var(--rs-panel-label);
+}
+
+.sx-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.sx-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #3a3d44;
+}
+
+.sx-editor-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 12px;
+  border-left: 1px solid var(--rs-panel-border);
+  white-space: nowrap;
+}
+
+/* What a developer types in this chapter */
+.sx-editor-apis {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 5px;
+  min-width: 0;
+  animation: sx-arrive 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sx-editor-apis code {
+  padding: 0 8px;
+  border: 1px solid rgba(246, 130, 31, 0.38);
+  border-radius: 7px;
+  background: rgba(246, 130, 31, 0.1);
+  font-family: var(--rs-font-mono);
+  font-size: 11px;
+  line-height: 20px;
+  color: var(--rs-orange-light);
+  white-space: nowrap;
+}
+
+.sx-editor-hint b {
+  color: var(--rs-orange);
+  font-size: 9px;
+}
+
+.sx-code {
+  flex: 1;
+  /* Room for the longest chapter, so the window does not change size between chapters */
+  min-height: 312px;
+  padding: 9px 0;
+  overflow-x: auto;
+  font-family: var(--rs-font-mono);
+  font-size: 12.5px;
+  line-height: 21px;
+  animation: sx-arrive 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sx-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.sx-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px max-content;
+  align-items: center;
+  min-width: 100%;
+  width: max-content;
+  padding-right: 18px;
+  border-left: 2px solid transparent;
+}
+
+.sx-line code {
+  font: inherit;
+  white-space: pre;
+  color: var(--rs-panel-text);
+  background: none;
+  padding: 0;
+}
+
+.sx-gutter {
+  text-align: right;
+  padding-right: 16px;
+  font-size: 10.5px;
+  color: #4a4e57;
+  user-select: none;
+}
+
+/* A line that has turned into its undo, or back: the new statement arrives */
+.sx-line code.sx-turns {
+  animation: sx-turn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sx-turn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+/* A line that can be run stands a little forward, with its button where the number was */
+.sx-line.is-runnable {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.sx-line.is-runnable code {
+  color: var(--rs-panel-bright);
+}
+
+.sx-run {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  border: 1px solid rgba(246, 130, 31, 0.6);
+  border-radius: 50%;
+  background: rgba(246, 130, 31, 0.12);
+  color: var(--rs-orange);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.sx-run:hover {
+  background: var(--rs-orange);
+  color: #16181c;
+  transform: scale(1.1);
+}
+
+.sx-run svg {
+  width: 9px;
+  height: 9px;
+  margin-left: 1px;
+  fill: currentColor;
+}
+
+/* The line that just ran */
+.sx-line.has-run {
+  border-left-color: var(--rs-orange);
+  background: rgba(246, 130, 31, 0.14);
+}
+
+.sx-line.has-run .sx-run {
+  background: var(--rs-orange);
+  color: #16181c;
+}
+
+/* A flare that crosses the line as it runs */
+.sx-spark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(246, 130, 31, 0.5), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: sx-spark 0.55s cubic-bezier(0.3, 0.1, 0.3, 1) both;
+}
+
+@keyframes sx-spark {
+  from {
+    background-position: -70% 0;
+    opacity: 1;
+  }
+  to {
+    background-position: 170% 0;
+    opacity: 0;
+  }
+}
+
+.sx-comment {
+  color: var(--rs-panel-label);
+  font-style: italic;
+}
+
+.sx-string,
+.sx-number {
+  color: var(--rs-panel-accent);
+}
+
+.sx-keyword {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.sx-call {
+  color: #ffffff;
+}
+
+.sx-tag {
+  color: #8fc1ff;
+}
+
+/* A pod is the thing this library is about: it wears the logo's orange */
+.sx-pod {
+  color: var(--rs-orange-light);
+}
+
+.sx-point {
+  flex: none;
+  min-height: 80px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--rs-panel-border);
+  animation: sx-arrive 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
+}
+
+.sx-point p {
+  margin: 0;
+  font-family: var(--rs-font-body);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--rs-panel-bright);
+}
+
+.sx-point .sx-also {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--rs-panel-label);
+}
+
+/* ------------------------------------------------------------------- panel */
+
+.sx-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rs-border-strong);
+  background: var(--rs-paper);
+  color: var(--rs-text);
+  overflow: hidden;
+}
+
+.sx-mission {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  font-family: var(--rs-font-body);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.sx-mission-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rs-border);
+}
+
+.sx-mission-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+  white-space: nowrap;
+}
+
+.sx-mission-title i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2f9e62;
+  box-shadow: 0 0 0 3px rgba(47, 158, 98, 0.18);
+}
+
+.sx-mission-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1fr;
+  grid-template-areas:
+    'fuel range phase distance'
+    'crew crew telemetry telemetry'
+    'crew crew throttle throttle';
+  gap: 8px;
+}
+
+/* A piece of the panel. It flashes when React renders it. */
+.sx-part {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 7px 10px 8px;
+  border: 1px solid var(--rs-border);
+  border-radius: 10px;
+  background: var(--rs-paper);
+  transition:
+    opacity 0.4s ease,
+    filter 0.4s ease;
+}
+
+.sx-part.is-aside,
+.sx-cell.is-aside,
+.sx-crew-row.is-aside {
+  opacity: 0.5;
+  filter: saturate(0.3);
+}
+
+/* Inside a piece that has stepped back, its own pieces do not step back a second time */
+.is-aside .is-aside {
+  opacity: 1;
+  filter: none;
+}
+
+.sx-part-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--rs-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+}
+
+/* How many times React has rendered the piece since the page arrived */
+.sx-part-label i {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--rs-paper-tint);
+  border: 1px solid var(--rs-border);
+  font-style: normal;
+  letter-spacing: 0;
+  line-height: 15px;
+  text-align: center;
+  color: var(--rs-text-ghost);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.sx-part-label i.has-rendered {
+  background: var(--rs-orange-soft);
+  border-color: rgba(246, 130, 31, 0.5);
+  color: var(--rs-orange-deep);
+}
+
+.sx-part.is-flashing,
+.sx-cell.is-flashing,
+.sx-crew-row.is-flashing {
+  animation: sx-flash 1s ease-out;
+}
+
+@keyframes sx-flash {
+  0% {
+    box-shadow:
+      0 0 0 2px var(--sx-flash),
+      0 0 0 7px rgba(246, 130, 31, 0.28);
+    background-color: rgba(246, 130, 31, 0.26);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px rgba(246, 130, 31, 0),
+      0 0 0 12px rgba(246, 130, 31, 0);
+    background-color: rgba(246, 130, 31, 0);
+  }
+}
+
+.sx-big {
+  font-family: var(--rs-font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.sx-part small,
+.sx-ghost small {
+  margin-left: 3px;
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--rs-text-faint);
+}
+
+.sx-name {
+  flex-direction: row;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-family: var(--rs-font-display);
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+
+.sx-alert {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--rs-text-muted);
+  white-space: nowrap;
+}
+
+.sx-alert i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rs-border-strong);
+}
+
+.sx-alert.is-on {
+  border-color: #d8392b;
+  background: rgba(216, 57, 43, 0.1);
+  color: #b12c20;
+}
+
+.dark .sx-alert.is-on {
+  color: #ff8d80;
+}
+
+.sx-alert.is-on i {
+  background: #d8392b;
+  box-shadow: 0 0 0 3px rgba(216, 57, 43, 0.22);
+  animation: sx-alarm 0.9s ease-in-out infinite;
+}
+
+@keyframes sx-alarm {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.sx-fuel {
+  grid-area: fuel;
+}
+
+.sx-fuel-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sx-fuel-row .sx-bar {
+  flex: 1;
+}
+
+.sx-range {
+  grid-area: range;
+}
+
+.sx-dock-phase {
+  grid-area: phase;
+}
+
+.sx-dock-distance {
+  grid-area: distance;
+}
+
+.sx-crew {
+  grid-area: crew;
+}
+
+.sx-telemetry {
+  grid-area: telemetry;
+}
+
+.sx-throttle {
+  grid-area: throttle;
+}
+
+.sx-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--rs-paper-tint);
+  border: 1px solid var(--rs-border);
+  overflow: hidden;
+}
+
+.sx-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--rs-ink);
+  transition:
+    width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.3s ease;
+}
+
+.sx-bar i.is-low {
+  background: #d8392b;
+}
+
+.sx-chip {
+  align-self: flex-start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--rs-border-strong);
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+}
+
+.sx-dock-phase.is-captured .sx-chip {
+  border-color: #2f9e62;
+  background: rgba(47, 158, 98, 0.12);
+  color: #23794b;
+}
+
+.dark .sx-dock-phase.is-captured .sx-chip {
+  color: #6fd39c;
+}
+
+.sx-crew-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 6px;
+  border-radius: 7px;
+  border-top: 1px solid var(--rs-border);
+}
+
+.sx-crew-row:first-of-type {
+  border-top: 0;
+}
+
+.sx-crew-name {
+  font-weight: 600;
+}
+
+.sx-cell {
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.sx-telemetry-probe {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: var(--rs-font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sx-telemetry-values {
+  display: flex;
+  gap: 16px;
+  font-family: var(--rs-font-mono);
+  font-size: 13px;
+  transition: opacity 0.25s ease;
+}
+
+/* A request in flight: the old numbers wait behind a shimmer */
+.sx-telemetry.is-loading .sx-telemetry-values {
+  opacity: 0.35;
+  animation: sx-loading 0.9s ease-in-out infinite;
+}
+
+@keyframes sx-loading {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.sx-telemetry-dropped {
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  color: var(--rs-text-faint);
+}
+
+.sx-throttle-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.sx-thrust {
+  font-size: 13px;
+}
+
+.sx-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sx-note input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--rs-border-strong);
+  border-radius: 7px;
+  background: var(--rs-paper-tint);
+  font-family: var(--rs-font-body);
+  font-size: 12px;
+  color: var(--rs-text);
+}
+
+.sx-note input:focus {
+  outline: 2px solid var(--rs-orange);
+  outline-offset: 1px;
+}
+
+.sx-note .sx-cell {
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--rs-text-muted);
+}
+
+.sx-log {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.sx-log span {
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+}
+
+/*
+ * What the library reports about itself: the same lines Redux DevTools and an agent get.
+ * It looks the same in every chapter: the reports are always true, whatever the chapter is about.
+ */
+.sx-reports {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Four reports, so the strip is as tall with one as with four */
+  height: 84px;
+  padding: 0 14px;
+  border-top: 1px solid var(--rs-panel-border);
+  background: var(--rs-panel);
+  color: var(--rs-panel-text);
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  line-height: 16px;
+}
+
+.sx-reports-label {
+  flex: none;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rs-panel-label);
+}
+
+.sx-reports-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.sx-report {
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+  animation: sx-report 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sx-report {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+.sx-report b {
+  font-weight: 500;
+  color: var(--rs-panel-bright);
+}
+
+.sx-report i {
+  font-style: normal;
+  color: var(--rs-panel-label);
+}
+
+.sx-report.is-empty {
+  color: var(--rs-panel-label);
+}
+
+/* ------------------------------------------------------- pieces that left */
+
+.sx-ghosts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* A copy of a piece that is no longer on the panel, where it was: it lets go and fades */
+.sx-ghost {
+  position: absolute;
+  margin: 0;
+  box-sizing: border-box;
+  font-family: var(--rs-font-body);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--rs-text);
+  border-top-color: transparent;
+  animation: sx-leave 0.7s cubic-bezier(0.4, 0, 0.7, 0.2) both;
+}
+
+@keyframes sx-leave {
+  0% {
+    opacity: 1;
+    transform: none;
+    background-color: rgba(246, 130, 31, 0.22);
+    box-shadow: 0 0 0 2px rgba(246, 130, 31, 0.7);
+  }
+  30% {
+    opacity: 1;
+    transform: translateX(3px);
+    background-color: rgba(246, 130, 31, 0.14);
+    box-shadow: 0 0 0 2px rgba(246, 130, 31, 0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(26px);
+    background-color: rgba(246, 130, 31, 0);
+    box-shadow: 0 0 0 2px rgba(246, 130, 31, 0);
+  }
+}
+
+/* ------------------------------------------------------------------- wires */
+
+.sx-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* From the line that ran to a piece React rendered: drawn, then let go */
+.sx-wire {
+  fill: none;
+  stroke: var(--rs-orange);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 4px rgba(246, 130, 31, 0.6));
+  animation: sx-wire 1.4s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+
+@keyframes sx-wire {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  34% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.sx-wire-dot {
+  fill: #ffffff;
+  stroke: var(--rs-orange);
+  stroke-width: 2;
+  offset-rotate: 0deg;
+  animation: sx-wire-dot 0.5s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+
+@keyframes sx-wire-dot {
+  from {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  to {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------ in one column, on a doc page */
+
+/*
+ * The stage as a doc page shows it (`isStacked`): one chapter, so no chapters to
+ * choose from, and the code above the panel, so the wires drop straight down.
+ */
+.sx-stage.is-stacked .sx-rail {
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.sx-stage.is-stacked .sx-rail-tabs {
+  display: none;
+}
+
+.sx-stage.is-stacked .sx-play {
+  height: 34px;
+}
+
+.sx-stage.is-stacked .sx-body {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 46px;
+}
+
+.sx-stage.is-stacked .sx-code,
+.sx-stage.is-stacked .sx-point {
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 1180px) {
+  .sx-rail-tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .sx-rail-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sx-rail-tab {
+    flex: none;
+  }
+
+  .sx-editor-hint {
+    display: none;
+  }
+
+  .sx-mission-head {
+    flex-wrap: wrap;
+  }
+
+  .sx-body {
+    gap: 40px;
+  }
+}
+
+@media (max-width: 960px) {
+  .sx-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+
+  .sx-code {
+    min-height: 0;
+  }
+
+  .sx-point {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .sx-code {
+    font-size: 11.5px;
+    line-height: 20px;
+  }
+
+  .sx-line {
+    grid-template-columns: 36px max-content;
+  }
+
+  .sx-mission-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'fuel range'
+      'phase distance'
+      'crew crew'
+      'telemetry telemetry'
+      'throttle throttle';
+  }
+
+  .sx-mission-title {
+    display: none;
+  }
+
+  .sx-reports {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    height: 104px;
+  }
+
+  .sx-reports-list {
+    overflow-x: auto;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-code,
+  .sx-point,
+  .sx-editor-apis,
+  .sx-line code.sx-turns,
+  .sx-spark,
+  .sx-report,
+  .sx-alert.is-on i,
+  .sx-telemetry.is-loading .sx-telemetry-values {
+    animation: none;
+  }
+
+  .sx-wire-dot {
+    display: none;
+  }
+
+  .sx-rail-tab:hover,
+  .sx-play:hover {
+    transform: none;
+  }
+}

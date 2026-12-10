@@ -1,0 +1,256 @@
+[
+  {
+    "caption": "satellite(saveDraft, { identify: 'Save draft' })",
+    "action": {
+      "type": "satellite/Save draft",
+      "payload": {
+        "triggeredBy": []
+      }
+    },
+    "state": {}
+  },
+  {
+    "caption": "satellite(saveDraft, { identify: 'Save draft' })",
+    "action": {
+      "type": "computedPod/Cart total",
+      "payload": {
+        "triggeredBy": []
+      }
+    },
+    "state": {
+      "Cart total": 0
+    }
+  },
+  {
+    "caption": "cart$.items.push({ name: 'Fuel cell', price: 40 })",
+    "action": {
+      "type": "pod/Cart"
+    },
+    "state": {
+      "Cart total": 0,
+      "Cart": {
+        "items": [
+          {
+            "name": "Fuel cell",
+            "price": 40
+          }
+        ],
+        "coupon": ""
+      }
+    }
+  },
+  {
+    "caption": "cart$.items.push({ name: 'Fuel cell', price: 40 })",
+    "action": {
+      "type": "computedPod/Cart total",
+      "payload": {
+        "triggeredBy": [
+          "Cart.items"
+        ]
+      }
+    },
+    "state": {
+      "Cart total": 40,
+      "Cart": {
+        "items": [
+          {
+            "name": "Fuel cell",
+            "price": 40
+          }
+        ],
+        "coupon": ""
+      }
+    }
+  },
+  {
+    "caption": "cart$.items.push({ name: 'Fuel cell', price: 40 })",
+    "action": {
+      "type": "satellite/Save draft",
+      "payload": {
+        "triggeredBy": [
+          "Cart total"
+        ]
+      }
+    },
+    "state": {
+      "Cart total": 40,
+      "Cart": {
+        "items": [
+          {
+            "name": "Fuel cell",
+            "price": 40
+          }
+        ],
+        "coupon": ""
+      }
+    }
+  },
+  {
+    "caption": "cart$.items.push(heatShield, origin('AddButton'))",
+    "action": {
+      "type": "pod/Cart [origin] AddButton"
+    },
+    "state": {
+      "Cart total": 40,
+      "Cart": {
+        "items": [
+          {
+            "name": "Fuel cell",
+            "price": 40
+          },
+          {
+            "name": "Heat shield",
+            "price": 120
+          }
+        ],
+        "coupon": ""
+      }
+    }
+  },
+  {
+    "caption": "cart$.items.push(heatShield, origin('AddButton'))",
+    "action": {
+      "type": "computedPod/Cart total",
+      "payload": {
+        "triggeredBy": [
+          "Cart.items"
+        ]
+      }
+    },
+    "state": {
+      "Cart total": 160,
+      "Cart": {
+        "items": [
+          {
+            "name": "Fuel cell",
+            "price": 40
+          },
+          {
+            "name": "Heat shield",
+            "price": 120
+          }
+        ],
+        "coupon": ""
+      }
+    }
+  },
+  {
+    "caption": "cart$.items.push(heatShield, origin('AddButton'))",
+    "action": {
+      "type": "satellite/Save draft",
+      "payload": {
+        "triggeredBy": [
+          "Cart total"
+        ]
+      }
+    },
+    "state": {
+      "Cart total": 160,
+      "Cart": {
+        "items": [
+          {
+            "name": "Fuel cell",
+            "price": 40
+          },
+          {
+            "name": "Heat shield",
+            "price": 120
+          }
+        ],
+        "coupon": ""
+      }
+    }
+  },
+  {
+    "caption": "cart$.items.push(heatShield, origin('AddButton'))",
+    "action": {
+      "type": "liftoff/Free shipping",
+      "payload": {
+        "value": true,
+        "triggeredBy": [
+          "Cart total"
+        ]
+      }
+    },
+    "state": {
+      "Cart total": 160,
+      "Cart": {
+        "items": [
+          {
+            "name": "Fuel cell",
+            "price": 40
+          },
+          {
+            "name": "Heat shield",
+            "price": 120
+          }
+        ],
+        "coupon": ""
+      }
+    }
+  },
+  {
+    "caption": "rates$.fetch('Mars')",
+    "action": {
+      "type": "asyncPod/Shipping rates",
+      "payload": {
+        "status": "loading",
+        "args": [
+          "Mars"
+        ]
+      }
+    },
+    "state": {
+      "Cart total": 160,
+      "Cart": {
+        "items": [
+          {
+            "name": "Fuel cell",
+            "price": 40
+          },
+          {
+            "name": "Heat shield",
+            "price": 120
+          }
+        ],
+        "coupon": ""
+      },
+      "Shipping rates": {
+        "isLoading": true,
+        "isReady": false
+      }
+    }
+  },
+  {
+    "caption": "rates$.cancel()",
+    "action": {
+      "type": "asyncPod/Shipping rates",
+      "payload": {
+        "status": "cancelled",
+        "args": [
+          "Mars"
+        ]
+      }
+    },
+    "state": {
+      "Cart total": 160,
+      "Cart": {
+        "items": [
+          {
+            "name": "Fuel cell",
+            "price": 40
+          },
+          {
+            "name": "Heat shield",
+            "price": 120
+          }
+        ],
+        "coupon": ""
+      },
+      "Shipping rates": {
+        "isLoading": false,
+        "isReady": false
+      }
+    }
+  }
+]

@@ -1,0 +1,2358 @@
+{
+  "rocket": {
+    "id": "rocket",
+    "app": "rocket-keyed",
+    "label": "Rocket State"
+  },
+  "libraries": [
+    {
+      "id": "legend",
+      "app": "legend-keyed",
+      "label": "Legend-State",
+      "packages": [
+        "@legendapp/state"
+      ]
+    },
+    {
+      "id": "zustand",
+      "app": "zustand",
+      "label": "Zustand",
+      "packages": [
+        "zustand"
+      ]
+    },
+    {
+      "id": "jotai",
+      "app": "jotai",
+      "label": "Jotai",
+      "packages": [
+        "jotai"
+      ]
+    },
+    {
+      "id": "valtio",
+      "app": "valtio",
+      "label": "Valtio",
+      "packages": [
+        "valtio"
+      ]
+    },
+    {
+      "id": "mobx",
+      "app": "mobx",
+      "label": "MobX",
+      "packages": [
+        "mobx",
+        "mobx-react-lite"
+      ]
+    },
+    {
+      "id": "reduxToolkit",
+      "app": "redux-toolkit",
+      "label": "Redux Toolkit",
+      "packages": [
+        "@reduxjs/toolkit",
+        "react-redux"
+      ]
+    },
+    {
+      "id": "redux",
+      "app": "redux-hooks",
+      "label": "Redux",
+      "packages": [
+        "redux",
+        "react-redux"
+      ]
+    },
+    {
+      "id": "recoil",
+      "app": "recoil",
+      "label": "Recoil",
+      "packages": [
+        "recoil"
+      ],
+      "note": "on React 18.3.1"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "01_run1k",
+      "name": "create rows",
+      "unit": "ms",
+      "kind": "duration",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 24.283354166666665,
+        "ci95": 0.09395987177372522,
+        "count": 240
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 27.10590833333334,
+            "ci95": 0.10728067986995965,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8958694122345403
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 26.772779166666677,
+            "ci95": 0.09552528575345287,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9070165639322398
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 27.13604166666668,
+            "ci95": 0.07311255336704436,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8948745902205703
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 28.257670833333343,
+            "ci95": 0.0844268938387732,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.859354414236488
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 26.983841666666663,
+            "ci95": 0.0908935174023626,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8999220521169923
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 26.9464375,
+            "ci95": 0.0779562419462604,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9011712277983561
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 26.85140000000001,
+            "ci95": 0.08222591143243958,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9043608216579642
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 33.81058333333335,
+            "ci95": 0.08230792579590251,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7182175452952351
+          }
+        }
+      }
+    },
+    {
+      "id": "02_replace1k",
+      "name": "replace all rows",
+      "unit": "ms",
+      "kind": "duration",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 25.661233333333318,
+        "ci95": 0.08094765603627212,
+        "count": 240
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 28.58915,
+            "ci95": 0.08609586579159567,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8975864386780761
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 27.87632916666667,
+            "ci95": 0.0849429631178215,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9205384675977326
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 28.32315416666667,
+            "ci95": 0.08574940965324447,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9060160878386155
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 30.08375416666669,
+            "ci95": 0.09008550447243376,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.852993053698278
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 27.823845833333337,
+            "ci95": 0.08873773335406522,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9222748532695944
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 27.8812,
+            "ci95": 0.09433465808548834,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.920377649933766
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 27.929112499999974,
+            "ci95": 0.08735204331270965,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9187987385325381
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 36.25505416666667,
+            "ci95": 0.13319555445066356,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.707797407097148
+          }
+        }
+      }
+    },
+    {
+      "id": "03_update10th1k",
+      "name": "partial update",
+      "unit": "ms",
+      "kind": "duration",
+      "cpuThrottling": 4,
+      "rocket": {
+        "mean": 14.235649999999989,
+        "ci95": 0.054697570235760516,
+        "count": 240
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 17.044141666666675,
+            "ci95": 0.06728088952781203,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8352224640235613
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 15.236862499999996,
+            "ci95": 0.07376961938549421,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9342901138603825
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 14.652641666666664,
+            "ci95": 0.06250388542437334,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9715415365943678
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 24.031283333333324,
+            "ci95": 0.09103921754821782,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.5923799325462572
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 14.574075000000004,
+            "ci95": 0.07898440071129527,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9767789722503819
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 17.717325000000002,
+            "ci95": 0.07520958529385677,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.803487546793886
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 16.249966666666676,
+            "ci95": 0.08467335624893103,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8760417970088132
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 16.497349999999994,
+            "ci95": 0.08853912412722512,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8629052544802647
+          }
+        }
+      }
+    },
+    {
+      "id": "04_select1k",
+      "name": "select row",
+      "unit": "ms",
+      "kind": "duration",
+      "cpuThrottling": 4,
+      "rocket": {
+        "mean": 4.367556000000003,
+        "ci95": 0.04693218383279676,
+        "count": 250
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 5.192888,
+            "ci95": 0.0453803560697528,
+            "count": 250
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8410649334243302
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 5.214516000000001,
+            "ci95": 0.04532867487659522,
+            "count": 250
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8375764884027592
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 11.761363999999991,
+            "ci95": 0.0573686658288494,
+            "count": 250
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.3713477450404567
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 12.332592,
+            "ci95": 0.05585290575754348,
+            "count": 250
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.3541474492953309
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 6.066447999999997,
+            "ci95": 0.049858939535095535,
+            "count": 250
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7199527631325622
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 5.895251999999999,
+            "ci95": 0.049837896778928435,
+            "count": 250
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7408599327051674
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 5.736420000000001,
+            "ci95": 0.04800735023747022,
+            "count": 250
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7613731212149742
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 21.066547999999994,
+            "ci95": 0.07130535520978909,
+            "count": 250
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.20732186402822164
+          }
+        }
+      }
+    },
+    {
+      "id": "05_swap1k",
+      "name": "swap rows",
+      "unit": "ms",
+      "kind": "duration",
+      "cpuThrottling": 4,
+      "rocket": {
+        "mean": 64.58419583333331,
+        "ci95": 0.14593677351677073,
+        "count": 240
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 67.14040000000001,
+            "ci95": 0.1583644034659346,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9619274808212834
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 65.25460416666668,
+            "ci95": 0.1410482575192479,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9897262677186566
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 65.0443625,
+            "ci95": 0.11869124747844968,
+            "count": 240
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 0.9929253412750921
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 71.13916249999998,
+            "ci95": 0.1460057654105777,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9078571290930411
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 65.36508750000002,
+            "ci95": 0.17718293701068155,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9880533829826709
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 65.8893625,
+            "ci95": 0.13461945162183692,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9801915420464618
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 65.156375,
+            "ci95": 0.1543061829251604,
+            "count": 240
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 0.9912183701645974
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 65.06037916666668,
+            "ci95": 0.14372665442655308,
+            "count": 240
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 0.9926809013499058
+          }
+        }
+      }
+    },
+    {
+      "id": "06_remove-one-1k",
+      "name": "remove row",
+      "unit": "ms",
+      "kind": "duration",
+      "cpuThrottling": 2,
+      "rocket": {
+        "mean": 11.3187125,
+        "ci95": 0.04239299064821177,
+        "count": 240
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 12.689304166666663,
+            "ci95": 0.04373920811716599,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8919884298882953
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 11.73663749999999,
+            "ci95": 0.03211859973025207,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9643914196037843
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 11.562270833333336,
+            "ci95": 0.03409925295990915,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9789350779925365
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 17.1313625,
+            "ci95": 0.042552795455771966,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.6607012431147843
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 11.663516666666657,
+            "ci95": 0.03452746134761592,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9704373752341712
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 14.533312500000005,
+            "ci95": 0.04518857310033305,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7788116095349905
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 11.72772916666667,
+            "ci95": 0.034189892415132324,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9651239672357711
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 11.834062499999993,
+            "ci95": 0.03693387935618759,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9564519791914237
+          }
+        }
+      }
+    },
+    {
+      "id": "07_create10k",
+      "name": "create many rows",
+      "unit": "ms",
+      "kind": "duration",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 199.02229166666672,
+        "ci95": 0.16638919428387605,
+        "count": 240
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 378.95137499999987,
+            "ci95": 1.053600748700956,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.5251921613074152
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 344.02813750000035,
+            "ci95": 3.210918635747317,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.5785058545296067
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 358.74964166666683,
+            "ci95": 3.159964132037321,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.5547665239247509
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 514.6950666666665,
+            "ci95": 2.2316732239196493,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.38668000638824873
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 388.17359999999985,
+            "ci95": 1.9365895577497216,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.5127146505240614
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 360.05102083333355,
+            "ci95": 2.4964563977769076,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.5527613592263456
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 368.5596583333334,
+            "ci95": 3.2810410034672643,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.5400002066603464
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 384.24743749999976,
+            "ci95": 0.449239372959811,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.5179534649900348
+          }
+        }
+      }
+    },
+    {
+      "id": "08_append1k",
+      "name": "append rows to large table",
+      "unit": "ms",
+      "kind": "duration",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 26.73751249999998,
+        "ci95": 0.07422871410031566,
+        "count": 240
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 28.628854166666663,
+            "ci95": 0.08226088551993768,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9339358237791849
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 27.586904166666667,
+            "ci95": 0.07792131263532207,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9692103303243063
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 28.06790000000002,
+            "ci95": 0.06888349297024961,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9526011030394138
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 31.726041666666678,
+            "ci95": 0.0752988926228366,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8427623206487826
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 28.04547916666668,
+            "ci95": 0.06617134753322244,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9533626557459115
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 28.807908333333334,
+            "ci95": 0.07506103520336958,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.928130990651004
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 27.761274999999998,
+            "ci95": 0.07112620281013379,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9631226411611131
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 36.00977916666664,
+            "ci95": 0.09018374486831918,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7425069833460749
+          }
+        }
+      }
+    },
+    {
+      "id": "09_clear1k",
+      "name": "clear rows",
+      "unit": "ms",
+      "kind": "duration",
+      "cpuThrottling": 4,
+      "rocket": {
+        "mean": 14.788466666666661,
+        "ci95": 0.07055361166390432,
+        "count": 240
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 15.780316666666653,
+            "ci95": 0.11037441756861244,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9371463817266029
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 15.867666666666674,
+            "ci95": 0.0753775593365129,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9319874797806853
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 16.272908333333326,
+            "ci95": 0.07813088210510072,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9087783427363169
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 17.031825000000023,
+            "ci95": 0.10419265531374632,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8682843245903854
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 14.96787916666667,
+            "ci95": 0.07160960841685246,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9880134989064077
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 15.452241666666659,
+            "ci95": 0.07809773243609079,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9570434494671487
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 15.341750000000001,
+            "ci95": 0.07835288185746328,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9639361002927737
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 22.437275000000003,
+            "ci95": 0.37840184600216725,
+            "count": 240
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.659102616813613
+          }
+        }
+      }
+    },
+    {
+      "id": "31_startup-ci",
+      "name": "consistently interactive",
+      "unit": "ms",
+      "kind": "startup",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 1950.66034,
+        "ci95": 0.1577644200353516,
+        "count": 5,
+        "method": "lighthouse"
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 1950.6124000000004,
+            "ci95": 0.08396365245349986,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 1.0000245768969784
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 1800.6234600000003,
+            "ci95": 0.08205095288140059,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0833249612331495
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 1950.6040600000001,
+            "ci95": 0.05466187194151689,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 1.0000288526006655
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 1950.63132,
+            "ci95": 0.11790889337671155,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 1.0000148772347202
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 2100.6155200000003,
+            "ci95": 0.09314460029518437,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9286136950944739
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 1950.7018400000002,
+            "ci95": 0.12455066550308183,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 0.9999787256057542
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 1950.62454,
+            "ci95": 0.07682469535963705,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 1.0000183530962856
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 1800.6715800000002,
+            "ci95": 0.09546285813971561,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0832960111471297
+          }
+        }
+      }
+    },
+    {
+      "id": "34_startup-totalbytes",
+      "name": "total kilobyte weight",
+      "unit": "KB",
+      "kind": "size",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 77.130859375,
+        "ci95": 0,
+        "count": 1,
+        "deterministic": true
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 75.583984375,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0204656451071088
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 69.2646484375,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.1135674707798158
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 71.8408203125,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0736355603887717
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 71.3076171875,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.081663676577329
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 82.1162109375,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9392890696540488
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 77.5595703125,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 0.9944724946802483
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 71.1337890625,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0843069150615725
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 70.5478515625,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.093312661784859
+          }
+        }
+      }
+    },
+    {
+      "id": "21_ready-memory",
+      "name": "ready memory",
+      "unit": "MB",
+      "kind": "memory",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 1.3458732604980468,
+        "ci95": 0.00006777343749999999,
+        "count": 5
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 1.3374908447265625,
+            "ci95": 0.00010749356461269489,
+            "count": 5
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 1.0062672696448984
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 1.3069076538085938,
+            "ci95": 0,
+            "count": 5
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0298151185938038
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 1.3368515014648437,
+            "ci95": 0.00005539079345978809,
+            "count": 5
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 1.006748512473762
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 1.3673507690429687,
+            "ci95": 0.00008300516999470338,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9842926123777629
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 1.4302215576171875,
+            "ci95": 0.00007457965638422455,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9410243142610235
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 1.4051651000976562,
+            "ci95": 0.00006777343749999999,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9578043607861534
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 1.3463272094726562,
+            "ci95": 0.00006777343749999999,
+            "count": 5
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 0.9996628241846296
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 1.3613975524902344,
+            "ci95": 0.000033218275989082444,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9885967974866776
+          }
+        }
+      }
+    },
+    {
+      "id": "22_run-memory",
+      "name": "run memory",
+      "unit": "MB",
+      "kind": "memory",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 3.8577003479003906,
+        "ci95": 0.0004099556662914415,
+        "count": 5
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 4.982487487792969,
+            "ci95": 0.0005662357042816711,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7742518887105503
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 5.323481750488281,
+            "ci95": 0.0010365773880684774,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7246573818998354
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 4.787401580810547,
+            "ci95": 0.0002957059181061308,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8058025387640971
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 5.190094757080078,
+            "ci95": 0.00021087400235671885,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7432812941686472
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 4.836568450927734,
+            "ci95": 0.0005429129813219202,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7976110308457269
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 5.103514099121094,
+            "ci95": 0.0038941884386209744,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7558909945139072
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 5.024467468261719,
+            "ci95": 0.0013309024629638102,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7677829286921453
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 7.970878601074219,
+            "ci95": 0.002171820774769353,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.4839742945502264
+          }
+        }
+      }
+    },
+    {
+      "id": "23_update5-memory",
+      "name": "update every 10th row for 1k rows (5 cycles)",
+      "unit": "MB",
+      "kind": "memory",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 4.354289245605469,
+        "ci95": 0.000474898384014191,
+        "count": 5
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 5.520905303955078,
+            "ci95": 0.0008537240368395115,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7886911667342191
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 5.9139854431152346,
+            "ci95": 0.0006970048399105388,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7362698619210357
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 5.239610290527343,
+            "ci95": 0.00034218665301422784,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8310330356968646
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 5.870516967773438,
+            "ci95": 0.0001929051877562152,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7417216012675896
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 5.308416748046875,
+            "ci95": 0.0004353806700715803,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8202613796679663
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 5.700474548339844,
+            "ci95": 0.002032029105423291,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7638468005919918
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 5.579502105712891,
+            "ci95": 0.001059049968709012,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7804082090312471
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 8.490772247314453,
+            "ci95": 0.0009262782766083151,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.5128260561909063
+          }
+        }
+      }
+    },
+    {
+      "id": "25_run-clear-memory",
+      "name": "creating/clearing 1k rows (5 cycles)",
+      "unit": "MB",
+      "kind": "memory",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 2.0223052978515623,
+        "ci95": 0.0005254661337044085,
+        "count": 5
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 2.6589874267578124,
+            "ci95": 0.0008272815896336579,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7605546673522346
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 2.0879913330078126,
+            "ci95": 0.0011594455846037257,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9685410403204943
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 2.319971466064453,
+            "ci95": 0.00040597823553108556,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8716940391004702
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 3.1581130981445313,
+            "ci95": 0.0008209542276505509,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.6403523987281254
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 2.334184265136719,
+            "ci95": 0.0017279994296847967,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8663863123647229
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 2.3203773498535156,
+            "ci95": 0.0012102156557640914,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.8715415611082523
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 2.1948944091796876,
+            "ci95": 0.0005799833895809981,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.921367920658822
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 12.958380126953125,
+            "ci95": 0.0011482886426900896,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.1560615816204693
+          }
+        }
+      }
+    },
+    {
+      "id": "26_run-10k-memory",
+      "name": "run memory 10k",
+      "unit": "MB",
+      "kind": "memory",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 22.63191375732422,
+        "ci95": 0.00018444152213881355,
+        "count": 5
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 33.54833221435547,
+            "ci95": 0.0014260853026451163,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.6746062252131846
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 37.787621307373044,
+            "ci95": 0.0032866087843517514,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.5989240119993562
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 31.314395141601562,
+            "ci95": 0.0008592362230911976,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7227319466010519
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 35.89173812866211,
+            "ci95": 0.0008392376279745161,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.6305605394811187
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 30.693736267089843,
+            "ci95": 0.00014358185024578534,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.7373463289182687
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 33.789710998535156,
+            "ci95": 0.02327577782072024,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.6697871360398837
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 33.7032585144043,
+            "ci95": 0.02075312247663348,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.6715052121043922
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 61.51390914916992,
+            "ci95": 0.0004899953181027295,
+            "count": 5
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.367915388086332
+          }
+        }
+      }
+    },
+    {
+      "id": "32_startup-bt",
+      "name": "script bootup time",
+      "unit": "ms",
+      "kind": "startup",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 11.311200000000003,
+        "ci95": 1.9477295943634063,
+        "count": 5,
+        "method": "lighthouse"
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 12.412,
+            "ci95": 1.9228877304953609,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "ahead (within noise)",
+            "ratio": 0.911311633902675
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 10.6672,
+            "ci95": 0.7688379450431935,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "behind (within noise)",
+            "ratio": 1.0603719814009303
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 11.364,
+            "ci95": 0.6763329634716906,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 0.9953537486800424
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 11.772,
+            "ci95": 1.4326354808595234,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "ahead (within noise)",
+            "ratio": 0.96085626911315
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 10.119200000000001,
+            "ci95": 2.2100374634661377,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "behind (within noise)",
+            "ratio": 1.117795873191557
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 10.7424,
+            "ci95": 0.9294558743433498,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "behind (within noise)",
+            "ratio": 1.0529490616621986
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 11.5744,
+            "ci95": 0.9054602228467907,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "ahead (within noise)",
+            "ratio": 0.9772601603538846
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 10.5488,
+            "ci95": 0.9120663648330855,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "behind (within noise)",
+            "ratio": 1.0722736235401187
+          }
+        }
+      }
+    },
+    {
+      "id": "33_startup-mainthreadcost",
+      "name": "main thread work cost",
+      "unit": "ms",
+      "kind": "startup",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 169.80080000000004,
+        "ci95": 3.4815217474382263,
+        "count": 5,
+        "method": "lighthouse"
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 166.9048,
+            "ci95": 4.643699437967529,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "behind (within noise)",
+            "ratio": 1.0173512085931624
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 167.8944,
+            "ci95": 3.3349318147626468,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "behind (within noise)",
+            "ratio": 1.0113547563230223
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 171.76799999999997,
+            "ci95": 2.435097326382181,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "ahead (within noise)",
+            "ratio": 0.9885473429276702
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 172.27040000000002,
+            "ci95": 5.630841137132021,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "ahead (within noise)",
+            "ratio": 0.9856643973660014
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 164.6144,
+            "ci95": 18.044793525640664,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "behind (within noise)",
+            "ratio": 1.0315063566735356
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 167.98559999999992,
+            "ci95": 3.6181095439384254,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "behind (within noise)",
+            "ratio": 1.0108056881066003
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 169.9744,
+            "ci95": 3.9158907388315165,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 0.9989786697290888
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 168.5632,
+            "ci95": 2.5074184310741354,
+            "count": 5,
+            "method": "lighthouse"
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 1.0073420533070092
+          }
+        }
+      }
+    },
+    {
+      "id": "43_first-paint",
+      "name": "first paint",
+      "unit": "ms",
+      "kind": "startup",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 293.7078333377838,
+        "ci95": 1.6701945970911238,
+        "count": 30,
+        "method": "paint timing entry \"first-paint\" of a fresh, cross-origin isolated page load served with brotli per request, no throttling; runs interleaved over apps, each run with another build comment"
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 284.3258333206177,
+            "ci95": 1.2803547922502951,
+            "count": 30,
+            "method": "paint timing entry \"first-paint\" of a fresh, cross-origin isolated page load served with brotli per request, no throttling; runs interleaved over apps, each run with another build comment"
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0329973534504218
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 263.5476666688919,
+            "ci95": 1.9758001972867678,
+            "count": 30,
+            "method": "paint timing entry \"first-paint\" of a fresh, cross-origin isolated page load served with brotli per request, no throttling; runs interleaved over apps, each run with another build comment"
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.1144391337252233
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 271.10683332284293,
+            "ci95": 1.6062744125378763,
+            "count": 30,
+            "method": "paint timing entry \"first-paint\" of a fresh, cross-origin isolated page load served with brotli per request, no throttling; runs interleaved over apps, each run with another build comment"
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0833656597214092
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 271.50766666730243,
+            "ci95": 1.4590425893871874,
+            "count": 30,
+            "method": "paint timing entry \"first-paint\" of a fresh, cross-origin isolated page load served with brotli per request, no throttling; runs interleaved over apps, each run with another build comment"
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.081766260757877
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 321.202999997139,
+            "ci95": 1.531593991698128,
+            "count": 30,
+            "method": "paint timing entry \"first-paint\" of a fresh, cross-origin isolated page load served with brotli per request, no throttling; runs interleaved over apps, each run with another build comment"
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9143994089108755
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 300.74083335399627,
+            "ci95": 1.693720937372084,
+            "count": 30,
+            "method": "paint timing entry \"first-paint\" of a fresh, cross-origin isolated page load served with brotli per request, no throttling; runs interleaved over apps, each run with another build comment"
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9766144160146886
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 271.8244999806086,
+            "ci95": 1.6400827984098527,
+            "count": 30,
+            "method": "paint timing entry \"first-paint\" of a fresh, cross-origin isolated page load served with brotli per request, no throttling; runs interleaved over apps, each run with another build comment"
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0805053751914795
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 259.7245000044505,
+            "ci95": 1.901185110585078,
+            "count": 30,
+            "method": "paint timing entry \"first-paint\" of a fresh, cross-origin isolated page load served with brotli per request, no throttling; runs interleaved over apps, each run with another build comment"
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.1308437722769744
+          }
+        }
+      }
+    },
+    {
+      "id": "41_size-uncompressed",
+      "name": "uncompressed size",
+      "unit": "KB",
+      "kind": "size",
+      "sizeField": "raw",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 242.99609375,
+        "ci95": 0,
+        "count": 1,
+        "deterministic": true
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 238.302734375,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0196949455376974
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 221.8779296875,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0951792009788603
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 228.208984375,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.064796350658576
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 227.265625,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0692162255070472
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 268.0263671875,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9066126452402726
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 244.24609375,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 0.9948822108848977
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 227.1416015625,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0698000369744576
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 220.93359375,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0998603228487067
+          }
+        }
+      }
+    },
+    {
+      "id": "42_size-compressed",
+      "name": "compressed size (brotli)",
+      "unit": "KB",
+      "kind": "size",
+      "sizeField": "brotli",
+      "cpuThrottling": 1,
+      "rocket": {
+        "mean": 66.8056640625,
+        "ci95": 0,
+        "count": 1,
+        "deterministic": true
+      },
+      "libraries": {
+        "legend": {
+          "stat": {
+            "mean": 65.34375,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.022372668579627
+          }
+        },
+        "zustand": {
+          "stat": {
+            "mean": 59.701171875,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.1190008833055256
+          }
+        },
+        "jotai": {
+          "stat": {
+            "mean": 61.9375,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0785980070635721
+          }
+        },
+        "valtio": {
+          "stat": {
+            "mean": 61.412109375,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.0878255891613395
+          }
+        },
+        "mobx": {
+          "stat": {
+            "mean": 71.044921875,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "ahead",
+            "ratio": 0.9403298969072165
+          }
+        },
+        "reduxToolkit": {
+          "stat": {
+            "mean": 67.056640625,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "tied",
+            "ratio": 0.9962572452159729
+          }
+        },
+        "redux": {
+          "stat": {
+            "mean": 61.2548828125,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.090617776006377
+          }
+        },
+        "recoil": {
+          "stat": {
+            "mean": 61.931640625,
+            "ci95": 0,
+            "count": 1,
+            "deterministic": true
+          },
+          "result": {
+            "verdict": "behind",
+            "ratio": 1.078700053612539
+          }
+        }
+      }
+    }
+  ],
+  "addedSize": [
+    {
+      "label": "Zustand",
+      "app": "zustand",
+      "gzipBytes": 254,
+      "brotliBytes": 269,
+      "againstReact18": false
+    },
+    {
+      "label": "Redux",
+      "app": "redux-hooks",
+      "gzipBytes": 2183,
+      "brotliBytes": 1845,
+      "againstReact18": false
+    },
+    {
+      "label": "Valtio",
+      "app": "valtio",
+      "gzipBytes": 2362,
+      "brotliBytes": 2092,
+      "againstReact18": false
+    },
+    {
+      "label": "Jotai",
+      "app": "jotai",
+      "gzipBytes": 2909,
+      "brotliBytes": 2620,
+      "againstReact18": false
+    },
+    {
+      "label": "Legend-State 2.x",
+      "app": "legend-keyed",
+      "gzipBytes": 6710,
+      "brotliBytes": 5972,
+      "againstReact18": false
+    },
+    {
+      "label": "Rocket State",
+      "app": "rocket-keyed",
+      "gzipBytes": 8288,
+      "brotliBytes": 7548,
+      "againstReact18": false
+    },
+    {
+      "label": "Redux Toolkit",
+      "app": "redux-toolkit",
+      "gzipBytes": 8730,
+      "brotliBytes": 7784,
+      "againstReact18": false
+    },
+    {
+      "label": "Legend-State v3",
+      "app": "legend-v3-keyed",
+      "gzipBytes": 11633,
+      "brotliBytes": 10502,
+      "againstReact18": false
+    },
+    {
+      "label": "MobX",
+      "app": "mobx",
+      "gzipBytes": 13386,
+      "brotliBytes": 11931,
+      "againstReact18": false
+    },
+    {
+      "label": "Recoil",
+      "app": "recoil",
+      "gzipBytes": 24878,
+      "brotliBytes": 21956,
+      "againstReact18": true
+    }
+  ]
+}

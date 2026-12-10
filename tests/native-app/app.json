@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Rocket State check",
+    "slug": "rocket-state-native-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "platforms": ["ios", "android"]
+  }
+}

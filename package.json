@@ -1,0 +1,328 @@
+{
+  "name": "rocket-state",
+  "version": "0.1.0-alpha.0",
+  "description": "State your AI can actually see. Fine-grained reactive state for React and TypeScript, with an MCP server that lets a coding agent read what changed, who changed it and what that woke up.",
+  "keywords": [
+    "state",
+    "state-management",
+    "reactive",
+    "signals",
+    "observable",
+    "fine-grained",
+    "react",
+    "react-native",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "Rocket State Labs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rocket-state-labs/rocket-state.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rocket-state-labs/rocket-state/issues"
+  },
+  "homepage": "https://rocket-state.com",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "module": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/index.d.ts",
+          "default": "./dist/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/index.d.cts",
+          "default": "./dist/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./react": {
+      "module": {
+        "types": "./dist/react/index.d.ts",
+        "default": "./dist/react/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/react/index.d.ts",
+          "default": "./dist/react/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/react/index.d.cts",
+          "default": "./dist/react/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/react/index.d.ts",
+        "default": "./dist/react/index.js"
+      },
+      "require": {
+        "types": "./dist/react/index.d.cts",
+        "default": "./dist/react/index.cjs"
+      }
+    },
+    "./reducer": {
+      "module": {
+        "types": "./dist/reducer/index.d.ts",
+        "default": "./dist/reducer/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/reducer/index.d.ts",
+          "default": "./dist/reducer/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/reducer/index.d.cts",
+          "default": "./dist/reducer/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/reducer/index.d.ts",
+        "default": "./dist/reducer/index.js"
+      },
+      "require": {
+        "types": "./dist/reducer/index.d.cts",
+        "default": "./dist/reducer/index.cjs"
+      }
+    },
+    "./async": {
+      "module": {
+        "types": "./dist/async/index.d.ts",
+        "default": "./dist/async/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/async/index.d.ts",
+          "default": "./dist/async/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/async/index.d.cts",
+          "default": "./dist/async/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/async/index.d.ts",
+        "default": "./dist/async/index.js"
+      },
+      "require": {
+        "types": "./dist/async/index.d.cts",
+        "default": "./dist/async/index.cjs"
+      }
+    },
+    "./devtools": {
+      "module": {
+        "types": "./dist/devtools/index.d.ts",
+        "default": "./dist/devtools/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/devtools/index.d.ts",
+          "default": "./dist/devtools/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/devtools/index.d.cts",
+          "default": "./dist/devtools/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/devtools/index.d.ts",
+        "default": "./dist/devtools/index.js"
+      },
+      "require": {
+        "types": "./dist/devtools/index.d.cts",
+        "default": "./dist/devtools/index.cjs"
+      }
+    },
+    "./collections": {
+      "module": {
+        "types": "./dist/collections/index.d.ts",
+        "default": "./dist/collections/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/collections/index.d.ts",
+          "default": "./dist/collections/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/collections/index.d.cts",
+          "default": "./dist/collections/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/collections/index.d.ts",
+        "default": "./dist/collections/index.js"
+      },
+      "require": {
+        "types": "./dist/collections/index.d.cts",
+        "default": "./dist/collections/index.cjs"
+      }
+    },
+    "./collections/react": {
+      "module": {
+        "types": "./dist/collections/react/index.d.ts",
+        "default": "./dist/collections/react/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/collections/react/index.d.ts",
+          "default": "./dist/collections/react/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/collections/react/index.d.cts",
+          "default": "./dist/collections/react/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/collections/react/index.d.ts",
+        "default": "./dist/collections/react/index.js"
+      },
+      "require": {
+        "types": "./dist/collections/react/index.d.cts",
+        "default": "./dist/collections/react/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "react": [
+        "./dist/react/index.d.ts"
+      ],
+      "reducer": [
+        "./dist/reducer/index.d.ts"
+      ],
+      "async": [
+        "./dist/async/index.d.ts"
+      ],
+      "devtools": [
+        "./dist/devtools/index.d.ts"
+      ],
+      "collections": [
+        "./dist/collections/index.d.ts"
+      ],
+      "collections/react": [
+        "./dist/collections/react/index.d.ts"
+      ]
+    }
+  },
+  "bin": {
+    "rocket-state": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "pnpm@10.17.1",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "bench": "pnpm build && vitest bench --run --no-file-parallelism --reporter=default --reporter=json --outputFile.json=benchmarks/results.json",
+    "bench:size": "node benchmarks/size-comparison.mjs",
+    "bench:report": "pnpm bench && pnpm bench:size && node benchmarks/krausest/build.mjs && node benchmarks/krausest/run.mjs && node benchmarks/generate-report.mjs && node docs/scripts/build-readme-charts.mjs && node docs/scripts/build-readme-devtools.mjs",
+    "bench:table": "node benchmarks/print-comparison.mjs",
+    "bench:compare": "pnpm bench:report && node benchmarks/print-comparison.mjs",
+    "bench:krausest:build": "node benchmarks/krausest/build.mjs",
+    "bench:krausest": "pnpm build && node benchmarks/krausest/build.mjs && node benchmarks/krausest/run.mjs",
+    "build": "tsup && node scripts/strip-bare-chunk-imports.mjs && node scripts/write-node-entries.mjs && node scripts/share-type-chunks.mjs && tsup --config tsup.cli.config.ts",
+    "size": "size-limit",
+    "test:dist": "node tests/dist/shortNames.mjs && node tests/dist/crossEntry.mjs && node tests/dist/crossEntry.cjs && node tests/dist/mcpCli.mjs && node tests/dist/devtoolsStripped.mjs && node tests/dist/broadcastStripped.mjs && node tests/dist/persistStripped.mjs && node tests/dist/refPodStripped.mjs && node tests/dist/collectionsStripped.mjs && node tests/dist/collectionsReach.mjs && node tests/dist/skillsCli.mjs && node tests/dist/packaging.mjs",
+    "test:compiler": "vitest run --config vitest.compiler.config.mjs && vitest run --config vitest.compiler.config.mjs --mode library",
+    "test:shortnames": "vitest run --config vitest.shortnames.config.mjs",
+    "test:freeze": "vitest run --config vitest.freeze.config.mjs",
+    "test:next": "node tests/next-app/check.mjs",
+    "test:native": "node --no-warnings tests/native-app/check.mjs",
+    "gates": "node scripts/run-gates.mjs",
+    "recipes:check": "tsc -p recipes/tsconfig.json && tsc -p recipes/tsconfig.nextjs.json && tsc -p recipes/tsconfig.react-native.json && vitest run --config recipes/vitest.config.ts",
+    "docs:check": "node docs/scripts/check-docs.mjs && node docs/scripts/build-llms.mjs --check",
+    "docs:images": "node docs/scripts/build-readme-charts.mjs && node docs/scripts/build-readme-devtools.mjs && node docs/scripts/build-readme-agent.mjs && node docs/scripts/build-logo.mjs && node docs/scripts/build-og-image.mjs",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "pnpm docs:check && vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "docs:build:versions": "node docs/scripts/build-versions.mjs",
+    "docs:serve:site": "node docs/scripts/serve-site.mjs",
+    "prepare": "husky || true",
+    "prepublishOnly": "pnpm typecheck && pnpm test:coverage && pnpm build && pnpm test:dist && pnpm size",
+    "release": "semantic-release",
+    "ship": "pnpm prepublishOnly && git push origin HEAD:main"
+  },
+  "peerDependencies": {
+    "react": ">=16.8.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.13",
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/ibm-plex-sans": "5.3.0",
+    "@fontsource/space-grotesk": "5.3.0",
+    "@legendapp/state": "^2.1.15",
+    "@legendapp/state-v3": "npm:@legendapp/state@3.0.0-beta.48",
+    "@reduxjs/toolkit": "2.15.0",
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.1",
+    "babel-plugin-react-compiler": "1.0.0",
+    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "husky": "^9.1.7",
+    "jotai": "3.0.2",
+    "jsdom": "^31.0.1",
+    "lighthouse": "^13.6.0",
+    "mobx": "7.1.7",
+    "mobx-react-lite": "5.1.4",
+    "prettier": "^3.10.1",
+    "puppeteer-core": "^25.18.1",
+    "react": "^19.3.1",
+    "react-18": "npm:react@18.3.1",
+    "react-dom": "^19.3.1",
+    "react-dom-18": "npm:react-dom@18.3.1",
+    "react-redux": "9.3.1",
+    "recoil": "0.7.7",
+    "redux": "5.0.1",
+    "semantic-release": "^26.0.1",
+    "size-limit": "^14.3.0",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "valtio": "2.3.2",
+    "vite": "^8.3.8",
+    "vitepress": "^1.6.4",
+    "vitest": "^5.1.1",
+    "zustand": "5.1.0"
+  }
+}

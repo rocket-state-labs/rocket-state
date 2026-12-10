@@ -1,0 +1,110 @@
+# Rocket State
+
+> Fine-grained reactive state for React and TypeScript, with an MCP server that lets a coding agent read what changed, who changed it and what that woke up. Install: `npm install rocket-state`. Agent skills: `npx rocket-state skills`.
+
+Every page below is plain documentation with runnable samples. Fetch the one for the task at hand.
+
+## Why: Why Rocket State
+
+- [The case for it](https://rocket-state.com/why/): Two reasons to choose Rocket State, shown running and measured against eight state libraries.
+- [Speed, memory and startup](https://rocket-state.com/why/speed): Nineteen measurements of Rocket State against eight state libraries, in real Chrome, with the method and the raw report.
+- [Bundle size](https://rocket-state.com/why/bundle-size): What Rocket State adds to an app in bytes, what those bytes are, and why you ship only what you import.
+- [Feature comparison](https://rocket-state.com/why/comparison): How Rocket State compares, feature by feature, with Legend-State, Zustand, Jotai, Valtio, MobX, Redux Toolkit, Recoil and React Context.
+- [React 16.8 to 19](https://rocket-state.com/why/react-compatibility): Which React versions Rocket State supports, how one build covers them all, and how new React releases are checked every day.
+- [Trade-offs, and why](https://rocket-state.com/why/trade-offs): Every design choice in Rocket State that costs something, with the reason for it and what it comes to in practice.
+- [Questions people ask](https://rocket-state.com/why/faq): Short, honest answers to what developers ask before adopting Rocket State, including what it does not do.
+- [The full benchmark report](https://rocket-state.com/why/report): The generated report behind every number on this site, with the environment, every table and the fairness rules.
+
+## Learn: Start
+
+- [Install](https://rocket-state.com/learn/install): Add Rocket State to a project and pick the import paths you need.
+- [Build something in 5 minutes](https://rocket-state.com/learn/quickstart): Build a small todo list with a pod, a derived count, a side effect and React components that re-render only where something changed.
+- [How it works, in one picture](https://rocket-state.com/learn/how-it-works): The four ideas behind Rocket State (pods, satellites, liftoff and launches) and why an update reaches only the code that read what changed.
+
+## Learn: See what your state does
+
+- [Let a coding agent see your state](https://rocket-state.com/learn/practice/mcp): Run one command and an LLM that drives your app in a browser or a simulator can read every state change, where it came from and what it triggered.
+- [Debug with Redux DevTools](https://rocket-state.com/learn/practice/devtools): See every labelled pod, reaction and component update in Redux DevTools, and which pod change made each one run.
+- [Name where a change came from](https://rocket-state.com/learn/practice/origin): Pass origin() with a write, and Redux DevTools and your coding agent show which button, route or job made it.
+
+## Learn: State
+
+- [Hold a value](https://rocket-state.com/learn/state/hold-a-value): Create a pod, read it with or without subscribing, and change it.
+- [Reach into objects](https://rocket-state.com/learn/state/objects): Read and write any key of an object pod as a pod of its own, hand out read-only views, and see exactly what an update touches.
+- [Work with lists](https://rocket-state.com/learn/state/lists): Add and remove list items, read the length, and keep a pod per item that follows its item when the list changes.
+- [Look things up by key](https://rocket-state.com/learn/state/maps-and-sets): Keep records by id in a Map and selected ids in a Set, with a pod per entry, so that changing one record renders only what shows it.
+- [Derive state from other state](https://rocket-state.com/learn/state/derive): Compute a value from other pods once, keep it cached until an input changes, and never see it half-updated.
+- [Run code when state changes](https://rocket-state.com/learn/state/react-to-changes): Run a function now and again whenever the pods it read change, or listen to one pod's changes with its previous value.
+- [Wait until something is true](https://rocket-state.com/learn/state/liftoff): Wait for a pod or a condition on pods to become truthy, then run once, as a Promise or with a callback.
+- [Update many things, react once](https://rocket-state.com/learn/state/launch-pods): Group several pod updates into one launch (a batch) so every satellite, listener and component reacts once, to the final values.
+- [Decide what counts as a change](https://rocket-state.com/learn/state/should-update): Give a pod a rule that decides whether a write is applied, and combine it with a label, storage and restore options.
+- [Keep state across reloads](https://rocket-state.com/learn/state/persist): Save a pod to localStorage, sessionStorage, AsyncStorage or any storage, load it back on start, and know when loading has finished.
+- [Undo, reset and restore](https://rocket-state.com/learn/state/restore): Roll a pod back to a saved copy, return it to its starting value, or reset every changed pod at once on logout or between tests.
+- [Reset the whole app](https://rocket-state.com/learn/state/restore-pods): Put every changed pod back to its starting value in one call, on logout and between tests, and choose which pods stay.
+
+## Learn: React
+
+- [Read state in a component](https://rocket-state.com/learn/react/use-pod-value): Read a pod or a value derived from pods in a component, and re-render only when that value changes.
+- [Re-render one piece of a component](https://rocket-state.com/learn/react/satellite): Update a single value on screen without re-rendering the component around it.
+- [Render long lists](https://rocket-state.com/learn/react/lists): Render one row per item so that a change to one item re-renders one row, and nothing else.
+- [State owned by one component](https://rocket-state.com/learn/react/local-state): Create a pod that belongs to one mounted component, and choose what happens when its first value changes later.
+- [Remember a value without re-rendering](https://rocket-state.com/learn/react/ref-pod): Keep the latest callback, a timer, a measurement or a draft in a pod that code reads when it needs it, and that nothing re-renders or re-runs for.
+- [Side effects in a component](https://rocket-state.com/learn/react/use-satellite): Run code whenever the pods it reads change, for as long as a component is mounted, with no dependency array.
+- [Bring props and other hooks into pods](https://rocket-state.com/learn/react/synced-pod): Mirror a prop, useState value or another library's hook into a read-only pod, updated in the same render with no delay.
+- [Server rendering and Next.js](https://rocket-state.com/learn/react/server-rendering): Use pods with server rendering in Next.js, Remix or any React server setup, and move server data into pods safely.
+- [React Native and Expo](https://rocket-state.com/learn/react/react-native): Use Rocket State in React Native and Expo, persist pods with AsyncStorage or MMKV, and wait for stored values to load.
+
+## Learn: Async
+
+- [Fetch data](https://rocket-state.com/learn/async/fetch-data): Turn an async function into reactive data, error and loading pods, with remembered arguments, out-of-order protection and cancellation that works with any library.
+
+## Learn: Actions
+
+- [Redux-style reducers](https://rocket-state.com/learn/actions/reducers): Change state only through dispatched actions and a pure reducer, while readers still update one leaf at a time.
+
+## Learn: In practice
+
+- [TypeScript](https://rocket-state.com/learn/practice/typescript): Let the types follow your state, type pods you pass around, and know the few places where the runtime is stricter than the types.
+- [Test your state](https://rocket-state.com/learn/practice/testing): Start every test from clean state with one line, and test pods, satellites, computed pods, reducers, async pods and components.
+- [Share state across modules](https://rocket-state.com/learn/practice/modules): One state module per feature, read by everyone and written by its owner alone, with no import cycles, enforced by the types and at runtime.
+- [Recipes](https://rocket-state.com/learn/practice/recipes): Complete patterns for everyday problems - forms with validation and a submit that waits, logging out, search as you type, feature flags, undo, optimistic updates, and asking why a value changed.
+- [Errors and what they mean](https://rocket-state.com/learn/practice/errors): Every error Rocket State throws, word for word, with when it happens, a minimal example and the fix.
+
+## Coming from: Coming from
+
+- [One screen at a time](https://rocket-state.com/from/): Which guide is yours, and the walkthrough every guide shares - run both libraries in one app, bridge them with useSyncedPod(), move a screen, test it, remove what is left.
+- [Redux Toolkit](https://rocket-state.com/from/redux-toolkit): The same slice written in Redux Toolkit and in Rocket State, what maps to what, and how to move one slice at a time.
+- [Zustand](https://rocket-state.com/from/zustand): The same store written in Zustand and in Rocket State, what maps to what, and how to move one store at a time.
+- [Jotai](https://rocket-state.com/from/jotai): The same atoms written in Jotai and in Rocket State, what maps to what, and how to move one atom at a time.
+- [MobX](https://rocket-state.com/from/mobx): The same store written in MobX and in Rocket State, what maps to what, and how to move one store at a time.
+- [Valtio](https://rocket-state.com/from/valtio): The same proxy state written in Valtio and in Rocket State, what maps to what, and how to move one proxy at a time.
+- [Recoil](https://rocket-state.com/from/recoil): The same atoms and selectors written in Recoil and in Rocket State, what maps to what, and how to move one atom at a time.
+- [Context and useState](https://rocket-state.com/from/context): The same state written with React Context, useState and useReducer, and with Rocket State, and how to move one provider at a time.
+- [Legend-State](https://rocket-state.com/from/legend-state): The same observables written in Legend-State and in Rocket State, what maps to what, and how to move one observable at a time.
+
+## Reference: Reference
+
+- [Every export on one page](https://rocket-state.com/reference/cheat-sheet): Every function, hook, component, option and pod method of Rocket State, one line each, with where to learn it.
+- [rocket-state](https://rocket-state.com/reference/core): Reference for the core entry point - pod, refPod, satellite, liftoff, launchPods and restorePods, with every pod method.
+- [rocket-state/react](https://rocket-state.com/reference/react): Reference for the React entry point - usePodValue, the local pod hooks including useRefPod, useSyncedPod, useSatellite and the Satellite components.
+- [rocket-state/async](https://rocket-state.com/reference/async): Reference for asyncPod and onCancel - remembered arguments, the newest-request guard, and cancellation that works with any request library.
+- [rocket-state/reducer](https://rocket-state.com/reference/reducer): Reference for reducerPod - a Redux-style pod that changes only through dispatch, with structural leaf diffing and middleware.
+- [rocket-state/collections](https://rocket-state.com/reference/collections): Reference for enableMapsAndSets and the members of a pod that holds a Map or a Set, in every kind of pod and in Satellite.Each.
+- [rocket-state/devtools](https://rocket-state.com/reference/devtools): Reference for rocketStateReduxDevTools and broadcast() - the Redux DevTools bridge, its action types and payloads, and events of your own.
+- [The MCP server](https://rocket-state.com/reference/mcp): Reference for enable({ mcp }) and the rocket-state mcp command - its options and flags, who may reach it, and what each tool takes and returns.
+- [Types](https://rocket-state.com/reference/types): Every exported type of Rocket State, grouped, with its definition.
+- [Caveats](https://rocket-state.com/reference/caveats): The details of Rocket State that are easy to trip over, grouped, each with its reason and what to write instead.
+
+## Recipes: Recipes
+
+- [What is here](https://rocket-state.com/recipes/): Five apps and twenty patterns built with Rocket State, in the repository, type-checked and tested against the library, to read and to copy.
+
+## Recipes: Apps
+
+- [Five apps to copy from](https://rocket-state.com/recipes/apps): A React app, a reducer-based React app, a Node service, a Next.js app and a React Native app, each using Rocket State with Redux DevTools and the MCP server.
+
+## Recipes: Patterns
+
+- [Requests and server data](https://rocket-state.com/recipes/data): Recipes on top of asyncPod, a cache of requests by key, polling and retry, endless lists, optimistic updates, and Suspense.
+- [Shaping and writing state](https://rocket-state.com/recipes/state): Recipes for writing to a draft, a draft that saves itself, records by id with a selection, a pod per id, class-based stores, derived values you can write, and undo and redo.
+- [Structure and tooling](https://rocket-state.com/recipes/structure): Recipes for a log of every change, middleware that intercepts actions, a persisted reducer, storage migrations, scoped state, deferred readers, Show and Switch, and an observer wrapper.

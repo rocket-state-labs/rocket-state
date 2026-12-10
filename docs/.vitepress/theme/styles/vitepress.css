@@ -1,0 +1,350 @@
+/* Maps the design tokens onto the variables of VitePress's default theme. */
+:root {
+  --vp-font-family-base: var(--rs-font-body);
+  --vp-font-family-mono: var(--rs-font-mono);
+
+  --vp-c-bg: var(--rs-paper);
+  --vp-c-bg-alt: var(--rs-paper-tint);
+  --vp-c-bg-elv: var(--rs-paper);
+  --vp-c-bg-soft: var(--rs-paper-tint);
+
+  --vp-c-text-1: var(--rs-text);
+  --vp-c-text-2: var(--rs-text-muted);
+  --vp-c-text-3: var(--rs-text-ghost);
+
+  --vp-c-divider: var(--rs-border);
+  --vp-c-border: var(--rs-border-strong);
+  --vp-c-gutter: var(--rs-border);
+
+  /* The "brand colour" of this site is ink */
+  --vp-c-brand-1: var(--rs-ink);
+  --vp-c-brand-2: var(--rs-ink-hover);
+  --vp-c-brand-3: var(--rs-ink);
+  --vp-c-brand-soft: var(--rs-flash-soft);
+
+  --vp-c-default-soft: var(--rs-paper-tint);
+  --vp-c-tip-1: var(--rs-ink);
+  --vp-c-tip-soft: var(--rs-paper-tint);
+  --vp-c-warning-1: var(--rs-accent);
+  --vp-c-warning-soft: var(--rs-paper-tint);
+  --vp-c-danger-1: var(--rs-ink);
+  --vp-c-danger-soft: var(--rs-paper-tint);
+
+  --vp-button-brand-bg: var(--rs-ink);
+  --vp-button-brand-hover-bg: var(--rs-ink-hover);
+  --vp-button-brand-active-bg: var(--rs-ink-hover);
+  --vp-button-brand-text: var(--rs-paper);
+  --vp-button-brand-hover-text: var(--rs-paper);
+  --vp-button-brand-active-text: var(--rs-paper);
+
+  --vp-code-block-bg: var(--rs-paper-tint);
+  --vp-code-color: var(--rs-text);
+  --vp-code-bg: var(--rs-paper-tint);
+  --vp-code-font-size: 0.875em;
+  --vp-code-line-highlight-color: var(--rs-flash-soft);
+  --vp-code-copy-code-bg: var(--rs-paper);
+  --vp-code-copy-code-border-color: var(--rs-border-strong);
+  --vp-code-lang-color: var(--rs-text-ghost);
+
+  --vp-nav-bg-color: var(--rs-paper);
+  --vp-sidebar-bg-color: var(--rs-paper);
+  --vp-local-search-highlight-bg: var(--rs-ink);
+  --vp-local-search-highlight-text: var(--rs-paper);
+  --vp-custom-block-code-font-size: 13px;
+
+  --vp-layout-max-width: 1440px;
+  --vp-sidebar-width: 304px;
+}
+
+.dark {
+  --vp-code-block-bg: var(--rs-panel);
+}
+
+body {
+  font-feature-settings:
+    'ss01' on,
+    'cv05' on;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------------------------------------------------ type */
+
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.VPNavBarTitle .title {
+  font-family: var(--rs-font-display);
+  letter-spacing: -0.02em;
+}
+
+.vp-doc h1:not(:where(.vp-raw *)) {
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.vp-doc h2:not(:where(.vp-raw *)) {
+  font-size: 25px;
+  font-weight: 600;
+  border-top: 1px solid var(--rs-border);
+  margin-top: 52px;
+  padding-top: 28px;
+}
+
+.vp-doc h3:not(:where(.vp-raw *)) {
+  font-size: 18.5px;
+  font-weight: 600;
+}
+
+/* A heading that names something you type is set in the mono face, undecorated */
+.vp-doc h2 code,
+.vp-doc h3 code {
+  font-family: var(--rs-font-mono);
+  font-size: 0.86em;
+  font-weight: 500;
+  background: none;
+  padding: 0;
+  letter-spacing: -0.01em;
+  color: var(--rs-text);
+}
+
+.vp-doc p:not(:where(.vp-raw *)),
+.vp-doc li:not(:where(.vp-raw *)) {
+  line-height: 1.7;
+}
+
+.vp-doc a:not(:where(.vp-raw *)) {
+  color: var(--rs-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--rs-border-strong);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.vp-doc a:not(:where(.vp-raw *)):hover {
+  text-decoration-color: var(--rs-text);
+}
+
+/* The opening sentence of a page: what you will be able to do after reading it */
+.vp-doc .lede {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--rs-text-muted);
+  margin: 14px 0 28px;
+  max-width: 62ch;
+}
+
+/* The closing "Next:" line of a Learn page */
+.vp-doc .next {
+  margin-top: 48px;
+  padding: 16px 20px;
+  border: 1px solid var(--rs-border);
+  border-radius: var(--rs-radius);
+  font-family: var(--rs-font-mono);
+  font-size: 13.5px;
+  color: var(--rs-text-faint);
+}
+
+.vp-doc .next a {
+  font-family: var(--rs-font-body);
+  font-size: 16px;
+  margin-left: 6px;
+}
+
+/* ------------------------------------------------------------- code, tables */
+
+.vp-doc :not(pre) > code:not(:where(.vp-raw *)) {
+  border: 1px solid var(--rs-border);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 0.86em;
+  color: var(--rs-text);
+}
+
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--rs-border);
+  border-radius: var(--rs-radius);
+}
+
+.dark .vp-doc div[class*='language-'] {
+  border-color: var(--rs-panel-border);
+}
+
+.vp-doc table {
+  display: table;
+  width: 100%;
+  font-size: 14.5px;
+  border-collapse: collapse;
+}
+
+.vp-doc th {
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+  background: none;
+  text-align: left;
+}
+
+.vp-doc th,
+.vp-doc td {
+  border: 0;
+  border-bottom: 1px solid var(--rs-border);
+  padding: 10px 14px 10px 0;
+  vertical-align: top;
+}
+
+.vp-doc tr,
+.vp-doc tr:nth-child(2n) {
+  background: none;
+  border: 0;
+}
+
+/* Wide tables scroll inside themselves instead of widening the page */
+.vp-doc .table-scroll {
+  overflow-x: auto;
+}
+
+.vp-doc .custom-block {
+  border: 1px solid var(--rs-border);
+  border-left: 3px solid var(--rs-ink);
+  border-radius: 6px;
+  background: var(--rs-paper-tint);
+}
+
+.vp-doc .custom-block.warning {
+  border-left-color: var(--rs-accent);
+}
+
+.vp-doc .custom-block-title {
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ chrome */
+
+/* The size of the name is set with the logo's lockup, in landing.css */
+.VPNavBar .VPNavBarTitle .title {
+  font-weight: 600;
+}
+
+.VPNavBarMenuLink {
+  font-weight: 500;
+}
+
+.VPNavBarMenuLink.active {
+  color: var(--rs-text) !important;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
+
+.VPDocFooter .pager-link {
+  border-color: var(--rs-border);
+  border-radius: var(--rs-radius);
+}
+
+.VPDocFooter .pager-link:hover {
+  border-color: var(--rs-ink);
+}
+
+.VPDocFooter .pager-link .title {
+  color: var(--rs-text);
+}
+
+/* --------------------------------------------------------------- sidebar */
+
+/* Section names: small mono labels, like the eyebrows on the landing page */
+.VPSidebar .VPSidebarItem.level-0 > .item > .text {
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+}
+
+/* Page titles say what problem the page solves */
+.VPSidebar .VPSidebarItem.level-1 > .item > .link > .text {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--rs-text);
+  line-height: 22px;
+  padding: 5px 0 3px;
+}
+
+.VPSidebar .VPSidebarItem.level-1.is-active > .item > .link > .text,
+.VPSidebar .VPSidebarItem.level-1.has-active > .item > .link > .text {
+  font-weight: 600;
+}
+
+.VPSidebar .VPSidebarItem.level-1 > .item > .indicator {
+  top: 7px;
+  bottom: 5px;
+  border-radius: 2px;
+}
+
+.VPSidebar .VPSidebarItem.level-1.is-active > .item > .indicator,
+.VPSidebar .VPSidebarItem.level-1.has-active > .item > .indicator {
+  background-color: var(--rs-ink);
+}
+
+/* The chips under a page title: the things you type that the page documents */
+.VPSidebar .VPSidebarItem.level-1 > .items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+  border-left: 0;
+  padding: 0 0 9px 16px;
+}
+
+.VPSidebar .VPSidebarItem.level-2 {
+  flex: none;
+}
+
+.VPSidebar .VPSidebarItem.level-2 > .item {
+  padding: 0;
+}
+
+.VPSidebar .VPSidebarItem.level-2 > .item > .indicator {
+  display: none;
+}
+
+.VPSidebar .VPSidebarItem.level-2 > .item > .link > .text {
+  padding: 0;
+  line-height: 1;
+}
+
+.VPSidebar .VPSidebarItem.level-2 code {
+  display: block;
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+  line-height: 18px;
+  padding: 0 6px;
+  border: 1px solid var(--rs-border);
+  border-radius: 5px;
+  color: var(--rs-text-muted);
+  background: var(--rs-paper);
+  white-space: nowrap;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.VPSidebar .VPSidebarItem.level-2:hover code,
+.VPSidebar .VPSidebarItem.level-2.is-active code {
+  color: var(--rs-text);
+  border-color: var(--rs-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

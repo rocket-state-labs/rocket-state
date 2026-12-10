@@ -1,0 +1,30 @@
+node_modules
+dist
+# The gates of `pnpm test:dist` are source, not build output
+!/tests/dist
+coverage
+docs/.vitepress/dist
+docs/.vitepress/cache
+benchmarks/results.json
+benchmarks/krausest/dist
+benchmarks/krausest/.tmp
+*.tsbuildinfo
+.DS_Store
+*.log
+tests/next-app/.next
+tests/next-app/next-env.d.ts
+tests/next-app/rocket-state.tgz
+tests/next-app/pnpm-lock.yaml
+tests/native-app/.expo
+tests/native-app/.export
+tests/native-app/rocket-state.tgz
+tests/native-app/pnpm-lock.yaml
+
+# Working material that is kept outside the repository: never committed
+/output/
+/outputs/
+/research/
+/temp-recipes/
+/llm-docs/
+/PLAN.md
+/BUILD_STATE.md

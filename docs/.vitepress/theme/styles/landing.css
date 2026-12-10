@@ -1,0 +1,547 @@
+/*
+ * The header on every page, and the home page (`theme/landing/`).
+ * Ink on paper, with the orange of the logo's cloud for what matters most.
+ */
+
+/* ------------------------------------------------------------------ header */
+
+/*
+ * The lockup: the mark stands on the name, their right-hand edges together.
+ * Everything is measured in cap heights of the name (0.7 of its font size):
+ * the mark is 2.7 tall, the gap 0.42, and the rocket's nose leans 0.2 past the edge.
+ * The mark comes after the name in the page, so the column is reversed.
+ */
+.VPNavBar .VPNavBarTitle .title {
+  --rs-lockup-cap: 11.2px;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(var(--rs-lockup-cap) * 0.42);
+  /* As wide as the name, so the lockup stays at the left of the space it is given */
+  width: fit-content;
+  font-size: calc(var(--rs-lockup-cap) / 0.7);
+  letter-spacing: -0.03em;
+}
+
+/* The name's box is its capitals and nothing more, so the gap above it is the real one */
+.VPNavBar .VPNavBarTitle .title > span {
+  line-height: 0.72;
+  white-space: nowrap;
+}
+
+.VPNavBar .VPNavBarTitle .title > .rs-mark {
+  height: calc(var(--rs-lockup-cap) * 2.7);
+  margin-right: calc(var(--rs-lockup-cap) * -0.2);
+}
+
+.VPNavBarTitle .title:hover {
+  opacity: 1;
+}
+
+/*
+ * On a page with a sidebar the header's line is drawn in two parts: under the name,
+ * and under the rest of the bar. The name is now only as wide as its lockup, so its
+ * part stopped short and left a break. The line is drawn here under the whole space the
+ * name is given, and on across the sidebar's edge to where the other part begins.
+ */
+@media (min-width: 960px) {
+  .VPNavBar .VPNavBarTitle.has-sidebar {
+    position: relative;
+  }
+
+  .VPNavBar .VPNavBarTitle.has-sidebar .title {
+    border-bottom-color: transparent;
+  }
+
+  .VPNavBar .VPNavBarTitle.has-sidebar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: -32px;
+    /* One pixel below the bar, which is where the other part of the line is */
+    bottom: -1px;
+    height: 1px;
+    background: var(--vp-c-divider);
+  }
+}
+
+/*
+ * On the home page the bar has two states.
+ *
+ * At the top of the page it is part of the hero: no background, no line, as wide
+ * as the page below it. As soon as the page is scrolled it comes away: it draws in
+ * from the edges, rounds its corners, and floats over the page on frosted paper
+ * with a shadow under it. Back at the top it settles into the page again.
+ * VitePress puts `top` on the bar while the page is at its top; that is the switch.
+ */
+.rs-landing {
+  --rs-landing-width: 1264px;
+  --rs-nav-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rs-nav-time: 0.5s;
+}
+
+/* The bar stays with the reader on small screens too (VitePress lets it scroll away there) */
+.rs-landing .VPNav {
+  position: fixed;
+}
+
+.rs-landing .VPContent {
+  padding-top: var(--vp-nav-height);
+}
+
+.rs-landing .VPNavBar,
+.rs-landing .VPNavBar.home.top {
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: 0 0 0 rgba(22, 24, 28, 0);
+  transition:
+    margin var(--rs-nav-time) var(--rs-nav-ease),
+    border-radius var(--rs-nav-time) var(--rs-nav-ease),
+    box-shadow var(--rs-nav-time) var(--rs-nav-ease),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.rs-landing .VPNavBar:not(.top):not(.screen-open) {
+  /* Drawn in to 1120 wide, never closer than 12 px to the edge of the screen */
+  margin: 10px max(12px, calc((100vw - 1120px) / 2)) 0;
+  border-color: var(--rs-border);
+  border-radius: 20px;
+  background-color: color-mix(in srgb, var(--rs-paper) 78%, transparent);
+  -webkit-backdrop-filter: saturate(170%) blur(18px);
+  backdrop-filter: saturate(170%) blur(18px);
+  box-shadow:
+    0 1px 2px rgba(22, 24, 28, 0.05),
+    0 14px 34px -14px rgba(22, 24, 28, 0.28);
+}
+
+.dark .rs-landing .VPNavBar:not(.top):not(.screen-open) {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 18px 40px -14px rgba(0, 0, 0, 0.8);
+}
+
+/* The menu that covers a small screen opens under a flat bar */
+.rs-landing .VPNavBar.screen-open {
+  background-color: var(--rs-paper);
+  border-bottom-color: var(--rs-border);
+}
+
+.rs-landing .VPNavBar .content-body {
+  background: none !important;
+}
+
+.rs-landing .VPNavBar .divider {
+  display: none;
+}
+
+.rs-landing .VPNavBar .wrapper {
+  transition: padding var(--rs-nav-time) var(--rs-nav-ease);
+}
+
+/*
+ * At the top the bar runs the full width of the screen: the logo is as far from
+ * the left edge as the search box is from the logo, and the last control is as
+ * far from the right edge. Afloat, the same space is a little tighter.
+ */
+@media (min-width: 768px) {
+  .rs-landing .VPNavBar {
+    --rs-nav-space: 32px;
+  }
+
+  .rs-landing .VPNavBar:not(.top) {
+    --rs-nav-space: 24px;
+  }
+
+  .rs-landing .VPNavBar .wrapper {
+    padding: 0 var(--rs-nav-space);
+  }
+
+  .rs-landing .VPNavBar .container {
+    max-width: 100%;
+  }
+
+  .rs-landing .VPNavBar .VPNavBarSearch {
+    padding-left: var(--rs-nav-space);
+    transition: padding var(--rs-nav-time) var(--rs-nav-ease);
+  }
+}
+
+/*
+ * Afloat, the bar keeps the mark and lets the name go: the name fades and sinks,
+ * then the room it took closes, and the mark, a little larger, has the bar's
+ * height to itself. Back at the top the room opens first and the name returns
+ * into it. The name stays in the page for screen readers throughout.
+ */
+.rs-landing .VPNavBar .VPNavBarTitle .title {
+  transition: gap 0.3s var(--rs-nav-ease) 0.12s;
+}
+
+.rs-landing .VPNavBar .VPNavBarTitle .title > span {
+  /* Free to close up: an item of a column otherwise keeps the height of its words */
+  min-width: 0;
+  min-height: 0;
+  max-width: 120px;
+  max-height: 14px;
+  transition:
+    opacity 0.25s ease 0.2s,
+    transform 0.35s var(--rs-nav-ease) 0.2s,
+    max-width 0.35s var(--rs-nav-ease),
+    max-height 0.35s var(--rs-nav-ease);
+}
+
+.rs-landing .VPNavBar .VPNavBarTitle .title > .rs-mark {
+  transition:
+    height 0.4s var(--rs-nav-ease) 0.1s,
+    margin 0.4s var(--rs-nav-ease) 0.1s;
+}
+
+.rs-landing .VPNavBar:not(.top):not(.screen-open) .VPNavBarTitle .title {
+  gap: 0px;
+}
+
+.rs-landing .VPNavBar:not(.top):not(.screen-open) .VPNavBarTitle .title > span {
+  max-width: 0;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.25s ease,
+    max-width 0.35s var(--rs-nav-ease) 0.12s,
+    max-height 0.35s var(--rs-nav-ease) 0.12s;
+}
+
+.rs-landing .VPNavBar:not(.top):not(.screen-open) .VPNavBarTitle .title > .rs-mark {
+  height: 36px;
+  margin-right: 0;
+}
+
+.rs-landing .VPHome {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-landing .VPNavBar,
+  .rs-landing .VPNavBar .wrapper,
+  .rs-landing .VPNavBar .VPNavBarSearch,
+  .rs-landing .VPNavBar .VPNavBarTitle .title,
+  .rs-landing .VPNavBar .VPNavBarTitle .title > span,
+  .rs-landing .VPNavBar .VPNavBarTitle .title > .rs-mark {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------------- hero */
+
+.rs-landing-page {
+  --rs-gutter: 32px;
+}
+
+.rs-lhero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--rs-border);
+  /* The hero's light and dots run up behind the bar, so there is no seam under it */
+  margin-top: calc(var(--vp-nav-height) * -1);
+  padding-top: var(--vp-nav-height);
+}
+
+/* A warm light behind the picture, and a field of dots that fades out around it */
+.rs-lhero-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 58% at 76% 34%, rgba(246, 130, 31, 0.13), transparent 72%),
+    radial-gradient(30% 40% at 96% 88%, rgba(251, 173, 65, 0.12), transparent 70%);
+}
+
+.rs-lhero-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--rs-border-strong) 1px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(58% 72% at 72% 44%, #000 0, transparent 78%);
+  mask-image: radial-gradient(58% 72% at 72% 44%, #000 0, transparent 78%);
+  opacity: 0.85;
+}
+
+.dark .rs-lhero-backdrop {
+  background:
+    radial-gradient(46% 58% at 76% 34%, rgba(246, 130, 31, 0.16), transparent 72%),
+    radial-gradient(30% 40% at 96% 88%, rgba(251, 173, 65, 0.08), transparent 70%);
+}
+
+.rs-lhero-inner {
+  position: relative;
+  max-width: var(--rs-landing-width);
+  margin: 0 auto;
+  padding: 20px var(--rs-gutter) 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.rs-lhero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 26px;
+}
+
+.rs-lhero-copy > * {
+  animation: rs-lhero-arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.rs-lhero-copy > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.rs-lhero-copy > :nth-child(3) {
+  animation-delay: 0.14s;
+}
+
+.rs-lhero-copy > :nth-child(4) {
+  animation-delay: 0.21s;
+}
+
+/* Back on the home page after seeing it: the hero is simply there */
+.rs-lhero.was-revealed .rs-lhero-copy > *,
+.rs-lhero.was-revealed .rs-lhero-seen svg {
+  animation: none;
+}
+
+@keyframes rs-lhero-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.rs-lhero h1 {
+  margin: 0;
+  font-family: var(--rs-font-display);
+  font-size: clamp(42px, 4.9vw, 66px);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.048em;
+  color: var(--rs-text);
+  text-wrap: balance;
+}
+
+/* "actually see." is underlined by hand, in the logo's orange */
+.rs-lhero-seen {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.rs-lhero-seen svg {
+  position: absolute;
+  left: -1%;
+  bottom: -0.16em;
+  width: 102%;
+  height: 0.22em;
+  overflow: visible;
+  /* Drawn from left to right by uncovering it (a dash offset cannot be trusted
+     on a stroke that keeps its width while its picture is stretched) */
+  animation: rs-lhero-underline 0.75s cubic-bezier(0.6, 0, 0.2, 1) 0.65s both;
+}
+
+.rs-lhero-seen path {
+  fill: none;
+  stroke: var(--rs-orange);
+  stroke-width: 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+@keyframes rs-lhero-underline {
+  from {
+    clip-path: inset(-10px 100% -10px -10px);
+  }
+  to {
+    clip-path: inset(-10px -10px -10px -10px);
+  }
+}
+
+.rs-lhero-lede {
+  margin: 0;
+  max-width: 34em;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--rs-text-muted);
+}
+
+.rs-lhero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rs-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 50px;
+  padding: 0 24px;
+  border: 1px solid var(--rs-border-strong);
+  border-radius: 12px;
+  background: var(--rs-paper);
+  color: var(--rs-text);
+  font-family: var(--rs-font-display);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.rs-cta:hover {
+  border-color: var(--rs-ink);
+  transform: translateY(-1px);
+}
+
+.rs-cta.is-primary {
+  border-color: var(--rs-orange);
+  background: var(--rs-orange);
+  color: #16181c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 20px -8px rgba(246, 130, 31, 0.75);
+}
+
+.rs-cta.is-primary:hover {
+  border-color: var(--rs-orange-light);
+  background: var(--rs-orange-light);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 12px 26px -8px rgba(246, 130, 31, 0.8);
+}
+
+.rs-cta svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.18s ease;
+}
+
+.rs-cta:hover svg {
+  transform: translateX(3px);
+}
+
+.rs-cta:focus-visible {
+  outline: 2px solid var(--rs-ink);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 1020px) {
+  .rs-lhero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    padding-top: 28px;
+  }
+
+  .rs-lhero-backdrop::after {
+    -webkit-mask-image: radial-gradient(80% 50% at 50% 70%, #000 0, transparent 78%);
+    mask-image: radial-gradient(80% 50% at 50% 70%, #000 0, transparent 78%);
+  }
+}
+
+@media (max-width: 560px) {
+  .rs-landing-page {
+    --rs-gutter: 20px;
+  }
+
+  .rs-lhero-inner {
+    padding-top: 22px;
+    padding-bottom: 48px;
+    gap: 44px;
+  }
+
+  .rs-lhero h1 {
+    font-size: 40px;
+  }
+
+  .rs-lhero-lede {
+    font-size: 16.5px;
+  }
+
+  .rs-lhero-copy {
+    gap: 22px;
+  }
+
+  .rs-cta {
+    flex: 1;
+    justify-content: center;
+    padding: 0 12px;
+    font-size: 15.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-lhero-copy > *,
+  .rs-lhero-seen svg {
+    animation: none;
+  }
+
+  .rs-cta:hover,
+  .rs-cta:hover svg {
+    transform: none;
+  }
+}
+
+/* The home page has a footer of its own (`landing/LandingFooter.vue`) */
+.rs-landing .VPFooter {
+  display: none;
+}
+
+/* ------------------------------------------------------------ Sections arrive */
+
+/*
+ * A section below the hero comes in when the reader first scrolls to it
+ * (`landing/useReveal.ts`). The section has `rs-reveal`; the parts of it that rise
+ * in have `rs-rise`, and `--rs-rise-order` puts them one after another. Until
+ * then they are not shown, but only where scripts run (`rs-js`, set in the page's
+ * head): without scripts nothing would ever reveal them.
+ */
+.rs-js .rs-reveal:not(.is-revealed) .rs-rise {
+  opacity: 0;
+}
+
+/* `backwards`: once a part is there, nothing of the animation is left on it */
+.rs-reveal.is-revealed:not(.was-revealed) .rs-rise {
+  animation: rs-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--rs-rise-order, 0) * 80ms);
+}
+
+@keyframes rs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-js .rs-reveal .rs-rise {
+    opacity: 1;
+    animation: none;
+  }
+}

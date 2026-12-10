@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Checklist",
+    "slug": "rocket-state-recipe-react-native",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "newArchEnabled": true
+  }
+}

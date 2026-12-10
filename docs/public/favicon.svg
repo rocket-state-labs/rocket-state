@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#16181c"/>
+  <g transform="translate(5.5 13)">
+    <mask id="cloud-cut" maskUnits="userSpaceOnUse" x="-4" y="-3" width="61" height="41">
+      <rect x="-4" y="-3" width="61" height="41" fill="#fff"/>
+      <g transform="translate(44.32 9.68) rotate(45) scale(0.72)" fill="#000">
+        <g stroke="#000" stroke-width="4.72" stroke-linejoin="round">
+          <path d="M0 -14C3.8 -10.5 5 -6 5 -1.5V6Q5 8 3 8H-3Q-5 8 -5 6V-1.5C-5 -6 -3.8 -10.5 0 -14Z"/>
+          <path d="M-5 0.4L-9.6 5.6Q-10.8 9 -7.6 8.3L-5 7.3ZM5 0.4L9.6 5.6Q10.8 9 7.6 8.3L5 7.3Z"/>
+        </g>
+        <path d="M-2.1 7C-1.6 13 -0.5 20 0 27C0.5 20 1.6 13 2.1 7Z"/>
+      </g>
+    </mask>
+    <mask id="lobe-cut" maskUnits="userSpaceOnUse" x="-4" y="-3" width="61" height="41">
+      <rect x="-4" y="-3" width="61" height="41" fill="#fff"/>
+      <path d="M10.3 34A8.2 8.2 0 0 1 16.62 26.02A1.8 1.8 0 0 0 18 24.23A12 12 0 1 1 41.98 24.69A1.8 1.8 0 0 0 43.53 26.57A7.5 7.5 0 0 1 50 34Z" fill="#000" stroke="#000" stroke-width="3.4" stroke-linejoin="round"/>
+    </mask>
+    <path d="M0 34A8.5 8.5 0 0 1 17 34Z" fill="#fbad41" mask="url(#lobe-cut)"/>
+    <path d="M10.3 34A8.2 8.2 0 0 1 16.62 26.02A1.8 1.8 0 0 0 18 24.23A12 12 0 1 1 41.98 24.69A1.8 1.8 0 0 0 43.53 26.57A7.5 7.5 0 0 1 50 34Z" fill="#f6821f" mask="url(#cloud-cut)"/>
+    <g transform="translate(44.32 9.68) rotate(45) scale(0.72)" fill="#ffffff">
+      <path fill-rule="evenodd" d="M0 -14C3.8 -10.5 5 -6 5 -1.5V6Q5 8 3 8H-3Q-5 8 -5 6V-1.5C-5 -6 -3.8 -10.5 0 -14ZM0 -5.9a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0 -4.8Z"/>
+      <path d="M-5 0.4L-9.6 5.6Q-10.8 9 -7.6 8.3L-5 7.3ZM5 0.4L9.6 5.6Q10.8 9 7.6 8.3L5 7.3Z"/>
+    </g>
+  </g>
+</svg>

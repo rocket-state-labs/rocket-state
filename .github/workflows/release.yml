@@ -1,0 +1,138 @@
+name: Release & npm Publish
+
+# A release is cut by a maintainer, by hand: Actions -> "Release & npm Publish" ->
+# "Run workflow" on `main`. Nothing is published by a push. Only someone with write
+# access can start it, and the `npm` environment makes a required reviewer approve the
+# run before the job (and with it npm's trust and any secret) is reached.
+#
+# The run checks the tree, then lets semantic-release decide the version from the
+# Conventional Commits since the last release tag (fix/perf -> patch, feat -> minor,
+# breaking -> major; a run with only docs/chore/test/... commits releases nothing).
+# Configuration: release.config.js.
+#
+# Releases come in series (alpha, beta, then real releases: `releaseSeries` in
+# release.config.js). Inside a prerelease series every release adds one to the
+# last number (0.1.0-alpha.3 -> 0.1.0-alpha.4), whatever the commits are. The
+# first version of a series is published by start-release-series.mjs, because
+# semantic-release cannot number it (see that script).
+#
+# A release pushes a tag, its git note and a GitHub Release, and nothing to `main`:
+# every commit on `main` is merged by a maintainer. The published package carries
+# the released version; `version` in the repository's package.json is the first
+# version of the series.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Releases queue up; a release is never cancelled mid-flight.
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    # Only from `main` of this repository, never from another branch or a fork.
+    if: github.ref == 'refs/heads/main' && github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Required reviewers and "deploy from main only" are set on this environment
+    # (SETUP_CHECKLIST.md). npm's Trusted Publishing names it too, so no other
+    # workflow or job of this repository can publish.
+    environment: npm
+    permissions:
+      contents: write # push the release tag and its note, create the GitHub Release
+      issues: write # semantic-release comments on released issues
+      pull-requests: write # semantic-release comments on released PRs
+      id-token: write # npm Trusted Publishing (OIDC) + provenance
+      actions: write # dispatch deploy-docs.yml after a release (see the last step)
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # semantic-release needs every tag and commit to compute the next version.
+          fetch-depth: 0
+
+      # No `version:` input: pnpm/action-setup reads `packageManager` from package.json.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      # Node 26 LTS: semantic-release 26 requires node >= 26.13.
+      # No `registry-url`: it would write an .npmrc with a placeholder
+      # NODE_AUTH_TOKEN; @semantic-release/npm configures auth itself.
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+
+      - name: Ensure npm supports Trusted Publishing (>= 11.5.1)
+        run: node .github/scripts/ensure-npm-version.mjs 11.5.1
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test with coverage
+        run: pnpm test:coverage
+
+      - name: Build
+        run: pnpm build
+
+      - name: Check the built files
+        run: pnpm test:dist
+
+      - name: Check bundle size budgets
+        run: pnpm size
+
+      # Publishes and tags `releaseSeries.firstVersion` of release.config.js the first
+      # time a series is released (0.1.0-alpha.0, 0.1.0-beta.0, the real release), so
+      # that semantic-release counts on from it. Does nothing once that version's tag
+      # exists.
+      #
+      # NPM_TOKEN is empty unless the `npm` environment has that secret, and an empty
+      # one is no token. It exists for the very first publish of the package only: npm
+      # sets Trusted Publishing up only for a package that exists (SETUP_CHECKLIST.md,
+      # "First release"). Delete the secret right after that run.
+      - name: Start the release series
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: true
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node .github/scripts/start-release-series.mjs
+
+      - name: Calculate SemVer & publish to npm
+        id: semantic_release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: true
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: pnpm exec semantic-release
+
+      # semantic-release and the start script both tag the commit they published,
+      # so a `v*` tag on HEAD (`v0.1.0-alpha.3` too) means a new version was
+      # published in this run.
+      - name: Detect published release
+        id: published
+        run: |
+          release_tag="$(git tag --points-at HEAD --list 'v*' | head -n 1)"
+          if [ -n "$release_tag" ]; then
+            echo "Released $release_tag"
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No release was published."
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The docs site builds an older version of the docs from each release tag, so a
+      # new tag can change what the site holds although `main` did not change.
+      - name: Rebuild the docs site
+        if: steps.published.outputs.released == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-docs.yml --ref main

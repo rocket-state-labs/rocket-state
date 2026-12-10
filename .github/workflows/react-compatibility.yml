@@ -1,0 +1,56 @@
+name: React Version Compatibility Watchdog
+
+# Daily: find stable React releases (>= 16.8.0) not yet listed as verified in
+# README.md and run `pnpm test:coverage` against each (newest first, at most 15
+# per run). A version that fails gets a `Compatibility failure with React
+# <version>` issue. Versions that pass get a row in README.md on the branch
+# `automation/react-compatibility`, and an issue with the link that opens the
+# pull request: nothing is pushed to `main`, which only a maintainer merges into.
+# All logic lives in .github/scripts/react-compatibility.mjs.
+
+on:
+  schedule:
+    # Runs daily at 06:00 UTC
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Never run two watchdogs at once: both would push the review branch.
+  group: react-compatibility
+  cancel-in-progress: false
+
+jobs:
+  check-new-react-versions:
+    name: check new React versions
+    # Forks have no business opening issues or pushing the review branch.
+    # (`github.event.repository` is absent on `schedule`, hence the negation.)
+    if: ${{ !github.event.repository.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write # push the README.md update to the review branch
+      issues: write # open / close compatibility issues
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+
+      - name: Install baseline dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test untested React versions and update README.md / issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REACT_COMPAT_MAX_VERSIONS: '15'
+        run: node .github/scripts/react-compatibility.mjs

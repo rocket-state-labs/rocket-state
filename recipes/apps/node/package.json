@@ -1,0 +1,19 @@
+{
+  "name": "rocket-state-recipe-node",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "mcp": "rocket-state mcp --port 7718"
+  },
+  "dependencies": {
+    "rocket-state": "^0.1.0-alpha.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

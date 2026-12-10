@@ -1,0 +1,863 @@
+/* Shared look of every explanatory visual (StepFrame and what is drawn inside it). */
+.rs-visual {
+  margin: 28px 0;
+  border: 1px solid var(--rs-border);
+  border-radius: var(--rs-radius);
+  background: var(--rs-paper);
+  overflow: hidden;
+}
+
+/*
+ * A drawing speaks the language of the home page's live stage: the code that is
+ * running sits in the stage's editor, the things it touches are tiles like the
+ * pieces of the mission panel, and what travels between them travels as the
+ * stage's wires do. The colours of the code are the stage's own (`sx-*`).
+ */
+
+/* ----------------------------------------------------------------- the code */
+
+.rv-editor {
+  background: var(--rs-panel);
+  color: var(--rs-panel-text);
+  border-bottom: 1px solid var(--rs-panel-border);
+}
+
+.rv-editor-bar,
+.rv-plain-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 14px;
+  font-family: var(--rs-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rv-editor-bar {
+  border-bottom: 1px solid var(--rs-panel-border);
+  color: var(--rs-panel-label);
+}
+
+.rv-plain-bar {
+  border-bottom: 1px solid var(--rs-border);
+  color: var(--rs-text-faint);
+}
+
+.rv-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.rv-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #33363d;
+}
+
+.rv-code {
+  padding: 9px 0;
+  overflow-x: auto;
+  font-family: var(--rs-font-mono);
+  font-size: 12.5px;
+  line-height: 21px;
+}
+
+.rv-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px max-content;
+  align-items: center;
+  min-width: 100%;
+  width: max-content;
+  padding-right: 18px;
+  border-left: 2px solid transparent;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.rv-line code {
+  font: inherit;
+  white-space: pre;
+  color: var(--rs-panel-text);
+  background: none;
+  padding: 0;
+}
+
+.rv-gutter {
+  display: grid;
+  place-items: center end;
+  padding-right: 14px;
+  font-size: 10.5px;
+  color: #4a4e57;
+  user-select: none;
+}
+
+/* The line this step runs: the stage's own mark for "this one just ran" */
+.rv-line.is-running {
+  border-left-color: var(--rs-orange);
+  background: rgba(246, 130, 31, 0.14);
+}
+
+.rv-run {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: -4px;
+  border-radius: 50%;
+  background: var(--rs-orange);
+  color: #16181c;
+}
+
+.rv-run svg {
+  width: 9px;
+  height: 9px;
+  margin-left: 1px;
+  fill: currentColor;
+}
+
+.rv-spark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(246, 130, 31, 0.5), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: sx-spark 0.55s cubic-bezier(0.3, 0.1, 0.3, 1) both;
+}
+
+/* --------------------------------------------------------------- the drawing */
+
+.rv-stage {
+  padding: 22px 18px 14px;
+  background: var(--rs-paper);
+  /* On a phone the drawing keeps a size at which its words can be read, and scrolls */
+  overflow-x: auto;
+}
+
+.rv-stage svg {
+  display: block;
+  width: 100%;
+  /* Drawn 640 wide, which is the width it has on a doc page: text is its own size */
+  max-width: 640px;
+  min-width: 540px;
+  margin: 0 auto;
+  height: auto;
+  overflow: visible;
+}
+
+.rv-stage svg text {
+  font-family: var(--rs-font-mono);
+  font-size: 12px;
+  fill: var(--rs-text);
+}
+
+/* A tile: the look of a piece of the mission panel */
+.rv-node {
+  transition:
+    opacity 0.4s ease,
+    filter 0.4s ease;
+}
+
+.rv-node-box {
+  fill: var(--rs-paper);
+  stroke: var(--rs-border-strong);
+  stroke-width: 1;
+  transition:
+    stroke 0.3s ease,
+    stroke-width 0.3s ease,
+    fill 0.3s ease;
+}
+
+.rv-stage svg .rv-node-label {
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  fill: var(--rs-text-faint);
+}
+
+.rv-stage svg .rv-node-value {
+  font-family: var(--rs-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  fill: var(--rs-text);
+  animation: rv-arrive 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes rv-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+.rv-node-count rect {
+  fill: var(--rs-paper-tint);
+  stroke: var(--rs-border);
+  transition:
+    fill 0.3s ease,
+    stroke 0.3s ease;
+}
+
+.rv-stage svg .rv-node-count text {
+  font-size: 9.5px;
+  fill: var(--rs-text-ghost);
+}
+
+.rv-node-count.has-run rect {
+  fill: var(--rs-orange-soft);
+  stroke: rgba(246, 130, 31, 0.5);
+}
+
+.rv-stage svg .rv-node-count.has-run text {
+  fill: var(--rs-orange-deep);
+  animation: rv-arrive 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rv-stage svg .rv-node-note,
+.rv-stage svg .rv-note {
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  fill: var(--rs-orange-deep);
+  animation: rv-arrive 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rv-stage svg .rv-quiet {
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  fill: var(--rs-text-faint);
+}
+
+/* "this one is part of what is happening now" */
+.rv-node.is-lit .rv-node-box {
+  stroke: var(--rs-orange);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 5px rgba(246, 130, 31, 0.35));
+}
+
+/* "this one just ran, or was just told": the panel's flash, once */
+.rv-node.is-flash .rv-node-box {
+  stroke: var(--rs-orange);
+  stroke-width: 1.5;
+  animation: rv-flash-fill 1.1s ease-out both;
+}
+
+.rv-node-halo {
+  fill: none;
+  stroke: rgba(246, 130, 31, 0.3);
+  stroke-width: 8;
+  animation: rv-flash-halo 1.1s ease-out both;
+}
+
+@keyframes rv-flash-fill {
+  0% {
+    fill: rgba(246, 130, 31, 0.3);
+  }
+  100% {
+    fill: var(--rs-paper);
+  }
+}
+
+@keyframes rv-flash-halo {
+  0% {
+    stroke-width: 4;
+    opacity: 1;
+  }
+  100% {
+    stroke-width: 22;
+    opacity: 0;
+  }
+}
+
+/* "this one is out of date, and has not been worked out again yet" */
+.rv-node.is-stale .rv-node-box {
+  stroke: var(--rs-accent);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.4;
+}
+
+.rv-stage svg .rv-node.is-stale .rv-node-value {
+  fill: var(--rs-text-faint);
+}
+
+/* "this one is not part of it" */
+.rv-node.is-dim,
+.rv-wire.is-dim {
+  opacity: 0.34;
+  filter: saturate(0.3);
+}
+
+/* A wire, and the signal that runs down it */
+.rv-wire {
+  transition: opacity 0.4s ease;
+}
+
+.rv-wire-line {
+  fill: none;
+  stroke: var(--rs-border-strong);
+  stroke-width: 1.25;
+  transition: stroke 0.3s ease;
+}
+
+.rv-wire.is-lit .rv-wire-line {
+  stroke: rgba(246, 130, 31, 0.55);
+}
+
+.rv-wire-signal {
+  fill: none;
+  stroke: var(--rs-orange);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 4px rgba(246, 130, 31, 0.6));
+  animation: sx-wire 1.5s cubic-bezier(0.3, 0.1, 0.2, 1) var(--rv-delay, 0ms) both;
+}
+
+.rv-wire-dot {
+  fill: #ffffff;
+  stroke: var(--rs-orange);
+  stroke-width: 2;
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+  opacity: 0;
+  animation: sx-wire-dot 0.6s cubic-bezier(0.3, 0.1, 0.2, 1) var(--rv-delay, 0ms) both;
+}
+
+/* A band of a timeline: something that lasts (a launch, a render, a request) */
+.rv-band {
+  fill: var(--rs-orange-soft);
+  stroke: rgba(246, 130, 31, 0.45);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+  transition: opacity 0.4s ease;
+}
+
+.rv-rule {
+  stroke: var(--rs-border);
+  stroke-width: 1;
+}
+
+.rv-fade {
+  transition: opacity 0.4s ease;
+}
+
+.rv-fade.is-hidden {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------- the words under it */
+
+.rv-foot {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 12px 18px;
+  border-top: 1px solid var(--rs-border);
+  background: var(--rs-paper-tint);
+}
+
+.rv-caption {
+  margin: 0;
+  min-height: 3em;
+  display: flex;
+  align-items: center;
+  font-family: var(--rs-font-body);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--rs-text);
+  animation: rv-arrive 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rv-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.rv-pips {
+  display: inline-flex;
+  gap: 4px;
+  margin-right: 8px;
+}
+
+.rv-pips i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--rs-border-strong);
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.rv-pips i.is-current {
+  background: var(--rs-orange);
+  transform: scale(1.35);
+}
+
+.rv-controls button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--rs-border-strong);
+  border-radius: 50%;
+  background: var(--rs-paper);
+  color: var(--rs-text-muted);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.rv-controls button svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rv-controls button svg .is-solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+.rv-controls button:hover,
+.rv-controls button:focus-visible {
+  color: var(--rs-orange-deep);
+  border-color: var(--rs-orange);
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .rv-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .rv-controls {
+    justify-content: flex-end;
+  }
+
+  .rv-code {
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-node,
+  .rv-node-box,
+  .rv-wire,
+  .rv-line {
+    transition: none;
+  }
+
+  .rv-spark,
+  .rv-wire-signal,
+  .rv-wire-dot,
+  .rv-node-halo {
+    display: none;
+  }
+
+  .rv-node.is-flash .rv-node-box,
+  .rv-stage svg .rv-node-value,
+  .rv-stage svg .rv-node-note,
+  .rv-stage svg .rv-note,
+  .rv-caption {
+    animation: none;
+  }
+}
+
+/* The frame stands as the stage's two windows do */
+figure.rs-visual {
+  border-radius: 14px;
+  border-color: var(--rs-border-strong);
+  box-shadow:
+    0 1px 2px rgba(22, 24, 28, 0.06),
+    0 14px 30px -14px rgba(22, 24, 28, 0.2);
+}
+
+.dark figure.rs-visual {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 18px 40px -16px rgba(0, 0, 0, 0.7);
+}
+
+/* -------------------------------------- a doc page's own app on the live stage */
+
+/* The quickstart's todo list: the panel's pieces, laid out for a list and its header */
+.qs-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+  grid-template-areas:
+    'header actions'
+    'list list';
+  gap: 8px;
+}
+
+.qs-header {
+  grid-area: header;
+}
+
+.qs-actions {
+  grid-area: actions;
+}
+
+.qs-list {
+  grid-area: list;
+}
+
+.qs-renders {
+  margin-left: auto;
+  padding: 3px 6px 3px 9px;
+  border-radius: 8px;
+}
+
+.qs-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.qs-buttons button {
+  padding: 3px 10px;
+  border: 1px solid var(--rs-border-strong);
+  border-radius: 999px;
+  background: var(--rs-paper-tint);
+  font-family: var(--rs-font-mono);
+  font-size: 11px;
+  color: var(--rs-text);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.qs-buttons button:hover,
+.qs-buttons button:focus-visible {
+  border-color: var(--rs-orange);
+  color: var(--rs-orange-deep);
+  outline: none;
+}
+
+.qs-row {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px;
+  min-height: 28px;
+}
+
+.qs-row .sx-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  font-family: var(--rs-font-body);
+  font-size: 13px;
+}
+
+.qs-row input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--rs-orange);
+  cursor: pointer;
+}
+
+/* The DevTools page's cart, and the inspector under it */
+.dv-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-areas:
+    'items total draft'
+    'items shipping rate';
+  gap: 8px;
+}
+
+.dv-items {
+  grid-area: items;
+}
+
+.dv-total {
+  grid-area: total;
+}
+
+.dv-draft {
+  grid-area: draft;
+}
+
+.dv-shipping {
+  grid-area: shipping;
+}
+
+.dv-rate {
+  grid-area: rate;
+}
+
+.dv-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-top: 1px solid var(--rs-border);
+  font-size: 13px;
+}
+
+.dv-item:first-of-type {
+  border-top: 0;
+}
+
+.dv-item b {
+  font-weight: 600;
+}
+
+.dv-empty,
+.dv-text {
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+  color: var(--rs-text-muted);
+}
+
+.dv-total .sx-big small {
+  margin: 0 2px 0 0;
+}
+
+.dv-shipping.is-free .sx-chip {
+  border-color: rgba(47, 158, 98, 0.5);
+  background: rgba(47, 158, 98, 0.14);
+  color: #1f7a4a;
+}
+
+.dark .dv-shipping.is-free .sx-chip {
+  color: #6fd8a0;
+}
+
+.dv-inspector {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rs-panel-border);
+  background: var(--rs-panel);
+  color: var(--rs-panel-text);
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+}
+
+.dv-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--rs-panel-border);
+  color: var(--rs-panel-label);
+}
+
+.dv-bar-title {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dv-bar-instance {
+  padding: 1px 8px;
+  border: 1px solid var(--rs-panel-border);
+  border-radius: 999px;
+  font-size: 10.5px;
+  color: var(--rs-panel-text);
+}
+
+.dv-follow {
+  margin-left: auto;
+  padding: 2px 9px;
+  border: 1px solid var(--rs-panel-border);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 10.5px;
+  color: var(--rs-panel-label);
+  cursor: pointer;
+}
+
+.dv-follow:hover,
+.dv-follow:focus-visible {
+  border-color: var(--rs-orange);
+  color: var(--rs-orange-light);
+  outline: none;
+}
+
+.dv-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  height: 236px;
+}
+
+.dv-actions {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  border-right: 1px solid var(--rs-panel-border);
+}
+
+.dv-action {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 10px 5px 12px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-bottom: 1px solid var(--rs-panel-soft);
+  background: none;
+  color: var(--rs-panel-bright);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: sx-report 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dv-action.is-empty {
+  color: var(--rs-panel-label);
+  cursor: default;
+  animation: none;
+}
+
+.dv-action:not(.is-empty):hover {
+  background: var(--rs-panel-soft);
+}
+
+.dv-action.is-selected {
+  border-left-color: var(--rs-orange);
+  background: rgba(246, 130, 31, 0.12);
+}
+
+.dv-action-type {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dv-action-type i {
+  font-style: normal;
+  color: var(--rs-panel-label);
+}
+
+.dv-origin {
+  flex: none;
+  padding: 0 7px;
+  border: 1px solid rgba(246, 130, 31, 0.45);
+  border-radius: 999px;
+  background: rgba(246, 130, 31, 0.12);
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--rs-orange-light);
+}
+
+.dv-detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dv-tabs {
+  flex: none;
+  display: flex;
+  border-bottom: 1px solid var(--rs-panel-border);
+}
+
+.dv-tabs button {
+  padding: 6px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  color: var(--rs-panel-label);
+  cursor: pointer;
+}
+
+.dv-tabs button.is-selected {
+  border-bottom-color: var(--rs-orange);
+  color: var(--rs-panel-bright);
+}
+
+.dv-body {
+  flex: 1;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  background: none;
+  font: inherit;
+  line-height: 1.55;
+  color: var(--rs-panel-bright);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 560px) {
+  .dv-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'items items'
+      'total draft'
+      'shipping rate';
+  }
+
+  .dv-panes {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .dv-actions {
+    max-height: 150px;
+    border-right: 0;
+    border-bottom: 1px solid var(--rs-panel-border);
+  }
+
+  .dv-body {
+    max-height: 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-action {
+    animation: none;
+  }
+}
+
+/* A tile (with its wire) that moves to another place between two steps */
+.rv-move {
+  transition:
+    transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1),
+    opacity 0.4s ease;
+}
+
+.rv-stage svg .rv-slot {
+  font-size: 11.5px;
+  fill: var(--rs-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-move {
+    transition: none;
+  }
+}

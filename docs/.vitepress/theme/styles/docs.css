@@ -1,0 +1,972 @@
+/*
+ * What every doc page shares with the home page: the line above its title, its
+ * figures, its cards, its folded-away detail and its way to the next page. The
+ * home page is the measure; these are its parts at the size of a column of text.
+ */
+
+/* ------------------------------------------------------- above the title */
+
+.rs-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 14px;
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+}
+
+.rs-eyebrow span:first-of-type {
+  color: var(--rs-orange-deep);
+}
+
+.rs-eyebrow i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--rs-border-strong);
+}
+
+/* ------------------------------------------------------------------ figures */
+
+.rs-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0;
+  margin: 26px 0;
+  border: 1px solid var(--rs-border);
+  border-radius: 14px;
+  background: var(--rs-paper);
+  overflow: hidden;
+}
+
+.rs-figures > div {
+  padding: 16px 18px 17px;
+  border-left: 1px solid var(--rs-border);
+}
+
+.rs-figures > div:first-child {
+  border-left: 0;
+}
+
+.rs-figures dt {
+  margin: 0;
+  font-family: var(--rs-font-display);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: var(--rs-text);
+}
+
+.rs-figures > div:first-child dt,
+.rs-figures > div:nth-child(2) dt {
+  color: var(--rs-orange-deep);
+}
+
+.rs-figures dd {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--rs-text-muted);
+}
+
+/* -------------------------------------------------------------------- cards */
+
+.rs-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.rs-cards.has-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.vp-doc .rs-card,
+.rs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 17px 16px;
+  border: 1px solid var(--rs-border);
+  border-radius: 14px;
+  background: var(--rs-paper);
+  color: var(--rs-text);
+  font-weight: 400;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.18s ease;
+}
+
+.vp-doc a.rs-card:hover {
+  border-color: var(--rs-orange);
+  box-shadow:
+    0 0 0 4px rgba(246, 130, 31, 0.12),
+    0 14px 28px -20px rgba(246, 130, 31, 0.5);
+  transform: translateY(-2px);
+}
+
+.rs-card-tag {
+  align-self: flex-start;
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rs-orange-deep);
+}
+
+.rs-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--rs-font-display);
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.rs-card-title svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--rs-text-ghost);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+
+a.rs-card:hover .rs-card-title svg {
+  stroke: var(--rs-orange-deep);
+  transform: translateX(3px);
+}
+
+.rs-card-text {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--rs-text-muted);
+}
+
+.rs-card-text code {
+  font-size: 0.86em;
+}
+
+/* --------------------------------------- the home page's visuals, on a doc page */
+
+/*
+ * A doc page styles the text in it (links underlined, code in a box, lists
+ * indented). A visual brought over from the home page is not text: it carries
+ * the class `vp-raw`, inside which those rules do not apply (see `config.ts`
+ * and the top of `vitepress.css`), so it looks as it does there.
+ */
+.vp-doc .rs-visual {
+  margin: 28px 0;
+}
+
+/* Races: two to a row, or one across the column */
+.rs-races {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rs-races.is-single {
+  grid-template-columns: minmax(0, 1fr);
+  --rs-race-name: 132px;
+}
+
+.rs-races {
+  align-items: start;
+}
+
+.rs-races-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Under a table Rocket State does not lead: why that is small, and what it buys */
+.rs-bench-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 12px;
+  border: 1px solid rgba(246, 130, 31, 0.4);
+  border-radius: 12px;
+  background: var(--rs-orange-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--rs-text);
+  text-align: left;
+}
+
+.rs-bench-note p {
+  margin: 0;
+}
+
+.rs-bench-note b {
+  display: block;
+  margin-bottom: 1px;
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-orange-deep);
+}
+
+.rs-bench-note a {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rs-text);
+  text-decoration: underline;
+  text-decoration-color: rgba(246, 130, 31, 0.6);
+  text-underline-offset: 3px;
+}
+
+.rs-bench-note a svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+
+.rs-bench-note a:hover svg {
+  transform: translateX(3px);
+}
+
+/* The six proofs, two to a row */
+.rs-proof-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* The agent's replay and the live stage stand in a tinted bay, as they do on the home page */
+.vp-doc .rs-visual.rs-bay {
+  padding: 26px 24px 22px;
+  border: 1px solid var(--rs-border);
+  border-radius: 18px;
+  background: var(--rs-paper-tint);
+}
+
+.rs-live-proof {
+  min-height: 560px;
+}
+
+/* ---------------------------------------------------- what you ship, drawn */
+
+.vp-doc .rs-entries {
+  margin: 26px 0;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--rs-border);
+  border-radius: 16px;
+  background: var(--rs-paper);
+}
+
+.rs-entries ol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rs-entries li {
+  display: grid;
+  grid-template-columns: minmax(0, 230px) minmax(0, 1fr) 54px;
+  align-items: center;
+  gap: 14px;
+}
+
+.rs-entries-name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rs-entries-name code {
+  font-family: var(--rs-font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--rs-text);
+  white-space: nowrap;
+}
+
+.rs-entries-name i {
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.35;
+  color: var(--rs-text-faint);
+}
+
+.rs-entries-track {
+  display: block;
+  height: 22px;
+}
+
+.rs-entries-block {
+  display: block;
+  height: 100%;
+  border: 1px solid rgba(246, 130, 31, 0.55);
+  border-radius: 7px;
+  background: var(--rs-orange-soft);
+  overflow: hidden;
+  transform-origin: left center;
+  animation: rs-entries-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--rs-entry-order) * 80ms);
+}
+
+.rs-entries-core {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--rs-orange), var(--rs-orange-light));
+}
+
+@keyframes rs-entries-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.rs-entries b {
+  font-family: var(--rs-font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: right;
+  color: var(--rs-text);
+  white-space: nowrap;
+}
+
+.rs-entries figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rs-border);
+  font-family: var(--rs-font-mono);
+  font-size: 11px;
+  color: var(--rs-text-faint);
+}
+
+.rs-entries figcaption span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rs-entries figcaption i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(246, 130, 31, 0.55);
+  border-radius: 4px;
+  background: var(--rs-orange-soft);
+}
+
+.rs-entries figcaption i.is-core {
+  border-color: var(--rs-orange);
+  background: var(--rs-orange);
+}
+
+/* ------------------------------------------------- a choice, weighed */
+
+.vp-doc .rs-tradeoff {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 18px 0 8px;
+  border: 1px solid var(--rs-border);
+  border-radius: 16px;
+  background: var(--rs-paper);
+  overflow: hidden;
+}
+
+.rs-tradeoff > div {
+  padding: 15px 17px 16px;
+  border-left: 1px solid var(--rs-border);
+}
+
+.rs-tradeoff > div:first-child {
+  border-left: 0;
+}
+
+/* What it comes to: the part to read if only one is read */
+.rs-tradeoff > div.is-practice {
+  background: var(--rs-orange-soft);
+  border-left-color: rgba(246, 130, 31, 0.45);
+}
+
+/* A recipe for doing it the other way, by hand: across the foot of the block */
+.rs-tradeoff > div.is-recipe {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 11px 17px 12px;
+  border-left: 0;
+  border-top: 1px solid var(--rs-border);
+  background: var(--rs-paper-tint);
+}
+
+.vp-doc .rs-tradeoff > div.is-recipe dt {
+  margin: 0;
+}
+
+.vp-doc .rs-tradeoff dt {
+  margin: 0 0 7px;
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+}
+
+.rs-tradeoff .is-practice dt {
+  color: var(--rs-orange-deep);
+}
+
+.vp-doc .rs-tradeoff dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--rs-text-muted);
+}
+
+.rs-tradeoff .is-practice dd {
+  color: var(--rs-text);
+}
+
+.vp-doc .rs-tradeoff dd p {
+  margin: 0;
+  line-height: inherit;
+}
+
+.vp-doc .rs-tradeoff dd p + p {
+  margin-top: 8px;
+}
+
+/* ------------------------------------- a migration guide, at a glance */
+
+.vp-doc .rs-glance {
+  margin: 22px 0 26px;
+  border: 1px solid var(--rs-border);
+  border-radius: 16px;
+  background: var(--rs-paper);
+  overflow: hidden;
+}
+
+.rs-glance-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 17px;
+  border-bottom: 1px solid var(--rs-border);
+  background: var(--rs-paper-tint);
+  font-family: var(--rs-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.rs-glance-side {
+  display: inline-flex;
+  align-items: center;
+  color: var(--rs-text-muted);
+}
+
+.rs-glance-side.is-ours {
+  color: var(--rs-text);
+}
+
+.rs-glance-head > svg {
+  flex: none;
+  width: 28px;
+  height: 10px;
+  fill: none;
+  stroke: var(--rs-orange);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vp-doc .rs-glance dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  margin: 0;
+}
+
+.rs-glance dl > div {
+  padding: 15px 17px 16px;
+  border-left: 1px solid var(--rs-border);
+}
+
+.rs-glance dl > div:first-child {
+  border-left: 0;
+}
+
+.rs-glance dl > div.is-gain {
+  background: var(--rs-orange-soft);
+}
+
+.rs-glance dl > div.is-gain + div {
+  border-left-color: rgba(246, 130, 31, 0.45);
+}
+
+.vp-doc .rs-glance dt {
+  margin: 0 0 7px;
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+}
+
+.rs-glance .is-gain dt {
+  color: var(--rs-orange-deep);
+}
+
+.vp-doc .rs-glance dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--rs-text-muted);
+}
+
+.rs-glance .is-gain dd {
+  color: var(--rs-text);
+}
+
+.vp-doc .rs-glance dd p {
+  margin: 0;
+  line-height: inherit;
+}
+
+.vp-doc .rs-glance dd p + p {
+  margin-top: 8px;
+}
+
+.vp-doc .rs-glance dd code {
+  font-size: 0.86em;
+}
+
+@media (max-width: 720px) {
+  .vp-doc .rs-glance dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rs-glance dl > div {
+    border-left: 0;
+    border-top: 1px solid var(--rs-border);
+  }
+
+  .rs-glance dl > div:first-child {
+    border-top: 0;
+  }
+}
+
+/* ------------------------------------------ the React versions, on a line */
+
+.vp-doc .rs-versions {
+  margin: 26px 0;
+  padding: 26px 18px 20px;
+  border: 1px solid var(--rs-border);
+  border-radius: 16px;
+  background: var(--rs-paper);
+}
+
+.rs-versions-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.rs-versions-line {
+  position: absolute;
+  left: 10%;
+  right: 30%;
+  top: 13px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--rs-orange);
+  transform-origin: left center;
+  animation: rs-versions-line 1.1s cubic-bezier(0.4, 0, 0.3, 1) backwards;
+}
+
+/* From the newest to the one that does not exist yet, the line is dotted */
+.rs-versions-rail::after {
+  content: '';
+  position: absolute;
+  left: 70%;
+  right: 10%;
+  top: 13px;
+  border-top: 2px dotted var(--rs-border-strong);
+}
+
+.rs-versions-stop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.rs-versions-stop i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--rs-orange);
+  box-shadow: 0 0 0 5px var(--rs-paper);
+  animation: rs-versions-stop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5) backwards;
+  animation-delay: calc(var(--rs-version-step) / var(--rs-version-steps) * 1.1s);
+}
+
+.rs-versions-stop svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #16181c;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rs-versions-stop.is-next i {
+  border: 2px dotted var(--rs-border-strong);
+  background: var(--rs-paper);
+}
+
+.rs-versions-stop b {
+  font-family: var(--rs-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--rs-text);
+}
+
+.rs-versions-stop small {
+  max-width: 13ch;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--rs-text-faint);
+}
+
+@keyframes rs-versions-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rs-versions-stop {
+  from {
+    background: var(--rs-border-strong);
+    transform: scale(0.5);
+  }
+}
+
+/* ------------------------------------------------- a library, by its logo */
+
+.rs-library-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 7px;
+  vertical-align: -3px;
+}
+
+.rs-library-logo img {
+  display: block;
+  max-width: 16px;
+  max-height: 16px;
+  object-fit: contain;
+}
+
+.rs-library-logo .rs-mark {
+  display: block;
+  width: 20px;
+  height: auto;
+  overflow: visible;
+}
+
+.dark .rs-library-logo.is-zustand img,
+.dark .rs-library-logo.is-valtio img {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.7));
+}
+
+/* A comparison table: Rocket State's row is the one lit */
+.vp-doc .rs-versus tbody tr:first-child td {
+  background: var(--rs-orange-soft);
+  box-shadow: inset 0 1px 0 rgba(246, 130, 31, 0.45), inset 0 -1px 0 rgba(246, 130, 31, 0.45);
+  color: var(--rs-text);
+}
+
+.vp-doc .rs-versus td:first-child {
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* --------------------------------------------- detail that is folded away */
+
+/* The method behind a figure, a long list of rules: there for whoever wants it, out of the way of everyone else */
+.vp-doc .custom-block.details {
+  margin: 20px 0;
+  padding: 0;
+  border: 1px solid var(--rs-border);
+  border-radius: 14px;
+  background: var(--rs-paper);
+}
+
+.vp-doc .custom-block.details summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 13px 17px;
+  font-family: var(--rs-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--rs-text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.vp-doc .custom-block.details summary::-webkit-details-marker {
+  display: none;
+}
+
+.vp-doc .custom-block.details summary::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid var(--rs-orange-deep);
+  border-bottom: 1.6px solid var(--rs-orange-deep);
+  transform: rotate(-45deg);
+  transition: transform 0.2s ease;
+}
+
+.vp-doc .custom-block.details[open] summary::before {
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+
+.vp-doc .custom-block.details[open] summary {
+  border-bottom: 1px solid var(--rs-border);
+}
+
+.vp-doc .custom-block.details > :not(summary) {
+  margin-left: 17px;
+  margin-right: 17px;
+}
+
+.vp-doc .custom-block.details > :last-child {
+  margin-bottom: 15px;
+}
+
+.vp-doc .custom-block.details > summary + * {
+  margin-top: 14px;
+}
+
+/* ------------------------------------------------------ the way onward */
+
+/* One way on at the foot of a page, written by hand; the theme's own pair of links is not shown twice */
+.VPDocFooter .prev-next {
+  display: none;
+}
+
+.vp-doc .next {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 52px;
+  padding: 0;
+  border: 0;
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+}
+
+.vp-doc .next a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--rs-border-strong);
+  border-radius: 14px;
+  background: var(--rs-paper);
+  font-family: var(--rs-font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  text-decoration: none;
+  color: var(--rs-text);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.18s ease;
+}
+
+.vp-doc .next a::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid var(--rs-orange);
+  border-right: 2px solid var(--rs-orange);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.vp-doc .next a:hover {
+  border-color: var(--rs-orange);
+  box-shadow: 0 0 0 4px rgba(246, 130, 31, 0.12);
+  transform: translateY(-1px);
+}
+
+.vp-doc .next a:hover::after {
+  transform: translateX(4px) rotate(45deg);
+}
+
+@media (max-width: 640px) {
+  .rs-cards,
+  .rs-cards.has-3,
+  .rs-races,
+  .rs-proof-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rs-entries li {
+    grid-template-columns: minmax(0, 1fr) 54px;
+  }
+
+  .vp-doc .rs-tradeoff {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rs-tradeoff > div {
+    border-left: 0;
+    border-top: 1px solid var(--rs-border);
+  }
+
+  .rs-tradeoff > div:first-child {
+    border-top: 0;
+  }
+
+  .rs-versions-stop small {
+    display: none;
+  }
+
+  .rs-versions-stop b {
+    font-size: 12.5px;
+  }
+
+  .rs-entries-name {
+    grid-column: 1 / -1;
+  }
+
+  .vp-doc .rs-visual.rs-bay {
+    padding: 18px 14px;
+  }
+
+  .rs-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rs-figures > div:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .rs-figures > div:nth-child(n + 3) {
+    border-top: 1px solid var(--rs-border);
+  }
+
+  .vp-doc .next {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-entries-block,
+  .rs-versions-line,
+  .rs-versions-stop i {
+    animation: none;
+  }
+
+  .rs-card,
+  .rs-card-title svg,
+  .vp-doc .next a,
+  .vp-doc .next a::after,
+  .vp-doc .custom-block.details summary::before {
+    transition: none;
+  }
+}
+
+/* The link under a recipe's snippet, to the whole recipe on GitHub */
+.vp-doc .rs-recipe-source {
+  margin: -6px 0 28px;
+}
+
+.vp-doc .rs-recipe-source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rs-text);
+  text-decoration: none;
+}
+
+.vp-doc .rs-recipe-source a code {
+  font-size: 13px;
+}
+
+.vp-doc .rs-recipe-source a svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--rs-orange-deep);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+
+.vp-doc .rs-recipe-source a:hover svg {
+  transform: translateX(3px);
+}

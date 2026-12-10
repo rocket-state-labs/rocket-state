@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "rocket-state-browser": { "command": "npx", "args": ["rocket-state", "mcp"] },
+    "rocket-state-server": { "command": "npx", "args": ["rocket-state", "mcp", "--port", "7718"] }
+  }
+}

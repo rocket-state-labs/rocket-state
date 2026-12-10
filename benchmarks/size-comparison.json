@@ -1,0 +1,305 @@
+{
+  "generatedAt": "2026-12-10T14:34:40.095Z",
+  "method": {
+    "bundler": "esbuild bundle + minify, format esm, target es2020, platform browser, process.env.NODE_ENV=\"production\", legal comments removed",
+    "external": "react, react-dom always external. React rows: once with use-sync-external-store external, once bundled (same rule for every library)",
+    "compression": "gzip level 9 (zlib) and brotli quality 11 (zlib) of the minified output",
+    "rocketStateSource": "built dist/ (dist/index.js, dist/react/index.js), aliased exactly like benchmarks/krausest/build.mjs",
+    "packageFootprint": "Rocket State: npm pack --dry-run --json (unpackedSize, entryCount). Legend-State: npm view <name>@<version> dist.unpackedSize dist.fileCount; installed = files in node_modules (cross-check, works offline)",
+    "units": "bytes"
+  },
+  "tools": {
+    "esbuild": "0.28.2",
+    "node": "v24.5.0",
+    "npm": "11.5.1"
+  },
+  "versions": {
+    "rocket-state": "0.1.0-alpha.0",
+    "@legendapp/state": "2.1.15",
+    "@legendapp/state-v3": "3.0.0-beta.48",
+    "use-sync-external-store": "1.7.0"
+  },
+  "libraries": {
+    "rocket": {
+      "label": "Rocket State",
+      "packageName": "rocket-state"
+    },
+    "legendV2": {
+      "label": "Legend-State 2.x",
+      "packageName": "@legendapp/state"
+    },
+    "legendV3": {
+      "label": "Legend-State v3",
+      "packageName": "@legendapp/state-v3"
+    }
+  },
+  "bundles": [
+    {
+      "id": "core-export-all",
+      "label": "core, `export *`",
+      "variant": "no React",
+      "description": "Everything the core entry exports (no tree-shaking possible).",
+      "entries": {
+        "rocket": "export * from 'rocket-state';",
+        "legendV2": "export * from '@legendapp/state';",
+        "legendV3": "export * from '@legendapp/state-v3';"
+      },
+      "bytes": {
+        "rocket": {
+          "minified": 17895,
+          "gzip": 6683,
+          "brotli": 6209
+        },
+        "legendV2": {
+          "minified": 17786,
+          "gzip": 6992,
+          "brotli": 6453
+        },
+        "legendV3": {
+          "minified": 28574,
+          "gzip": 11000,
+          "brotli": 10135
+        }
+      }
+    },
+    {
+      "id": "core-minimal",
+      "label": "core, minimal usage",
+      "variant": "no React",
+      "description": "One observable, one computed, one effect and one batch: what a tree-shaking bundler keeps.",
+      "entries": {
+        "rocket": "\nimport { launchPods, pod, satellite } from 'rocket-state';\nexport const count$ = pod(1);\nexport const double$ = pod(() => count$.get() * 2);\nsatellite(() => console.log(double$.get()));\nlaunchPods(() => { count$.set(2); });",
+        "legendV2": "\nimport { batch, computed, observable, observe } from '@legendapp/state';\nexport const count$ = observable(1);\nexport const double$ = computed(() => count$.get() * 2);\nobserve(() => console.log(double$.get()));\nbatch(() => { count$.set(2); });",
+        "legendV3": "\nimport { batch, observable, observe } from '@legendapp/state-v3';\nexport const count$ = observable(1);\nexport const double$ = observable(() => count$.get() * 2);\nobserve(() => console.log(double$.get()));\nbatch(() => { count$.set(2); });"
+      },
+      "bytes": {
+        "rocket": {
+          "minified": 12349,
+          "gzip": 4781,
+          "brotli": 4466
+        },
+        "legendV2": {
+          "minified": 13891,
+          "gzip": 5581,
+          "brotli": 5147
+        },
+        "legendV3": {
+          "minified": 24859,
+          "gzip": 9643,
+          "brotli": 8892
+        }
+      }
+    },
+    {
+      "id": "react-export-all-shimExternal",
+      "label": "core + React bindings, `export *`",
+      "variant": "`use-sync-external-store` external",
+      "description": "Everything the core and React entries export.",
+      "entries": {
+        "rocket": "export * from 'rocket-state'; export * from 'rocket-state/react';",
+        "legendV2": "export * from '@legendapp/state'; export * from '@legendapp/state/react';",
+        "legendV3": "export * from '@legendapp/state-v3'; export * from '@legendapp/state-v3/react';"
+      },
+      "bytes": {
+        "rocket": {
+          "minified": 38436,
+          "gzip": 14168,
+          "brotli": 13076
+        },
+        "legendV2": {
+          "minified": 24498,
+          "gzip": 9534,
+          "brotli": 8793
+        },
+        "legendV3": {
+          "minified": 35630,
+          "gzip": 13680,
+          "brotli": 12579
+        }
+      }
+    },
+    {
+      "id": "react-export-all-shimBundled",
+      "label": "core + React bindings, `export *`",
+      "variant": "`use-sync-external-store` bundled",
+      "description": "Everything the core and React entries export.",
+      "entries": {
+        "rocket": "export * from 'rocket-state'; export * from 'rocket-state/react';",
+        "legendV2": "export * from '@legendapp/state'; export * from '@legendapp/state/react';",
+        "legendV3": "export * from '@legendapp/state-v3'; export * from '@legendapp/state-v3/react';"
+      },
+      "bytes": {
+        "rocket": {
+          "minified": 38436,
+          "gzip": 14168,
+          "brotli": 13076
+        },
+        "legendV2": {
+          "minified": 24498,
+          "gzip": 9534,
+          "brotli": 8793
+        },
+        "legendV3": {
+          "minified": 37252,
+          "gzip": 14300,
+          "brotli": 13136
+        }
+      }
+    },
+    {
+      "id": "react-minimal-shimExternal",
+      "label": "React, minimal usage (one hook + the list component)",
+      "variant": "`use-sync-external-store` external",
+      "description": "One observable list, one selector hook and the keyed list component.",
+      "entries": {
+        "rocket": "\nimport React from 'react';\nimport { pod } from 'rocket-state';\nimport { Satellite, usePodValue } from 'rocket-state/react';\nconst rows$ = pod([{ id: 1, label: 'a' }]);\nexport function App() {\n  const count = usePodValue(() => rows$.get().length);\n  return React.createElement('div', null, count,\n    React.createElement(Satellite.Each, { pod: rows$, keyExtractor: (row) => row.id },\n      (row$) => React.createElement('span', null, row$.label.get())));\n}",
+        "legendV2": "\nimport React from 'react';\nimport { observable } from '@legendapp/state';\nimport { For, useSelector } from '@legendapp/state/react';\nconst rows$ = observable([{ id: 1, label: 'a' }]);\nfunction Row({ item$ }) { return React.createElement('span', null, useSelector(item$.label)); }\nexport function App() {\n  const count = useSelector(() => rows$.get().length);\n  return React.createElement('div', null, count, React.createElement(For, { each: rows$, item: Row }));\n}",
+        "legendV3": "\nimport React from 'react';\nimport { observable } from '@legendapp/state-v3';\nimport { For, use$ } from '@legendapp/state-v3/react';\nconst rows$ = observable([{ id: 1, label: 'a' }]);\nfunction Row({ item$ }) { return React.createElement('span', null, use$(item$.label)); }\nexport function App() {\n  const count = use$(() => rows$.get().length);\n  return React.createElement('div', null, count, React.createElement(For, { each: rows$, item: Row }));\n}"
+      },
+      "bytes": {
+        "rocket": {
+          "minified": 23870,
+          "gzip": 9054,
+          "brotli": 8396
+        },
+        "legendV2": {
+          "minified": 17733,
+          "gzip": 7175,
+          "brotli": 6614
+        },
+        "legendV3": {
+          "minified": 30037,
+          "gzip": 11795,
+          "brotli": 10839
+        }
+      }
+    },
+    {
+      "id": "react-minimal-shimBundled",
+      "label": "React, minimal usage (one hook + the list component)",
+      "variant": "`use-sync-external-store` bundled",
+      "description": "One observable list, one selector hook and the keyed list component.",
+      "entries": {
+        "rocket": "\nimport React from 'react';\nimport { pod } from 'rocket-state';\nimport { Satellite, usePodValue } from 'rocket-state/react';\nconst rows$ = pod([{ id: 1, label: 'a' }]);\nexport function App() {\n  const count = usePodValue(() => rows$.get().length);\n  return React.createElement('div', null, count,\n    React.createElement(Satellite.Each, { pod: rows$, keyExtractor: (row) => row.id },\n      (row$) => React.createElement('span', null, row$.label.get())));\n}",
+        "legendV2": "\nimport React from 'react';\nimport { observable } from '@legendapp/state';\nimport { For, useSelector } from '@legendapp/state/react';\nconst rows$ = observable([{ id: 1, label: 'a' }]);\nfunction Row({ item$ }) { return React.createElement('span', null, useSelector(item$.label)); }\nexport function App() {\n  const count = useSelector(() => rows$.get().length);\n  return React.createElement('div', null, count, React.createElement(For, { each: rows$, item: Row }));\n}",
+        "legendV3": "\nimport React from 'react';\nimport { observable } from '@legendapp/state-v3';\nimport { For, use$ } from '@legendapp/state-v3/react';\nconst rows$ = observable([{ id: 1, label: 'a' }]);\nfunction Row({ item$ }) { return React.createElement('span', null, use$(item$.label)); }\nexport function App() {\n  const count = use$(() => rows$.get().length);\n  return React.createElement('div', null, count, React.createElement(For, { each: rows$, item: Row }));\n}"
+      },
+      "bytes": {
+        "rocket": {
+          "minified": 23870,
+          "gzip": 9054,
+          "brotli": 8396
+        },
+        "legendV2": {
+          "minified": 17733,
+          "gzip": 7175,
+          "brotli": 6614
+        },
+        "legendV3": {
+          "minified": 31659,
+          "gzip": 12411,
+          "brotli": 11389
+        }
+      }
+    },
+    {
+      "id": "persist-export-all",
+      "label": "core + localStorage persistence, `export *`",
+      "variant": "no React",
+      "description": "Core plus everything needed to persist to localStorage. Rocket State: built into the core. Legend 2.x: `@legendapp/state/persist` + `persist-plugins/local-storage`. Legend v3: `@legendapp/state/sync` + `persist-plugins/local-storage`.",
+      "entries": {
+        "rocket": "export * from 'rocket-state';",
+        "legendV2": "\nexport * from '@legendapp/state';\nexport * from '@legendapp/state/persist';\nexport * from '@legendapp/state/persist-plugins/local-storage';",
+        "legendV3": "\nexport * from '@legendapp/state-v3';\nexport * from '@legendapp/state-v3/sync';\nexport * from '@legendapp/state-v3/persist-plugins/local-storage';"
+      },
+      "bytes": {
+        "rocket": {
+          "minified": 17895,
+          "gzip": 6683,
+          "brotli": 6209
+        },
+        "legendV2": {
+          "minified": 27674,
+          "gzip": 10533,
+          "brotli": 9699
+        },
+        "legendV3": {
+          "minified": 48067,
+          "gzip": 17889,
+          "brotli": 16331
+        }
+      }
+    },
+    {
+      "id": "persist-minimal",
+      "label": "core + localStorage persistence, minimal usage",
+      "variant": "no React",
+      "description": "One observable object persisted to localStorage under a key, using each library's documented API.",
+      "entries": {
+        "rocket": "\nimport { persist, pod } from 'rocket-state';\nexport const settings$ = pod({ theme: 'dark' }, { persist: persist('settings') });",
+        "legendV2": "\nimport { observable } from '@legendapp/state';\nimport { persistObservable } from '@legendapp/state/persist';\nimport { ObservablePersistLocalStorage } from '@legendapp/state/persist-plugins/local-storage';\nexport const settings$ = observable({ theme: 'dark' });\npersistObservable(settings$, { local: 'settings', pluginLocal: ObservablePersistLocalStorage });",
+        "legendV3": "\nimport { observable } from '@legendapp/state-v3';\nimport { syncObservable } from '@legendapp/state-v3/sync';\nimport { ObservablePersistLocalStorage } from '@legendapp/state-v3/persist-plugins/local-storage';\nexport const settings$ = observable({ theme: 'dark' });\nsyncObservable(settings$, { persist: { name: 'settings', plugin: ObservablePersistLocalStorage } });"
+      },
+      "bytes": {
+        "rocket": {
+          "minified": 15396,
+          "gzip": 5932,
+          "brotli": 5519
+        },
+        "legendV2": {
+          "minified": 24490,
+          "gzip": 9496,
+          "brotli": 8739
+        },
+        "legendV3": {
+          "minified": 44282,
+          "gzip": 16614,
+          "brotli": 15165
+        }
+      }
+    }
+  ],
+  "packages": {
+    "rocket": {
+      "version": "0.1.0-alpha.0",
+      "unpackedSize": 602222,
+      "fileCount": 63,
+      "tarballSize": 156658,
+      "source": "`npm pack --dry-run --json` in the repository (the tarball `npm publish` would upload)",
+      "note": null
+    },
+    "legendV2": {
+      "version": "2.1.15",
+      "unpackedSize": 992478,
+      "fileCount": 237,
+      "tarballSize": null,
+      "source": "`npm view @legendapp/state@2.1.15 dist.unpackedSize dist.fileCount` (npm registry)",
+      "note": null,
+      "installed": {
+        "unpackedSize": 992478,
+        "fileCount": 237
+      }
+    },
+    "legendV3": {
+      "version": "3.0.0-beta.48",
+      "unpackedSize": 795089,
+      "fileCount": 219,
+      "tarballSize": null,
+      "source": "`npm view @legendapp/state@3.0.0-beta.48 dist.unpackedSize dist.fileCount` (npm registry)",
+      "note": null,
+      "installed": {
+        "unpackedSize": 795089,
+        "fileCount": 219
+      }
+    }
+  },
+  "claims": [
+    {
+      "library": "legendV2",
+      "text": "4kb",
+      "bytes": 4096,
+      "scope": "unspecified (Legend-State documentation; it does not say which entry, nor minified / gzip / brotli)",
+      "note": "A published claim, not a measurement. 4kb is read as 4 x 1024 bytes."
+    }
+  ]
+}

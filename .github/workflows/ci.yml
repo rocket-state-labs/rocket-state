@@ -1,0 +1,270 @@
+name: CI
+
+# Required status checks for branch protection use the job `name:` values below:
+#   typecheck, test:coverage, size-limit,
+#   react (16.8.0), react (17.0.2), react (18.3.1), react (19.0.0),
+#   react compiler, next.js app router
+# Keep these names stable; renaming a job silently un-requires its check.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per PR (or per ref for pushes). A new push to a PR cancels the
+  # superseded run; runs on `main` are never cancelled.
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Node 26 is the lowest LTS line that satisfies semantic-release 26
+  # (`engines.node: >=26.13`); every other tool accepts it too.
+  NODE_VERSION: '26'
+
+jobs:
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # No `version:` input: pnpm/action-setup reads `packageManager` from package.json.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Check formatting
+        run: pnpm format:check
+
+  test-coverage:
+    name: test:coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Coverage thresholds (>98%) are enforced by vitest.config.ts.
+      - name: Run tests with coverage
+        run: pnpm test:coverage
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: warn
+          retention-days: 14
+
+  size-limit:
+    name: size-limit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build, check the built files and the bundle size budgets
+        run: |
+          pnpm build
+          pnpm test:dist
+          pnpm size
+
+  react:
+    name: react (${{ matrix.react }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        react:
+          - '16.8.0'
+          - '17.0.2'
+          - '18.3.1'
+          - '19.0.0'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Rewrites package.json / pnpm-lock.yaml inside this runner only.
+      # @types/react stays at the installed version: this job runs tests, not typecheck.
+      - name: Install React ${{ matrix.react }}
+        env:
+          REACT_VERSION: ${{ matrix.react }}
+        run: pnpm add -D "react@${REACT_VERSION}" "react-dom@${REACT_VERSION}"
+
+      - name: Run full test suite against React ${{ matrix.react }}
+        run: pnpm test
+
+  react-compiler:
+    name: react compiler
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Two passes: the test components compiled, then src/react compiled as well.
+      - name: Run the React tests with the React Compiler switched on
+        run: pnpm test:compiler
+
+  next-app:
+    name: next.js app router
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # ubuntu-latest ships Google Chrome; the check drives it through puppeteer-core.
+      - name: Locate Chrome
+        run: |
+          chrome_path="$(command -v google-chrome || true)"
+          if [ -z "$chrome_path" ]; then
+            echo "::error::google-chrome was not found on PATH. pnpm test:next needs a system Chrome (CHROME_PATH); the runner image may have changed."
+            exit 1
+          fi
+          echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
+
+      # Packs the library, installs it into tests/next-app, and builds and checks that
+      # app twice: as it is, and with the React Compiler switched on.
+      - name: Build a Next.js App Router app against the packed library and check it in Chrome
+        run: pnpm test:next
+
+  native-app:
+    name: react native (metro and hermes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Packs the library, installs it into tests/native-app (Expo), runs that app's
+      # engine checks in Node, bundles it with Metro for iOS and Android and compiles
+      # both bundles with Hermes. Running the app on a device (`-- --device`) needs a
+      # Mac with Xcode and is not part of this job.
+      - name: Bundle a React Native app against the packed library and compile it with Hermes
+        run: pnpm test:native
+
+  commitlint:
+    name: commitlint
+    # Dependabot commit bodies contain long URLs that break commitlint's
+    # body-max-line-length rule; their headers are always `chore(deps): ...`.
+    # A skipped job still satisfies a required status check.
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint pull request commits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose

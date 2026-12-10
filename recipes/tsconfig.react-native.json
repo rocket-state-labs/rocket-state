@@ -1,0 +1,25 @@
+{
+  // The React Native recipe, checked against the library's source and the packages
+  // the project's own test app installs (`pnpm test:native` puts them there).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": {
+      "rocket-state": ["../src/index.ts"],
+      "rocket-state/react": ["../src/react/index.ts"],
+      "rocket-state/async": ["../src/async/index.ts"],
+      "rocket-state/reducer": ["../src/reducer/index.ts"],
+      "rocket-state/devtools": ["../src/devtools/index.ts"],
+      "rocket-state/collections": ["../src/collections/index.ts"],
+      "rocket-state/collections/react": ["../src/collections/react/index.ts"],
+      "react-native": ["../tests/native-app/node_modules/react-native/types_generated/index.d.ts"],
+      "expo": ["../tests/native-app/node_modules/expo"],
+      "expo-status-bar": ["../tests/native-app/node_modules/expo-status-bar"],
+      "@react-native-async-storage/async-storage": [
+        "../tests/native-app/node_modules/@react-native-async-storage/async-storage"
+      ]
+    }
+  },
+  "include": ["apps/react-native"],
+  "exclude": ["**/node_modules"]
+}

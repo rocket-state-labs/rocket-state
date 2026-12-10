@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://rocket-state.com
+    about: Guides, the API reference, recipes and guides for coming from another library
+  - name: Report a security problem
+    url: https://github.com/rocket-state-labs/rocket-state/security/advisories/new
+    about: Please report vulnerabilities privately, not in an issue

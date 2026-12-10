@@ -1,0 +1,52 @@
+version: 2
+
+# Weekly dependency updates, as pull requests. None is merged automatically: a
+# maintainer merges each one once the required CI checks pass.
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:00'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 10
+    commit-message:
+      # Dependabot inserts the colon: `chore(deps): bump ...`.
+      prefix: chore(deps)
+    groups:
+      # All minor/patch devDependency bumps land in one PR.
+      dev-dependencies:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # React majors are not taken through Dependabot: the dev copy only feeds
+      # the test suite, and support for every React release (16.8.0 -> latest)
+      # is owned by the React matrix in ci.yml and the daily
+      # react-compatibility.yml watchdog. The type packages follow React.
+      - dependency-name: react
+        update-types:
+          - version-update:semver-major
+      - dependency-name: react-dom
+        update-types:
+          - version-update:semver-major
+      - dependency-name: '@types/react'
+        update-types:
+          - version-update:semver-major
+      - dependency-name: '@types/react-dom'
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:00'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)

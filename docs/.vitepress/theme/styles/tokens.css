@@ -1,0 +1,81 @@
+/*
+ * Design tokens. Black and white, one warm accent used sparingly.
+ * Light mode is ink on paper; dark mode inverts it.
+ */
+:root {
+  --rs-ink: #16181c;
+  --rs-ink-hover: #33363c;
+  --rs-paper: #ffffff;
+  --rs-paper-tint: #f7f7f6;
+  --rs-text: #16181c;
+  --rs-text-muted: #5b5f66;
+  --rs-text-faint: #636870;
+  --rs-text-ghost: #6d727c;
+  --rs-border: #e4e4e0;
+  --rs-border-strong: #d6d6d1;
+  --rs-accent: #9a5b13;
+
+  /* The brand's colour: the cloud under the rocket. Orange is for shapes and for large
+     marks; on paper it is too light for text, which uses the deep one. */
+  --rs-orange: #f6821f;
+  --rs-orange-light: #fbad41;
+  --rs-orange-deep: #c2570c;
+  --rs-orange-soft: rgba(246, 130, 31, 0.14);
+
+  /* A tie in the benchmark tables: a result level with Rocket State's. The green the home
+     page's stage gives a check that passed. Like the orange, it is for shapes; text on paper
+     uses the deep one. */
+  --rs-green: #2f9e62;
+  --rs-green-light: #6fd39c;
+  --rs-green-deep: #23794b;
+  --rs-green-soft: rgba(47, 158, 98, 0.14);
+  --rs-green-faint: rgba(47, 158, 98, 0.07);
+
+  /* Dark panels keep their look in both modes: terminals, the DevTools recreation */
+  --rs-panel: #16181c;
+  --rs-panel-border: #2c2f36;
+  --rs-panel-soft: #1f2227;
+  --rs-panel-text: #b9bec6;
+  --rs-panel-bright: #e7e9ec;
+  --rs-panel-label: #7e848e;
+  --rs-panel-accent: #e3a857;
+
+  /* What a visual uses to say "this one changed" and "this one did not" */
+  --rs-flash: #16181c;
+  --rs-flash-soft: rgba(22, 24, 28, 0.12);
+  --rs-still: #c9cbce;
+
+  --rs-font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --rs-font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --rs-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --rs-radius: 10px;
+  --rs-max-width: 1180px;
+}
+
+.dark {
+  --rs-ink: #f2f3f5;
+  --rs-ink-hover: #ffffff;
+  --rs-paper: #0f1114;
+  --rs-paper-tint: #16181c;
+  --rs-text: #f2f3f5;
+  --rs-text-muted: #a6abb3;
+  --rs-text-faint: #9aa0aa;
+  --rs-text-ghost: #8a9099;
+  --rs-border: #2c2f36;
+  --rs-border-strong: #3a3d44;
+  --rs-accent: #e3a857;
+  --rs-orange-deep: #fbad41;
+  --rs-orange-soft: rgba(246, 130, 31, 0.18);
+  --rs-green-deep: #6fd39c;
+  --rs-green-soft: rgba(47, 158, 98, 0.18);
+  --rs-green-faint: rgba(47, 158, 98, 0.1);
+
+  --rs-panel: #16181c;
+  --rs-panel-border: #2c2f36;
+  --rs-panel-soft: #1f2227;
+
+  --rs-flash: #f2f3f5;
+  --rs-flash-soft: rgba(242, 243, 245, 0.16);
+  --rs-still: #3a3d44;
+}

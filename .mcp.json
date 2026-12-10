@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "rocket-state": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["dist/cli.js", "mcp"],
+      "env": {}
+    }
+  }
+}

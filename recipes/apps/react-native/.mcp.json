@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "rocket-state": { "command": "npx", "args": ["rocket-state", "mcp", "--host", "0.0.0.0"] }
+  }
+}

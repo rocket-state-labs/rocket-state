@@ -1,0 +1,188 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { type DefaultTheme, defineConfigWithTheme, postcssIsolateStyles } from 'vitepress';
+import { darkCodeTheme, lightCodeTheme } from './codeThemes';
+import { readDocsVersion } from './docsVersion';
+import { nav, sidebar } from './sidebar';
+import type { RocketThemeConfig } from './theme/versions';
+
+const SITE_URL = 'https://rocket-state.com';
+const SITE_DESCRIPTION =
+  'State your AI can actually see. Reactive state for React and TypeScript: one command lets a ' +
+  'coding agent read what changed, who changed it and what that woke up.';
+
+/** Resolves a path inside the repository, relative to its root. */
+function fromRepoRoot(relativePath: string): string {
+  return fileURLToPath(new URL(`../../${relativePath}`, import.meta.url));
+}
+
+/**
+ * The repository URL is not hard-coded: it is read from the `repository` field
+ * of package.json at build time. While that field is absent the site simply has
+ * no GitHub link and no "Edit this page" link.
+ */
+function readRepositoryUrl(): string | undefined {
+  const packageJson = JSON.parse(readFileSync(fromRepoRoot('package.json'), 'utf8')) as {
+    repository?: string | { url?: string };
+  };
+  const repository = packageJson.repository;
+  const rawUrl = typeof repository === 'string' ? repository : repository?.url;
+  if (rawUrl === undefined || rawUrl === '') {
+    return undefined;
+  }
+  // Accept the npm shorthands and URL forms: "github:owner/name", "owner/name", "git+https://...git"
+  const withoutPrefix = rawUrl.replace(/^git\+/, '').replace(/\.git$/, '');
+  if (withoutPrefix.startsWith('github:')) {
+    return `https://github.com/${withoutPrefix.slice('github:'.length)}`;
+  }
+  if (/^[\w.-]+\/[\w.-]+$/.test(withoutPrefix)) {
+    return `https://github.com/${withoutPrefix}`;
+  }
+  return withoutPrefix.replace(/^git:\/\//, 'https://');
+}
+
+const repositoryUrl = readRepositoryUrl();
+const docsVersion = readDocsVersion();
+
+/**
+ * The first page of the Learn section, without its leading slash (`learn/install`). An older
+ * version has no home page of its own (the home page sells the newest), so its root and its
+ * site title lead here. Read from the sidebar, so it is always a page this build has.
+ */
+function findStartPage(): string {
+  const learnSidebar = (sidebar as DefaultTheme.SidebarMulti)['/learn/'] ?? [];
+  const groups = Array.isArray(learnSidebar) ? learnSidebar : learnSidebar.items;
+  const firstLink = groups[0]?.items?.[0]?.link ?? groups[0]?.link ?? '/learn/quickstart';
+  return firstLink.replace(/^\//, '');
+}
+
+const startPage = findStartPage();
+
+export default defineConfigWithTheme<RocketThemeConfig>({
+  // The site opens dark for a first visit. A visitor who picks light with the switch
+  // in the header keeps light: the choice is remembered in their browser.
+  appearance: 'dark',
+  title: 'Rocket State',
+  titleTemplate: ':title · Rocket State',
+  description: SITE_DESCRIPTION,
+  // The site is served from its own domain, rocket-state.com, so the newest docs live at the
+  // root and an older version under `v/<version>/` (see `docsVersion.ts`). `DOCS_BASE` remains
+  // for previews of the whole site under a sub-path.
+  base: docsVersion.base,
+  cleanUrls: true,
+  lastUpdated: true,
+  // Dead-link checking stays on: a broken internal link fails the build.
+  ignoreDeadLinks: false,
+  // Search engines are given the newest version only: an older one has no sitemap
+  ...(docsVersion.isLatest ? { sitemap: { hostname: SITE_URL } } : {}),
+  head: [
+    ['meta', { name: 'theme-color', content: '#16181c' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'Rocket State' }],
+    ['meta', { property: 'og:image', content: `${SITE_URL}/og-image.png` }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    // The home page hides a section until the reader scrolls to it, which only a script can
+    // undo. This marks the page as having scripts, so that without them nothing is hidden.
+    ['script', {}, "document.documentElement.classList.add('rs-js')"],
+  ],
+  transformPageData(pageData) {
+    const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '');
+    pageData.frontmatter.head ??= [];
+    if (docsVersion.isLatest) {
+      // One canonical URL per page, on the real domain, whatever host served the build
+      pageData.frontmatter.head.push(['link', { rel: 'canonical', href: `${SITE_URL}/${path}` }]);
+    } else {
+      // An older version is kept out of search results, and its links are still followed.
+      // No canonical link: the same page may not exist in the newest version.
+      pageData.frontmatter.head.push(['meta', { name: 'robots', content: 'noindex, follow' }]);
+    }
+    if (!docsVersion.isLatest && pageData.relativePath === 'index.md') {
+      // An older version's root leads to its first doc page, before anything is drawn
+      const startUrl = `${docsVersion.base}${startPage}`;
+      pageData.frontmatter.head.push(
+        ['script', {}, `location.replace(${JSON.stringify(startUrl)} + location.search)`],
+        ['noscript', {}, `<meta http-equiv="refresh" content="0; url=${startUrl}">`],
+      );
+    }
+    // The "Coming from" pages show code side by side, which needs the room the outline would take
+    if (pageData.relativePath.startsWith('from/')) {
+      pageData.frontmatter.aside ??= false;
+    }
+  },
+  // The version menu reads the list of versions from the site root. A build of the newest
+  // alone (`pnpm docs:build`) lists itself; `docs/scripts/build-versions.mjs` writes the full
+  // list over it when it adds the older versions.
+  buildEnd(siteConfig) {
+    if (!docsVersion.isLatest) {
+      return;
+    }
+    const versions = [{ label: docsVersion.label, path: '' }];
+    writeFileSync(join(siteConfig.outDir, 'versions.json'), `${JSON.stringify({ versions })}\n`);
+  },
+  markdown: {
+    theme: { light: lightCodeTheme, dark: darkCodeTheme },
+  },
+  vite: {
+    css: {
+      postcss: {
+        // A visual brought over from the home page is not text. Inside an element with the class
+        // `vp-raw` the theme's rules for a doc page's text (links, lists, code, headings) do not
+        // apply, so the visual looks as it does on the home page.
+        plugins: [postcssIsolateStyles({ includeFiles: [/vp-doc\.css/] })],
+      },
+    },
+    resolve: {
+      // The live demos on the site run the library's source, so they can never
+      // show behaviour that differs from the code in this repository
+      alias: [
+        { find: /^rocket-state\/react$/, replacement: fromRepoRoot('src/react/index.ts') },
+        { find: /^rocket-state\/async$/, replacement: fromRepoRoot('src/async/index.ts') },
+        { find: /^rocket-state\/reducer$/, replacement: fromRepoRoot('src/reducer/index.ts') },
+        { find: /^rocket-state\/devtools$/, replacement: fromRepoRoot('src/devtools/index.ts') },
+        { find: /^rocket-state\/collections$/, replacement: fromRepoRoot('src/collections/index.ts') },
+        {
+          find: /^rocket-state\/collections\/react$/,
+          replacement: fromRepoRoot('src/collections/react/index.ts'),
+        },
+        { find: /^rocket-state$/, replacement: fromRepoRoot('src/index.ts') },
+        { find: /^@rocket-internal\/(.*)$/, replacement: fromRepoRoot('src/$1') },
+        { find: /^@benchmarks\/(.*)$/, replacement: fromRepoRoot('benchmarks/$1') },
+      ],
+    },
+    ssr: {
+      // React is only ever loaded in the browser, inside the live demos
+      noExternal: [],
+    },
+  },
+  themeConfig: {
+    siteTitle: 'Rocket State',
+    // In an older version the name leads to its first doc page: it has no home page of its own
+    ...(docsVersion.isLatest ? {} : { logoLink: `${docsVersion.base}${startPage}` }),
+    docsVersion: {
+      label: docsVersion.label,
+      siteRoot: docsVersion.siteRoot,
+      isLatest: docsVersion.isLatest,
+      startPage,
+      releaseNotes: repositoryUrl === undefined ? undefined : `${repositoryUrl}/releases`,
+    },
+    nav,
+    sidebar,
+    search: {
+      provider: 'local',
+    },
+    outline: { level: [2, 3], label: 'On this page' },
+    socialLinks: repositoryUrl === undefined ? [] : [{ icon: 'github', link: repositoryUrl }],
+    // An older version's page is not the one on main: editing it there would edit the newest
+    editLink:
+      repositoryUrl === undefined || !docsVersion.isLatest
+        ? undefined
+        : { pattern: `${repositoryUrl}/edit/main/docs/:path`, text: 'Edit this page' },
+    docFooter: { prev: 'Previous', next: 'Next' },
+    footer: {
+      message: 'Released under the MIT License.',
+      copyright: 'Rocket State',
+    },
+  },
+});

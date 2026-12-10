@@ -1,0 +1,44 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "docs",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "exec",
+        "vitepress",
+        "dev",
+        "docs",
+        "--port",
+        "5179",
+        "--strictPort"
+      ],
+      "port": 5179
+    },
+    {
+      "name": "recipe-react",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "exec",
+        "vite",
+        "--config",
+        "recipes/vite.config.ts",
+        "recipes/apps/react",
+        "--port",
+        "5181",
+        "--strictPort"
+      ],
+      "port": 5181
+    },
+    {
+      "name": "docs-site",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "docs/scripts/serve-site.mjs",
+        "--port",
+        "4179"
+      ],
+      "port": 4179
+    }
+  ]
+}

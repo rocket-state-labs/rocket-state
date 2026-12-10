@@ -1,0 +1,23 @@
+{
+  // Type-checks every recipe against the library's source, so a recipe cannot fall
+  // behind the API. The apps for Next.js and React Native have their own settings.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "paths": {
+      "rocket-state": ["../src/index.ts"],
+      "rocket-state/react": ["../src/react/index.ts"],
+      "rocket-state/async": ["../src/async/index.ts"],
+      "rocket-state/reducer": ["../src/reducer/index.ts"],
+      "rocket-state/devtools": ["../src/devtools/index.ts"],
+      "rocket-state/collections": ["../src/collections/index.ts"],
+      "rocket-state/collections/react": ["../src/collections/react/index.ts"]
+    }
+  },
+  "include": ["patterns", "apps/react", "apps/react-reducers", "apps/node"],
+  "exclude": ["**/node_modules", "**/dist", "**/vite.config.ts"]
+}

@@ -1,0 +1,47 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2021", "DOM"],
+    "jsx": "react",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "noUncheckedIndexedAccess": false,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["node"],
+    "resolveJsonModule": true,
+    "paths": {
+      "rocket-state": ["./src/index.ts"],
+      "rocket-state/react": ["./src/react/index.ts"],
+      "rocket-state/async": ["./src/async/index.ts"],
+      "rocket-state/reducer": ["./src/reducer/index.ts"],
+      "rocket-state/devtools": ["./src/devtools/index.ts"],
+      "rocket-state/collections": ["./src/collections/index.ts"],
+      "rocket-state/collections/react": ["./src/collections/react/index.ts"],
+      "@rocket-internal/*": ["./src/*"],
+      "@benchmarks/*": ["./benchmarks/*"]
+    }
+  },
+  "include": [
+    "src",
+    "tests",
+    "benchmarks",
+    "*.config.ts",
+    "docs/.vitepress/*.ts",
+    "docs/.vitepress/theme/demos"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "docs/.vitepress/dist",
+    "docs/.vitepress/cache",
+    "tests/next-app",
+    "tests/native-app"
+  ]
+}

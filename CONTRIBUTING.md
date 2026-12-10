@@ -1,0 +1,275 @@
+# Contributing to Rocket State
+
+Thank you for helping. Everyone taking part is expected to follow the
+[Code of Conduct](./CODE_OF_CONDUCT.md). This guide covers setup, the checks every change must pass, the code style,
+and the commit conventions that drive releases. `AGENTS.md` holds the same rules in more detail,
+and `ARCHITECTURE.md` the invariants the engine relies on; read both before changing `src/`.
+
+## Setup
+
+Requirements: Node.js 18 or later and pnpm (the version is pinned in `package.json` under
+`packageManager`; `corepack enable` picks it up).
+
+```sh
+pnpm install
+```
+
+`pnpm install` also installs the husky Git hooks, including the `commit-msg` hook that checks commit
+messages.
+
+## Verification gates
+
+Run these before opening a pull request. CI runs the same gates.
+
+| Command | What it enforces |
+| :--- | :--- |
+| `pnpm typecheck` | `tsc --noEmit` under `"strict": true` with zero errors. This also compiles `tests/example-use.typecheck.tsx`, the type-checked tour of the public API, so a change that breaks documented usage fails here. |
+| `pnpm test` | The full Vitest suite: `tests/**/*.test.ts` in Node (`core` project) and `tests/**/*.test.tsx` in jsdom (`react` project). |
+| `pnpm test:coverage` | The suite with V8 coverage. Thresholds: **more than 98%** of statements, branches, functions, and lines across `src/`. |
+| `pnpm build` | tsup builds ESM, CommonJS, and `.d.ts` output for all seven entry points into `dist/`. |
+| `pnpm size` | `size-limit` budgets for every entry point (run `pnpm build` first). The core must stay under 6.35 kB gzipped (4.95 kB for what an app that does not import `persist` ships), the React entry under 11.9 kB. |
+| `pnpm test:dist` | Checks that no internal property name shortened by the build is also public or external, then loads the built ESM and CommonJS files and checks that `rocket-state/async` and `rocket-state/react` share one request tracker (run `pnpm build` first). |
+| `pnpm test:shortnames` | The whole suite again with the engine's internal property names shortened exactly as the published build shortens them (`INTERNAL_PROPERTY_NAMES` in `tsup.config.ts`). |
+| `pnpm gates` | Every check in this table except the benchmarks, side by side where that cannot change a result (about 20 seconds). `pnpm gates -- --matrix` also runs the suite on React 16.8.0, 17.0.2, 18.3.1 and 19.0.0. |
+| `pnpm test:compiler` | The React tests again with the React Compiler switched on: once with the test components compiled, once with `src/react` compiled as well. Prints how many components were really compiled. |
+| `pnpm test:next` | Builds the Next.js App Router app in `tests/next-app` against the packed library, with and without the React Compiler, and checks server HTML, hydration and interaction in Chrome (needs a local Chrome and network access for the first install). |
+| `pnpm test:native` | Installs the packed library into the React Native app in `tests/native-app` (Expo), runs its engine checks in Node, bundles it with Metro for iOS and Android and compiles both bundles with Hermes (needs network access for the first install). `pnpm test:native -- --device` also runs the app in the iOS Simulator and reads back its results (needs a Mac with Xcode). |
+| `pnpm format` / `pnpm format:check` | Prettier: rewrites files in the project style / fails if any file is not formatted (CI runs the check). |
+| `pnpm bench` | Builds the library, then runs the Vitest micro-benchmarks in `benchmarks/` against `@legendapp/state` and writes `benchmarks/results.json`. |
+| `pnpm bench:size` | Bundle and package size comparison with Legend-State, one esbuild method for every library (needs `pnpm build`); writes `benchmarks/size-comparison.json`. |
+| `pnpm bench:krausest` | Builds the library and the js-framework-benchmark apps, then measures them in real Chrome (needs a local Chrome). |
+| `pnpm bench:report` | Runs all three of the above and regenerates `BENCHMARKS.md` from their results. Do not edit `BENCHMARKS.md` by hand. |
+| `pnpm bench:table` | Prints one table from the stored results: Rocket State against every library, category by category, as WIN / tie / LOSS. Losses are printed as losses. `--strict` (after `--`) exits with code 1 if any is a clear loss to a state library. |
+| `pnpm bench:compare` | `pnpm bench:report`, then `pnpm bench:table`: measure everything again (about half an hour, needs a local Chrome) and print the table. |
+| `pnpm docs:dev` / `pnpm docs:build` | Serves / builds the VitePress site in `docs/`. The build fails on dead links. |
+
+Benchmarks are timing-sensitive: run them on an otherwise idle machine, and do not compare numbers
+from different machines.
+
+## Readability rules
+
+Optimise for a reader who opens a file for the first time. They should understand how the reactive
+graph works in under two minutes.
+
+1. **Descriptive names only.** No single-letter or abbreviated variables (`n`, `t`, `fn`, `cb`, `v`)
+   outside tiny array callbacks. Use domain nouns: `podNode`, `subscriber`, `previousValue`,
+   `pendingSubscribers`.
+2. **Flat, linear control flow.** Prefer early `return` guards over nested `if` / `else`. Never nest
+   ternary expressions.
+3. **Explain the "why" at reactive boundaries.** A short comment above non-obvious mechanics, such as
+   why a `try` / `finally` wraps the tracking stack.
+4. **Thin Proxy traps.** State-tree logic lives in `PodNode` (`src/node.ts`). `src/proxy.ts` only
+   translates property access into `PodNode` calls.
+5. **Readable types.** Avoid deep conditional-type tricks beyond what the recursive `Pod<T>` paths
+   need, and name intermediate helper types.
+6. **Small files with one job.** Roughly 150 lines per file, one responsibility each.
+7. **Tests are living specs.** `describe` / `it` blocks that read as plain-English guarantees, one
+   behaviour per `it()`, no shared mutable state between tests (reset with `restorePods()` in
+   `afterEach`).
+
+Hard rules: wrap every change to the tracking stack or batch depth in `try` / `finally`; no
+`@ts-ignore`, `@ts-expect-error`, or `any` in public types; no access to `window`, `document`, or
+`localStorage` at module evaluation time; the core never imports `react` or `react-dom`, and the
+package has no runtime dependency (do not add one). The contracts in `src/types.ts` are locked:
+discuss changes to them in an issue first.
+
+## Commit conventions and releases
+
+Every commit must follow [Conventional Commits](https://www.conventionalcommits.org/). commitlint
+checks this in the `commit-msg` hook and in CI. A release is cut by a maintainer, who starts the
+`Release & npm Publish` workflow by hand and approves it: semantic-release then reads the commit
+types since the last release, picks the next version, publishes to npm, and creates a tag and a
+GitHub release with the notes. Nothing is released by a push, and a release pushes no commit to
+`main`. Nobody chooses a version by hand, except the first version of a release series (see the next
+section).
+
+Pull requests are squash-merged, so a pull request's **title** is the commit that counts: write it as
+a Conventional Commit. Only a maintainer merges; no pull request is merged automatically, Dependabot's
+included.
+
+The package is in its alpha series: the first release is `0.1.0-alpha.0`, and every release after it
+adds one to the last number until the package moves to beta, and then to the real release.
+
+| Commit | During alpha and beta | After the real release |
+| :--- | :--- | :--- |
+| `fix: ...` | next prerelease (`0.1.0-alpha.3` -> `0.1.0-alpha.4`) | patch (`0.1.0` -> `0.1.1`) |
+| `perf: ...` | next prerelease | patch |
+| `feat: ...` | next prerelease | minor (`0.1.0` -> `0.2.0`) |
+| `feat!: ...`, or `BREAKING CHANGE:` in the body | next prerelease | minor below 1.0.0 (`0.2.0` -> `0.3.0`), major from 1.0.0 (`1.0.0` -> `2.0.0`) |
+| `docs:`, `chore:`, `test:`, `refactor:`, `ci:`, `build:`, `style:` | no release | no release |
+
+Use a scope when it helps: `feat(react): ...`, `fix(async): ...`. Dependency updates use
+`chore(deps): ...`.
+
+### Moving from alpha to beta, and to the real release
+
+This is for maintainers. `releaseSeries` in `release.config.js` says which series a release of `main`
+belongs to. semantic-release cannot number the first version of a series, so that one is written down:
+`releaseSeries.firstVersion`. In the next release run, `.github/scripts/start-release-series.mjs`
+publishes that version and tags it, and semantic-release numbers every release after it.
+
+**To move to beta:**
+
+1. In `release.config.js`, set
+   `releaseSeries = { prerelease: 'beta', firstVersion: '0.1.0-beta.0', distTag: 'latest' }`.
+2. In `package.json`, set `"version"` to `"0.1.0-beta.0"`. The script refuses to publish when the two
+   differ. `README.md` and `docs/learn/install.md` each have one sentence that says "alpha": change it
+   in the same commit (and take it out for the real release).
+3. Commit the two files, and nothing else, as `chore(release): move to beta`, merge it to `main`, and
+   run the release workflow right away. Anything else merged before that run would be published in
+   `0.1.0-beta.0` with no line in its notes.
+4. The release job publishes `0.1.0-beta.0`. The next release after a `fix:`, `feat:` or breaking
+   change is `0.1.0-beta.1`, then `0.1.0-beta.2`, and so on.
+
+**To make the real release**, the same four steps with these values:
+
+- as `0.1.0`: `releaseSeries = { prerelease: false, firstVersion: '0.1.0', distTag: 'latest' }` and
+  `"version": "0.1.0"`. After it, a `fix:` is `0.1.1`, a `feat:` `0.2.0`, and a breaking change also
+  `0.2.0` (a minor, as is usual below 1.0.0). Moving to `1.0.0` later is the same change once more,
+  with `firstVersion: '1.0.0'`.
+- as `1.0.0`: `releaseSeries = { prerelease: false, firstVersion: '1.0.0', distTag: 'latest' }` and
+  `"version": "1.0.0"`. After it, a breaking change is `2.0.0`.
+
+A real release is always published under npm's `latest` tag. Once it is out, the `stable` branch on
+GitHub (`SETUP_CHECKLIST.md`) is no longer read and may be deleted.
+
+`version` in the repository's `package.json` is the first version of the series, not the latest
+release: a release pushes no commit, and the package npm gets carries the released version. The docs
+site shows the version from that field (`0.1 alpha`), which is right for a whole prerelease series.
+Before the first real release is followed by a second one, the docs must read the version from the
+newest release tag instead (`docs/.vitepress/docsVersion.ts`), or they would keep showing the first.
+
+To check a step: `git ls-remote --tags origin 'v0.1.0-beta.*'` lists the tags, and
+`npm view rocket-state dist-tags` shows what `npm install rocket-state` installs. If the job failed after
+the script published but before it tagged, run the job again: the script sees that npm has the
+version and only tags it.
+
+## Adding a subpath module
+
+A new entry point such as `rocket-state/example` needs all of the following in the same pull request:
+
+1. **Source:** `src/example/index.ts` exporting the public API. Import internal core files directly
+   (`../pod`, `../tracking`); the core must never import the new module.
+2. **Build:** an entry in `tsup.config.ts`, for example `'example/index': 'src/example/index.ts'`.
+   React-dependent modules keep `react` and `react-dom` external.
+3. **Exports map:** a `"./example"` entry in `package.json` with `types`, `import`, and `require`
+   paths pointing at `dist/example/index.d.ts`, `.js`, and `.cjs`.
+4. **Size budget:** an entry in `.size-limit.json` for `dist/example/index.js`.
+5. **Types:** public types in `src/types.ts`, re-exported from both `src/index.ts` and the new entry.
+6. **Tests:** a `tests/example.test.ts` (or `.test.tsx` for React code) that keeps coverage above 98%,
+   and usage added to `tests/example-use.typecheck.tsx`.
+7. **Docs:** a page under `docs/learn/`, an entry in `docs/.vitepress/sidebar.ts`, a page under
+   `docs/reference/`, the cheat sheet, and the entry-point tables in `README.md` and
+   `docs/learn/install.md`.
+
+## Testing against another React version
+
+CI runs the test suite against React 16.8.0, 17.0.2, 18.3.1, and 19.0.0. To reproduce one locally:
+
+```sh
+pnpm add -D react@17.0.2 react-dom@17.0.2 && pnpm test
+```
+
+Then restore the default versions, and do not commit the changed `package.json` or lockfile:
+
+```sh
+git checkout -- package.json pnpm-lock.yaml && pnpm install
+```
+
+## Documentation
+
+The docs are a VitePress site in `docs/`, published at rocket-state.com.
+
+- **Structure.** Five sections, each with its own sidebar in `docs/.vitepress/sidebar.ts`: `why/`,
+  `learn/`, `from/`, `reference/` and `recipes/`. A page title names the problem it solves. The chips under it
+  in the sidebar are the things a developer types, and each links to a heading id on the page
+  (`` ## `pod()` {#pod} ``). If you rename a heading, keep its id.
+- **Every sample must be real.** `pnpm docs:check` parses every TypeScript sample, checks that every
+  name imported from `rocket-state` is really exported, rejects API names that no longer exist, and
+  follows every internal link and sidebar chip to a page and a heading. It runs before
+  `pnpm docs:build`.
+- **No hand-written numbers.** Speed and size figures come from `pnpm bench:report`, which writes
+  `BENCHMARKS.md`, `benchmarks/comparison.json` (what the charts read), the two generated blocks in
+  `README.md` and the README's images. Prose links to the measurements instead of quoting them.
+- **Visuals explain, they do not decorate.** The step-by-step diagrams use
+  `docs/.vitepress/theme/components/StepFrame.vue`: a caption per step, movement only while on
+  screen, a pause button, and no automatic movement for readers who asked for reduced motion.
+- **Voice.** Plain, confident, concrete. Say what something does before naming it, and be honest
+  about limits. The rules are under "Writing a docs page" below.
+- The React compatibility table in `README.md` is updated by a workflow; keep its markers and row
+  format intact.
+
+### Writing a docs page
+
+- You are explaining to a capable React developer who has never seen this library and is deciding
+  whether to adopt it. They are busy. Earn each paragraph.
+- Short sentences. No hype words ("blazing", "powerful", "seamless", "simply", "just",
+  "effortless") and no exclamation marks. American spelling.
+- Never claim "better", "faster" or "smaller" in prose without a number, a code comparison or a
+  demo on the same page, and never type a benchmark number: a component reads it from the report.
+- Say what something does before naming it: "run code when state changes" comes before the word
+  "satellite". Define each of the four project words the first time a page uses it: **pod** (a
+  reactive value), **satellite** (a function that re-runs when the pods it read change),
+  **liftoff** (wait until something is true, then run once), **launch** (a batch: many updates,
+  one reaction).
+- A page title names the problem in plain words. A Learn page opens with
+  `<p class="lede">` (what the reader will be able to do), shows a complete, runnable sample
+  within the first screen, and ends with one `<p class="next">` link.
+- Code first, then explanation. Every sample is real: correct imports, correct API, would
+  compile. Pod variables end in `$` (`cart$`, `user$`). React samples `import React from 'react'`.
+- Tables for anything with two or more dimensions, lists for parallel points, and no bullets
+  nested deeper than one level.
+- Links are absolute site paths without `.md` (`/learn/state/lists#push`).
+- A page that sells carries no list of shortcomings: each trade-off lives on `/why/trade-offs`
+  with its reason, and other pages link there.
+
+### Versions of the docs
+
+The site holds one version of the docs per major version of the package. The newest is built from
+`main` and served at the root; each older one is built from its own release tag and served under
+`v/<major>/` (`rocket-state.com/v/1/learn/install`). Every page has a version menu in its header
+(not the home page), and every page of an older version says so above its title, with a link to the
+same page in the newest version. A version is a whole build of the site from its tag, not a copy of
+its Markdown, because a page is more than its text: its live demos run that release's source, and
+its figures and samples are that release's.
+
+**Cutting a version: nothing to do.** semantic-release tags every release (`v2.0.0`), and
+`release.yml` then runs `deploy-docs.yml`, whose `pnpm docs:build:versions` reads the tags. When
+`2.0.0` is released, the root shows 2.0 and the newest `v1.*` tag is built into `v/1/`. A later
+`v1.*` release (from a maintenance branch) replaces that build. An older version's build never
+changes, so CI makes it once and keeps it in the Actions cache.
+
+**Pre-releases** (`v0.1.0-alpha.3`, `v0.1.0-beta.1`) are never kept as an older version: each is
+replaced by the next, at the root, where the header names its stage (`v0.1 alpha`, then
+`v0.1 beta`, then `v0.1` once `0.1.0` is released). While only alphas exist the site has one
+version and the menu lists it alone. A pre-release of a later major (`2.0.0-beta.1` on `main`)
+is shown at the root in the same way, and the newest release of the major before it is built
+into `v/<major>/`, as for any release.
+
+What decides the versions is `docs/.vitepress/versions.config.json`:
+
+| Field | What it does |
+| :--- | :--- |
+| `granularity` | `"major"`: one older version per major (`v/1/`, built from the newest `v1.*` tag). `"minor"`: one per minor (`v/1.4/`). Every `feat:` commit releases a minor, so minors would come quickly. |
+| `removed` | Versions to take off the site, as their path names them: `["1"]`, or `["1.4"]` with minors. The build is deleted at the next deploy and the menu stops listing it. |
+| `rebuild` | A number. Raise it by one to build every older version again from its tag, instead of taking it from the cache (after a change to how versions are built, say). |
+
+- **Removing a version:** add it to `removed`, commit (`docs: ...`), and the next deploy leaves it
+  out. Links to it then reach the site's 404 page.
+- **Rebuilding:** raise `rebuild`, commit. To rebuild once without a commit, run the
+  `Deploy Docs to Cloudflare Pages` workflow by hand after deleting its `docs-versions-*` caches
+  (Actions -> Caches).
+- **Trying it locally:** `pnpm docs:build:versions` builds the newest version and every older one
+  into `docs/.vitepress/dist` (each older one in a `git worktree` of its tag, with its own
+  `pnpm install`; finished builds are kept in `node_modules/.cache/rocket-state-docs`), and
+  `pnpm docs:serve:site` serves the result as Cloudflare Pages does, at `http://127.0.0.1:4179/`.
+  `node docs/scripts/build-versions.mjs --plan` prints which versions it would build, from which tag.
+- A tag whose tree has no `docs/.vitepress/docsVersion.ts` predates versioned docs and is left out
+  (the script says so).
+
+Rules for the files involved. `docs/.vitepress/theme/versions.ts` describes `versions.json`, the
+list every build reads from the site root at run time: builds are never rebuilt, so a field of it
+may be added but never renamed or given another meaning. An older version is kept out of search
+results (`noindex`, no sitemap, no canonical link), has no home page of its own (its root and its
+site title lead to its first doc page), and does not carry `llms.txt`, which describes the newest
+version only.

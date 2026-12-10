@@ -1,0 +1,88 @@
+name: Security
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    # Weekly, Mondays 04:00 UTC: catches newly published advisories and
+    # CodeQL query updates even when the code does not change.
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  codeql:
+    name: codeql
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write # upload CodeQL results
+      actions: read # required by CodeQL on private repositories
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # JavaScript/TypeScript is analysed from source: no build or install needed.
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          build-mode: none
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: '/language:javascript-typescript'
+
+  audit-production:
+    name: audit (production)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      # `pnpm audit` reads pnpm-lock.yaml only, so nothing is installed and the
+      # pnpm store cache is not used (caching an empty store would fail the post step).
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      # Production tree only: what consumers actually install
+      # (the published package has a single runtime dependency).
+      - name: Audit production dependencies
+        run: pnpm audit --prod
+
+  audit-all:
+    name: audit (dev tooling, non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Dev tooling advisories are informational; they never block a merge.
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Audit all dependencies
+        run: pnpm audit

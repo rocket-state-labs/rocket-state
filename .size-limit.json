@@ -1,0 +1,74 @@
+[
+  {
+    "name": "core (rocket-state)",
+    "path": "dist/index.js",
+    "import": "*",
+    "limit": "6.35 kB",
+    "gzip": true
+  },
+  {
+    "name": "react (rocket-state/react)",
+    "path": "dist/react/index.js",
+    "import": "*",
+    "ignore": ["react", "react-dom"],
+    "limit": "11.9 kB",
+    "gzip": true
+  },
+  {
+    "name": "reducer (rocket-state/reducer)",
+    "path": "dist/reducer/index.js",
+    "import": "*",
+    "ignore": ["react", "react-dom"],
+    "limit": "4.9 kB",
+    "gzip": true
+  },
+  {
+    "name": "async (rocket-state/async)",
+    "path": "dist/async/index.js",
+    "import": "*",
+    "ignore": ["react", "react-dom"],
+    "limit": "5.65 kB",
+    "gzip": true
+  },
+  {
+    "name": "devtools alone (rocket-state/devtools, with the engine modules it shares with the core)",
+    "path": "dist/devtools/index.js",
+    "import": "*",
+    "ignore": ["react", "react-dom"],
+    "limit": "3.4 kB",
+    "gzip": true
+  },
+  {
+    "name": "core + devtools (what an app with the bridge ships)",
+    "path": ["dist/index.js", "dist/devtools/index.js"],
+    "import": {
+      "dist/index.js": "{ pod, satellite, liftoff, launchPods, restorePods }",
+      "dist/devtools/index.js": "{ rocketStateReduxDevTools }"
+    },
+    "limit": "7.3 kB",
+    "gzip": true
+  },
+  {
+    "name": "core without persist (what an app that does not persist ships)",
+    "path": "./dist/index.js",
+    "import": "{ pod, satellite, liftoff, launchPods, restorePods, origin }",
+    "limit": "4.95 kB",
+    "gzip": true
+  },
+  {
+    "name": "collections (rocket-state/collections)",
+    "path": "dist/collections/index.js",
+    "import": "*",
+    "ignore": ["react", "react-dom"],
+    "limit": "7.1 kB",
+    "gzip": true
+  },
+  {
+    "name": "collections + react rows (rocket-state/collections/react)",
+    "path": "dist/collections/react/index.js",
+    "import": "*",
+    "ignore": ["react", "react-dom"],
+    "limit": "10.25 kB",
+    "gzip": true
+  }
+]
