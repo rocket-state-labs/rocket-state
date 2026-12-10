@@ -310,7 +310,7 @@
     "jotai": "3.0.2",
     "jsdom": "^31.0.1",
     "lighthouse": "^13.6.0",
-    "mobx": "7.1.7",
+    "mobx": "7.1.8",
     "mobx-react-lite": "5.1.4",
     "prettier": "^3.10.1",
     "puppeteer-core": "^25.18.1",
