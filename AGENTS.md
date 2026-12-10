@@ -236,6 +236,10 @@ Tooling notes:
   `ARCHITECTURE.md`, "The benchmark harness", why each exists.
   `node benchmarks/krausest/profile.mjs --app A --benchmark NN [--library <dist folder>]` shows
   where the JavaScript time of one row goes; it is a tool, never a source of published numbers.
+- `pnpm.overrides` in `package.json` gives VitePress its own Vite 6 (`vitepress>vite`). VitePress 1
+  asks for Vite 5, which no longer receives security fixes, and builds and serves the site on
+  Vite 6 as well; the tests and the recipes keep the Vite the root installs. Remove the override
+  when the site moves to a VitePress that asks for a maintained Vite itself.
 - Vitest 5 benchmarks use the `bench` test-context fixture, not a `bench` export:
   `test('reads', async ({ bench }) => { await bench.compare(bench('a', runA), bench('b', runB)); })`.
 
