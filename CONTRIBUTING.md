@@ -84,7 +84,8 @@ GitHub release with the notes. Nothing is released by a push, and a release push
 section).
 
 Pull requests are squash-merged, so a pull request's **title** is the commit that counts: write it as
-a Conventional Commit. Only a maintainer merges; no pull request is merged automatically, Dependabot's
+a Conventional Commit. Only a maintainer merges, once the project owner has approved the pull request
+(`.github/CODEOWNERS`); no pull request is merged automatically, Dependabot's
 included.
 
 The package is in its alpha series: the first release is `0.1.0-alpha.0`, and every release after it

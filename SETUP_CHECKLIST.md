@@ -35,6 +35,16 @@ The rules everything below serves:
 
       Nothing needs a bypass: the release pushes a tag, and the React watchdog pushes its own
       branch (`automation/react-compatibility`).
+- [ ] **A second ruleset for `main`**, "main: owner approval", so that nothing is merged
+      without the project owner having approved it:
+      - **Require a pull request before merging** with **1** required approval, **Dismiss
+        stale pull request approvals when new commits are pushed**, and **Require review from
+        Code Owners**. `.github/CODEOWNERS` gives every file to the owner, so the approval that
+        counts is theirs, and a commit pushed after it needs it again;
+      - **Bypass list:** **Organization admin**, **for pull requests only**. Nobody can approve
+        their own pull request, so the owner merges theirs through this bypass. It is a ruleset
+        of its own so that the bypass covers the approval and nothing else: the checks of the
+        first ruleset hold for the owner too.
 - [ ] **Settings -> Actions -> General:**
       - **Fork pull request workflows from outside collaborators:** **Require approval for
         all external contributors**, so no workflow runs on a stranger's pull request until a
