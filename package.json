@@ -284,7 +284,10 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "vitepress>vite": "^6.4.6"
+    }
   },
   "devDependencies": {
     "@babel/core": "7.29.13",
