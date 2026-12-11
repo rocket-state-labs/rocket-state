@@ -52,6 +52,7 @@ const ENTRY_NAMES = [
   'adapters/legend-state',
   'adapters/xstate',
   'adapters/react',
+  'adapters/tanstack-query',
 ];
 
 /**

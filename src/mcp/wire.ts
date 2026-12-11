@@ -73,6 +73,7 @@ const ADAPTER_SOURCES: ReadonlyArray<InstrumentationSource> = [
   'useActionState',
   'useOptimistic',
   'useReport',
+  'tanstackQuery',
   'store',
 ];
 

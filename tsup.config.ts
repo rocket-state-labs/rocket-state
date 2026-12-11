@@ -82,6 +82,7 @@ export default defineConfig({
     'adapters/legend-state/index': 'src/adapters/legend-state/index.ts',
     'adapters/xstate/index': 'src/adapters/xstate/index.ts',
     'adapters/react/index': 'src/adapters/react/index.ts',
+    'adapters/tanstack-query/index': 'src/adapters/tanstack-query/index.ts',
   },
   format: ['esm', 'cjs'],
   dts: true,

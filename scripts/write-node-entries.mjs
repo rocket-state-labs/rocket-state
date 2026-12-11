@@ -55,6 +55,7 @@ const ENTRY_FOLDERS = [
   'adapters/legend-state/',
   'adapters/xstate/',
   'adapters/react/',
+  'adapters/tanstack-query/',
 ];
 
 /**

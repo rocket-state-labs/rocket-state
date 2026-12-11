@@ -1024,6 +1024,7 @@ export type AdapterSource =
   | 'useActionState'
   | 'useOptimistic'
   | 'useReport'
+  | 'tanstackQuery'
   | 'store';
 
 /**

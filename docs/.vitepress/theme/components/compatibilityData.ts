@@ -67,6 +67,7 @@ const LOGO_OF_LINE: Record<string, string> = {
   'legend-state-3': 'legend',
   xstate: 'xstate',
   'xstate-store': 'xstate',
+  'tanstack-query': 'tanstackQuery',
 };
 
 const verified = verifiedData as Record<string, Record<string, string>>;

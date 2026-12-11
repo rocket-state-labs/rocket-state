@@ -4,7 +4,7 @@
  * `subscribe` and a `getSnapshot`.
  * Each library has an adapter of its own beside it (`rocket-state/adapters/redux`,
  * `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/xstate`,
- * `/react`), and every adapter reports to the one session that is on.
+ * `/react`, `/tanstack-query`), and every adapter reports to the one session that is on.
  */
 export { rocketStateMcp } from './mcpSwitch';
 // (A module of its own: an app that calls it and turns the session on in development

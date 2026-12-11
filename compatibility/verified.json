@@ -16,5 +16,6 @@
   "legend-state-2": {},
   "legend-state-3": {},
   "xstate": {},
-  "xstate-store": {}
+  "xstate-store": {},
+  "tanstack-query": {}
 }

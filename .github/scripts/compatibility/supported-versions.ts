@@ -107,4 +107,20 @@ export const SUPPORTED_VERSIONS: Readonly<Record<LineId, SupportedVersions>> = {
     },
     pinned: ['1.0.0', '2.0.0', '2.2.0', '2.6.2', '3.0.0', '3.17.5', '4.0.0', '4.3.0'],
   },
+
+  // 4.13.0: a failed try's action carries its count and error, and the state keeps the
+  // reason. 5.85.2: a cancelled fetch is put back with a `setState`, no longer an `error`
+  // action (5.85.1 is the last of those); from 5.85.6 that happens inside the cancelling call
+  'tanstack-query': {
+    minimum: '4.0.0',
+    excluded: {
+      '4.39.0':
+        'Published with its type declarations only: `build/lib` holds no JavaScript, and `main` ' +
+        'names a file the package does not hold',
+      '5.94.4':
+        'Published without its build: the package holds `src/` and no `build/`, which `main` and ' +
+        '`exports` name',
+    },
+    pinned: ['4.0.0', '4.13.0', '4.44.0', '5.0.0', '5.85.1', '5.85.2', '5.85.6', '5.108.7'],
+  },
 };

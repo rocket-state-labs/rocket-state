@@ -446,6 +446,30 @@
         "default": "./dist/adapters/react/index.cjs"
       }
     },
+    "./adapters/tanstack-query": {
+      "module": {
+        "types": "./dist/adapters/tanstack-query/index.d.ts",
+        "default": "./dist/adapters/tanstack-query/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/adapters/tanstack-query/index.d.ts",
+          "default": "./dist/adapters/tanstack-query/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/adapters/tanstack-query/index.d.cts",
+          "default": "./dist/adapters/tanstack-query/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/adapters/tanstack-query/index.d.ts",
+        "default": "./dist/adapters/tanstack-query/index.js"
+      },
+      "require": {
+        "types": "./dist/adapters/tanstack-query/index.d.cts",
+        "default": "./dist/adapters/tanstack-query/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "typesVersions": {
@@ -497,6 +521,9 @@
       ],
       "adapters/react": [
         "./dist/adapters/react/index.d.ts"
+      ],
+      "adapters/tanstack-query": [
+        "./dist/adapters/tanstack-query/index.d.ts"
       ]
     }
   },
@@ -582,6 +609,8 @@
     "@legendapp/state-v3": "npm:@legendapp/state@3.0.0-beta.48",
     "@reduxjs/toolkit": "2.15.0",
     "@size-limit/preset-small-lib": "^14.3.0",
+    "@tanstack/query-core": "5.108.7",
+    "@tanstack/react-query": "5.108.7",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

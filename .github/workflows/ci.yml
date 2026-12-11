@@ -260,6 +260,22 @@ jobs:
             version: '4.0.0'
           - line: xstate-store
             version: '4.3.0'
+          - line: tanstack-query
+            version: '4.0.0'
+          - line: tanstack-query
+            version: '4.13.0'
+          - line: tanstack-query
+            version: '4.44.0'
+          - line: tanstack-query
+            version: '5.0.0'
+          - line: tanstack-query
+            version: '5.85.1'
+          - line: tanstack-query
+            version: '5.85.2'
+          - line: tanstack-query
+            version: '5.85.6'
+          - line: tanstack-query
+            version: '5.108.7'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

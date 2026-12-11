@@ -38,6 +38,7 @@ on:
           - legend-state-3
           - xstate
           - xstate-store
+          - tanstack-query
       cap:
         description: 'The most releases of each line to test in this run'
         required: false
@@ -83,6 +84,7 @@ jobs:
           - legend-state-3
           - xstate
           - xstate-store
+          - tanstack-query
     steps:
       - name: Checkout repository
         if: ${{ env.LINE == 'all' || env.LINE == matrix.line }}

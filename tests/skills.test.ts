@@ -177,6 +177,7 @@ describe('the skills that `npx rocket-state skills` installs', () => {
       'rocket-state/adapters/legend-state': 'src/adapters/legend-state/index.ts',
       'rocket-state/adapters/xstate': 'src/adapters/xstate/index.ts',
       'rocket-state/adapters/react': 'src/adapters/react/index.ts',
+      'rocket-state/adapters/tanstack-query': 'src/adapters/tanstack-query/index.ts',
     };
     const problems: string[] = [];
     for (const skill of skills) {

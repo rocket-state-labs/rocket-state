@@ -22,6 +22,7 @@
       "rocket-state/adapters/legend-state": ["../src/adapters/legend-state/index.ts"],
       "rocket-state/adapters/xstate": ["../src/adapters/xstate/index.ts"],
       "rocket-state/adapters/react": ["../src/adapters/react/index.ts"],
+      "rocket-state/adapters/tanstack-query": ["../src/adapters/tanstack-query/index.ts"],
       "react-native": ["../tests/native-app/node_modules/react-native/types_generated/index.d.ts"],
       "expo": ["../tests/native-app/node_modules/expo"],
       "expo-status-bar": ["../tests/native-app/node_modules/expo-status-bar"],
