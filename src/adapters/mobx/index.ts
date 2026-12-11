@@ -5,4 +5,4 @@
  * (MobX 6.0.0 and later, a peer dependency) and nothing of Rocket State's engine.
  */
 export { reportMobxObservable } from './reportMobxObservable';
-export type { ReportMobxObservableOptions } from './reportMobxObservable';
+export type { ReportMobxObservableOptions } from './options';

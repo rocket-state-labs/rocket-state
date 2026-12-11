@@ -200,7 +200,7 @@ describe('reportMobxObservable and the actions of MobX', () => {
     expect(changes[0]).not.toHaveProperty('action');
   });
 
-  it('reports each step of a flow that writes, named as MobX names the step', async () => {
+  it('reports each step of a flow that writes, named by the flow, with its run and step', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const cart = new CartStore();
@@ -209,9 +209,11 @@ describe('reportMobxObservable and the actions of MobX', () => {
     await untilSent();
 
     expect(sentEvents(requests).slice(1)).toMatchObject([
-      { action: { type: expect.stringMatching(/^load - runid: \d+ - yield \d+$/) } },
+      {
+        action: { type: 'load', flow: { run: expect.any(Number), step: 1 } },
+        value: { items: ['tea'], total: 0 },
+      },
     ]);
-    expect(sentEvents(requests)[1].value).toEqual({ items: ['tea'], total: 0 });
   });
 
   it('copies an observable argument, and leaves out arguments that are not plain data', async () => {

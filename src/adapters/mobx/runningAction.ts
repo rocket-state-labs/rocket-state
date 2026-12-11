@@ -1,24 +1,79 @@
-import { _getGlobalState, isObservable, spy, toJS } from 'mobx';
+import { _getGlobalState, Reaction, spy } from 'mobx';
+import {
+  describeAction,
+  forgetFlowCalls,
+  readActionStart,
+  type ActionDescription,
+  type ActionStart,
+} from './actionDescription';
 
 type SpyEvent = Parameters<Parameters<typeof spy>[0]>[0];
+/** What the spy announces as starting: an action, or a reaction tracking what it reads. */
+type RunStart = Extract<SpyEvent, { type: 'action' | 'reaction' }>;
 
-/** An action MobX's spy has announced as started and not yet as ended. */
-interface OpenAction {
-  /** How many batches MobX was in as it announced the action. */
+/** An action or a reaction MobX's spy has announced as started and not yet as ended. */
+interface OpenRun {
+  /** How many batches MobX was in as it announced the run. */
   batchDepth: number;
-  /** What it announced: the action's name and arguments. */
-  spyEvent: Extract<SpyEvent, { type: 'action' }>;
+  /** What it announced: the name, and for an action its arguments. */
+  spyEvent: RunStart;
+  /** For an action, what its report says of it (read as it starts: see `readActionStart`). */
+  actionStart: ActionStart | undefined;
 }
 
 /**
- * The actions MobX's spy has started and not yet ended, outermost first. MobX names the
- * action a change belongs to nowhere else, so the adapter keeps this list while it
- * watches an observable for a session.
+ * The actions and reactions MobX's spy has started and not yet ended, outermost first.
+ * MobX names the action a change belongs to nowhere else, so the adapter keeps this list
+ * while it watches an observable for a session.
  */
-let openActions: OpenAction[] = [];
+let openRuns: OpenRun[] = [];
 
 /**
- * Keeps `openActions` in step with MobX by its batch depth, so that no throw can put it
+ * The reactions of the app that wrote observable state while the outermost open action
+ * ran, in the order they first wrote. Names only: nothing of the app is kept.
+ */
+let reactionsThatWrote: string[] = [];
+
+/** A write of observable state: not a computed value computed again, nor an observable made. */
+function isWrite(spyEvent: SpyEvent): boolean {
+  return (
+    'observableKind' in spyEvent &&
+    spyEvent.observableKind !== 'computed' &&
+    spyEvent.type !== 'create'
+  );
+}
+
+/**
+ * `true` for the run of a reaction: an `autorun` (or the one `when` makes) tracking its
+ * function, or the action `reaction()` runs its effect as, which MobX hands the reaction
+ * as the last argument.
+ */
+function isRunOfReaction(spyEvent: RunStart): boolean {
+  return (
+    spyEvent.type === 'reaction' ||
+    spyEvent.arguments[spyEvent.arguments.length - 1] instanceof Reaction
+  );
+}
+
+/**
+ * Notes the reaction a write came through, when an action is the outermost run: the
+ * outermost reaction inside it. (The effect of a `reaction()` with a `delay` runs on its
+ * own, as the outermost action: that one is the action, not what it came through)
+ */
+function noteReactionThatWrote(): void {
+  if (openRuns[0]?.spyEvent.type !== 'action') {
+    return;
+  }
+  const reactionName = openRuns.find(
+    (openRun, index) => index > 0 && isRunOfReaction(openRun.spyEvent),
+  )?.spyEvent.name;
+  if (reactionName !== undefined && !reactionsThatWrote.includes(reactionName)) {
+    reactionsThatWrote.push(reactionName);
+  }
+}
+
+/**
+ * Keeps `openRuns` in step with MobX by its batch depth, so that no throw can put it
  * out of step. MobX announces an action at some depth, runs the action's body at least
  * one batch deeper, and announces the action's end back at its own depth. So whatever
  * MobX announces at an action's depth or a shallower one, the action's body is over:
@@ -26,14 +81,25 @@ let openActions: OpenAction[] = [];
  * (Matching ends to starts went out of step for good: a listener of `observe` that
  * throws inside a write leaves the write's end unannounced, and the action's end was
  * then taken for the write's.) The reactions MobX runs as the outermost action ends run
- * a batch deeper too, and see it open, as the report of a change needs.
+ * a batch deeper too, and see it open, as the report of a change needs; a reaction
+ * tracks what it reads a batch deeper than it is announced at, as an action does.
  */
 function hearSpyEvent(spyEvent: SpyEvent): void {
   // (MobX 6 and 7 keep the depth there; no public function says it)
   const batchDepth = _getGlobalState().inBatch;
-  openActions = openActions.filter((openAction) => openAction.batchDepth < batchDepth);
-  if (spyEvent.type === 'action') {
-    openActions.push({ batchDepth, spyEvent });
+  openRuns = openRuns.filter((openRun) => openRun.batchDepth < batchDepth);
+  if (spyEvent.type === 'action' || spyEvent.type === 'reaction') {
+    if (openRuns.length === 0) {
+      reactionsThatWrote = [];
+    }
+    openRuns.push({
+      batchDepth,
+      spyEvent,
+      actionStart:
+        spyEvent.type === 'action' ? readActionStart(spyEvent.name, spyEvent.arguments) : undefined,
+    });
+  } else if (isWrite(spyEvent)) {
+    noteReactionThatWrote();
   }
 }
 
@@ -58,52 +124,22 @@ export function listenToActions(): () => void {
       stopSpying();
       // (Nothing open now will be announced as ended to this listener, and the
       // arguments of an action are the app's objects, which are not to be kept)
-      openActions = [];
+      openRuns = [];
+      reactionsThatWrote = [];
+      forgetFlowCalls();
     }
   };
 }
 
-/** A plain object, a plain array, or not an object at all: what is safe to report as it is. */
-function isPlainData(argument: unknown): boolean {
-  if (typeof argument !== 'object' || argument === null || Array.isArray(argument)) {
-    return true;
-  }
-  const prototype: unknown = Object.getPrototypeOf(argument);
-  return prototype === Object.prototype || prototype === null;
-}
-
 /**
- * The arguments of an action as plain data: an observable is copied with `toJS`. `undefined`
- * when one of them is something else (a class instance, a DOM or React event, a node of
- * the page): walking such a thing could cost more than the change it made, or never end.
+ * The outermost action that is running, as the report of a change names it
+ * (`describeAction`), with the reactions of the app that wrote observable state as it
+ * ended, so far. `undefined` outside any action.
  */
-function describeArguments(actionArguments: unknown[]): unknown[] | undefined {
-  const plainArguments: unknown[] = [];
-  for (const argument of actionArguments) {
-    if (isObservable(argument)) {
-      plainArguments.push(toJS(argument));
-    } else if (isPlainData(argument)) {
-      plainArguments.push(argument);
-    } else {
-      return undefined;
-    }
-  }
-  return plainArguments;
-}
-
-/**
- * The outermost action that is running, as the report of a change names it:
- * `{ type: 'addItem', args: ['tea'] }`, or `{ type: 'addItem' }` when it was given no
- * arguments or arguments that are not plain data. `undefined` outside any action.
- */
-export function describeRunningAction(): { type: string; args?: unknown[] } | undefined {
-  const outermostAction = openActions[0]?.spyEvent;
+export function describeRunningAction(): ActionDescription | undefined {
+  const outermostAction = openRuns[0]?.actionStart;
   if (outermostAction === undefined) {
     return undefined;
   }
-  const plainArguments = describeArguments(outermostAction.arguments);
-  if (plainArguments === undefined || plainArguments.length === 0) {
-    return { type: outermostAction.name };
-  }
-  return { type: outermostAction.name, args: plainArguments };
+  return describeAction(outermostAction, reactionsThatWrote);
 }

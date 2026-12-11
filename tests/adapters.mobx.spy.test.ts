@@ -197,7 +197,7 @@ describe('reportMobxObservable names the right action, whatever throws', () => {
 
     expect(sentEvents(requests).slice(1)).toMatchObject([
       {
-        action: { type: expect.stringMatching(/^load - runid: \d+ - cancel$/) },
+        action: { type: 'load', flow: { run: expect.any(Number), step: 'cancel' } },
         value: { status: 'cancelled' },
       },
       { value: { status: 'idle' } },
