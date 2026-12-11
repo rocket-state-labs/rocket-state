@@ -8,6 +8,7 @@
  */
 import LandingBench from './LandingBench.vue';
 import LandingEra from './LandingEra.vue';
+import LandingFlight from './LandingFlight.vue';
 import LandingFooter from './LandingFooter.vue';
 import LandingHero from './LandingHero.vue';
 import LandingMission from './LandingMission.vue';
@@ -22,6 +23,7 @@ import LandingSyntax from './LandingSyntax.vue';
     <LandingHero />
     <LandingStores />
     <LandingMission />
+    <LandingFlight />
     <LandingSyntax />
     <LandingBench />
     <LandingOrbit />
