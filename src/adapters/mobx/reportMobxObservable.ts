@@ -16,7 +16,9 @@ export interface ReportMobxObservableOptions {
  * What is reported is the observable's data, copied with MobX's `toJS`: nested
  * observables included, computed values (getters) left out, as the data they come from
  * is there. A field that is not observable is copied as it is, but a change of it alone
- * is not reported; `#private` fields and methods are not reported.
+ * is not reported; `#private` fields and methods are not reported. A field declared
+ * with `@observable accessor` is reported from MobX 7.1.0 on; before that, `toJS`
+ * leaves it out, so neither it nor a change of it alone is reported.
  *
  * A change is reported as MobX's own reactions see it: the writes of an action,
  * `runInAction` or `transaction` make one report, when the outermost of them ends. Its

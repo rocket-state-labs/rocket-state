@@ -331,6 +331,9 @@ describe('reportMobxObservable and the rules MobX enforces', () => {
     const warn = vi.spyOn(console, 'warn');
     captureRequests();
     rocketStateMcp.enable();
+    // (Made before the settings: MobX 6.0 itself reads the new object outside a reaction
+    // as it makes it observable, and warns of that)
+    const otherCart = observable({ items: ['tea'] });
     configure({
       enforceActions: 'always',
       observableRequiresReaction: true,
@@ -339,7 +342,7 @@ describe('reportMobxObservable and the rules MobX enforces', () => {
     });
     const cart = new CartStore();
     connect(cart, 'Cart');
-    cart.takeFrom(observable({ items: ['tea'] }));
+    cart.takeFrom(otherCart);
     await untilSent();
 
     expect(warn).not.toHaveBeenCalled();
