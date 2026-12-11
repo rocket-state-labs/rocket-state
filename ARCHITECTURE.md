@@ -93,17 +93,17 @@ node as their first argument, not private methods.
 Every entry has a gzip limit in `.size-limit.json` (`pnpm size`). Each limit is the next 0.05 kB
 above what the finished feature it was last raised for measured, so the rows have almost no room:
 
-| Row | Limit | Measured 2026-12-09 |
+| Row | Limit | Measured 2026-12-11 |
 | :--- | :--- | :--- |
-| core (`rocket-state`) | 6.35 kB | 6,337 bytes |
-| core without `persist` | 4.95 kB | 4,930 |
-| react (`rocket-state/react`) | 11.9 kB | 11,893 |
-| reducer (`rocket-state/reducer`) | 4.9 kB | 4,883 |
-| async (`rocket-state/async`) | 5.65 kB | 5,614 |
-| devtools alone | 3.4 kB | 3,353 |
-| core + devtools | 7.3 kB | 7,278 |
-| collections (`rocket-state/collections`) | 7.1 kB | 7,064 |
-| collections + react rows (`rocket-state/collections/react`) | 10.25 kB | 10,221 |
+| core (`rocket-state`) | 6.35 kB | 6,332 bytes |
+| core without `persist` | 4.95 kB | 4,928 |
+| react (`rocket-state/react`) | 11.9 kB | 11,897 |
+| reducer (`rocket-state/reducer`) | 4.9 kB | 4,874 |
+| async (`rocket-state/async`) | 5.65 kB | 5,610 |
+| devtools alone | 4.1 kB | 4,061 |
+| core + devtools | 8.0 kB | 7,980 |
+| collections (`rocket-state/collections`) | 7.1 kB | 7,057 |
+| collections + react rows (`rocket-state/collections/react`) | 10.25 kB | 10,225 |
 
 What the rows mean, and what to know before touching them:
 
@@ -137,8 +137,10 @@ What the rows mean, and what to know before touching them:
   the reducer's structural diff); copies that stay the engine's own across launches; `refPod()`;
   the Map and Set errors; `broadcast()`. One went down on the way: the reducer entry lost 610 bytes
   when a dispatch became one write, and every entry lost about 1.0 kB when persistence left
-  `pod()`'s reach. A limit is raised only by a maintainer's decision, for a measured reason that is
-  written down here.
+  `pod()`'s reach. On 2026-12-11 the two rows of the bridge went up by 0.7 kB (`devtools alone`
+  3.4 to 4.1 kB, `core + devtools` 7.3 to 8.0 kB) for redaction and for the values JSON writes as
+  `{}`, development-only code that no other row carries: see "DevTools instrumentation". A limit
+  is raised only by a maintainer's decision, for a measured reason that is written down here.
 
 The published build also shortens the names of the engine's **internal** properties
 (`INTERNAL_PROPERTY_NAMES` in `tsup.config.ts`, esbuild `mangleProps`). esbuild does that by name,
@@ -1771,8 +1773,9 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   3.1 kB after the next ones, where it let go of it again; 7.95 and 3.25 kB after the fixes of
   2026-11-29, and 7.1 and 3.25 kB since
   2026-11-30, when persistence left `pod()`'s reach, see "Bundle-size rule of thumb"; 7.2 and 3.3 kB
-  since 2026-12-01, with the core; 7.25 and 3.3 kB from 2026-12-04 and 7.3 and 3.4 kB since
-  2026-12-05, for `broadcast()`):
+  since 2026-12-01, with the core; 7.25 and 3.3 kB from 2026-12-04, 7.3 and 3.4 kB from
+  2026-12-05, for `broadcast()`, and 8.0 and 4.1 kB since 2026-12-11, for redaction and the
+  values JSON writes as `{}`, below):
   the sender keeps JSON text, greets the server, waits out a failed request and leaves names out.)
 - **`broadcast(name, payload?, origin?)`** (2026-12-05: an event that is tied to nothing else
   the library has, fired from a handler, an effect, a callback; imported from
@@ -1894,7 +1897,10 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   paths and names of events are never. Two redacted values are the same tag, so a change
   between them is no change. It is a guard by name: a secret under another name or inside a
   string is sent. The Redux DevTools extension is not redacted: it is the developer's own
-  browser.
+  browser. Measured (gzip, 2026-12-11): `devtools alone` 3,361 -> 4,061 and `core + devtools`
+  7,292 -> 7,980 bytes, with the values above and the fields a report may carry (`ended`,
+  `error`, `sameObject`); redaction alone is about 260 of them. Every row without the sender is
+  what it was, and the limits of the two rows were raised for it (4.1 and 8.0 kB).
 - A session is one `enable()`. A batch with another session id empties the `EventStore`,
   except one of a session the server has seen replaced that carries no state (2026-11-28):
   that batch is held and answered `409` (per session, at most ten batches, for the sessions
@@ -2077,7 +2083,8 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   (`store.getSnapshot`). A property of that name is read with a string in brackets, which the
   build leaves alone.
 - **What the bridge pays:** `core + devtools` 7,278 -> 7,292 bytes and `devtools alone`
-  3,353 -> 3,361 (limits 7,300 and 3,400, not raised), the tag of a promise below included.
+  3,353 -> 3,361 (limits 7,300 and 3,400, not raised for it; they were raised the day after, for
+  redaction, see "DevTools instrumentation"), the tag of a promise below included.
 - **A promise is written `{ __type: 'Promise' }`** (2026-12-10, `toWireJson`), for a pod and
   for a store alike. As an object it was `{}`, which reads as an empty value: Valtio 2 and
   Legend-State keep a pending promise in the state as it is. `tagValue()` leaves `value` out
@@ -2354,11 +2361,16 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   `tests/dist/packaging.mjs` allows for `adapters/` only: the bindings take React's namespace
   from one module so that an app's bundler makes one namespace object, and that module is in
   the engine's chunk.
-- **Sizes** (gzip, 2026-12-10): the switch with `broadcast` 2,017 bytes; `redux` 723, `zustand`
-  400, `mobx` 841, `valtio` 434, `jotai` 592, `recoil` 800, `legend-state` 418, `react` 1,020,
+- **Sizes** (gzip, 2026-12-11): the switch with `broadcast`, `reportStore` and `reportErrors`
+  3,591 bytes; `redux` 1,473, `zustand` 1,018, `mobx` 1,980, `valtio` 869, `jotai` 2,095,
+  `recoil` 1,806, `legend-state` 952, `xstate` 1,974, `react` 2,614, `tanstack-query` 2,468,
   each with what `reportedState.ts` and `sessions.ts` cost every adapter. An app of the switch
-  and one adapter is about 2.2 kB, in development only. (`redux` was 524 and `react` 904 before
-  they reported actions in the order they were applied.)
+  and one adapter is 3.5 kB (`zustand`, `valtio`) to 5.1 kB (`tanstack-query`), in development
+  only. (On 2026-12-10, when an adapter reported a store's value and little else, the switch was
+  2,017 bytes, `redux` 723, `zustand` 400, `mobx` 841, `valtio` 434, `jotai` 592, `recoil` 800,
+  `legend-state` 418 and `react` 1,020: what each library has beyond a value, labels that end,
+  redaction and the safe values are the difference. Each row's limit is the next 0.05 kB above
+  what it measures.)
 
 ## Skills for coding agents (`skills/`, `src/mcp/skillsCommand.ts`)
 - `npx rocket-state skills` writes two skills into the project (`.claude/skills/` by default,

@@ -85,21 +85,21 @@ and do not raise a limit without a maintainer's decision.
 | react (`rocket-state/react`) | 11.9 kB |
 | reducer (`rocket-state/reducer`) | 4.9 kB |
 | async (`rocket-state/async`) | 5.65 kB |
-| devtools alone | 3.4 kB |
-| core + devtools | 7.3 kB |
+| devtools alone | 4.1 kB |
+| core + devtools | 8.0 kB |
 | collections (`rocket-state/collections`) | 7.1 kB |
 | collections + react rows (`rocket-state/collections/react`) | 10.25 kB |
-| adapters: the switch, `broadcast` and `reportStore` (`rocket-state/adapters`), with the sender | 2.2 kB |
-| adapters: `redux` | 0.73 kB |
-| adapters: `zustand` | 0.41 kB |
-| adapters: `mobx` | 0.85 kB |
-| adapters: `valtio` | 0.45 kB |
-| adapters: `jotai` | 0.6 kB |
-| adapters: `recoil` | 0.82 kB |
-| adapters: `legend-state` | 0.44 kB |
-| adapters: `xstate` | 1.93 kB |
-| adapters: `react` | 1.03 kB |
-| adapters: `tanstack-query` | 2.45 kB |
+| adapters: the switch, `broadcast` and `reportStore` (`rocket-state/adapters`), with the sender | 3.6 kB |
+| adapters: `redux` | 1.5 kB |
+| adapters: `zustand` | 1.05 kB |
+| adapters: `mobx` | 2.0 kB |
+| adapters: `valtio` | 0.9 kB |
+| adapters: `jotai` | 2.1 kB |
+| adapters: `recoil` | 1.85 kB |
+| adapters: `legend-state` | 1.0 kB |
+| adapters: `xstate` | 2.0 kB |
+| adapters: `react` | 2.65 kB |
+| adapters: `tanstack-query` | 2.5 kB |
 
 - Method and property names survive minification; function and variable names do not. Internal
   helpers are therefore module functions that take the node as their first argument, not

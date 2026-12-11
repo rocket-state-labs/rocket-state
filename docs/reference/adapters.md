@@ -85,7 +85,9 @@ The switch of an app that keeps its state in other libraries: it starts the sess
   every adapter reports to that session. The bridge's `enable({ mcp })` replaces a session this
   switch started, and the new session is told what every store holds.
 - **`only` and `except` take the labels given to the stores**, and the names of origins, each
-  matched whole. `only` and `except` together are a type error.
+  matched whole. `only` and `except` together are a type error. An error
+  [`reportErrors()`](#reporterrors) reports is no store: it is sent under `only` too, and
+  `except` leaves one out by its kind (`except: ['unhandled rejection']`).
 - It loads the sender alone: no pod, no satellite, no tracking. Behind a
   `process.env.NODE_ENV` check, a production build carries none of it.
 

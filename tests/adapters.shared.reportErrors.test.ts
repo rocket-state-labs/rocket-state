@@ -160,6 +160,27 @@ describe('reportErrors in Node', () => {
     ]);
   });
 
+  it('reports an error when `only` names the stores to report: an error is no store', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable({ only: ['Cart'] });
+    startReporting();
+    emitUncaught(new Error('Thrown'));
+    await untilSent();
+
+    expect(sentEvents(requests)).toMatchObject([{ source: 'error', identify: 'uncaught' }]);
+  });
+
+  it('leaves out the kind of error `except` names', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable({ except: ['unhandled rejection'] });
+    startReporting();
+    emitUncaught(new Error('Rejected'), 'unhandledRejection');
+    emitUncaught(new Error('Thrown'));
+    await untilSent();
+
+    expect(sentEvents(requests).map((event) => event.identify)).toEqual(['uncaught']);
+  });
+
   it('listens to nothing where there is neither a global with events nor a process', () => {
     vi.stubGlobal('process', { env: process.env });
     let stop: () => void;

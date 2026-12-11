@@ -185,12 +185,19 @@ export function createMcpSender(mcpOptions: McpOptions, name: string): McpSender
     return names.includes(text) !== (only !== undefined);
   }
 
-  /** `only` and `except` hold `identify` labels and origin names. */
+  /**
+   * `only` and `except` hold `identify` labels and origin names. An error is no store that
+   * `only` could have named: it is reported under `only` too, and `except` leaves one out
+   * by its kind (`except: ['unhandled rejection']`).
+   */
   function isReported(event: InstrumentationEvent): boolean {
     if (names === undefined) {
       return true;
     }
     if (only !== undefined) {
+      if (event.source === 'error') {
+        return true;
+      }
       return !isLeftOut(event.identify) || (event.origin !== undefined && !isLeftOut(event.origin));
     }
     return !isLeftOut(event.identify) && !isLeftOut(event.origin);
