@@ -11,7 +11,7 @@ measurement taken; "tried and not kept" entries are there so that the same idea 
 
 ## Subpath Architecture
 
-The package ships seven entry points (the table is in `AGENTS.md`). The rules that keep them apart:
+The package ships sixteen entry points: seven of its own and nine for the adapters (the table is in `AGENTS.md`). The rules that keep them apart:
 
 - The core (`src/*.ts` outside the subpath folders) must **never** import `react` or
   `react-dom`. `"sideEffects": false` depends on it.
@@ -1922,6 +1922,70 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   server that is stopped ends for good. A listener is closed a moment after `stop_server`
   answers, because the call may have come over that listener. No tool writes the app's state;
   do not add one that does without a maintainer's decision.
+
+## Adapters: the state of another library (`src/adapters/`)
+- **What they are** (2026-12-10). An app may keep its state in Redux, Zustand, MobX, Valtio,
+  Jotai, Recoil, Legend-State or React's own hooks and still have the MCP server show it. Each
+  library has an entry of its own (`rocket-state/adapters/<library>`), and
+  `rocket-state/adapters` is the switch of an app that has no pods, `rocketStateMcp`. Nothing
+  here reaches the engine: `tests/dist/adaptersStripped.mjs` bundles every adapter and finds no
+  pod, no satellite, no tracking and none of the bridge, and nothing at all of the package in a
+  production build that turns the session on behind `process.env.NODE_ENV`.
+- **One session per program**, whoever starts it. The server shows one session at a time (a
+  batch with another session id empties its store), so the bridge and the adapters must never
+  run two. `src/devtools/mcpSender.ts` therefore holds the session that is on
+  (`readActiveSession()`), and imports nothing of the bridge: `triggerLabels` moved into it from
+  `resolveEvent.ts`, which was its one import from the engine's side. `createMcpSender` ends the
+  session before it as it begins. So: an app with pods calls
+  `rocketStateReduxDevTools.enable({ mcp })` and its adapters report to that session;
+  an app without pods calls `rocketStateMcp.enable()`; `rocketStateMcp.enable()` while a session
+  is on joins it (its options are not used) and its `disable()` leaves a session it did not start
+  alone; the bridge's `enable({ mcp })` replaces a session the switch started. An adapter never
+  asks which of the two it is.
+- **The session is kept as the sender's two functions, not as the sender.** `reportToServer` and
+  `stopSending` are on `INTERNAL_PROPERTY_NAMES`, and esbuild hands out the short names by how
+  often each long one is used in the build. With the sender kept as an object, the adapters'
+  three more uses of those two names gave other names other lengths: the `react` row went from
+  11,893 to 11,904 bytes, over its limit, with no line of `src/react/` changed. Kept as
+  closures (`reportToActiveSession`, `stopActiveSessionNow`) the names are used as often as
+  before, and the built React entry differs from the one before by one import line. For the
+  same reason **no name on that list may be the name of a property in `src/adapters/`**, in code
+  or in types (`tests/adapters.names.test.ts` walks the syntax tree of every file): it would
+  also be shortened where an adapter reads another library's object (`store.getSnapshot`). A
+  property of that name is read with a string in brackets, which the build leaves alone.
+- **What the bridge pays:** `core + devtools` 7,278 -> 7,297 bytes and `devtools alone`
+  3,353 -> 3,371 (limits 7,300 and 3,400, not raised). Tried and not kept: `stopActiveSession()`
+  called by `createMcpSender` (the bridge then carries that function for one call: 7,301).
+- **`values.ts` is a chunk of its own since then.** The sender's `toWireJson` needs `kindOf`,
+  and a module two sets of entries share is split out by the build: the engine's entries
+  import one chunk more, and the adapters load `values.ts` (helpers only, no state of the
+  engine) and nothing else of the core.
+- **`reportState(source, identify, readValue)`** (`reportedState.ts`) is what every adapter is
+  built on: it reports what the state holds as it is connected, when a session is on, and
+  `reportChange(action?, originName?)` reports what it holds then. The session writes the value
+  down as JSON at once (`toWireJson`), so an adapter may hand over a value its library goes on
+  changing in place. A `readValue` that throws is one report that is not made; nothing is
+  thrown into the library.
+- **A session that starts after the stores were connected is told what they hold.** No hook
+  in the sender announces a new session (it would be bytes of the bridge):
+  `rocketStateMcp.enable()` calls `reportEverythingConnected()` itself, and for a session the
+  bridge started the first report of any adapter does, before it reports its own (the session
+  that knows everything is remembered by its report function, which every session has one
+  of). Until some adapter reports, the bridge's session does not show stores that were
+  connected before it was enabled, as it does not show a pod before its first write.
+- **A store is reported as it is connected; a pod at its first write.** That difference is
+  kept: a store connected to a session that is on is state the server can show at once.
+- **On the wire an adapter's report is an event like any other**, with `source` one of
+  `AdapterSource` (`redux`, `zustand`, `mobx`, `valtio`, `jotai`, `recoil`, `legend`, `useState`,
+  `useReducer`, `useMemo`): the server shows it as `redux/Shop`. The server keeps its value as
+  state (`isAdapterSource` in `src/mcp/wire.ts`, asked by `eventStore.ts` alone and kept apart
+  from `carriesState`, which the bridge asks for every report of a pod and would otherwise
+  carry ten more names). What changed is worked out by the server, as for a pod: an adapter
+  never says. The Redux DevTools extension is not told of a store.
+- **An adapter imports its library only when it must.** Zustand, Redux, Jotai and Legend-State
+  are handed the store and are typed structurally: their published types need no library
+  installed. MobX, Valtio and Recoil are watched with functions of their own, so those three
+  are optional peer dependencies and `external` in `tsup.config.ts`.
 
 ## Skills for coding agents (`skills/`, `src/mcp/skillsCommand.ts`)
 - `npx rocket-state skills` writes two skills into the project (`.claude/skills/` by default,

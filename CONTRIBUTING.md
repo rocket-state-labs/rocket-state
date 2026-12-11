@@ -26,7 +26,7 @@ Run these before opening a pull request. CI runs the same gates.
 | `pnpm typecheck` | `tsc --noEmit` under `"strict": true` with zero errors. This also compiles `tests/example-use.typecheck.tsx`, the type-checked tour of the public API, so a change that breaks documented usage fails here. |
 | `pnpm test` | The full Vitest suite: `tests/**/*.test.ts` in Node (`core` project) and `tests/**/*.test.tsx` in jsdom (`react` project). |
 | `pnpm test:coverage` | The suite with V8 coverage. Thresholds: **more than 98%** of statements, branches, functions, and lines across `src/`. |
-| `pnpm build` | tsup builds ESM, CommonJS, and `.d.ts` output for all seven entry points into `dist/`. |
+| `pnpm build` | tsup builds ESM, CommonJS, and `.d.ts` output for all sixteen entry points into `dist/`. |
 | `pnpm size` | `size-limit` budgets for every entry point (run `pnpm build` first). The core must stay under 6.35 kB gzipped (4.95 kB for what an app that does not import `persist` ships), the React entry under 11.9 kB. |
 | `pnpm test:dist` | Checks that no internal property name shortened by the build is also public or external, then loads the built ESM and CommonJS files and checks that `rocket-state/async` and `rocket-state/react` share one request tracker (run `pnpm build` first). |
 | `pnpm test:shortnames` | The whole suite again with the engine's internal property names shortened exactly as the published build shortens them (`INTERNAL_PROPERTY_NAMES` in `tsup.config.ts`). |

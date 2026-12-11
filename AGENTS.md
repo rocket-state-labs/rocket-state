@@ -16,8 +16,8 @@ while staying easy to read.
 
 ## Subpath Architecture
 
-The package ships seven independent entry points. Each one is a separate tsup entry
-and a separate `exports` subpath in `package.json`:
+The package ships sixteen independent entry points: seven of its own, and nine for the
+adapters. Each one is a separate tsup entry and a separate `exports` subpath in `package.json`:
 
 | Import | Source | Purpose |
 | :--- | :--- | :--- |
@@ -28,6 +28,8 @@ and a separate `exports` subpath in `package.json`:
 | `rocket-state/devtools` | `src/devtools/` | Redux DevTools integration and the MCP sender (`rocketStateReduxDevTools`), and `broadcast()`, an event of the app's own for both, which an app ships without the bridge when it enables the bridge in development only |
 | `rocket-state/collections` | `src/collections/` | `enableMapsAndSets()` and nothing else at run time: the switch that makes the pod of a `Map` or a `Set` a pod of its entries, in an entry of its own so that the core entry's size row stays the core's |
 | `rocket-state/collections/react` | `src/collections/react/` | `enableMapsAndSets()` for a React app that shows a `Map` or a `Set` in `<Satellite.Each>`: it calls the one of `rocket-state/collections` and registers the rows of `<Satellite.Each>` over a `Map` or a `Set`. It imports React and the React bindings' modules (`react` and `react-dom` external, as for every entry), so it shares chunks with `rocket-state/react` |
+| `rocket-state/adapters` | `src/adapters/` | `rocketStateMcp`: the switch of an app that keeps its state in other libraries and has no pods. It starts the MCP session with the sender alone, **none of the engine**. An app that has pods as well uses `rocketStateReduxDevTools.enable({ mcp })`, and the adapters report to that session |
+| `rocket-state/adapters/redux`, `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/react` | `src/adapters/<library>/` | One adapter per library (Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 2 and 3, and React's `useState` / `useReducer` / `useMemo`): it reports that library's state to the MCP session that is on, as a labelled pod is reported. None reaches the engine. MobX, Valtio and Recoil are imported by their adapters (optional peer dependencies, `external`); the others are handed the store |
 
 Rules that keep the architecture intact:
 
@@ -36,10 +38,14 @@ Architecture"):
 
 - The core (`src/*.ts` outside the subpath folders) must **never** import `react` or
   `react-dom`. `"sideEffects": false` depends on it.
-- `react` and `react-dom` are `external` in tsup and must never be bundled. The package has
-  **no runtime dependency**: do not add one.
+- `react` and `react-dom` are `external` in tsup and must never be bundled, and so are the
+  three libraries an adapter imports (`mobx`, `valtio`, `recoil`: optional peer dependencies).
+  The package has **no runtime dependency**: do not add one.
 - React support spans **16.8.0 through 19.x**. JSX uses the **classic** runtime
   (`"jsx": "react"`, `React.createElement`). Never touch React private internals.
+- **An adapter never imports the engine, and uses no name the build shortens as the name of a
+  property** (`tests/dist/adaptersStripped.mjs`, `tests/adapters.names.test.ts`). **One MCP
+  session per program:** the bridge and the adapters report to the same one.
 - **One copy of the engine per program.** Every entry of `exports` resolves so that an `import`
   and a `require` reach the same build; `tests/dist/packaging.mjs` checks it.
 - **Adding a subpath** touches a dozen files together (`tsup.config.ts`, the `exports` map,
@@ -62,7 +68,7 @@ invariant updates it in the same commit. Its sections:
 - The node tree (handles, computed pods, ref pods, the pods of a `Map` and a `Set`, persistence)
 - Tracking, batching, glitch-freedom; Registry & restore
 - React bindings (stores, uncommitted renders, hydration, `<Satellite.Each>`)
-- Async pods; DevTools instrumentation; The MCP server; Skills for coding agents
+- Async pods; DevTools instrumentation; The MCP server; Adapters; Skills for coding agents
 - Origin; Reducer pods; Values that contain themselves; Randomized tests
 - Internal module graph; The benchmark harness; The docs site
 
@@ -198,7 +204,7 @@ Run these before you hand work back. All of them must pass:
 | `pnpm test:coverage` | Coverage thresholds: **>98%** statements, branches, functions and lines |
 | `pnpm build` | tsup ESM + CJS + `.d.ts` output for every entry |
 | `pnpm size` | size-limit budgets; core must stay **< 6.35 kB gzipped**, and **< 4.95 kB** without `persist` |
-| `pnpm test:dist` | The types of every entry resolve with `bundler`, `node16` (from an ES module and from CommonJS) and `node10`, options take `undefined` under `exactOptionalPropertyTypes`, `package.json` is exported, no entry imports a chunk for nothing, one built file of each format imports React, and its list of the seven entries is the `exports` map's and `typesVersions`' (`tests/dist/packaging.mjs`); no shortened internal name is also public or external; the built ESM and CJS `async` and `react` entries share one request tracker; the built `rocket-state mcp` command speaks MCP over stdio and shows what the built library reports to it; a pinned short name (`persistRoot` is `$P`) is the one in both formats and on no built-in prototype; a production bundle that enables DevTools behind `process.env.NODE_ENV` carries none of the bridge, also one that calls `broadcast()` everywhere, bundled with esbuild, Rollup and Rolldown (`tests/dist/broadcastStripped.mjs`); an app that never imports `persist` carries none of persistence, one that does loads and writes, and the built ESM and CJS files refuse each other's `persist()` values (`tests/dist/persistStripped.mjs`); an app that never imports `refPod` or `useRefPod` carries none of `src/refPod.ts`, and a built ref pod has no `get()` and wakes nobody (`tests/dist/refPodStripped.mjs`); `rocket-state` does not export `enableMapsAndSets`, an app that imports only `rocket-state` and `rocket-state/react` carries none of `src/collections/` (the rows of `<Satellite.Each>` over a `Map` or a `Set` included), the built switch of `rocket-state/collections` and of `rocket-state/collections/react` writes and wakes, in ESM and in CJS, and the built `rocket-state/collections/react` renders a `Map`'s and a `Set`'s rows in jsdom, bundled from ESM and required as CJS (`tests/dist/collectionsStripped.mjs`); an app that makes ref pods, computed pods and persisted pods and enables DevTools, without the switch, carries none of `src/collections/`, and with it those pods work from the built ESM and CJS files (`tests/dist/collectionsReach.mjs`); the switch of either entry reaches the pods of the built core in ESM, in CJS, and in one Node program that `import`s one entry and `require`s the other (`tests/dist/crossEntry.*`); every built file, in every entry folder, reads no internal property by its long name (`tests/dist/shortNames.mjs`); the built `rocket-state skills` command installs both skills into an empty project |
+| `pnpm test:dist` | The types of every entry resolve with `bundler`, `node16` (from an ES module and from CommonJS) and `node10`, options take `undefined` under `exactOptionalPropertyTypes`, `package.json` is exported, no entry imports a chunk for nothing, one built file of each format imports React, and its list of the sixteen entries is the `exports` map's and `typesVersions`' (`tests/dist/packaging.mjs`); no shortened internal name is also public or external; the built ESM and CJS `async` and `react` entries share one request tracker; the built `rocket-state mcp` command speaks MCP over stdio and shows what the built library reports to it; a pinned short name (`persistRoot` is `$P`) is the one in both formats and on no built-in prototype; a production bundle that enables DevTools behind `process.env.NODE_ENV` carries none of the bridge, also one that calls `broadcast()` everywhere, bundled with esbuild, Rollup and Rolldown (`tests/dist/broadcastStripped.mjs`); an app that never imports `persist` carries none of persistence, one that does loads and writes, and the built ESM and CJS files refuse each other's `persist()` values (`tests/dist/persistStripped.mjs`); an app that never imports `refPod` or `useRefPod` carries none of `src/refPod.ts`, and a built ref pod has no `get()` and wakes nobody (`tests/dist/refPodStripped.mjs`); `rocket-state` does not export `enableMapsAndSets`, an app that imports only `rocket-state` and `rocket-state/react` carries none of `src/collections/` (the rows of `<Satellite.Each>` over a `Map` or a `Set` included), the built switch of `rocket-state/collections` and of `rocket-state/collections/react` writes and wakes, in ESM and in CJS, and the built `rocket-state/collections/react` renders a `Map`'s and a `Set`'s rows in jsdom, bundled from ESM and required as CJS (`tests/dist/collectionsStripped.mjs`); an app that makes ref pods, computed pods and persisted pods and enables DevTools, without the switch, carries none of `src/collections/`, and with it those pods work from the built ESM and CJS files (`tests/dist/collectionsReach.mjs`); an app of the switch and one adapter carries the sender and none of the engine or the bridge, no adapter reaches the engine, a production build that turns the session on behind `process.env.NODE_ENV` carries nothing of the package, and the built bridge and the built adapters report to one session in ESM, in CJS and in Node (`tests/dist/adaptersStripped.mjs`); the switch of either entry reaches the pods of the built core in ESM, in CJS, and in one Node program that `import`s one entry and `require`s the other (`tests/dist/crossEntry.*`); every built file, in every entry folder, reads no internal property by its long name (`tests/dist/shortNames.mjs`); the built `rocket-state skills` command installs both skills into an empty project |
 | `pnpm recipes:check` | Every recipe in `recipes/` type-checks against the library's source (the Next.js and React Native apps against the packages the two test apps install) and the patterns' tests pass |
 | `pnpm test:shortnames` | The whole suite with the internal property names shortened as in the published build |
 | `pnpm test:freeze` | The whole suite with every value the engine hands out, and every value a pod is given, frozen, so that a write that changed one in place throws (a `Map` or a `Set`, which `Object.freeze` does not stop, has `set`, `add`, `delete` and `clear` shadowed on the value by functions that throw: `lockCollection` in `tests/helpers/freezeCheck.ts`); writing into the shared empty dependency map throws too (`vitest.freeze.config.mjs`, which adds the calls to `src/` as it loads it) |
