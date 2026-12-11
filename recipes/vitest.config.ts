@@ -18,6 +18,9 @@ export default defineConfig({
         find: /^rocket-state\/collections\/react$/,
         replacement: source('collections/react/index.ts'),
       },
+      // (`rocket-state/adapters` and every adapter beside it: `rocket-state/adapters/redux`)
+      { find: /^rocket-state\/adapters$/, replacement: source('adapters/index.ts') },
+      { find: /^rocket-state\/adapters\/([\w-]+)$/, replacement: source('adapters/$1/index.ts') },
       { find: /^rocket-state$/, replacement: source('index.ts') },
     ],
   },

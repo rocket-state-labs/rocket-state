@@ -167,6 +167,15 @@ describe('the skills that `npx rocket-state skills` installs', () => {
       'rocket-state/devtools': 'src/devtools/index.ts',
       'rocket-state/collections': 'src/collections/index.ts',
       'rocket-state/collections/react': 'src/collections/react/index.ts',
+      'rocket-state/adapters': 'src/adapters/index.ts',
+      'rocket-state/adapters/redux': 'src/adapters/redux/index.ts',
+      'rocket-state/adapters/zustand': 'src/adapters/zustand/index.ts',
+      'rocket-state/adapters/mobx': 'src/adapters/mobx/index.ts',
+      'rocket-state/adapters/valtio': 'src/adapters/valtio/index.ts',
+      'rocket-state/adapters/jotai': 'src/adapters/jotai/index.ts',
+      'rocket-state/adapters/recoil': 'src/adapters/recoil/index.ts',
+      'rocket-state/adapters/legend-state': 'src/adapters/legend-state/index.ts',
+      'rocket-state/adapters/react': 'src/adapters/react/index.ts',
     };
     const problems: string[] = [];
     for (const skill of skills) {

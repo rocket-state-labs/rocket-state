@@ -45,6 +45,15 @@ const ENTRY_FOLDERS = [
   'devtools/',
   'collections/',
   'collections/react/',
+  'adapters/',
+  'adapters/redux/',
+  'adapters/zustand/',
+  'adapters/mobx/',
+  'adapters/valtio/',
+  'adapters/jotai/',
+  'adapters/recoil/',
+  'adapters/legend-state/',
+  'adapters/react/',
 ];
 
 for (const entryFolder of ENTRY_FOLDERS) {

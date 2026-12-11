@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { findChanges, type ValueChange } from './changes';
 import {
   carriesState,
+  isAdapterSource,
   DEFAULT_EVENT_LIMIT,
   type WireBatch,
   type WireEvent,
@@ -224,7 +225,7 @@ export class EventStore {
       changes: [],
       moreChanges: 0,
     };
-    if (carriesState(event.source)) {
+    if (carriesState(event.source) || isAdapterSource(event.source)) {
       // (A pod seen for the first time has no value before: its whole value is the change)
       const { changes, moreChanges } = findChanges(
         event.identify,

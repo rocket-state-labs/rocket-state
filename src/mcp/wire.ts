@@ -47,6 +47,29 @@ export function carriesState(source: InstrumentationSource): boolean {
   }
 }
 
+/**
+ * `true` for the report of an adapter (`src/adapters/`): what a store of another library
+ * holds, or a React hook. Every one of them carries state. Asked by the server alone,
+ * and kept apart from `carriesState` so that the DevTools bridge, which asks that one
+ * for every report of a pod, does not carry these names.
+ */
+export function isAdapterSource(source: InstrumentationSource): boolean {
+  return ADAPTER_SOURCES.includes(source);
+}
+
+const ADAPTER_SOURCES: ReadonlyArray<InstrumentationSource> = [
+  'redux',
+  'zustand',
+  'mobx',
+  'valtio',
+  'jotai',
+  'recoil',
+  'legend',
+  'useState',
+  'useReducer',
+  'useMemo',
+];
+
 /** One `enable({ mcp })` call: a new session makes the server forget the one before. */
 export interface WireSession {
   /** Made up by the app when `enable()` is called; another id is another session. */

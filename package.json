@@ -206,6 +206,222 @@
         "default": "./dist/collections/react/index.cjs"
       }
     },
+    "./adapters": {
+      "module": {
+        "types": "./dist/adapters/index.d.ts",
+        "default": "./dist/adapters/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/adapters/index.d.ts",
+          "default": "./dist/adapters/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/adapters/index.d.cts",
+          "default": "./dist/adapters/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/adapters/index.d.ts",
+        "default": "./dist/adapters/index.js"
+      },
+      "require": {
+        "types": "./dist/adapters/index.d.cts",
+        "default": "./dist/adapters/index.cjs"
+      }
+    },
+    "./adapters/redux": {
+      "module": {
+        "types": "./dist/adapters/redux/index.d.ts",
+        "default": "./dist/adapters/redux/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/adapters/redux/index.d.ts",
+          "default": "./dist/adapters/redux/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/adapters/redux/index.d.cts",
+          "default": "./dist/adapters/redux/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/adapters/redux/index.d.ts",
+        "default": "./dist/adapters/redux/index.js"
+      },
+      "require": {
+        "types": "./dist/adapters/redux/index.d.cts",
+        "default": "./dist/adapters/redux/index.cjs"
+      }
+    },
+    "./adapters/zustand": {
+      "module": {
+        "types": "./dist/adapters/zustand/index.d.ts",
+        "default": "./dist/adapters/zustand/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/adapters/zustand/index.d.ts",
+          "default": "./dist/adapters/zustand/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/adapters/zustand/index.d.cts",
+          "default": "./dist/adapters/zustand/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/adapters/zustand/index.d.ts",
+        "default": "./dist/adapters/zustand/index.js"
+      },
+      "require": {
+        "types": "./dist/adapters/zustand/index.d.cts",
+        "default": "./dist/adapters/zustand/index.cjs"
+      }
+    },
+    "./adapters/mobx": {
+      "module": {
+        "types": "./dist/adapters/mobx/index.d.ts",
+        "default": "./dist/adapters/mobx/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/adapters/mobx/index.d.ts",
+          "default": "./dist/adapters/mobx/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/adapters/mobx/index.d.cts",
+          "default": "./dist/adapters/mobx/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/adapters/mobx/index.d.ts",
+        "default": "./dist/adapters/mobx/index.js"
+      },
+      "require": {
+        "types": "./dist/adapters/mobx/index.d.cts",
+        "default": "./dist/adapters/mobx/index.cjs"
+      }
+    },
+    "./adapters/valtio": {
+      "module": {
+        "types": "./dist/adapters/valtio/index.d.ts",
+        "default": "./dist/adapters/valtio/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/adapters/valtio/index.d.ts",
+          "default": "./dist/adapters/valtio/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/adapters/valtio/index.d.cts",
+          "default": "./dist/adapters/valtio/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/adapters/valtio/index.d.ts",
+        "default": "./dist/adapters/valtio/index.js"
+      },
+      "require": {
+        "types": "./dist/adapters/valtio/index.d.cts",
+        "default": "./dist/adapters/valtio/index.cjs"
+      }
+    },
+    "./adapters/jotai": {
+      "module": {
+        "types": "./dist/adapters/jotai/index.d.ts",
+        "default": "./dist/adapters/jotai/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/adapters/jotai/index.d.ts",
+          "default": "./dist/adapters/jotai/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/adapters/jotai/index.d.cts",
+          "default": "./dist/adapters/jotai/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/adapters/jotai/index.d.ts",
+        "default": "./dist/adapters/jotai/index.js"
+      },
+      "require": {
+        "types": "./dist/adapters/jotai/index.d.cts",
+        "default": "./dist/adapters/jotai/index.cjs"
+      }
+    },
+    "./adapters/recoil": {
+      "module": {
+        "types": "./dist/adapters/recoil/index.d.ts",
+        "default": "./dist/adapters/recoil/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/adapters/recoil/index.d.ts",
+          "default": "./dist/adapters/recoil/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/adapters/recoil/index.d.cts",
+          "default": "./dist/adapters/recoil/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/adapters/recoil/index.d.ts",
+        "default": "./dist/adapters/recoil/index.js"
+      },
+      "require": {
+        "types": "./dist/adapters/recoil/index.d.cts",
+        "default": "./dist/adapters/recoil/index.cjs"
+      }
+    },
+    "./adapters/legend-state": {
+      "module": {
+        "types": "./dist/adapters/legend-state/index.d.ts",
+        "default": "./dist/adapters/legend-state/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/adapters/legend-state/index.d.ts",
+          "default": "./dist/adapters/legend-state/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/adapters/legend-state/index.d.cts",
+          "default": "./dist/adapters/legend-state/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/adapters/legend-state/index.d.ts",
+        "default": "./dist/adapters/legend-state/index.js"
+      },
+      "require": {
+        "types": "./dist/adapters/legend-state/index.d.cts",
+        "default": "./dist/adapters/legend-state/index.cjs"
+      }
+    },
+    "./adapters/react": {
+      "module": {
+        "types": "./dist/adapters/react/index.d.ts",
+        "default": "./dist/adapters/react/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/adapters/react/index.d.ts",
+          "default": "./dist/adapters/react/index.node.mjs"
+        },
+        "require": {
+          "types": "./dist/adapters/react/index.d.cts",
+          "default": "./dist/adapters/react/index.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/adapters/react/index.d.ts",
+        "default": "./dist/adapters/react/index.js"
+      },
+      "require": {
+        "types": "./dist/adapters/react/index.d.cts",
+        "default": "./dist/adapters/react/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "typesVersions": {
@@ -227,6 +443,33 @@
       ],
       "collections/react": [
         "./dist/collections/react/index.d.ts"
+      ],
+      "adapters": [
+        "./dist/adapters/index.d.ts"
+      ],
+      "adapters/redux": [
+        "./dist/adapters/redux/index.d.ts"
+      ],
+      "adapters/zustand": [
+        "./dist/adapters/zustand/index.d.ts"
+      ],
+      "adapters/mobx": [
+        "./dist/adapters/mobx/index.d.ts"
+      ],
+      "adapters/valtio": [
+        "./dist/adapters/valtio/index.d.ts"
+      ],
+      "adapters/jotai": [
+        "./dist/adapters/jotai/index.d.ts"
+      ],
+      "adapters/recoil": [
+        "./dist/adapters/recoil/index.d.ts"
+      ],
+      "adapters/legend-state": [
+        "./dist/adapters/legend-state/index.d.ts"
+      ],
+      "adapters/react": [
+        "./dist/adapters/react/index.d.ts"
       ]
     }
   },
@@ -253,7 +496,7 @@
     "bench:krausest": "pnpm build && node benchmarks/krausest/build.mjs && node benchmarks/krausest/run.mjs",
     "build": "tsup && node scripts/strip-bare-chunk-imports.mjs && node scripts/write-node-entries.mjs && node scripts/share-type-chunks.mjs && tsup --config tsup.cli.config.ts",
     "size": "size-limit",
-    "test:dist": "node tests/dist/shortNames.mjs && node tests/dist/crossEntry.mjs && node tests/dist/crossEntry.cjs && node tests/dist/mcpCli.mjs && node tests/dist/devtoolsStripped.mjs && node tests/dist/broadcastStripped.mjs && node tests/dist/persistStripped.mjs && node tests/dist/refPodStripped.mjs && node tests/dist/collectionsStripped.mjs && node tests/dist/collectionsReach.mjs && node tests/dist/skillsCli.mjs && node tests/dist/packaging.mjs",
+    "test:dist": "node tests/dist/shortNames.mjs && node tests/dist/crossEntry.mjs && node tests/dist/crossEntry.cjs && node tests/dist/mcpCli.mjs && node tests/dist/devtoolsStripped.mjs && node tests/dist/broadcastStripped.mjs && node tests/dist/persistStripped.mjs && node tests/dist/refPodStripped.mjs && node tests/dist/collectionsStripped.mjs && node tests/dist/collectionsReach.mjs && node tests/dist/adaptersStripped.mjs && node tests/dist/skillsCli.mjs && node tests/dist/packaging.mjs",
     "test:compiler": "vitest run --config vitest.compiler.config.mjs && vitest run --config vitest.compiler.config.mjs --mode library",
     "test:shortnames": "vitest run --config vitest.shortnames.config.mjs",
     "test:freeze": "vitest run --config vitest.freeze.config.mjs",
@@ -274,10 +517,22 @@
     "ship": "pnpm prepublishOnly && git push origin HEAD:main"
   },
   "peerDependencies": {
-    "react": ">=16.8.0"
+    "mobx": ">=6.0.0",
+    "react": ">=16.8.0",
+    "recoil": ">=0.7.0",
+    "valtio": ">=1.0.0"
   },
   "peerDependenciesMeta": {
+    "mobx": {
+      "optional": true
+    },
     "react": {
+      "optional": true
+    },
+    "recoil": {
+      "optional": true
+    },
+    "valtio": {
       "optional": true
     }
   },

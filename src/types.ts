@@ -1000,7 +1000,24 @@ export type InstrumentationSource =
   | 'onChange'
   | 'usePodValue'
   | 'Satellite'
-  | 'broadcast';
+  | 'broadcast'
+  | AdapterSource;
+
+/**
+ * The state of another library, reported by an adapter (`rocket-state/adapters/...`):
+ * the library the store belongs to, or the React hook that holds the value.
+ */
+export type AdapterSource =
+  | 'redux'
+  | 'zustand'
+  | 'mobx'
+  | 'valtio'
+  | 'jotai'
+  | 'recoil'
+  | 'legend'
+  | 'useState'
+  | 'useReducer'
+  | 'useMemo';
 
 /**
  * What the DevTools bridge reports — only for things created with `{ identify }`,
@@ -1056,6 +1073,32 @@ export interface ReduxDevToolsOptions {
   name?: string | undefined;
   /** Also send every report to the MCP server. Works without the browser extension. */
   mcp?: McpOptions | undefined;
+}
+
+/**
+ * What `rocketStateMcp.enable()` takes: where the MCP server is, what is sent to it
+ * (`only` or `except`, which take `identify` labels), and the session's name.
+ */
+export type McpSessionOptions = McpOptions & {
+  /** The name the MCP server shows for the session. Default: `"Rocket State"`. */
+  name?: string | undefined;
+};
+
+/**
+ * The switch of an app that keeps its state in other libraries and reports it through
+ * adapters (`rocket-state/adapters`). An app that has pods as well uses
+ * `rocketStateReduxDevTools.enable({ mcp })`, which the adapters report to just the same.
+ */
+export interface RocketStateMcp {
+  /**
+   * Starts reporting to the MCP server (`npx rocket-state mcp`). Does nothing when a
+   * session is already on, the one the DevTools bridge started included.
+   */
+  enable(options?: McpSessionOptions): void;
+  /** Ends the session this switch started. One the DevTools bridge started is left on. */
+  disable(): void;
+  /** `true` while a session is on, whichever switch started it. */
+  isEnabled(): boolean;
 }
 
 export interface RocketStateReduxDevTools {

@@ -34,7 +34,24 @@ import { fileURLToPath } from 'node:url';
 
 const repositoryFolder = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const manifest = JSON.parse(readFileSync(join(repositoryFolder, 'package.json'), 'utf8'));
-const ENTRY_NAMES = ['', 'react', 'reducer', 'async', 'devtools', 'collections', 'collections/react'];
+const ENTRY_NAMES = [
+  '',
+  'react',
+  'reducer',
+  'async',
+  'devtools',
+  'collections',
+  'collections/react',
+  'adapters',
+  'adapters/redux',
+  'adapters/zustand',
+  'adapters/mobx',
+  'adapters/valtio',
+  'adapters/jotai',
+  'adapters/recoil',
+  'adapters/legend-state',
+  'adapters/react',
+];
 
 // --- every file the manifest points at exists ---
 /** Every file named anywhere below one entry of `exports`, whatever conditions it is under. */

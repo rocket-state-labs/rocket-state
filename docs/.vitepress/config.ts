@@ -146,6 +146,11 @@ export default defineConfigWithTheme<RocketThemeConfig>({
           find: /^rocket-state\/collections\/react$/,
           replacement: fromRepoRoot('src/collections/react/index.ts'),
         },
+        { find: /^rocket-state\/adapters$/, replacement: fromRepoRoot('src/adapters/index.ts') },
+        {
+          find: /^rocket-state\/adapters\/([\w-]+)$/,
+          replacement: fromRepoRoot('src/adapters/$1/index.ts'),
+        },
         { find: /^rocket-state$/, replacement: fromRepoRoot('src/index.ts') },
         { find: /^@rocket-internal\/(.*)$/, replacement: fromRepoRoot('src/$1') },
         { find: /^@benchmarks\/(.*)$/, replacement: fromRepoRoot('benchmarks/$1') },

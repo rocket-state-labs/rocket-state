@@ -70,5 +70,19 @@
     "ignore": ["react", "react-dom"],
     "limit": "10.25 kB",
     "gzip": true
+  },
+  {
+    "name": "adapters: the switch (rocket-state/adapters), with the sender and none of the engine",
+    "path": "dist/adapters/index.js",
+    "import": "*",
+    "limit": "2.3 kB",
+    "gzip": true
+  },
+  {
+    "name": "adapters: zustand (rocket-state/adapters/zustand)",
+    "path": "dist/adapters/zustand/index.js",
+    "import": "*",
+    "limit": "0.5 kB",
+    "gzip": true
   }
 ]
