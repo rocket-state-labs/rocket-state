@@ -2046,8 +2046,11 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   no pods (`rocketStateMcp`), its `broadcast()`, `reportStore()` for any store with a
   `subscribe` and a `getSnapshot`, and `reportErrors()`. Nothing here reaches the engine:
   `tests/dist/adaptersStripped.mjs` bundles every adapter and finds no pod, no satellite, no
-  tracking and none of the bridge, and nothing at all of the package in a production build that
-  turns the session on behind `process.env.NODE_ENV`.
+  tracking and none of the bridge, and nothing at all of the package in a production build of an
+  app of each adapter written as its pages show it, the session and the report behind
+  `process.env.NODE_ENV`. React's hooks are the exception: the app calls them in production too,
+  with no label, so their own code and the report they go through stay (no sender), and each
+  hands React's hook back at once.
 - **One session per program**, whoever starts it. The server shows one session at a time (a
   batch with another session id empties its store), so the bridge and the adapters must never
   run two. `src/devtools/mcpSender.ts` therefore holds the report function of the session that

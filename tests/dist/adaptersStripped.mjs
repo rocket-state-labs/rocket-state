@@ -35,8 +35,24 @@ const ADAPTERS = [
   'react',
   'tanstack-query',
 ];
-/** What an adapter may import and an app has installed: never bundled. */
-const EXTERNAL = ['react', 'react-dom', 'mobx', 'valtio', 'recoil'];
+/**
+ * What an adapter may import and an app has installed, and the libraries the apps below
+ * use: never bundled.
+ */
+const EXTERNAL = [
+  'react',
+  'react-dom',
+  'mobx',
+  'valtio',
+  'recoil',
+  '@reduxjs/toolkit',
+  'zustand',
+  'zustand/*',
+  'jotai',
+  '@legendapp/state',
+  'xstate',
+  '@tanstack/react-query',
+];
 
 const ENTRIES = {
   'rocket-state/devtools': join(repositoryFolder, 'dist/devtools/index.js'),
@@ -81,6 +97,124 @@ if (process.env.NODE_ENV !== 'production') {
   reportZustandStore(cartStore, { identify: 'Cart' });
 }`;
 
+/** The session, turned on in development only, as every library's setup page shows it. */
+const SESSION_BEHIND_A_CHECK = `import { rocketStateMcp } from 'rocket-state/adapters';
+if (process.env.NODE_ENV !== 'production') {
+  rocketStateMcp.enable({ name: 'Orbit Supply' });
+}`;
+/**
+ * An app of each adapter, written as that library's pages tell a developer to write it
+ * (`docs/libraries/<id>/setup.md`, "Out of your production build"; for Recoil and React's
+ * hooks, `docs/agent/production.md`): the report behind the same build-time check as the
+ * session, the library imported as the app imports it.
+ */
+const DOCUMENTED_APPS = {
+  redux: `import { configureStore, createSlice } from '@reduxjs/toolkit';
+import { reduxReporter } from 'rocket-state/adapters/redux';
+${SESSION_BEHIND_A_CHECK}
+const cart = createSlice({ name: 'cart', initialState: { items: [] }, reducers: {} });
+export const store = configureStore({
+  reducer: { cart: cart.reducer },
+  middleware: (getDefaultMiddleware) =>
+    process.env.NODE_ENV !== 'production'
+      ? getDefaultMiddleware().concat(reduxReporter({ identify: 'Shop' }))
+      : getDefaultMiddleware(),
+});`,
+  zustand: `import { create } from 'zustand';
+import { devtools } from 'zustand/middleware';
+import { zustandReporter } from 'rocket-state/adapters/zustand';
+${SESSION_BEHIND_A_CHECK}
+const cartState = (set) => ({
+  items: [],
+  add: (item) => set((cart) => ({ items: [...cart.items, item] }), false, 'cart/add'),
+});
+export const useCart = create()(
+  devtools(
+    process.env.NODE_ENV !== 'production'
+      ? zustandReporter({ identify: 'Cart' })(cartState)
+      : cartState,
+  ),
+);`,
+  mobx: `import { makeAutoObservable } from 'mobx';
+import { rocketStateMcp } from 'rocket-state/adapters';
+import { reportMobxObservable } from 'rocket-state/adapters/mobx';
+class CartStore {
+  items = [];
+  constructor() {
+    makeAutoObservable(this);
+  }
+}
+export const cartStore = new CartStore();
+if (process.env.NODE_ENV !== 'production') {
+  rocketStateMcp.enable({ name: 'Orbit Supply' });
+  reportMobxObservable(cartStore, { identify: 'Cart' });
+}`,
+  valtio: `import { proxy } from 'valtio';
+import { rocketStateMcp } from 'rocket-state/adapters';
+import { reportValtioProxy } from 'rocket-state/adapters/valtio';
+export const cart = proxy({ items: [], total: 0 });
+if (process.env.NODE_ENV !== 'production') {
+  rocketStateMcp.enable({ name: 'Orbit Supply' });
+  reportValtioProxy(cart, { identify: 'Cart' });
+}`,
+  jotai: `import { atom, getDefaultStore } from 'jotai';
+import { rocketStateMcp } from 'rocket-state/adapters';
+import { reportJotaiAtoms } from 'rocket-state/adapters/jotai';
+export const cartAtom = atom([]);
+if (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined') {
+  rocketStateMcp.enable({ name: 'Orbit Supply' });
+  reportJotaiAtoms(getDefaultStore(), { Cart: cartAtom });
+}`,
+  recoil: `import React from 'react';
+import { RecoilRoot } from 'recoil';
+import { ReportRecoilState } from 'rocket-state/adapters/recoil';
+${SESSION_BEHIND_A_CHECK}
+export function Root({ children }) {
+  return (
+    <RecoilRoot>
+      {process.env.NODE_ENV !== 'production' && <ReportRecoilState selectors />}
+      {children}
+    </RecoilRoot>
+  );
+}`,
+  'legend-state': `import { observable } from '@legendapp/state';
+import { reportLegendObservable } from 'rocket-state/adapters/legend-state';
+${SESSION_BEHIND_A_CHECK}
+export const cart$ = observable({ items: [] });
+if (process.env.NODE_ENV !== 'production') {
+  reportLegendObservable(cart$, { identify: 'Cart' });
+}`,
+  xstate: `import { createActor, createMachine } from 'xstate';
+import { xstateInspector } from 'rocket-state/adapters/xstate';
+${SESSION_BEHIND_A_CHECK}
+const toggleMachine = createMachine({
+  id: 'toggle',
+  initial: 'off',
+  states: { off: { on: { TOGGLE: 'on' } }, on: { on: { TOGGLE: 'off' } } },
+});
+export const toggle = createActor(toggleMachine, {
+  inspect:
+    process.env.NODE_ENV !== 'production' ? xstateInspector({ identify: 'Toggle' }) : undefined,
+}).start();`,
+  'tanstack-query': `import { QueryClient } from '@tanstack/react-query';
+import { reportQueryClient } from 'rocket-state/adapters/tanstack-query';
+${SESSION_BEHIND_A_CHECK}
+export const queryClient = new QueryClient();
+if (process.env.NODE_ENV !== 'production') {
+  reportQueryClient(queryClient, { identify: 'Queries' });
+}`,
+  react: `import React from 'react';
+import { useState } from 'rocket-state/adapters/react';
+${SESSION_BEHIND_A_CHECK}
+export function CouponField() {
+  const [coupon, setCoupon] = useState(
+    '',
+    process.env.NODE_ENV !== 'production' ? { identify: 'Coupon' } : undefined,
+  );
+  return <input value={coupon} onChange={(event) => setCoupon(event.target.value)} />;
+}`,
+};
+
 /**
  * What only the engine contains, by the names its built files keep (`dist/` is not
  * minified): the node of a pod, a satellite, the batch, the hook the bridge plugs into.
@@ -102,10 +236,11 @@ const runNode = promisify(execFile);
 const workFolder = await mkdtemp(join(tmpdir(), 'rocket-state-adapters-'));
 
 async function bundle(source, name, { minify = false, mode = 'development' } = {}) {
-  const entry = join(workFolder, `${name}-entry.js`);
+  // (`.jsx`: an app of Recoil or of React's hooks renders, and plain JavaScript is JSX too)
+  const entry = join(workFolder, `${name}-entry.jsx`);
   const outfile = join(workFolder, `${name}.mjs`);
   await writeFile(entry, source);
-  await build({
+  const { metafile } = await build({
     entryPoints: [entry],
     outfile,
     bundle: true,
@@ -115,9 +250,20 @@ async function bundle(source, name, { minify = false, mode = 'development' } = {
     external: EXTERNAL,
     define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
     alias: ENTRIES,
+    metafile: true,
     logLevel: 'silent',
   });
-  return { outfile, code: await readFile(outfile, 'utf8') };
+  return { outfile, code: await readFile(outfile, 'utf8'), packageBytes: packageBytes(metafile) };
+}
+
+/** How many bytes of each of the package's built files a bundle holds, for those it holds. */
+function packageBytes(metafile) {
+  const [output] = Object.values(metafile.outputs);
+  return Object.fromEntries(
+    Object.entries(output.inputs)
+      .filter(([path, input]) => /(^|\/)dist\//.test(path) && input.bytesInOutput > 0)
+      .map(([path, input]) => [path.replace(/^.*?dist\//, 'dist/'), input.bytesInOutput]),
+  );
 }
 
 function assertNoEngine(code, what) {
@@ -263,6 +409,46 @@ setTimeout(() => {}, 100);
   const added = development.code.length - production.code.length;
   assert.ok(added > 1500, `the session adds only ${added} bytes: is it in both bundles?`);
 
+  // --- every adapter as its pages tell a developer to write it: nothing in production ---
+  const productionHolds = {};
+  for (const [adapter, source] of Object.entries(DOCUMENTED_APPS)) {
+    const developmentApp = await bundle(source, `documented-${adapter}-development`, {
+      minify: true,
+    });
+    assert.ok(
+      `dist/adapters/${adapter}/index.js` in developmentApp.packageBytes,
+      `the ${adapter} app, built for development, has no adapter: the check below proves nothing`,
+    );
+    const productionApp = await bundle(source, `documented-${adapter}-production`, {
+      minify: true,
+      mode: 'production',
+    });
+    assertNoEngine(productionApp.code, `a production build of the ${adapter} app`);
+    for (const mark of SENDER_MARKS) {
+      assert.ok(
+        !productionApp.code.includes(mark),
+        `a production build of the ${adapter} app carries the sender (${mark})`,
+      );
+    }
+    productionHolds[adapter] = Object.values(productionApp.packageBytes).reduce(
+      (total, bytes) => total + bytes,
+      0,
+    );
+  }
+  // React's hooks are called in production too, the label behind the check: the bundler
+  // keeps the adapter's hooks and what they report through (no sender: the session is never
+  // turned on), each of which hands React's own hook back when it is given no label
+  const { react: reactHooksBytes, ...everyOtherAdapter } = productionHolds;
+  assert.deepEqual(
+    Object.entries(everyOtherAdapter).filter(([, bytes]) => bytes > 0),
+    [],
+    'a production build of an app that reports behind a check carries some of the package',
+  );
+  assert.ok(
+    reactHooksBytes > 0 && reactHooksBytes < 4000,
+    `a production build of React's hooks carries ${reactHooksBytes} bytes of the package`,
+  );
+
   // --- the bundled app reports: the store as it is connected, and its change ---
   const captured = captureBatches();
   try {
@@ -404,7 +590,7 @@ const { reportValtioProxy } = require('rocket-state/adapters/valtio');${NODE_APP
     (await bundle(ADAPTER_ONLY, 'adapter-only-minified', { minify: true })).code,
   ).length;
   console.log(
-    `adapters: none of the engine in an app of the switch and one adapter (${gzipBytes} bytes gzipped), nothing in production, one session with the bridge in ESM, CommonJS and Node, one Valtio in a Node app.`,
+    `adapters: none of the engine in an app of the switch and one adapter (${gzipBytes} bytes gzipped); nothing of the package in a production build of the app of any adapter, as its pages write it, but React's hooks (${reactHooksBytes} bytes minified, no sender); one session with the bridge in ESM, CommonJS and Node; one Valtio in a Node app.`,
   );
 } finally {
   await rm(workFolder, { recursive: true, force: true });
