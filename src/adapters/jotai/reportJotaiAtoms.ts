@@ -11,8 +11,11 @@ import { watchStoreWrites } from './storeWrites';
  * Reports what Jotai atoms hold, and every change of them, to the MCP session that is
  * on, each under its own label: `reportJotaiAtoms(store, { Cart: cartAtom, User: userAtom })`,
  * with the store the app gives its `<Provider>`, or `getDefaultStore()`. Returns the
- * function that ends all of it. Atoms of two stores are reported by two calls, under
- * labels of their own.
+ * function that ends all of it: while a session is on, the server is told each label
+ * ended. Atoms of two stores are reported by two calls, under labels of their own. Two
+ * calls under the same labels (a `<Provider>` per row, each reported) report one value
+ * per label: the server shows the atom of the store that changed last, and in
+ * development a warning says so, once per label.
  *
  * Each atom is subscribed to in the store, which mounts it: its `onMount` runs now, not
  * when a component first uses it, and it stays mounted (a derived atom keeps its

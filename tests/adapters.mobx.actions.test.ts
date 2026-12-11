@@ -397,7 +397,7 @@ describe('reportMobxObservable and the rules MobX enforces', () => {
     ]);
   });
 
-  it('lets a second store connected under the label replace the first, whose end then tells the server nothing', async () => {
+  it('lets the one of two stores under a label that changed last hold it, and the end of the other tell the server nothing', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -406,14 +406,15 @@ describe('reportMobxObservable and the rules MobX enforces', () => {
     const stopFirst = connect(firstCart, 'Cart');
     connect(secondCart, 'Cart');
     firstCart.addItem('tea', 4);
-    stopFirst();
     secondCart.addItem('cake', 6);
+    stopFirst();
     await untilSent();
 
-    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart']);
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart', 'Cart']);
     expect(sentEvents(requests).map((event) => event.value)).toEqual([
       { items: [], total: 0 },
       { items: [], total: 0 },
+      { items: ['tea'], total: 4 },
       { items: ['cake'], total: 6 },
     ]);
   });

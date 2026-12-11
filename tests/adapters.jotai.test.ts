@@ -233,7 +233,7 @@ describe('reportJotaiAtoms', () => {
     expect(labelsAndEndings(requests)).toEqual(['Count', 'Cart', 'Count ended', 'Cart ended']);
   });
 
-  it('lets a second atom reported under the label replace the first, whose end then tells the server nothing', async () => {
+  it('lets the one of two atoms under a label that changed last hold it, and the end of the other tell the server nothing', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -243,12 +243,44 @@ describe('reportJotaiAtoms', () => {
     const stopFirst = reportJotaiAtoms(store, { Count: firstAtom });
     stops.push(reportJotaiAtoms(store, { Count: secondAtom }));
     store.set(firstAtom, 10);
-    stopFirst();
     store.set(secondAtom, 20);
+    stopFirst();
     await untilSent();
 
-    expect(labelsAndEndings(requests)).toEqual(['Count', 'Count', 'Count']);
-    expect(sentValues(requests)).toEqual([1, 2, 20]);
+    expect(labelsAndEndings(requests)).toEqual(['Count', 'Count', 'Count', 'Count']);
+    expect(sentValues(requests)).toEqual([1, 2, 10, 20]);
+  });
+
+  it('reports the atoms of two stores under the same labels as one value per label: the store that changed last, with a warning', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const countAtom = atom(0);
+    const firstStore = createStore();
+    const secondStore = createStore();
+    // (A label of its own: a label is warned about once in a program)
+    stops.push(reportJotaiAtoms(firstStore, { Clicks: countAtom }));
+    stops.push(reportJotaiAtoms(secondStore, { Clicks: countAtom }));
+    firstStore.set(countAtom, 5);
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([0, 0, 5]);
+    expect(requests[0].batch.state).toEqual({ Clicks: 5 });
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('lets the atom of a store that changes while no session is on take its label back, for a session that starts later', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    const countAtom = atom(0);
+    const firstStore = createStore();
+    stops.push(reportJotaiAtoms(firstStore, { Clicks: countAtom }));
+    stops.push(reportJotaiAtoms(createStore(), { Clicks: countAtom }));
+    firstStore.set(countAtom, 5);
+    rocketStateMcp.enable();
+    await untilSent();
+
+    expect(requests[0].batch.state).toEqual({ Clicks: 5 });
   });
 
   it('leaves the atoms working as before while no session is on', () => {

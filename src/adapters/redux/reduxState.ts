@@ -5,9 +5,11 @@ import { actionToReport, type ReduxAction, type ReduxReporterOptions } from './r
 export interface ReduxStateReport {
   /**
    * Reports the state an action left, with that action; for a change no action made
-   * (`undefined`), only if what is reported changed.
+   * (`undefined`), only if what is reported changed. With `isTakingLabels`, both labels
+   * are reported, changed or not: the store takes them back from another store of its
+   * reporter, and the server is to show its state and its selectors' results alike.
    */
-  reportAction(action: ReduxAction | undefined, stateLeft: unknown): void;
+  reportAction(action: ReduxAction | undefined, stateLeft: unknown, isTakingLabels?: boolean): void;
   stopReporting(): void;
 }
 
@@ -88,8 +90,14 @@ export function reportReduxState<State>(
     });
 
   return {
-    reportAction(action, stateLeft) {
-      if (!isReporting || !isSessionOn()) {
+    reportAction(action, stateLeft, isTakingLabels) {
+      if (!isReporting) {
+        return;
+      }
+      if (!isSessionOn()) {
+        // Nothing to tell, but a store that changes takes its labels back all the same
+        stateReport.reportChange();
+        selectorsReport?.reportChange();
         return;
       }
       const actionReported = action && actionToReport(options, action, stateLeft as State);
@@ -106,14 +114,14 @@ export function reportReduxState<State>(
           Object.is(value, valueShown) ||
           ((stateSanitizer !== undefined || action !== undefined) &&
             isShallowEqual(value, valueShown));
-        if (actionReported !== undefined || !isUnchanged) {
+        if (actionReported !== undefined || !isUnchanged || isTakingLabels) {
           valueShown = value;
           stateReport.reportChange(actionReported);
         }
       } catch {
         // A sanitizer that throws: this report is not made, and the selectors' is
       }
-      if (selectorsReport && runSelectors(stateLeft)) {
+      if (selectorsReport && (runSelectors(stateLeft) || isTakingLabels)) {
         selectorsReport.reportChange(actionReported);
       }
       isReportingAction = false;

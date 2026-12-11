@@ -36,7 +36,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('a second report under a label that is live', () => {
+describe("a second report under a label that is live ('replace')", () => {
   it('takes the label over: the server is told its value', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
@@ -49,17 +49,120 @@ describe('a second report under a label that is live', () => {
     expect(requests[0].batch.state).toEqual({ Cart: 'second' });
   });
 
-  it('leaves the earlier one quiet for good: its changes are not reported', async () => {
+  it('leaves the earlier one quiet until it changes, which takes the label back with its action and origin', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
     const earlier = connectBox('Cart', 'first');
     connectBox('Cart', 'second');
     earlier.box.value = 'changed';
+    earlier.stateReport.reportChange({ type: 'cart/changed' }, 'checkout');
+    await untilSent();
+
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([
+      'first',
+      'second',
+      'changed',
+    ]);
+    expect(sentEvents(requests)[2]).toMatchObject({
+      action: { type: 'cart/changed' },
+      origin: 'checkout',
+    });
+    expect(requests[0].batch.state).toEqual({ Cart: 'changed' });
+  });
+
+  it('lets the label go back and forth: it shows whichever changed last', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const earlier = connectBox('Cart', 'first');
+    const newer = connectBox('Cart', 'second');
+    earlier.stateReport.reportChange();
+    newer.box.value = 'second, changed';
+    newer.stateReport.reportChange();
+    await untilSent();
+
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([
+      'first',
+      'second',
+      'first',
+      'second, changed',
+    ]);
+  });
+
+  it('takes the label back while no session is on, so that a session that starts later is told of it', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    const earlier = connectBox('Cart', 'first');
+    const newer = connectBox('Cart', 'second');
+    earlier.box.value = 'changed';
+    earlier.stateReport.reportChange();
+    rocketStateMcp.enable();
+    await untilSent();
+
+    expect(requests[0].batch.state).toEqual({ Cart: 'changed' });
+    expect(newer.box.reads).toBe(0);
+    expect(earlier.box.reads).toBe(1);
+  });
+
+  it('moves the label to the end of the order a later session is told in when it is taken back', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    const earlier = connectBox('Cart', 1);
+    connectBox('Cart', 2);
+    connectBox('User', 3);
+    earlier.stateReport.reportChange();
+    rocketStateMcp.enable();
+    await untilSent();
+
+    expect(eventTypes(requests)).toEqual(['zustand/User', 'zustand/Cart']);
+    expect(requests[0].batch.state).toEqual({ User: 3, Cart: 1 });
+  });
+
+  it('ends the label when its holder is stopped, and lets a quiet report that changes later make it live again', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const earlier = connectBox('Cart', 'first');
+    const newer = connectBox('Cart', 'second');
+    newer.stateReport.stopReporting();
+    earlier.box.value = 'changed';
+    earlier.stateReport.reportChange();
+    await untilSent();
+
+    expect(sentEvents(requests).map((event) => [event.value, 'ended' in event])).toEqual([
+      ['first', false],
+      ['second', false],
+      [undefined, true],
+      ['changed', false],
+    ]);
+    expect(requests[0].batch.state).toEqual({ Cart: 'changed' });
+  });
+
+  it('lets a quiet report that is stopped never take the label again', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const earlier = connectBox('Cart', 'first');
+    connectBox('Cart', 'second');
+    earlier.stateReport.stopReporting();
     earlier.stateReport.reportChange();
     await untilSent();
 
     expect(sentEvents(requests).map((event) => event.value)).toEqual(['first', 'second']);
+    expect(requests[0].batch.state).toEqual({ Cart: 'second' });
+  });
+
+  it('holds no report that does not hold its label', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const earlier = connectBox('Cart', 'first');
+    const newer = connectBox('Cart', 'second');
+    const liveBefore = liveReports.get('Cart');
+    earlier.stateReport.reportChange();
+
+    expect(liveReports.get('Cart')).not.toBe(liveBefore);
+    newer.stateReport.reportChange();
+    expect(liveReports.get('Cart')).toBe(liveBefore);
   });
 
   it('tells a later session of the newer one only, and reads the earlier one no more', async () => {
@@ -74,7 +177,7 @@ describe('a second report under a label that is live', () => {
     expect(earlier.box.reads).toBe(0);
   });
 
-  it('lets the earlier one be stopped safely: nothing is sent, and the newer one stays live', async () => {
+  it('lets the quiet one be stopped safely: nothing is sent, and the newer one stays live', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();

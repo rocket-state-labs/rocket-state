@@ -1,6 +1,5 @@
 import type { ReduxMiddlewareApi } from './reduxReporter';
 import type { ReduxAction } from './reduxOptions';
-import type { ReduxStateReport } from './reduxState';
 
 /**
  * One action placed in the order the reducers ran: what it was (`undefined` for a change
@@ -25,7 +24,7 @@ type PlacedAction = [action: unknown, stateLeft: unknown];
  */
 export function reportActionsInOrder(
   api: ReduxMiddlewareApi,
-  stateReport: ReduxStateReport,
+  reportAction: (action: ReduxAction | undefined, stateLeft: unknown) => void,
 ): <Dispatched>(next: (action: Dispatched) => unknown, action: Dispatched) => unknown {
   /** The state the last action placed left. */
   let statePlaced = api.getState();
@@ -67,7 +66,7 @@ export function reportActionsInOrder(
     // the report leaves after the actions dispatched inside that one)
     for (const [action, stateLeft] of placedActions) {
       // (The reporter hands over objects with a `type` only)
-      stateReport.reportAction(action as ReduxAction | undefined, stateLeft);
+      reportAction(action as ReduxAction | undefined, stateLeft);
     }
     placedActions.length = 0;
   }

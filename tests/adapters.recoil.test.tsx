@@ -433,7 +433,7 @@ describe('<ReportRecoilState />', () => {
     ]);
   });
 
-  it('lets a store of another library reported under the label of an atom replace it, whose end then tells the server nothing', async () => {
+  it('lets a store of another library reported under the label of an atom take it, and takes it back as the atom changes, the end of the store then telling the server nothing', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -452,17 +452,22 @@ describe('<ReportRecoilState />', () => {
       { identify: 'count' },
     );
     act(() => writeToRoot(({ set }) => set(countAtom, 1)));
-    rerender(app(false));
-    await untilSent();
     stopStore();
+    rerender(app(false));
     await untilSent();
 
     expect(sentValues(requests)).toEqual([
       ['count', 0],
       ['count', 'from the store'],
+      ['count', 1],
       ['count', ENDED],
     ]);
-    expect(eventTypes(requests)).toEqual(['recoil/count', 'store/count', 'store/count']);
+    expect(eventTypes(requests)).toEqual([
+      'recoil/count',
+      'store/count',
+      'recoil/count',
+      'recoil/count',
+    ]);
   });
 
   it('ends every label it reported when it unmounts, and reports no more', async () => {

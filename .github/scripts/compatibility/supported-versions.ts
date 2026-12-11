@@ -67,7 +67,9 @@ export const SUPPORTED_VERSIONS: Readonly<Record<LineId, SupportedVersions>> = {
   jotai: {
     minimum: '2.0.0',
     excluded: {},
-    pinned: ['2.0.0', '2.20.3', '3.1.0'],
+    // (2.9.0 and 2.9.3: the first and last release that hand an async atom one promise for
+    // all its requests)
+    pinned: ['2.0.0', '2.9.0', '2.9.3', '2.20.3', '3.1.0'],
   },
   // (Run on React 18, which the adapter's test file loads for Recoil whatever `react` is)
   recoil: {

@@ -533,7 +533,7 @@ describe('reduxReporter, and what does not pass through a middleware', () => {
 });
 
 describe('reduxReporter, given to more than one store, stopped, and given unusual actions', () => {
-  it('reports the last store it is given, and the earlier one no more, with a warning', async () => {
+  it('reports every store it is given under the label, the one that changed last shown, with a warning', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -552,11 +552,13 @@ describe('reduxReporter, given to more than one store, stopped, and given unusua
       [undefined, 0],
       [undefined, { items: [] }],
       ['cart/added', { items: ['tea 1'] }],
+      ['counter/added', 1],
       ['cart/added', { items: ['tea 1', 'tea 2'] }],
+      ['counter/added', 2],
     ]);
-    expect(firstStore.getState()).toBe(2);
+    expect(requests[0].batch.state).toEqual({ Counters: 2 });
     expect(warn).toHaveBeenCalledOnce();
-    expect(warn.mock.calls[0][0]).toMatch(/"Counters" was taken over by redux/);
+    expect(warn.mock.calls[0][0]).toMatch(/as "Counters" \(redux, then redux\)/);
   });
 
   it('tells the server once that the label ended when it is stopped after several stores', async () => {
@@ -597,7 +599,7 @@ describe('reduxReporter, given to more than one store, stopped, and given unusua
     expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop ended']);
   });
 
-  it('leaves a store reported by another reporter under its label quiet, and its stop tells the server nothing', async () => {
+  it('leaves a store another reporter took the label from quiet until it changes, and its stop then tells the server nothing', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -605,16 +607,17 @@ describe('reduxReporter, given to more than one store, stopped, and given unusua
     const firstStore = createStoreWith(counterReducer, firstReporter);
     const secondStore = createStoreWith(counterReducer, shopReporter());
     firstStore.dispatch({ type: 'counter/added' });
-    firstReporter.stopReporting();
     secondStore.dispatch({ type: 'counter/doubled' });
+    firstReporter.stopReporting();
     await untilSent();
 
     expect(typesAndStates(requests)).toEqual([
       [undefined, 0],
       [undefined, 0],
+      ['counter/added', 1],
       ['counter/doubled', 0],
     ]);
-    expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop', 'Shop']);
+    expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop', 'Shop', 'Shop']);
   });
 
   it("lets Redux's refusal of an action that is an instance of a class through, and reports nothing for it", async () => {
@@ -1046,5 +1049,132 @@ describe('reduxReporter, with the options that quiet it and report derived value
       'Shop ended',
       'Shop selectors ended',
     ]);
+  });
+});
+
+/**
+ * One reporter given to several stores, as a store made twice is (a `useState`
+ * initializer under React's StrictMode, a module run again by hot reload): every store
+ * stays wired, and the labels show the one that was given or changed last.
+ */
+interface NotedShopState {
+  counter: number;
+  note: string;
+}
+
+function notedShopReducer(
+  state: NotedShopState = { counter: 0, note: '' },
+  action: UnknownAction,
+): NotedShopState {
+  if (action.type === 'counter/added') {
+    return { ...state, counter: state.counter + 1 };
+  }
+  if (action.type === 'note/written') {
+    return { ...state, note: action.note as string };
+  }
+  return state;
+}
+
+/** A reporter of the label `Shop`, with the selector `isEmpty` when asked. */
+function notedShopReporter(withSelectors = false): ReduxReporter {
+  const reporter = reduxReporter<NotedShopState>({
+    identify: 'Shop',
+    selectors: withSelectors ? { isEmpty: (state) => state.counter === 0 } : undefined,
+  });
+  reporters.push(reporter);
+  return reporter;
+}
+
+function createNotedShop(reporter: ReduxReporter) {
+  return createStoreWith(notedShopReducer, reporter as Middleware);
+}
+
+/** Every event as `[label, its value]`. */
+function labelsAndValuesSent(requests: Parameters<typeof sentEvents>[0]): unknown[][] {
+  return sentEvents(requests).map((event) => [event.identify, event.value]);
+}
+
+describe('reduxReporter given to more than one store, which stay wired', () => {
+  it('lets a store that changes take back the selectors label with the store label, its results unchanged or not', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const reporter = notedShopReporter(true);
+    const firstStore = createNotedShop(reporter);
+    createNotedShop(reporter);
+    firstStore.dispatch({ type: 'note/written', note: 'tea' });
+    firstStore.dispatch({ type: 'note/written', note: 'jam' });
+    await untilSent();
+
+    expect(labelsAndValuesSent(requests)).toEqual([
+      ['Shop', { counter: 0, note: '' }],
+      ['Shop selectors', { isEmpty: true }],
+      ['Shop', { counter: 0, note: '' }],
+      ['Shop selectors', { isEmpty: true }],
+      ['Shop', { counter: 0, note: 'tea' }],
+      ['Shop selectors', { isEmpty: true }],
+      ['Shop', { counter: 0, note: 'jam' }],
+    ]);
+  });
+
+  it('ends both labels once when it is stopped, whichever store holds them', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const reporter = notedShopReporter(true);
+    const firstStore = createNotedShop(reporter);
+    const secondStore = createNotedShop(reporter);
+    firstStore.dispatch({ type: 'counter/added' });
+    reporter.stopReporting();
+    reporter.stopReporting();
+    secondStore.dispatch({ type: 'counter/added' });
+    firstStore.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(labelsAndEndings(requests).slice(4)).toEqual([
+      'Shop',
+      'Shop selectors',
+      'Shop ended',
+      'Shop selectors ended',
+    ]);
+  });
+
+  it('lets a store that changes while no session is on take the labels back, for a session that starts later', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    const reporter = notedShopReporter(true);
+    const firstStore = createNotedShop(reporter);
+    createNotedShop(reporter);
+    firstStore.dispatch({ type: 'counter/added' });
+    rocketStateMcp.enable();
+    await untilSent();
+
+    expect(requests[0].batch.state).toEqual({
+      Shop: { counter: 1, note: '' },
+      'Shop selectors': { isEmpty: false },
+    });
+  });
+
+  it('reports a store it is given after it was stopped afresh', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const reporter = notedShopReporter();
+    const firstStore = createNotedShop(reporter);
+    reporter.stopReporting();
+    const secondStore = createNotedShop(reporter);
+    firstStore.dispatch({ type: 'counter/added' });
+    secondStore.dispatch({ type: 'note/written', note: 'tea' });
+    reporter.stopReporting();
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual([
+      'Shop',
+      'Shop ended',
+      'Shop',
+      'Shop',
+      'Shop ended',
+    ]);
+    expect(sentEvents(requests)[3].value).toEqual({ counter: 0, note: 'tea' });
   });
 });

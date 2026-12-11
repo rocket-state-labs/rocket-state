@@ -53,6 +53,23 @@ describe('reportReduxStore, for a store that takes no middleware', () => {
     ]);
   });
 
+  it('calls nothing of the app and reports nothing for a change in whose dispatch a listener ended it', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore(counterReducer);
+    const stateSanitizer = vi.fn((count: number) => count);
+    let stop = () => {};
+    // (Subscribed first: Redux still calls the report's listener in that dispatch)
+    store.subscribe(() => stop());
+    stop = reportReduxStore(store, { identify: 'Counter', stateSanitizer });
+    stateSanitizer.mockClear();
+    store.dispatch({ type: 'counter/increased' });
+    await untilSent();
+
+    expect(stateSanitizer).not.toHaveBeenCalled();
+    expect(labelsAndEndings(requests)).toEqual(['Counter', 'Counter ended']);
+  });
+
   it('reports nothing for a dispatch that left the state as it was', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -125,7 +142,7 @@ describe('reportReduxStore, for a store that takes no middleware', () => {
     expect(labelsAndEndings(requests)).toEqual(['Counter', 'Counter ended']);
   });
 
-  it('lets a second store reported under the label replace the first, whose end then tells the server nothing', async () => {
+  it('lets the one of two stores under a label that changed last hold it, and the end of the other tell the server nothing', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -134,13 +151,19 @@ describe('reportReduxStore, for a store that takes no middleware', () => {
     const stopFirst = reportReduxStore(firstStore, { identify: 'Counter' });
     stops.push(reportReduxStore(secondStore, { identify: 'Counter' }));
     firstStore.dispatch({ type: 'counter/increased' });
+    secondStore.dispatch({ type: 'counter/increased' });
+    secondStore.dispatch({ type: 'counter/increased' });
     stopFirst();
-    secondStore.dispatch({ type: 'counter/increased' });
-    secondStore.dispatch({ type: 'counter/increased' });
     await untilSent();
 
-    expect(labelsAndEndings(requests)).toEqual(['Counter', 'Counter', 'Counter', 'Counter']);
-    expect(sentEvents(requests).map((event) => event.value)).toEqual([0, 0, 1, 2]);
+    expect(labelsAndEndings(requests)).toEqual([
+      'Counter',
+      'Counter',
+      'Counter',
+      'Counter',
+      'Counter',
+    ]);
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([0, 0, 1, 1, 2]);
   });
 
   it('reports what `replaceReducer()` changed, as it happens', async () => {

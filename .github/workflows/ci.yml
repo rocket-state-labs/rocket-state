@@ -213,6 +213,10 @@ jobs:
           - line: jotai
             version: '2.0.0'
           - line: jotai
+            version: '2.9.0'
+          - line: jotai
+            version: '2.9.3'
+          - line: jotai
             version: '2.20.3'
           - line: jotai
             version: '3.1.0'

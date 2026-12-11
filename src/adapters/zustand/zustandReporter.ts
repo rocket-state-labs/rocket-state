@@ -22,12 +22,13 @@ export interface ZustandReporter {
   ): Creator;
   <Creator>(initializer: Creator): Creator;
   /**
-   * Ends the report of the store the reporter reports (the last it made: an earlier one
-   * is reported no more already). While a session is on, the server is told the label
-   * ended. The store goes on working as before: the `set` its functions were handed
-   * passes writes on as it did, unread, and `store.setState` is put back. Call it when a
-   * store is thrown away while the program goes on: a store made per request on a
-   * server, or the store of one test.
+   * Ends the reports of every store the reporter made: while a session is on, the server
+   * is told the label ended. Each store goes on working as before: the `set` its
+   * functions were handed passes writes on as it did, unread, and `store.setState` is put
+   * back (on a store the label did not show, at its next change; and only while no
+   * middleware has put a `setState` of its own over it). A store it makes afterwards is
+   * reported afresh. Call it when a store is thrown away while the program goes on: a
+   * store made per request on a server, or the store of one test.
    */
   stopReporting(): void;
 }
@@ -103,13 +104,13 @@ function describeAction(nameOrAction: unknown): unknown {
  * `subscribeWithSelector` may go on either side.
  *
  * One reporter is for one store: to report several, give each a reporter of its own,
- * with a label of its own. Given to a second store, it reports that one under the label
- * and the earlier one no more, and lets go of it as `stopReporting()` would; in
- * development a warning says so, once per label. That is what a store made again needs
- * (a module run again by hot reload, a store made per request): the store made last is
- * the one shown. Under React 19's StrictMode, a store made in a `useState` or `useMemo`
- * initializer is made twice and React keeps the first, which is then not shown: make it
- * in a `useRef` instead (React 18 keeps the second).
+ * with a label of its own. Making more than one store, it reports each under the one
+ * label, and the server shows the store that was made or changed last; in development a
+ * warning says so, once per label. That is what a store made again needs: a module run
+ * again by hot reload, a store made per request, or a store made in a `useState`
+ * initializer under React's StrictMode, which React makes twice and keeps one of. The
+ * reporter holds no list of the stores, only the one shown: a store thrown away is let
+ * go of.
  *
  * It does nothing until a session is on, never changes a write, and never throws into
  * the store. What it costs: one listener of the store, and one more call and one small
@@ -119,8 +120,14 @@ function describeAction(nameOrAction: unknown): unknown {
  * the app's writes less well.
  */
 export function zustandReporter(options: ZustandReporterOptions): ZustandReporter {
-  /** Ends the report of the store the reporter reports: the last one it made. */
-  let endReportsOfStore: (() => void) | undefined;
+  /**
+   * Read by every store made since the reporter was made or last stopped: set by
+   * `stopReporting()`, which makes a new one for the stores made after. (A flag the
+   * stores read, not a list of them: the reporter holds none of them but the one shown)
+   */
+  let reporting = { isStopped: false };
+  /** Ends the reports of the store the label shows: the one made or changed last. */
+  let endReportsShown: (() => void) | undefined;
 
   function reportCreatedStore(
     initializer: ZustandStateCreator,
@@ -128,12 +135,12 @@ export function zustandReporter(options: ZustandReporterOptions): ZustandReporte
     get: unknown,
     api: ZustandStoreApi,
   ): unknown {
-    let isReporting = true;
+    const storeReporting = reporting;
     let writeUnderWay: WriteUnderWay | undefined;
 
     function noteWrites(write: ZustandSetState): ZustandSetState {
       return (...writeArguments) => {
-        if (!isReporting) {
+        if (storeReporting.isStopped) {
           return write(...writeArguments);
         }
         const enclosingWrite = writeUnderWay;
@@ -164,6 +171,15 @@ export function zustandReporter(options: ZustandReporterOptions): ZustandReporte
     // (Zustand calls its listeners for a new state only: the reporter, told first, has
     // reported every state before)
     const unsubscribe = api.subscribe(() => {
+      if (storeReporting.isStopped) {
+        // A store the label did not show when the reporter was stopped: let go of at its
+        // first change after (one that never changes again keeps a listener that does
+        // nothing, and a `setState` that passes every write on)
+        endReports();
+        return;
+      }
+      // (The store that changes takes the label back: `reportChange`)
+      endReportsShown = endReports;
       const stateNow = api.getState();
       // Listening since the store was created, the reporter is told first: a change
       // made by a write under way, not reported yet, is that write's. (One made while
@@ -182,17 +198,13 @@ export function zustandReporter(options: ZustandReporterOptions): ZustandReporte
     });
 
     function endReports(): void {
-      isReporting = false;
       unsubscribe();
       stateReport.stopReporting();
       if (api.setState === notingSetState) {
         api.setState = setStateBefore;
       }
     }
-    // This store took the label over: the earlier one is let go of, its `setState` put
-    // back (its label is not its own now, and ending it tells the server nothing)
-    endReportsOfStore?.();
-    endReportsOfStore = endReports;
+    endReportsShown = endReports;
     return stateCreated;
   }
 
@@ -204,8 +216,12 @@ export function zustandReporter(options: ZustandReporterOptions): ZustandReporte
   }
 
   function stopReporting(): void {
-    endReportsOfStore?.();
-    endReportsOfStore = undefined;
+    reporting.isStopped = true;
+    reporting = { isStopped: false };
+    // The store shown holds the label, unless a report of something else took it: it
+    // ends it. The others are quiet, and stay so
+    endReportsShown?.();
+    endReportsShown = undefined;
   }
 
   return Object.assign(middleware, { stopReporting }) as ZustandReporter;

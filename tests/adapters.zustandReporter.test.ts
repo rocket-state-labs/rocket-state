@@ -251,11 +251,9 @@ describe.skipIf(!middlewareGetsStore)('zustandReporter().stopReporting()', () =>
   });
 });
 
-describe.skipIf(!middlewareGetsStore)('zustandReporter given a second store', () => {
-  it('reports the last store it made, and the earlier one no more, with a warning', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const requests = captureRequests();
-    rocketStateMcp.enable();
+describe.skipIf(!middlewareGetsStore)('zustandReporter given more than one store', () => {
+  /** Two stores made by one reporter, as a store made twice is. */
+  function createTwoBaskets() {
     const reporter = zustandReporter({ identify: 'Basket' });
     reporters.push(reporter);
     const firstStore = createMiddlewareStore<CartState>(
@@ -264,23 +262,64 @@ describe.skipIf(!middlewareGetsStore)('zustandReporter given a second store', ()
     const secondStore = createMiddlewareStore<CartState>(
       reporter(() => ({ items: ['second'], add: () => {} })),
     );
+    return { reporter, firstStore, secondStore };
+  }
+
+  it('reports every store it made under the label, the one that changed last shown, with a warning', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const { firstStore, secondStore } = createTwoBaskets();
     firstStore.setState({ items: ['tea'] }, false, 'basket/filled');
     secondStore.setState({ items: ['jam'] }, false, 'basket/filled');
+    firstStore.setState({ items: ['tea', 'cake'] }, false, 'basket/filled');
     await untilSent();
 
     expect(sentReports(requests)).toEqual([
       [undefined, undefined, ['first']],
       [undefined, undefined, ['second']],
+      [{ type: 'basket/filled' }, undefined, ['tea']],
       [{ type: 'basket/filled' }, undefined, ['jam']],
+      [{ type: 'basket/filled' }, undefined, ['tea', 'cake']],
     ]);
-    expect(firstStore.getState().items).toEqual(['tea']);
+    expect(requests[0].batch.state).toMatchObject({ Basket: { items: ['tea', 'cake'] } });
     expect(warn).toHaveBeenCalledOnce();
-    expect(warn.mock.calls[0][0]).toMatch(/"Basket" was taken over by zustand/);
+    expect(warn.mock.calls[0][0]).toMatch(/as "Basket" \(zustand, then zustand\)/);
   });
 
-  it("puts the earlier store's own `setState` back as the second is made", () => {
-    const setStatesSeen: unknown[] = [];
+  it('tells a session that starts later of the store that changed last', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    const { firstStore } = createTwoBaskets();
+    firstStore.setState({ items: ['tea'] });
+    rocketStateMcp.enable();
+    await untilSent();
+
+    expect(requests[0].batch.state).toMatchObject({ Basket: { items: ['tea'] } });
+  });
+
+  it('tells the server once that the label ended when it is stopped, whichever store holds it, and reports no store after', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const { reporter, firstStore, secondStore } = createTwoBaskets();
+    firstStore.setState({ items: ['tea'] });
+    reporter.stopReporting();
+    reporter.stopReporting();
+    secondStore.setState({ items: ['jam'] });
+    firstStore.setState({ items: ['cake'] });
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Basket', 'Basket', 'Basket', 'Basket ended']);
+    expect([firstStore.getState().items, secondStore.getState().items]).toEqual([
+      ['cake'],
+      ['jam'],
+    ]);
+  });
+
+  it("puts the shown store's own `setState` back as it is stopped, and another's at its next change", () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const setStatesSeen: unknown[] = [];
     const reporter = zustandReporter({ identify: 'Cart' });
     reporters.push(reporter);
     const creator = (...creatorArguments: unknown[]) => {
@@ -288,40 +327,62 @@ describe.skipIf(!middlewareGetsStore)('zustandReporter given a second store', ()
       return { items: [], add: () => {} };
     };
     const firstStore = createMiddlewareStore<CartState>(reporter(creator));
-    createMiddlewareStore<CartState>(reporter(creator));
+    const secondStore = createMiddlewareStore<CartState>(reporter(creator));
+    reporter.stopReporting();
 
+    expect(secondStore.setState).toBe(setStatesSeen[1]);
+    expect(firstStore.setState).not.toBe(setStatesSeen[0]);
+    firstStore.setState({ items: ['tea'] });
     expect(firstStore.setState).toBe(setStatesSeen[0]);
+    expect(firstStore.getState().items).toEqual(['tea']);
   });
 
-  it('tells the server once that the label ended when it is stopped after several stores', async () => {
+  it('reports a store it makes after it was stopped afresh', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
-    const { reporter } = createCart();
-    createMiddlewareStore<CartState>(reporter(() => ({ items: [], add: () => {} })));
+    const { reporter, firstStore } = createTwoBaskets();
+    reporter.stopReporting();
+    const thirdStore = createMiddlewareStore<CartState>(
+      reporter(() => ({ items: ['third'], add: () => {} })),
+    );
+    firstStore.setState({ items: ['tea'] });
+    thirdStore.setState({ items: ['jam'] }, false, 'basket/filled');
     reporter.stopReporting();
     await untilSent();
 
-    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart ended']);
+    expect(labelsAndEndings(requests)).toEqual([
+      'Basket',
+      'Basket',
+      'Basket ended',
+      'Basket',
+      'Basket',
+      'Basket ended',
+    ]);
+    expect(sentEvents(requests).slice(3, 5)).toMatchObject([
+      { value: { items: ['third'] } },
+      { value: { items: ['jam'] }, action: { type: 'basket/filled' } },
+    ]);
   });
 
-  it('leaves a store another reporter took the label from quiet, and its stop tells the server nothing', async () => {
+  it('leaves a store another reporter took the label from quiet until it changes, and its stop then tells the server nothing', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
     const first = createCart('cart/add');
     const second = createCart('cart/add');
     first.store.getState().add('tea');
-    first.reporter.stopReporting();
     second.store.getState().add('jam');
+    first.reporter.stopReporting();
     await untilSent();
 
     expect(sentReports(requests)).toEqual([
       [undefined, undefined, []],
       [undefined, undefined, []],
+      [{ type: 'cart/add' }, undefined, ['tea']],
       [{ type: 'cart/add' }, undefined, ['jam']],
     ]);
-    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart']);
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart', 'Cart']);
   });
 });
 

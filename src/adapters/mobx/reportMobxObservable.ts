@@ -76,6 +76,14 @@ import { describeRunningAction, listenToActions } from './runningAction';
  * session asks again, it does not read or watch the store, and once no store is watched,
  * the adapter does not listen to the spy.
  *
+ * A store watched for a session goes on being watched while that session is on when
+ * another report takes its label (a store made twice, as one made in a `useState`
+ * initializer under React's StrictMode is), so that its next change takes the label back.
+ * A session that starts later is told of the label's holder alone: a store that was not
+ * watched when it lost its label is not watched then, and its changes take nothing back.
+ * Turn the session on before such stores are made (`rocketStateMcp.enable()` as the app
+ * starts), or give each its own label.
+ *
  * Reading inside a reaction is not without effect: what the watcher reads is observed,
  * so MobX calls the `onBecomeObserved` handlers of every observable it reads. A store
  * that starts work there (an observable that starts loading as it is first observed,

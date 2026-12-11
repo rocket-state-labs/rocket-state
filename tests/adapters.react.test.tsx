@@ -165,7 +165,7 @@ describe('useState with a label', () => {
     expect(labelsAndEndings(requests)).toEqual(['Name', 'Name ended']);
   });
 
-  it('lets a store reported under its label replace it, whose end then tells the server nothing', async () => {
+  it('lets a store reported under its label take it, and takes it back as it changes, the end of the store then telling the server nothing', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -182,13 +182,17 @@ describe('useState with a label', () => {
       { identify: 'Count' },
     );
     act(() => controls.setValue(1));
+    stopStore();
     unmount();
     await untilSent();
-    stopStore();
-    await untilSent();
 
-    expect(labelsAndEndings(requests)).toEqual(['Count', 'Count', 'Count ended']);
-    expect(eventTypes(requests)).toEqual(['useState/Count', 'store/Count', 'store/Count']);
+    expect(labelsAndEndings(requests)).toEqual(['Count', 'Count', 'Count', 'Count ended']);
+    expect(eventTypes(requests)).toEqual([
+      'useState/Count',
+      'store/Count',
+      'useState/Count',
+      'useState/Count',
+    ]);
   });
 
   it('reports two components mounted under one label apart, the second as `Row#2`', async () => {

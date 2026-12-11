@@ -155,7 +155,7 @@ describe('reportValtioProxy', () => {
     expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart ended']);
   });
 
-  it('lets a second proxy reported under the label replace the first, whose end then tells the server nothing', async () => {
+  it('lets the one of two proxies under a label that changed last hold it, and the end of the other tell the server nothing', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -169,9 +169,9 @@ describe('reportValtioProxy', () => {
     stopFirst();
     await afterThisTurn();
 
-    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart']);
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart', 'Cart']);
     expect(sentEvents(requests).map((event) => (event.value as CartState).total)).toEqual([
-      0, 0, 6,
+      0, 0, 4, 6,
     ]);
   });
 

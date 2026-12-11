@@ -32,6 +32,27 @@ function createRequest<Value>() {
   return { promise, resolve, reject };
 }
 
+/**
+ * `true` where the store hands an async atom one promise for all its requests (Jotai 2.9.0
+ * to 2.9.3): a promise that settles as the newest request does. There, a request that
+ * replaces another leaves the atom holding the same promise, and nothing new is reported
+ * until it settles; everywhere else the atom holds a new promise, reported as it is.
+ */
+const keepsOnePromiseForEveryRequest = (() => {
+  const store = createStore();
+  const requestIdAtom = atom(1);
+  const requestAtom = atom((get) => {
+    get(requestIdAtom);
+    return new Promise<never>(() => {});
+  });
+  const unsubscribe = store.sub(requestAtom, () => {});
+  const firstPromise = store.get(requestAtom);
+  store.set(requestIdAtom, 2);
+  const isSamePromise = store.get(requestAtom) === firstPromise;
+  unsubscribe();
+  return isSamePromise;
+})();
+
 describe('reportJotaiAtoms and async atoms', () => {
   it('reports an async atom as its promise while it is pending, then the value it resolved to', async () => {
     const requests = captureRequests();
@@ -104,7 +125,9 @@ describe('reportJotaiAtoms and async atoms', () => {
     requestsById.get(1)!.resolve('Ada');
     await untilSent();
 
-    expect(sentValues(requests)).toEqual([PENDING, PENDING, 'Grace']);
+    expect(sentValues(requests)).toEqual(
+      keepsOnePromiseForEveryRequest ? [PENDING, 'Grace'] : [PENDING, PENDING, 'Grace'],
+    );
   });
 
   it('does not report a promise that settles after the atom was given a plain value', async () => {

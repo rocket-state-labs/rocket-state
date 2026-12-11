@@ -8,10 +8,10 @@ import {
 export type ReportCurrentValue = (reportToSession: ReportToSession) => void;
 
 /**
- * Every live report by its label, in the order each was connected: one per label, so
+ * The live report of every label, in the order each took its label: one per label, so
  * that what is held here is bounded by the labels an app uses, however many stores it
- * makes. A report that is stopped, or that a newer one under its label replaced, is
- * not here.
+ * makes. A report that is stopped, or that another under its label took the label from,
+ * is not here.
  */
 export const liveReports = new Map<string, ReportCurrentValue>();
 
@@ -34,7 +34,7 @@ const sessionStarted: SessionStartListener = (reportToSession, stopSession) => {
   stopSessionOfSwitch = isSwitchStarting ? stopSession : undefined;
   stopReplacedSession?.();
   // (The map itself, not a copy: a store that is connected while another is read is
-  // told too, and one that is stopped or replaced meanwhile is not)
+  // told too, and one that is stopped or loses its label meanwhile is not)
   for (const reportCurrentValue of liveReports.values()) {
     reportCurrentValue(reportToSession);
   }

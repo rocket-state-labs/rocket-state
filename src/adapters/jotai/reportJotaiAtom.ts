@@ -1,4 +1,4 @@
-import { isSessionOn, reportState } from '../reportedState';
+import { isSessionOn, reportState, type WhenLabelIsLive } from '../reportedState';
 import { createReportedAtomReader } from './heldAtoms';
 import type { JotaiAtom, JotaiStore } from './jotaiTypes';
 
@@ -7,7 +7,7 @@ import type { JotaiAtom, JotaiStore } from './jotaiTypes';
  * before it mounts the atom, so that one whose `onMount` throws is ended too. Returns
  * the function that reports the atom if it no longer holds what was last reported of it.
  * (`reportJotaiAtoms` reports each atom it is given with it, and `reportJotaiFamily` each
- * member of the family)
+ * member of the family, numbered when its label is live: `whenLabelIsLive`)
  */
 export function reportJotaiAtom(
   store: JotaiStore,
@@ -15,12 +15,15 @@ export function reportJotaiAtom(
   identify: string,
   describeWrite: () => unknown,
   stops: Array<() => void>,
+  whenLabelIsLive?: WhenLabelIsLive,
 ): () => void {
   // The listener, which the store may call with nothing changed for the atom (or for a
   // change that an earlier call already reported): only a change is reported, with the
-  // write that made it. (Reading the atom only while a session is on costs no app anything)
+  // write that made it. (Reading the atom only while a session is on costs no app
+  // anything. With none on, `reportChange` only takes the label back from the atom of
+  // another store, if another took it: this one is in use)
   const reportIfChanged = () => {
-    if (isSessionOn() && reader.hasChanged()) {
+    if (!isSessionOn() || reader.hasChanged()) {
       stateReport.reportChange(describeWrite());
     }
   };
@@ -34,7 +37,7 @@ export function reportJotaiAtom(
     reportIfChanged,
   );
   // (Reported before it is subscribed to: a value its `onMount` sets is then a change)
-  const stateReport = reportState('jotai', identify, reader.readValue);
+  const stateReport = reportState('jotai', identify, reader.readValue, whenLabelIsLive);
   // An `onMount` that throws, throws out of `store.sub`, which hands back no function to
   // undo what it did: it had mounted the atom (and what it reads) before calling
   // `onMount`, and from Jotai 2.10.3 on had added the listener. Subscribing the same

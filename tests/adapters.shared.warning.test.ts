@@ -3,7 +3,7 @@ import { reportState, type StateReport } from '../src/adapters/reportedState';
 import type { AdapterSource } from '../src/types';
 
 /**
- * The warning a developer gets when a report takes a label over. Each test uses labels
+ * The warning a developer gets when a report takes a label another holds. Each test uses labels
  * of its own: a label is warned about once in a program, and the tests share one.
  */
 
@@ -27,15 +27,17 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('the warning of a label taken over', () => {
-  it('says which label, that the earlier store is no longer reported, and what to do', () => {
+describe('the warning of a label that changes hands', () => {
+  it('says which label, that the one that changed last is shown, and what to do', () => {
     connect('Cart');
     connect('Cart');
 
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith(
-      'Rocket State: "Cart" was taken over by zustand; the earlier zustand store is no ' +
-        'longer reported. Give each store its own label, or stop its report first.',
+      'Rocket State: two stores are reported as "Cart" (zustand, then zustand); the server ' +
+        'shows the one that changed last. Give each its own label, or stop reporting the one ' +
+        "not in use. (Under React's StrictMode, a store made in a useState initializer is " +
+        'made twice.)',
     );
   });
 
@@ -43,9 +45,15 @@ describe('the warning of a label taken over', () => {
     connect('Shop', 'redux');
     connect('Shop', 'zustand');
 
-    expect(warn.mock.calls[0][0]).toMatch(
-      /"Shop" was taken over by zustand; the earlier redux store/,
-    );
+    expect(warn.mock.calls[0][0]).toMatch(/as "Shop" \(redux, then zustand\)/);
+  });
+
+  it('is not given again when the label is taken back by a change', () => {
+    const earlier = connect('Basket');
+    connect('Basket');
+    earlier.reportChange();
+
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it('is given once per label, however often the label is taken over', () => {

@@ -141,7 +141,7 @@ describe('reportZustandStore', () => {
     expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart ended']);
   });
 
-  it('lets a second store reported under the label replace the first, whose end then tells the server nothing', async () => {
+  it('lets the one of two stores under a label that changed last hold it, and the end of the other tell the server nothing', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -150,13 +150,13 @@ describe('reportZustandStore', () => {
     const stopFirst = reportZustandStore(firstStore, { identify: 'Cart' });
     stops.push(reportZustandStore(secondStore, { identify: 'Cart' }));
     firstStore.getState().add('tea');
-    stopFirst();
     secondStore.getState().add('jam');
+    stopFirst();
     await untilSent();
 
-    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart']);
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart', 'Cart']);
     expect(sentEvents(requests).map((event) => (event.value as { items: string[] }).items)).toEqual(
-      [[], [], ['jam']],
+      [[], [], ['tea'], ['jam']],
     );
   });
 

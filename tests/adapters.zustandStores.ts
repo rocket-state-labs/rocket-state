@@ -46,15 +46,22 @@ function findCreator(entry: unknown, name: string): StoreCreator | undefined {
  * that time had and this repository does not. `zustand/vanilla` loads in those releases,
  * and its store is what the tests then use.
  */
+/**
+ * Loads an entry of Zustand, by a name Vite does not read: a release that has no
+ * `zustand/vanilla` would otherwise fail every file that imports this one, in the React
+ * tests too, before any of it runs.
+ */
+const importZustand = (specifier: string): Promise<unknown> => import(/* @vite-ignore */ specifier);
+
 export const createHook = findCreator(
-  await import('zustand')
+  await importZustand('zustand')
     // (3.4.0 and 3.5.3 load, and throw as `create()` is first called)
     .then((entry) => (findCreator(entry, 'create')?.(() => ({})), entry))
     .catch(() => undefined),
   'create',
 );
 const createVanillaStore = findCreator(
-  await import('zustand/vanilla').catch(() => undefined),
+  await importZustand('zustand/vanilla').catch(() => undefined),
   'createStore',
 );
 

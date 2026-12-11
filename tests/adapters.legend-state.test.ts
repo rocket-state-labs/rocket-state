@@ -299,7 +299,7 @@ describe.each(legendStateVersions)('reportLegendObservable with $name', ({ legen
     expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop ended']);
   });
 
-  it('lets a second observable reported under the label replace the first, whose end then tells the server nothing', async () => {
+  it('lets the one of two observables under a label that changed last hold it, and the end of the other tell the server nothing', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -308,14 +308,15 @@ describe.each(legendStateVersions)('reportLegendObservable with $name', ({ legen
     const stopFirst = reportLegendObservable(firstShop$, { identify: 'Shop' });
     stops.push(reportLegendObservable(secondShop$, { identify: 'Shop' }));
     firstShop$.user.set('Grace');
-    stopFirst();
     secondShop$.user.set('Alan');
+    stopFirst();
     await untilSent();
 
-    expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop', 'Shop']);
+    expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop', 'Shop', 'Shop']);
     expect(sentEvents(requests).map((event) => (event.value as { user: string }).user)).toEqual([
       'Ada',
       'Ada',
+      'Grace',
       'Alan',
     ]);
   });

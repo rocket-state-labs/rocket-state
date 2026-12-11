@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { atom, createStore, type PrimitiveAtom } from 'jotai/vanilla';
 import { rocketStateMcp } from '../src/adapters';
 import { reportJotaiAtoms, reportJotaiFamily } from '../src/adapters/jotai';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 import { familyMakerThatCannotList, listingFamilyMakers } from './adapters.jotai.familyMakers';
 
@@ -142,7 +143,7 @@ describe.each(listingFamilyMakers)(
       ]);
     });
 
-    it('ends a member the family removes, and unmounts it', async () => {
+    it('ends a member the family removes, and its label, once, and unmounts it', async () => {
       const requests = captureRequests();
       rocketStateMcp.enable();
       const store = createStore();
@@ -154,7 +155,8 @@ describe.each(listingFamilyMakers)(
       await untilSent();
 
       expect(unmounted).toHaveBeenCalledWith(1);
-      expect(sentReports(requests)).toEqual([['Todo:1', { title: 'todo 1', done: false }]]);
+      expect(labelsAndEndings(requests)).toEqual(['Todo:1', 'Todo:1 ended']);
+      expect(sentReports(requests)[0]).toEqual(['Todo:1', { title: 'todo 1', done: false }]);
     });
 
     it('ends the members `setShouldRemove` removes', () => {
@@ -214,7 +216,7 @@ describe.each(listingFamilyMakers)(
 
       expect(unmounted).toHaveBeenCalledWith(1);
       expect(mounted).toHaveBeenCalledTimes(1);
-      expect(eventTypes(requests)).toEqual(['jotai/Todo:1']);
+      expect(labelsAndEndings(requests)).toEqual(['Todo:1', 'Todo:1 ended']);
     });
 
     it('ends every member all the same when an `onUnmount` throws as it ends, and hands that on', () => {
@@ -304,6 +306,36 @@ describe.each(listingFamilyMakers)(
       ]);
     });
 
+    it('names the write of a numbered member by its param, and its change under its number', async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const store = createStore();
+      const family = atomFamily((_param: { x: number }) => atom(0));
+      family({ x: 1 });
+      const secondMember = family({ x: 1 });
+      stops.push(reportJotaiFamily(store, family, { identify: 'Cell' }));
+      store.set(secondMember, 5);
+      await untilSent();
+
+      expect(sentEvents(requests)[2]).toMatchObject({
+        identify: 'Cell:{"x":1}#2',
+        value: 5,
+        action: { type: 'Cell:{"x":1}' },
+      });
+    });
+
+    it('numbers a member whose name the member of another call holds, as for another store', async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const family = atomFamily((id: number) => atom(id));
+      family(1);
+      stops.push(reportJotaiFamily(createStore(), family, { identify: 'Cell' }));
+      stops.push(reportJotaiFamily(createStore(), family, { identify: 'Cell' }));
+      await untilSent();
+
+      expect(eventTypes(requests)).toEqual(['jotai/Cell:1', 'jotai/Cell:1#2']);
+    });
+
     it('frees the name of a member the family removed', async () => {
       const requests = captureRequests();
       rocketStateMcp.enable();
@@ -316,7 +348,11 @@ describe.each(listingFamilyMakers)(
       family({ x: 1 });
       await untilSent();
 
-      expect(eventTypes(requests)).toEqual(['jotai/Cell:{"x":1}', 'jotai/Cell:{"x":1}']);
+      expect(labelsAndEndings(requests)).toEqual([
+        'Cell:{"x":1}',
+        'Cell:{"x":1} ended',
+        'Cell:{"x":1}',
+      ]);
     });
   },
 );
@@ -352,7 +388,7 @@ describe.each(listingFamilyMakers)(
       expect(unmounted).toHaveBeenCalledWith(1);
     });
 
-    it('reports nothing more of a member made later whose `onMount` throws, and throws nowhere', async () => {
+    it('ends a member made later whose `onMount` throws, reports nothing more of it, and throws nowhere', async () => {
       const requests = captureRequests();
       rocketStateMcp.enable();
       const unhandled = vi.fn();
@@ -368,7 +404,7 @@ describe.each(listingFamilyMakers)(
       process.off('unhandledRejection', unhandled);
 
       expect(unhandled).not.toHaveBeenCalled();
-      expect(eventTypes(requests)).toEqual(['jotai/Socket:2', 'jotai/Socket:3']);
+      expect(labelsAndEndings(requests)).toEqual(['Socket:2', 'Socket:2 ended', 'Socket:3']);
       expect(sentEvents(requests)[0].value).toBe('closed');
     });
   },
