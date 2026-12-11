@@ -6,8 +6,8 @@ these steps once.
 
 The rules everything below serves:
 
-- **Only a maintainer merges into `main`.** No workflow pushes a commit to `main`, and no pull
-  request is merged automatically.
+- **Only a maintainer merges into `main`, and only what the project owner has approved.** No
+  workflow pushes a commit to `main`, and no pull request is merged automatically.
 - **Only the release owner releases.** A release is started by hand, by the one account
   `release.yml` names, and approved by that account in the `npm` environment.
 - **No secret is ever near code from a pull request.** The two jobs that hold one (`release` and

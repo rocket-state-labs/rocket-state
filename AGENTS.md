@@ -251,8 +251,10 @@ Every commit must follow [Conventional Commits](https://www.conventionalcommits.
 Never choose a version by hand: the one version a person writes down is the first of a
 release series (below).
 
-**Only a maintainer merges into `main`, and only the release owner releases.** No workflow pushes a
-commit to `main` and no pull request is merged automatically. Pull requests are squash-merged,
+**Only a maintainer merges into `main`, and only what the project owner has approved; only the
+release owner releases.** A pull request needs the approval of the one account `.github/CODEOWNERS`
+names before it can be merged. No workflow pushes a commit to `main` and no pull request is
+merged automatically. Pull requests are squash-merged,
 so the pull request's title is the commit that decides the release. A release is started by
 hand (`release.yml`, `workflow_dispatch`: a run started by anyone but the account that job
 names is skipped) and approved by that account in the `npm` environment; it pushes a
@@ -327,4 +329,5 @@ How the series work (proven in a scratch repository with the real semantic-relea
 - `skills/` holds the two skills `npx rocket-state skills` installs for coding agents. They
   ship with the package, and `tests/skills.test.ts` type-checks every sample in them.
 - `SETUP_CHECKLIST.md` lists the one-time manual GitHub, Cloudflare and npm steps that the
-  automation depends on, and the rules it serves (only a maintainer merges and releases).
+  automation depends on, and the rules it serves (only a maintainer merges, and only what the
+  project owner has approved; only the release owner releases).
