@@ -1,7 +1,12 @@
 import { describe, it, expectTypeOf } from 'vitest';
 import { atom, createStore, getDefaultStore } from 'jotai/vanilla';
-import { atomWithReset } from 'jotai/vanilla/utils';
-import { reportJotaiAtoms, type JotaiAtom, type JotaiStore } from '../src/adapters/jotai';
+import { atomWithReducer, atomWithReset } from 'jotai/vanilla/utils';
+import {
+  reportJotaiAtoms,
+  type JotaiAtom,
+  type JotaiStore,
+  type ReportJotaiAtomsOptions,
+} from '../src/adapters/jotai';
 
 const countAtom = atom(0);
 const doubledAtom = atom((get) => get(countAtom) * 2);
@@ -44,5 +49,19 @@ describe('the types of reportJotaiAtoms', () => {
   it('refuses a write-only atom, which holds no state, and what is not an atom', () => {
     expectTypeOf<TakesAtoms<{ Increment: typeof incrementAtom }>>().toEqualTypeOf<false>();
     expectTypeOf<{ Total: number }>().not.toMatchTypeOf<Parameters<typeof reportJotaiAtoms>[1]>();
+  });
+
+  it('takes every atom that can be written as an action: write-only, primitive, reducer', () => {
+    const counterAtom = atomWithReducer(0, (count: number, by: number) => count + by);
+    expectTypeOf({
+      actions: { Increment: incrementAtom, Count: countAtom, Counter: counterAtom },
+    }).toMatchTypeOf<ReportJotaiAtomsOptions>();
+    expectTypeOf({ actions: undefined }).toMatchTypeOf<ReportJotaiAtomsOptions>();
+  });
+
+  it('refuses an atom that cannot be written as an action', () => {
+    expectTypeOf({
+      actions: { Doubled: doubledAtom },
+    }).not.toMatchTypeOf<ReportJotaiAtomsOptions>();
   });
 });

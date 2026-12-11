@@ -17,8 +17,8 @@ afterEach(() => {
 const sentValues = (requests: Parameters<typeof sentEvents>[0]) =>
   sentEvents(requests).map((event) => event.value);
 
-/** What a pending atom is written as on the wire: `undefined`, as `unwrap()` reads it. */
-const PENDING = { __type: 'Undefined' };
+/** What a pending atom is written as on the wire: its promise. */
+const PENDING = { __type: 'Promise' };
 
 /** A promise the test settles when it chooses. */
 function createRequest<Value>() {
@@ -32,7 +32,7 @@ function createRequest<Value>() {
 }
 
 describe('reportJotaiAtoms and async atoms', () => {
-  it('reports an async atom as `undefined` while it is pending, then the value it resolved to', async () => {
+  it('reports an async atom as its promise while it is pending, then the value it resolved to', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const store = createStore();
@@ -45,7 +45,7 @@ describe('reportJotaiAtoms and async atoms', () => {
     expect(sentValues(requests)).toEqual([PENDING, ['hello']]);
   });
 
-  it('reports a rejected promise as its error, and leaves no rejection unhandled', async () => {
+  it('reports a rejected promise as the reason it was rejected with, apart from a value', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const store = createStore();
@@ -55,7 +55,35 @@ describe('reportJotaiAtoms and async atoms', () => {
     request.reject(new Error('offline'));
     await untilSent();
 
-    expect(sentValues(requests)).toEqual([PENDING, { __type: 'Error', value: 'Error: offline' }]);
+    expect(sentValues(requests)).toEqual([
+      PENDING,
+      { promiseRejectedWith: { __type: 'Error', value: 'Error: offline' } },
+    ]);
+  });
+
+  it('leaves no rejection of a reported atom unhandled', async () => {
+    captureRequests();
+    rocketStateMcp.enable();
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    const store = createStore();
+    const postsAtom = atom(() => Promise.reject(new Error('offline')));
+    stops.push(reportJotaiAtoms(store, { Posts: postsAtom }));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    process.off('unhandledRejection', unhandled);
+
+    expect(unhandled).not.toHaveBeenCalled();
+  });
+
+  it('reports an atom that holds an `Error` as that error, apart from a rejected one', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const lastErrorAtom = atom(new Error('offline'));
+    stops.push(reportJotaiAtoms(store, { LastError: lastErrorAtom }));
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([{ __type: 'Error', value: 'Error: offline' }]);
   });
 
   it('reports a new request of an async atom, and never the value of the one it replaced', async () => {

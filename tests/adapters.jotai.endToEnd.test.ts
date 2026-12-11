@@ -54,4 +54,51 @@ describe('an app reporting Jotai atoms to the MCP server', () => {
       User: { name: 'Ada' },
     });
   });
+
+  it('lets a client see which write changed an atom, with what it was given', async () => {
+    rocketStateMcp.enable({ name: 'Shop', port: server.port });
+    const store = createStore();
+    const cartAtom = atom<string[]>([]);
+    const addToCartAtom = atom(null, (get, set, item: string) => {
+      set(cartAtom, [...get(cartAtom), item]);
+    });
+    stops.push(
+      reportJotaiAtoms(store, { Cart: cartAtom }, { actions: { AddToCart: addToCartAtom } }),
+    );
+    await server.callTool('wait_for_event', { since: '0-0', match: 'jotai/Cart' });
+    const { cursor } = await server.callTool('get_state');
+
+    store.set(addToCartAtom, 'tea');
+
+    await server.callTool('wait_for_event', { since: cursor, timeoutMs: 10_000 });
+    const listed = await server.callTool('list_events', { since: cursor });
+    const events = listed.events as Array<Record<string, unknown>>;
+    expect(events.map((event) => event.type)).toEqual(['jotai/Cart']);
+    const detail = await server.callTool('get_event', { id: events[0].id });
+    expect(detail.action).toEqual({ type: 'AddToCart', args: ['tea'] });
+    expect(detail.changes).toEqual([{ path: 'Cart[0]', after: 'tea' }]);
+  });
+
+  it('lets a client tell a pending async atom from one that resolved to `undefined`', async () => {
+    rocketStateMcp.enable({ name: 'Shop', port: server.port });
+    const store = createStore();
+    let resolvePosts: (posts: string[]) => void = () => {};
+    const postsAtom = atom(() => new Promise<string[]>((resolve) => (resolvePosts = resolve)));
+    const nothingAtom = atom(async () => undefined);
+    stops.push(reportJotaiAtoms(store, { Posts: postsAtom, Nothing: nothingAtom }));
+    await server.callTool('wait_for_event', { since: '0-0', match: 'jotai/Nothing' });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect((await server.callTool('get_state')).state).toEqual({
+      Posts: { __type: 'Promise' },
+      Nothing: { __type: 'Undefined' },
+    });
+    const { cursor } = await server.callTool('get_state');
+    resolvePosts(['hello']);
+    await server.callTool('wait_for_event', { since: cursor, timeoutMs: 10_000 });
+    expect((await server.callTool('get_state')).state).toEqual({
+      Posts: ['hello'],
+      Nothing: { __type: 'Undefined' },
+    });
+  });
 });
