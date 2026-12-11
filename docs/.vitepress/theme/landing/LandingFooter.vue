@@ -47,9 +47,9 @@ const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
     title: 'Agent',
     links: [
       { text: 'Agent overview', link: '/agent/' },
-      { text: 'Keep your state library', link: '/learn/practice/adapters' },
-      { text: 'Coding agents (MCP)', link: '/learn/practice/mcp' },
-      { text: 'Redux DevTools', link: '/learn/practice/devtools' },
+      { text: 'Connect your agent', link: '/agent/connect' },
+      { text: 'The loop and the tools', link: '/agent/loop' },
+      { text: 'What never leaves the page', link: '/agent/redaction' },
     ],
   },
   { title: 'Libraries', links: LIBRARY_LINKS },

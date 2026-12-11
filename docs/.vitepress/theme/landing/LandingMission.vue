@@ -26,7 +26,7 @@ const { isRevealed, hasArrived, wasSeenBefore } = useReveal('mission', root);
           Redux for the cart, TanStack Query for the stock, React's own hooks for a form, pods
           for what is new. Every store reports to the same session, and your agent reads them
           all with the same tools, in the order things happened.
-          <a :href="withBase('/learn/practice/adapters')">Keep your state library</a>
+          <a :href="withBase('/agent/session#several-libraries')">Several libraries at once</a>
         </p>
       </header>
       <div class="rs-rise" style="--rs-rise-order: 2">

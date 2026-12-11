@@ -101,7 +101,7 @@ export const AUDIENCES: Audience[] = [
     pitch: 'Your agent sees what it broke.',
     detail: 'One command, and the agent building your app reads what each click did. No guessing.',
     linkText: 'Set up your agent',
-    link: '/learn/practice/mcp',
+    link: '/agent/connect',
     proofs: ['tuning', 'origin', 'agent'],
   },
 ];
@@ -142,6 +142,6 @@ export const PROOFS: Proof[] = [
     id: 'agent',
     title: 'One command for your agent',
     text: 'It answers only your machine. Its tools read your state and never write it.',
-    link: '/learn/practice/mcp',
+    link: '/agent/connect',
   },
 ];
