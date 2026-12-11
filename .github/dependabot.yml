@@ -1,7 +1,8 @@
 version: 2
 
 # Weekly dependency updates, as pull requests. None is merged automatically: a
-# maintainer merges each one once the required CI checks pass.
+# maintainer merges each one once the required CI checks pass and the project
+# owner has approved it.
 
 updates:
   - package-ecosystem: npm
