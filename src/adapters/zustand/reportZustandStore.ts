@@ -1,13 +1,21 @@
 import { reportState } from '../reportedState';
 
 /**
- * The part of a Zustand store this adapter uses. A store made with `create()` (the
- * hook) and one made with `createStore()` (`zustand/vanilla`) both have it, in every
- * version of Zustand from 3 on.
+ * The part of a Zustand store this adapter uses. From Zustand 3 on, a store made with
+ * `create()` (the hook) and one made with `createStore()` (`zustand/vanilla`) both have
+ * it; before Zustand 3, `create()` returns `[useStore, api]`, and `api` has it.
+ *
+ * It works with Zustand 0.0.1 and later: every release up to 5.1.0 was run, but 1.0.5,
+ * which was published without its files. (The hook of Zustand 3.0.0 to 3.5.3 needs
+ * `@babel/runtime` installed beside it, or a global `regeneratorRuntime`, in any app.)
+ *
+ * The listener takes no argument: what Zustand hands it changed between versions (the
+ * state, a slice of it, the state before), and a listener that asks for more than a
+ * version hands over is refused by that version's types. The adapter reads the store.
  */
 export interface ZustandStore {
   getState(): unknown;
-  subscribe(listener: (state: unknown, previousState: unknown) => void): () => void;
+  subscribe(listener: () => void): () => void;
 }
 
 export interface ReportZustandStoreOptions {
