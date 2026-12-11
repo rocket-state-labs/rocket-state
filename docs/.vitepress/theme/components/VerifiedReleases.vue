@@ -188,41 +188,44 @@ function readoutOf(line: LineSummary): VerifiedRelease | null {
     class="rs-visual vp-raw rs-ledger"
     :class="{ 'is-still': isStill, 'is-compact': compact, 'is-single': !showsHeader }"
   >
-    <!-- What the picture says, for a screen reader -->
-    <table class="visually-hidden">
-      <caption>
-        <template v-if="showsHeader && totalCount > 0">
-          {{ totalCount }} releases of {{ libraryCount }} libraries verified, each installed on
-          its own and run against its adapter's tests.
-        </template>
-        <template v-else>Verified releases.</template>
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Library</th>
-          <th scope="col">Package</th>
-          <th scope="col">Verified releases</th>
-          <th scope="col">Releases</th>
-          <th scope="col">Newest verified</th>
-          <th scope="col">Verified date</th>
-          <th scope="col">Run on every pull request</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="line in shownLines" :key="line.id">
-          <th scope="row">{{ line.label }}</th>
-          <td>{{ line.packages.join(', ') }}</td>
-          <template v-if="line.newest !== null">
-            <td>{{ line.range }}</td>
-            <td>{{ line.count }}</td>
-            <td>{{ line.newest.version }}</td>
-            <td>{{ line.newest.date }}</td>
+    <!-- What the picture says, for a screen reader. (In a box of its own: a table takes the
+    width of its content whatever width it is given, and would widen the page) -->
+    <div class="visually-hidden">
+      <table>
+        <caption>
+          <template v-if="showsHeader && totalCount > 0">
+            {{ totalCount }} releases of {{ libraryCount }} libraries verified, each installed in a
+            container of its own and run against its adapter's tests.
           </template>
-          <td v-else colspan="4">Being verified: every release from {{ line.minimum }} on</td>
-          <td>{{ line.pinned.join(', ') }}</td>
-        </tr>
-      </tbody>
-    </table>
+          <template v-else>Verified releases.</template>
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Library</th>
+            <th scope="col">Package</th>
+            <th scope="col">Verified releases</th>
+            <th scope="col">Releases</th>
+            <th scope="col">Newest verified</th>
+            <th scope="col">Verified date</th>
+            <th scope="col">Run on every pull request</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="line in shownLines" :key="line.id">
+            <th scope="row">{{ line.label }}</th>
+            <td>{{ line.packages.join(', ') }}</td>
+            <template v-if="line.newest !== null">
+              <td>{{ line.range }}</td>
+              <td>{{ line.count }}</td>
+              <td>{{ line.newest.version }}</td>
+              <td>{{ line.newest.date }}</td>
+            </template>
+            <td v-else colspan="4">Being verified: every release from {{ line.minimum }} on</td>
+            <td>{{ line.pinned.join(', ') }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <template v-for="line in shownLines" :key="`left-out-${line.id}`">
       <p v-for="exclusion in line.exclusions" :key="exclusion.reason" class="visually-hidden">
         {{ line.label }}: {{ exclusionLead(exclusion.versions) }} {{ exclusion.reason }}.
@@ -239,14 +242,14 @@ function readoutOf(line: LineSummary): VerifiedRelease | null {
         <p v-if="totalCount > 0" class="rs-ledger-total">
           <b :style="{ minWidth: `${String(totalCount).length}ch` }">{{ shownTotal }}</b>
           <span>
-            releases of {{ libraryCount }} libraries verified, each one installed on its own and
-            run against its adapter's tests
+            releases of {{ libraryCount }} libraries verified, each one installed in a container
+            of its own and run against its adapter's tests
           </span>
         </p>
         <p v-else class="rs-ledger-total is-empty">
           <span>
-            Every release of {{ libraryCount }} libraries, installed on its own and run against
-            its adapter's tests
+            Every published release of {{ libraryCount }} libraries, each installed in a container
+            of its own and run against its adapter's tests
           </span>
         </p>
         <ul v-if="!compact && totalCount > 0" class="rs-ledger-key">
@@ -284,8 +287,8 @@ function readoutOf(line: LineSummary): VerifiedRelease | null {
           </div>
 
           <div v-if="line.newest === null" class="rs-ledger-strip is-pending">
-            Every release from <code>{{ line.minimum }}</code> on is being installed and run,
-            one at a time.
+            Every release from <code>{{ line.minimum }}</code> on is being installed in a container
+            of its own and run against the adapter's tests. Each appears here as it passes.
           </div>
           <div
             v-else-if="showsByName(line)"
@@ -346,20 +349,22 @@ function readoutOf(line: LineSummary): VerifiedRelease | null {
             <code v-for="version in line.pinned" :key="version">{{ version }}</code>
           </div>
 
-          <p
-            v-for="exclusion in compact ? [] : line.exclusions"
-            :key="exclusion.reason"
-            class="rs-ledger-left-out"
-          >
-            <span>Left out</span>
-            <code v-for="version in exclusion.versions" :key="version">{{ version }}</code>
-            <span class="rs-ledger-reason">
-              <template v-for="(part, index) in reasonParts(exclusion.reason)" :key="index">
-                <code v-if="part.isCode">{{ part.text }}</code>
-                <template v-else>{{ part.text }}</template>
-              </template>
-            </span>
-          </p>
+          <div v-if="!compact && line.exclusions.length > 0" class="rs-ledger-left-outs">
+            <p
+              v-for="exclusion in line.exclusions"
+              :key="exclusion.reason"
+              class="rs-ledger-left-out"
+            >
+              <span>Left out</span>
+              <code v-for="version in exclusion.versions" :key="version">{{ version }}</code>
+              <span class="rs-ledger-reason">
+                <template v-for="(part, index) in reasonParts(exclusion.reason)" :key="index">
+                  <code v-if="part.isCode">{{ part.text }}</code>
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </span>
+            </p>
+          </div>
         </li>
       </ol>
     </div>
@@ -368,6 +373,8 @@ function readoutOf(line: LineSummary): VerifiedRelease | null {
 
 <style scoped>
 .rs-ledger {
+  /* (The box the visually hidden parts are placed in) */
+  position: relative;
   --ledger-tick-width: 4px;
   --ledger-tick-height: 16px;
   --ledger-tick-gap: 3px;
@@ -790,8 +797,12 @@ function readoutOf(line: LineSummary): VerifiedRelease | null {
   color: var(--rs-text-muted);
 }
 
-.rs-ledger-left-out {
+/* Every reason a release was left out for, one under another: a library may have several */
+.rs-ledger-left-outs {
   grid-area: left-out;
+}
+
+.rs-ledger-left-out {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;

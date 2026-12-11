@@ -70,7 +70,7 @@ A scheduled workflow runs every day:
 
 The release is tested inside a container with no network, in a job that can only read the repository. The pull request and the issue are written by a second job, which installs nothing and runs no test, so the code of a new release never runs next to a token that can write.
 
-Every pull request also runs the suite against 16.8.0, 17.0.2, 18.3.1 and 19.0.0, runs the React Compiler checks, and builds the Next.js app. The state libraries the adapters support are checked the same way: a second daily workflow runs each new release of Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil and Legend-State against its adapter's tests, and every pull request runs the adapters against a pinned release of each library. See [Every release of every library, tested](/why/adapter-compatibility).
+Every pull request also runs the suite against 16.8.0, 17.0.2, 18.3.1 and 19.0.0, runs the React Compiler checks, and builds the Next.js app. The state libraries the adapters support are checked the same way: a second daily workflow runs each new release of Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, XState Store and TanStack Query against its adapter's tests, and every pull request runs the adapters against pinned releases of each library. See [Every release of every library, tested](/why/adapter-compatibility).
 
 ## Good to know
 

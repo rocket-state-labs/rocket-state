@@ -3,12 +3,14 @@
  * "Keep your state library": one app keeps its state in four libraries, every store
  * reports into one MCP session, and the agent reads them all with the tools it uses
  * for pods. A scripted replay on one clock, as the hero's is: the app turns the
- * session on and every connected store says what it holds; the agent asks for the
- * state, clicks "Add to cart", and lists what that click changed, store by store.
+ * session on and every connected store says what it holds; the agent calls `status`
+ * (its cursor marks now), clicks "Add to cart", and calls `wait_for_event` with that
+ * cursor and `detail: "changes"`, which returns what the click changed, store by store.
  *
- * The event types (`redux/Shop`), the tool names, the cursor and the fields of each
- * event are the ones `npx rocket-state mcp` returns for these stores (`src/adapters/`,
- * `summarizeEvent` in `src/mcp/eventViews.ts`). Keep them true.
+ * The event types (`redux/Shop`), the tool names, the actions and the changes are the
+ * ones `npx rocket-state mcp` returned for these four stores in a recorded run
+ * (`src/adapters/`, `summarizeEvent` in `src/mcp/eventViews.ts`); the event ids are
+ * counted from 1, and each card's path is one `get_state` takes. Keep them true.
  *
  * The wires are measured from where the cards and the panels really are, so they hold
  * from a phone to a wide screen. It moves only while it is on screen and the tab is
@@ -43,8 +45,8 @@ interface StoreCard {
 const INITIAL_STORES: StoreCard[] = [
   { id: 'redux', logo: 'reduxToolkit', library: 'Redux Toolkit', type: 'redux/Shop', path: 'Shop.cart.total', value: '0', action: '', reportCount: 0 },
   { id: 'zustand', logo: 'zustand', library: 'Zustand', type: 'zustand/Ui', path: 'Ui.cartOpen', value: 'false', action: '', reportCount: 0 },
-  { id: 'mobx', logo: 'mobx', library: 'MobX', type: 'mobx/Session', path: 'Session.user', value: '"ada"', action: '', reportCount: 0 },
-  { id: 'jotai', logo: 'jotai', library: 'Jotai', type: 'jotai/Theme', path: 'Theme', value: '"dark"', action: '', reportCount: 0 },
+  { id: 'xstate', logo: 'xstate', library: 'XState', type: 'xstate/Checkout', path: 'Checkout.value', value: '"browsing"', action: '', reportCount: 0 },
+  { id: 'query', logo: 'tanstackQuery', library: 'TanStack Query', type: 'tanstackQuery/Queries ["stock"]', path: 'Queries ["stock"].state', value: '"fresh"', action: '', reportCount: 0 },
 ];
 
 const stores = reactive<StoreCard[]>(INITIAL_STORES.map((store) => ({ ...store })));
@@ -162,19 +164,19 @@ function createCues(): Cue[] {
   const promptSentAt = 2100 + prompt.length * MILLISECONDS_PER_PROMPT_LETTER + 320;
   at(promptSentAt, (onStage) => onStage.sendPrompt(prompt));
 
-  // The agent reads the whole state first: four labels, whichever library holds them
-  at(3700, (onStage) => onStage.startTool('state', 'rocket-state', 'get_state', ''));
+  // The agent asks what it is looking at, and keeps the cursor that marks now
+  at(3700, (onStage) => onStage.startTool('status', 'rocket-state', 'status', ''));
   at(4500, (onStage) => {
-    onStage.finishTool('state');
+    onStage.finishTool('status');
     onStage.say('stores', [
-      'Four stores in one session: ',
+      'Four labels from four libraries: ',
       { code: 'Shop' },
       ', ',
       { code: 'Ui' },
       ', ',
-      { code: 'Session' },
+      { code: 'Checkout' },
       ', ',
-      { code: 'Theme' },
+      { code: 'Queries ["stock"]' },
       '.',
     ]);
   });
@@ -184,11 +186,13 @@ function createCues(): Cue[] {
   at(6200, (onStage) => onStage.report('redux', { value: '40', action: 'cart/added' }));
   at(6200 + WIRE_MILLISECONDS, (onStage) => onStage.holdEvent(5, 'redux/Shop'));
   at(6320, (onStage) => onStage.finishTool('click'));
-  at(6380, (onStage) => onStage.report('zustand', { value: 'true' }));
+  at(6380, (onStage) => onStage.report('zustand', { value: 'true', action: 'drawer/opened' }));
   at(6380 + WIRE_MILLISECONDS, (onStage) => onStage.holdEvent(6, 'zustand/Ui'));
 
-  // ... and lists what came after its cursor
-  at(7500, (onStage) => onStage.startTool('events', 'rocket-state', 'list_events', 'since: "1-4"'));
+  // ... and waits for what came after its cursor, each change with its value before and after
+  at(7500, (onStage) =>
+    onStage.startTool('events', 'rocket-state', 'wait_for_event', 'cursor: "1-4", detail: "changes"'),
+  );
   at(8300, (onStage) => {
     onStage.finishTool('events');
     onStage.showResult('events-result', [
@@ -197,25 +201,30 @@ function createCues(): Cue[] {
         type: 'redux/Shop',
         fields: [
           { key: 'action', value: '{ type: "cart/added", payload: "fuel-cell" }' },
-          { key: 'changed', value: 'Shop.cart.items[0], Shop.cart.total' },
+          { key: 'changes', value: 'Shop.cart.items[0] → "fuel-cell", Shop.cart.total 0 → 40' },
         ],
       },
-      { id: 6, type: 'zustand/Ui', fields: [{ key: 'changed', value: 'Ui.cartOpen' }] },
+      {
+        id: 6,
+        type: 'zustand/Ui',
+        fields: [
+          { key: 'action', value: '{ type: "drawer/opened" }' },
+          { key: 'changes', value: 'Ui.cartOpen false → true' },
+        ],
+      },
     ]);
   });
   at(9200, (onStage) =>
     onStage.say('verdict', [
-      'Redux and Zustand both changed: ',
-      { code: 'Shop.cart' },
-      ' by ',
+      'The click reached two stores: ',
       { code: 'cart/added' },
+      ' put the fuel cell in ',
+      { code: 'Shop.cart' },
       ', and ',
-      { code: 'Ui.cartOpen' },
-      '. ',
-      { code: 'Session' },
-      ' and ',
-      { code: 'Theme' },
-      ' did not.',
+      { code: 'drawer/opened' },
+      ' opened the cart. ',
+      { code: 'Checkout' },
+      ' and the stock query did not change.',
     ]),
   );
   at(9450, (onStage) => onStage.finishTurn());
@@ -456,11 +465,12 @@ onBeforeUnmount(() => {
   >
     <p class="visually-hidden">
       An animation of one app that keeps its state in four libraries: a Redux Toolkit store
-      labelled Shop, a Zustand store labelled Ui, a MobX store labelled Session and a Jotai atom
-      labelled Theme. Each reports to the same Rocket State MCP server. A coding agent reads the
-      state of all four with get_state, clicks Add to cart, and lists the events that followed
-      with list_events: redux/Shop with the action cart/added and the paths it changed, and
-      zustand/Ui with Ui.cartOpen.
+      labelled Shop, a Zustand store labelled Ui, an XState actor labelled Checkout and a
+      TanStack Query query labelled Queries ["stock"]. Each reports to the same Rocket State MCP
+      server. A coding agent calls status, which lists the four labels and gives a cursor,
+      clicks Add to cart, and calls wait_for_event with that cursor: redux/Shop with the action
+      cart/added and Shop.cart.total going from 0 to 40, and zustand/Ui with the action
+      drawer/opened and Ui.cartOpen going from false to true.
     </p>
 
     <div ref="stageElement" class="rs-adapters-stage" aria-hidden="true">
@@ -585,7 +595,7 @@ onBeforeUnmount(() => {
       <div class="rs-adapters-caption">
         <span>
           <b>One session, four libraries</b>
-          Redux Toolkit, Zustand, MobX and Jotai
+          Redux Toolkit, Zustand, XState and TanStack Query
         </span>
         <span class="rs-adapters-progress"><i /></span>
       </div>
@@ -642,10 +652,11 @@ onBeforeUnmount(() => {
   list-style: none;
 }
 
+/* (The library's name keeps its room; a long event type gives way, cut short at its end) */
 .rs-adapters-store {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
     'library type'
     'value value';
@@ -760,6 +771,8 @@ onBeforeUnmount(() => {
 
 .rs-adapters-type {
   grid-area: type;
+  justify-self: end;
+  max-width: 100%;
   font-family: var(--rs-font-mono);
   font-size: 10.5px;
   color: var(--rs-text-ghost);

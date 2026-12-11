@@ -1,12 +1,19 @@
 ---
 name: rocket-state
-description: Write, review, debug or migrate code that uses rocket-state, the fine-grained reactive state library for TypeScript and React (pod, satellite, launchPods, usePodValue, Satellite.Each, asyncPod, reducerPod). Use whenever a file imports from 'rocket-state' or the user asks for state management in a project that has it installed.
+description: Write, review, debug or migrate code that uses rocket-state, the fine-grained reactive state library for TypeScript and React (pod, satellite, launchPods, usePodValue, Satellite.Each, asyncPod, reducerPod). Use whenever a file imports from 'rocket-state' or the user asks for state management in a project that has it installed. A project whose only imports are 'rocket-state/adapters...' keeps its state in another library and needs only the rocket-state-mcp skill.
 ---
 
 # Rocket State
 
 State lives in **pods**. Code that reads a pod with `.get()` is re-run when that pod changes, and
 only then. There are no selectors to memoize, no dependency arrays, no providers and no store.
+
+**No pods in the project?** If its only imports are `rocket-state/adapters` and
+`rocket-state/adapters/<library>`, its state lives in that library (Redux, Zustand, MobX, XState,
+TanStack Query, React's own hooks, ...) and Rocket State only shows it to the MCP server. Keep the
+state there and write it as that library expects: do not move it into pods unless the user asks.
+Connecting a store and reading it are in the `rocket-state-mcp` skill; the rest of this file is
+about pods.
 
 Every sample below type-checks against the library. When this file and the installed version
 disagree, the installed types win: `node_modules/rocket-state/dist/*.d.ts`.
@@ -22,7 +29,7 @@ disagree, the installed types win: `node_modules/rocket-state/dist/*.d.ts`.
 | `rocket-state/devtools` | `rocketStateReduxDevTools`, `broadcast` | no |
 | `rocket-state/collections` | `enableMapsAndSets`: the pod of a `Map` or a `Set` becomes a pod of its entries | no |
 | `rocket-state/collections/react` | `enableMapsAndSets`, which also lets `<Satellite.Each>` list a `Map` or a `Set` | yes |
-| `rocket-state/adapters`, and `/redux`, `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/react` under it | `rocketStateMcp` and one adapter per library: state kept in another library, shown to the MCP server (see the `rocket-state-mcp` skill) | `/recoil` and `/react` only |
+| `rocket-state/adapters`, and `/redux`, `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/xstate`, `/tanstack-query`, `/react` under it | `rocketStateMcp`, `reportStore`, `reportErrors` and one adapter per library: state kept in another library, shown to the MCP server (see the `rocket-state-mcp` skill) | `/recoil` and `/react` only |
 
 There is no default export and no provider component. Name pod variables with a trailing `$`.
 

@@ -13,7 +13,7 @@ Yes, and this is what it was built for. Add `enable({ mcp: {} })` to your app in
 
 ## Our state is in Redux or Zustand. Can the agent still see it? {#other-libraries}
 
-Yes, without moving anything. Keep your store where it is, give it a label, and turn the session on with `rocketStateMcp.enable()`. Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State and React's own `useState`, `useReducer` and `useMemo` each have an adapter of one call, and the agent reads that state and every change with the same tools as a pod's: a Redux store's events carry the action that made them. Your app loads none of Rocket State's engine. See [Keep your state library, get the MCP server](/learn/practice/adapters).
+Yes, without moving anything. Keep your store where it is, give it a label, and turn the session on with `rocketStateMcp.enable()`. Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState and XState Store, TanStack Query and React's own hooks each have an adapter of one call, and `reportStore()` takes any other store with a `subscribe` and a `getSnapshot`. The agent reads that state and every change with the same tools as a pod's, with the action that made it where the library names one: a Redux action, a MobX action, an XState event, a TanStack Query fetch. `reportErrors()` adds what threw. Your app loads none of Rocket State's engine. See [Keep your state library, get the MCP server](/learn/practice/adapters).
 
 ## Do I need a provider or any setup? {#setup}
 

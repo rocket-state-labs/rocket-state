@@ -5,7 +5,7 @@ description: Add Rocket State to a project and pick the import paths you need.
 
 # Install
 
-<p class="lede">One package, sixteen import paths: seven for the library, and nine that report the state of another library to your coding agent. Import only what you use; everything else stays out of your bundle.</p>
+<p class="lede">One package, eighteen import paths: seven for the library, and eleven that show your coding agent the state you keep in another library. Import only what you use; everything else stays out of your bundle.</p>
 
 ::: code-group
 
@@ -62,15 +62,17 @@ The adapters are drawn on the same scale. None of them holds any of the engine:
 
 | Import path | What it gives you | Needs |
 | :-- | :-- | :-- |
-| `rocket-state/adapters` | `rocketStateMcp`, the switch of an app that keeps its state in other libraries, and its `broadcast` | Nothing |
+| `rocket-state/adapters` | `rocketStateMcp`, the switch of an app that keeps its state in other libraries, its `broadcast`, `reportStore` for any other store, and `reportErrors` | Nothing |
 | `rocket-state/adapters/redux` | `reduxReporter`, `reportReduxStore`: Redux and Redux Toolkit | Nothing |
-| `rocket-state/adapters/zustand` | `reportZustandStore` | Nothing |
+| `rocket-state/adapters/zustand` | `zustandReporter`, `reportZustandStore` | Nothing |
 | `rocket-state/adapters/mobx` | `reportMobxObservable` | `mobx` 6 or later |
 | `rocket-state/adapters/valtio` | `reportValtioProxy` | `valtio` 1 or later |
-| `rocket-state/adapters/jotai` | `reportJotaiAtoms` | Nothing |
-| `rocket-state/adapters/recoil` | `ReportRecoilState`, `useReportRecoilState` | `recoil` 0.7 or later, React |
+| `rocket-state/adapters/jotai` | `reportJotaiAtoms`, `reportJotaiFamily` | Nothing |
+| `rocket-state/adapters/recoil` | `ReportRecoilState`, `useReportRecoilState` | `recoil` 0.0.11 or later, React |
 | `rocket-state/adapters/legend-state` | `reportLegendObservable`: Legend-State 1, 2 and 3 | Nothing |
-| `rocket-state/adapters/react` | `useState`, `useReducer`, `useMemo` that also report | React |
+| `rocket-state/adapters/xstate` | `xstateInspector`, `reportXStateActor`, `reportXStateStore`: XState 5 and XState Store | Nothing |
+| `rocket-state/adapters/tanstack-query` | `reportQueryClient`: TanStack Query 4 and 5 | Nothing |
+| `rocket-state/adapters/react` | `useState`, `useReducer`, `useMemo`, `useActionState`, `useOptimistic` that also report, `useReport`, `Report` and `reportRootErrors` | React |
 
 `mobx`, `valtio` and `recoil` are optional peer dependencies, as React is: your app already has the one it uses. The other adapters are handed your store and import nothing of its library.
 
@@ -152,7 +154,7 @@ Behind that check, a production build carries none of it. See [Let a coding agen
 
 ## `rocket-state/adapters` {#adapters}
 
-Your state stays in Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State or React's own hooks, and your coding agent reads it through the same MCP server. One switch, and one line per store:
+Your state stays in Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query or React's own hooks, and your coding agent reads it, and what changed it, through the same MCP server. One switch, and one line per store:
 
 ```ts
 import { rocketStateMcp } from 'rocket-state/adapters';

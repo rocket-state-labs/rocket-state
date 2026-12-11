@@ -75,7 +75,7 @@ React Native. **Docs: [rocket-state.com](https://rocket-state.com)**
 | **React values in the same render** | `useSyncedPod()` mirrors a prop, or a hook you do not control, into a pod during the render that received it. |
 | **Requests that cancel with any library** | `asyncPod()` remembers its arguments, lets only the newest request write, and `onCancel()` aborts the real request with any request library. |
 | **DevTools that say why and where** | Label something with `identify` and Redux DevTools names the API you called and the pods that triggered it. Pass `origin('CheckoutButton')` to a write and it names the place that made the change. `broadcast('checkout started', { cartId })` puts an event that changes no state in the same list. |
-| **State a coding agent can read** | `enable({ mcp: {} })` in the app and `npx rocket-state mcp` on your machine: an LLM that drives your app sees every write, its origin and what it triggered, and every event the app broadcasts, not only the screen. No browser extension needed, so it works in React Native too. |
+| **State a coding agent can read** | `enable({ mcp: {} })` in the app and `npx rocket-state mcp` on your machine: an LLM that drives your app sees every write, its origin and what it triggered, and every event the app broadcasts, not only the screen. No browser extension needed, so it works in React Native too. State kept in Redux, Zustand, XState, TanStack Query or React's hooks reaches the same server through [an adapter](#keep-your-state-library-your-agent-sees-it-too). |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/public/readme/devtools-dark.svg">
@@ -85,46 +85,81 @@ React Native. **Docs: [rocket-state.com](https://rocket-state.com)**
 _The Redux DevTools inspector, recreated from the library's real DevTools reports by
 `pnpm docs:images`._
 
-## Already on Redux, Zustand or MobX? Your agent can see that too
+## Keep your state library. Your agent sees it too
 
-Keep the state library you chose. Connect its store to an adapter, and `npx rocket-state mcp` shows
-your coding agent what the store holds and every change of it, with the action that made it where
-the library names one. The adapters load none of Rocket State's engine.
+Rocket State is first a power-up for the coding agent driving your app, with the state library you
+already use. Connect each store to its adapter, and `npx rocket-state mcp` shows the agent what the
+store holds, every change with the action that made it, and what threw. It stops guessing from the
+screen: it clicks, and reads what the click did. The adapters load none of Rocket State's engine
+and do nothing until the session is on; behind a development check, a production build carries
+none of them.
 
 ```ts
 import { create } from 'zustand';
+import { devtools } from 'zustand/middleware';
 import { rocketStateMcp } from 'rocket-state/adapters';
-import { reportZustandStore } from 'rocket-state/adapters/zustand';
+import { zustandReporter } from 'rocket-state/adapters/zustand';
 
-export const useCart = create(() => ({ items: [] as string[], coupon: '' }));
-
-// Development only: a production build carries none of it
+// The session, in development only
 if (process.env.NODE_ENV !== 'production') {
   rocketStateMcp.enable();
-  reportZustandStore(useCart, { identify: 'Cart' });
+}
+
+export const useCart = create<{ items: string[]; add: (item: string) => void }>()(
+  devtools(
+    zustandReporter({ identify: 'Cart' })((set) => ({
+      items: [],
+      // The third argument names the action, as Zustand's devtools takes it
+      add: (item) => set((cart) => ({ items: [...cart.items, item] }), false, 'cart/add'),
+    })),
+  ),
+);
+```
+
+The agent calls `status`, whose cursor marks now, clicks, and `wait_for_event` with that cursor
+returns what the click did:
+
+```json
+{
+  "events": [
+    {
+      "id": 55101763446078,
+      "msSinceSessionStart": 311,
+      "type": "zustand/Cart",
+      "action": { "type": "cart/add" },
+      "changes": [{ "path": "Cart.items[0]", "after": "rope" }]
+    }
+  ],
+  "cursor": "55101763457-55101763446078",
+  "timedOut": false
 }
 ```
 
-The agent reads the store as `Cart`, and every change as a `zustand/Cart` event with the paths it
-changed.
+| Library | Import | Connect it with | The agent also sees |
+| :-- | :-- | :-- | :-- |
+| Redux, Redux Toolkit | `rocket-state/adapters/redux` | `reduxReporter()`, the last middleware | Each action, a reducer that threw, state changed in place |
+| Zustand | `rocket-state/adapters/zustand` | `zustandReporter()` | The action named in `set()`, a `persist` hydration |
+| MobX | `rocket-state/adapters/mobx` | `reportMobxObservable()` | The action by name with its arguments, the reactions that wrote |
+| Valtio | `rocket-state/adapters/valtio` | `reportValtioProxy()` | One event per turn of writes |
+| Jotai | `rocket-state/adapters/jotai` | `reportJotaiAtoms()`, `reportJotaiFamily()` | The atom written, with its arguments |
+| Recoil | `rocket-state/adapters/recoil` | `<ReportRecoilState />` inside the `<RecoilRoot>` | Atoms by key, selectors by their value |
+| Legend-State 1, 2 and 3 | `rocket-state/adapters/legend-state` | `reportLegendObservable()` | `sync` and `persist` origins, the sync state and its pending changes |
+| XState, XState Store | `rocket-state/adapters/xstate` | `xstateInspector()`, `reportXStateStore()` | Each event and its sender, the events the state handles now |
+| TanStack Query | `rocket-state/adapters/tanstack-query` | `reportQueryClient()` | Every query and mutation, with the cache's action |
+| React's hooks | `rocket-state/adapters/react` | `useState`, `useReducer`, `useMemo`, `useActionState`, `useOptimistic`, `useReport`, given `{ identify }` | The component that made the call, the actions of a render |
+| Any other store | `rocket-state/adapters` | `reportStore(subscribe, getSnapshot)` | What changed, and the cause you describe |
+| What threw | `rocket-state/adapters`, `/react` | `reportErrors()`, `reportRootErrors()` | Uncaught errors, rejections, what React caught |
 
 - **Several libraries:** connect each store to its own adapter, under a label of its own. They all
   report into the one session `rocketStateMcp.enable()` starts.
 - **Alongside pods:** turn the session on with `rocketStateReduxDevTools.enable({ mcp: {} })` from
   `rocket-state/devtools` instead, and your pods and your other stores appear side by side.
+- **Secrets stay in the app:** a value under a key such as `password` or `accessToken` is sent as
+  `{ "__type": "Redacted" }`.
 
-| Library | Import | Connect it with |
-| :-- | :-- | :-- |
-| Redux, Redux Toolkit | `rocket-state/adapters/redux` | `reduxReporter()`, a middleware that reports each action |
-| Zustand | `rocket-state/adapters/zustand` | `reportZustandStore()` |
-| MobX | `rocket-state/adapters/mobx` | `reportMobxObservable()`, with the name of each action |
-| Valtio | `rocket-state/adapters/valtio` | `reportValtioProxy()` |
-| Jotai | `rocket-state/adapters/jotai` | `reportJotaiAtoms()` |
-| Recoil | `rocket-state/adapters/recoil` | `<ReportRecoilState />` inside the `<RecoilRoot>` |
-| Legend-State 1, 2 and 3 | `rocket-state/adapters/legend-state` | `reportLegendObservable()` |
-| React's `useState`, `useReducer`, `useMemo` | `rocket-state/adapters/react` | The same hooks, given `{ identify }` as one more argument |
-
-Every adapter, and what it reports: **[Adapters](https://rocket-state.com/reference/adapters)**.
+Every adapter is run against every published release of its library: see
+**[Keep your state library, get the MCP server](https://rocket-state.com/learn/practice/adapters)**
+and the [reference](https://rocket-state.com/reference/adapters).
 
 ## Measured in real Chrome
 
@@ -260,8 +295,8 @@ export function Posts() {
 | `rocket-state/devtools` | `rocketStateReduxDevTools`, `broadcast` |
 | `rocket-state/collections` | `enableMapsAndSets`: a pod per entry of a `Map` or a `Set` |
 | `rocket-state/collections/react` | `enableMapsAndSets`, which also lists a `Map` or a `Set` in `Satellite.Each` |
-| `rocket-state/adapters` | `rocketStateMcp`, `broadcast`: the MCP session of an app whose state is in another library |
-| `rocket-state/adapters/redux`, `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/react` | One adapter per library, which reports its state to the MCP server |
+| `rocket-state/adapters` | `rocketStateMcp`, `broadcast`, `reportStore`, `reportErrors`: the MCP session of an app whose state is in another library |
+| `rocket-state/adapters/redux`, `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/xstate`, `/tanstack-query`, `/react` | One adapter per library, which reports its state to the MCP server |
 | `npx rocket-state mcp` | A command, not an import: the MCP server a coding agent reads your state from |
 
 The core is under 6.35 kB gzipped, under 4.95 kB for an app that imports neither `persist` nor `refPod`, and never
@@ -314,8 +349,8 @@ the suite against React 16.8.0, 17.0.2, 18.3.1 and 19.0.0. See the
 
 ## Adapter Compatibility
 
-Each release of a library that an adapter supports is installed on its own and run against that
-adapter's tests. This table counts the releases that passed.
+Every published release of each library an adapter supports is installed in a container of its
+own and run against that adapter's tests. This table counts the releases that passed.
 
 <!-- ADAPTER_COMPAT_START -->
 
@@ -324,8 +359,9 @@ Each library's releases are listed here as they pass the adapter's tests.
 
 A second daily workflow tests each new release of these libraries the day it appears, and records
 it the same way: a pull request when it passes, an issue when it fails. Every pull request runs the
-adapters against one pinned release of each library. Both tables are generated from
-[`compatibility/verified.json`](./compatibility/verified.json).
+adapters against pinned releases of each library, spread across its major versions. Both tables
+are generated from [`compatibility/verified.json`](./compatibility/verified.json). See
+[Every release of every library, tested](https://rocket-state.com/why/adapter-compatibility).
 
 ## Contributing
 

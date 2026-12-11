@@ -22,7 +22,7 @@ See [Install](/learn/install) for what each entry point exports.
 
 ### The adapters {#adapters}
 
-An app that keeps its state in Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State or React's own hooks reaches the MCP server through nine more entry points, one per library, and one switch. They ship none of the engine: an app of the switch and one adapter carries the sender and that adapter, and no pod, no satellite, no tracking.
+An app that keeps its state in Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query or React's own hooks reaches the MCP server through eleven more entry points: one switch, and one per library. They ship none of the engine: an app of the switch and one adapter carries the sender and that adapter, and no pod, no satellite, no tracking.
 
 <AdapterEntries />
 

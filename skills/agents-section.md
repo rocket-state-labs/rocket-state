@@ -8,9 +8,9 @@ show you the state it keeps in another library.
 - To see what the running app's state is and what a change caused, use the `rocket-state` MCP
   server (`npx rocket-state mcp`). How: `{{SKILLS_DIR}}/rocket-state-mcp/SKILL.md`.
 - State the project keeps in another library (Redux, Zustand, MobX, Valtio, Jotai, Recoil,
-  Legend-State, React's own hooks) reaches that server through an adapter
-  (`rocket-state/adapters/...`): connect its store, do not move it into pods. The same skill says
-  how. The rules below are for pods.
+  Legend-State, XState, TanStack Query, React's own hooks, or any store with `subscribe` and
+  `getSnapshot`) reaches that server through an adapter (`rocket-state/adapters/...`): connect its
+  store, do not move it into pods. The same skill says how. The rules below are for pods.
 - Give every pod that matters `{ identify: 'Name' }` and every write that matters
   `origin('WhereItCameFrom')`. That is what makes the state visible in Redux DevTools and to you.
 - Read state in components through `usePodValue`, `<Satellite>` or a `<Satellite.Each>` row; a

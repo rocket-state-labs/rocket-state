@@ -11,7 +11,7 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 - [Bundle size](https://rocket-state.com/why/bundle-size): What Rocket State adds to an app in bytes, what those bytes are, and why you ship only what you import.
 - [Feature comparison](https://rocket-state.com/why/comparison): How Rocket State compares, feature by feature, with Legend-State, Zustand, Jotai, Valtio, MobX, Redux Toolkit, Recoil and React Context.
 - [React 16.8 to 19](https://rocket-state.com/why/react-compatibility): Which React versions Rocket State supports, how one build covers them all, and how new React releases are checked every day.
-- [Every release of every library, tested](https://rocket-state.com/why/adapter-compatibility): Which releases of Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil and Legend-State the adapters support, how each one was tested, and how a new release is tested the day it appears.
+- [Every release of every library, tested](https://rocket-state.com/why/adapter-compatibility): Which releases of Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, XState Store and TanStack Query the adapters support, how each one is tested, and how a new release is tested the day it appears.
 - [Trade-offs, and why](https://rocket-state.com/why/trade-offs): Every design choice in Rocket State that costs something, with the reason for it and what it comes to in practice.
 - [Questions people ask](https://rocket-state.com/why/faq): Short, honest answers to what developers ask before adopting Rocket State, including what it does not do.
 - [The full benchmark report](https://rocket-state.com/why/report): The generated report behind every number on this site, with the environment, every table and the fairness rules.
@@ -25,7 +25,7 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 ## Learn: See what your state does
 
 - [Let a coding agent see your state](https://rocket-state.com/learn/practice/mcp): Run one command and an LLM that drives your app in a browser or a simulator can read every state change, where it came from, what it triggered and what threw.
-- [Keep your state library, get the MCP server](https://rocket-state.com/learn/practice/adapters): Report a Redux, Zustand, MobX, Valtio, Jotai, Recoil or Legend-State store, or React's own hooks, to the MCP server, so a coding agent reads that state and every change of it.
+- [Keep your state library, get the MCP server](https://rocket-state.com/learn/practice/adapters): Report Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query, React's own hooks or any other store to the MCP server, so a coding agent reads that state, what changed it and what threw.
 - [Debug with Redux DevTools](https://rocket-state.com/learn/practice/devtools): See every labelled pod, reaction and component update in Redux DevTools, and which pod change made each one run.
 - [Name where a change came from](https://rocket-state.com/learn/practice/origin): Pass origin() with a write, and Redux DevTools and your coding agent show which button, route or job made it.
 

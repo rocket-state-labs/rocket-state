@@ -24,7 +24,7 @@ function limitOf(path: string): string {
 }
 
 const ENTRIES = [
-  { name: 'rocket-state/adapters', logo: '', holds: 'rocketStateMcp and broadcast, with the sender', path: 'dist/adapters/index.js' },
+  { name: 'rocket-state/adapters', logo: '', holds: 'The switch, broadcast, reportStore and reportErrors, with the sender', path: 'dist/adapters/index.js' },
   { name: '/adapters/redux', logo: 'redux', holds: 'Redux and Redux Toolkit', path: 'dist/adapters/redux/index.js' },
   { name: '/adapters/zustand', logo: 'zustand', holds: 'Zustand', path: 'dist/adapters/zustand/index.js' },
   { name: '/adapters/mobx', logo: 'mobx', holds: 'MobX', path: 'dist/adapters/mobx/index.js' },
@@ -32,7 +32,9 @@ const ENTRIES = [
   { name: '/adapters/jotai', logo: 'jotai', holds: 'Jotai', path: 'dist/adapters/jotai/index.js' },
   { name: '/adapters/recoil', logo: 'recoil', holds: 'Recoil', path: 'dist/adapters/recoil/index.js' },
   { name: '/adapters/legend-state', logo: 'legend', holds: 'Legend-State 1, 2 and 3', path: 'dist/adapters/legend-state/index.js' },
-  { name: '/adapters/react', logo: '', holds: 'useState, useReducer, useMemo', path: 'dist/adapters/react/index.js' },
+  { name: '/adapters/xstate', logo: 'xstate', holds: 'XState 5 and XState Store', path: 'dist/adapters/xstate/index.js' },
+  { name: '/adapters/tanstack-query', logo: 'tanstackQuery', holds: 'TanStack Query 4 and 5', path: 'dist/adapters/tanstack-query/index.js' },
+  { name: '/adapters/react', logo: 'react', holds: "React's hooks, useReport and root errors", path: 'dist/adapters/react/index.js' },
 ];
 
 /** The scale of `<EntryPoints>`: the widest block of all is the whole track. */

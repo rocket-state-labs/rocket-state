@@ -86,17 +86,17 @@ if (process.env.NODE_ENV !== 'production') {
 | Library | Import from | Connect |
 | :-- | :-- | :-- |
 | Redux, Redux Toolkit | `rocket-state/adapters/redux` | `reduxReporter({ identify })`, the last middleware. `reportReduxStore(store, { identify })` only for a store you cannot add a middleware to: it reports no action |
-| Zustand | `rocket-state/adapters/zustand` | `reportZustandStore(useCart, { identify })` |
+| Zustand | `rocket-state/adapters/zustand` | `zustandReporter({ identify })` around the store's function, inside the other middlewares: each change with the name given to `set()`. `reportZustandStore(useCart, { identify })` only for a store you cannot change where it is created: it reports no action |
 | MobX | `rocket-state/adapters/mobx` | `reportMobxObservable(cartStore, { identify })` |
 | Valtio | `rocket-state/adapters/valtio` | `reportValtioProxy(cart, { identify })` |
 | Jotai | `rocket-state/adapters/jotai` | `reportJotaiAtoms(store, { Cart: cartAtom })`, with the `<Provider>`'s store or `getDefaultStore()`. It mounts the atoms |
-| Recoil | `rocket-state/adapters/recoil` | `<ReportRecoilState />` inside each `<RecoilRoot>`, rendered in development only: its atoms, under their keys. Selectors are not reported |
+| Recoil | `rocket-state/adapters/recoil` | `<ReportRecoilState />` inside each `<RecoilRoot>`, rendered in development only: its atoms, under their keys; `<ReportRecoilState selectors />` adds the selectors, by the value Recoil already has |
 | Legend-State | `rocket-state/adapters/legend-state` | `reportLegendObservable(state$, { identify })` |
 | XState | `rocket-state/adapters/xstate` | `createActor(machine, { inspect: xstateInspector({ identify }) })`, or `reportXStateActor(actor, { identify })` for an actor already made; `reportXStateStore(store, { identify })` for XState Store |
 | TanStack Query | `rocket-state/adapters/tanstack-query` | `reportQueryClient(queryClient, { identify })`: every query and mutation |
 | React hooks | `rocket-state/adapters/react` | `useState`, `useReducer`, `useMemo`, `useActionState`, `useOptimistic` imported from here, with `{ identify: 'Checkout form' }` as one more, last argument; without it each is React's own hook |
 | Any other store | `rocket-state/adapters` | `reportStore(subscribe, getSnapshot, { identify })` |
-| Uncaught errors | `rocket-state/adapters` | `reportErrors()` once: what nothing caught becomes an `error/uncaught` event |
+| Uncaught errors | `rocket-state/adapters`, `rocket-state/adapters/react` | `reportErrors()` once: what nothing caught becomes an `error/uncaught` event. `createRoot(container, { ...reportRootErrors() })`: what React caught or recovered from |
 
 Each `report...()` returns the function that ends it. Give every store a label of its own: two
 under one label overwrite each other. `broadcast(name, payload?, origin?)` (from
@@ -190,7 +190,9 @@ the app: act in the app or change its code.
   `"reordered": true` at the list's path, `before` and `after` naming the items in each order.
 - `error`: something threw, `"<name>: <message>"`. On a store's event (`redux/Shop` with its
   action), that action failed and changed nothing. As `error/uncaught`, `error/unhandled
-  rejection` or `error/mobx reaction`: an error nothing caught, or a MobX reaction that threw.
+  rejection` or `error/mobx reaction`: an error nothing caught, or a MobX reaction that threw. As
+  `error/react caught`, `error/react uncaught` or `error/react recoverable`: what a React root was
+  handed, with the components it was thrown in.
 - `changedInPlace: true`: the store's state is the same object with other content: mutated in
   place, so its subscribers were not told. That is the bug when the screen did not update.
 - `ended: true`: the label's report stopped; the label left the state.

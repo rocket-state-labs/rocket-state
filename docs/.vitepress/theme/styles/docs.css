@@ -739,7 +739,8 @@ a.rs-card:hover .rs-card-title svg {
 }
 
 .dark .rs-library-logo.is-zustand img,
-.dark .rs-library-logo.is-valtio img {
+.dark .rs-library-logo.is-valtio img,
+.dark .rs-library-logo.is-xstate img {
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.7));
 }
 

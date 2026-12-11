@@ -70,6 +70,8 @@ const learn: SidebarItem[] = [
       page('Keep your state library, get the MCP server', '/learn/practice/adapters', [
         ['rocketStateMcp', 'rocketstatemcp'],
         ['Connect a store', 'connect'],
+        ['reportStore()', 'reportstore'],
+        ['reportErrors()', 'reporterrors'],
         ['Alongside pods', 'alongside-pods'],
         ['broadcast()', 'broadcast'],
       ]),
@@ -278,6 +280,8 @@ const reference: SidebarItem[] = [
       page('rocket-state/adapters', '/reference/adapters', [
         ['rocketStateMcp', 'rocketstatemcp'],
         ['broadcast()', 'broadcast'],
+        ['reportStore()', 'reportstore'],
+        ['reportErrors()', 'reporterrors'],
         ['/redux', 'redux'],
         ['/zustand', 'zustand'],
         ['/mobx', 'mobx'],
@@ -285,6 +289,8 @@ const reference: SidebarItem[] = [
         ['/jotai', 'jotai'],
         ['/recoil', 'recoil'],
         ['/legend-state', 'legend-state'],
+        ['/xstate', 'xstate'],
+        ['/tanstack-query', 'tanstack-query'],
         ['/react', 'react'],
       ]),
       page('Types', '/reference/types', [
