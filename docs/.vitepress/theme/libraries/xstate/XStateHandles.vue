@@ -118,6 +118,7 @@ const { isRevealed, wasSeenBefore } = useHubReveal('handles', root);
 }
 
 .xs-handles-event {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;

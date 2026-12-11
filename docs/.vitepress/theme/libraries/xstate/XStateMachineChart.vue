@@ -448,7 +448,7 @@ const changedText = computed(() => (step.value?.changed ?? []).slice(0, 3));
 }
 
 .xs-chart-drawing .xs-edge-label {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   fill: var(--rs-text-muted);
   transition: fill 0.3s ease;
@@ -459,7 +459,7 @@ const changedText = computed(() => (step.value?.changed ?? []).slice(0, 3));
 }
 
 .xs-chart-drawing .xs-edge-guard {
-  font-size: 10px;
+  font-size: 11px;
   fill: var(--rs-text-faint);
 }
 
@@ -520,7 +520,7 @@ const changedText = computed(() => (step.value?.changed ?? []).slice(0, 3));
 
 .xs-chart-drawing .xs-state-name {
   font-family: var(--rs-font-display);
-  font-size: 14.5px;
+  font-size: 15.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
   fill: var(--rs-text);
@@ -563,12 +563,12 @@ const changedText = computed(() => (step.value?.changed ?? []).slice(0, 3));
 }
 
 .xs-chart-drawing .xs-inner-event {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 
 .xs-chart-drawing .xs-inner-runs {
-  font-size: 10px;
+  font-size: 11px;
   fill: var(--rs-text-faint);
 }
 
@@ -603,12 +603,12 @@ const changedText = computed(() => (step.value?.changed ?? []).slice(0, 3));
 }
 
 .xs-chart-drawing .xs-child-name {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
 }
 
 .xs-chart-drawing .xs-child-status {
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   fill: var(--rs-text-faint);
