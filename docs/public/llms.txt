@@ -223,6 +223,37 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 
 - [What the engine adds](https://rocket-state.com/libraries/legend-state/engine): Rocket State's own state engine, for someone who uses Legend-State - the same get, peek and set, an origin on every write and a cause on every reaction, reporting to the same MCP session - and where to start.
 
+## Libraries: XState and XState Store
+
+- [Your machines, read by your agent](https://rocket-state.com/libraries/xstate/): Report an XState actor and its children, or an XState Store store, to the Rocket State MCP server, so a coding agent reads the state, every event with who sent it, what each event changed, and why an event changed nothing.
+- [Connect your actors](https://rocket-state.com/libraries/xstate/setup): Hand an XState actor xstateInspector() as its inspect option, or report an actor you already have with reportXStateActor(), in plain TypeScript or with @xstate/react, turn the session on, and try it on a live machine in the page.
+
+## Libraries: What the agent reads
+
+- [The actor, as plain data](https://rocket-state.com/libraries/xstate/snapshots): An XState actor as plain data under its label - its state value, status, context, tags, the events it handles now, its output or error, and every child - and what is never shown.
+- [Every event, and who sent it](https://rocket-state.com/libraries/xstate/events): Each event an XState actor or its children processed, as the agent reads it - the event as XState gave it, the actor that sent it, what it changed, an event that changed nothing, one that was not processed, and an action that threw.
+- [Invoked and spawned actors](https://rocket-state.com/libraries/xstate/children): How the children of an XState actor are shown inside it - invoked promises and machines, spawned actors, the events between parent and child with the actor that sent each, and a child that stops.
+- [Stores and atoms of XState Store](https://rocket-state.com/libraries/xstate/store): Report a store or an atom of @xstate/store to the MCP server - its context, every event it is sent, atoms computed or not, and the persist and undoRedo extensions - with what each looks like to the agent.
+- [Actors, labels and React](https://rocket-state.com/libraries/xstate/actors): How the MCP server shows several XState actors, an actor that @xstate/react or StrictMode stops and starts again, an actor that stopped or finished, a session that starts later, and a report that ends.
+
+## Libraries: What is sent
+
+- [Choose what is reported](https://rocket-state.com/libraries/xstate/options): The options of xstateInspector(), reportXStateActor() and reportXStateStore() - identify, select and ignoreEvent - each with why you would use it and what the agent reads before and after.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/xstate/privacy-and-cost): How secrets in an XState actor's events, context and children are redacted before they leave the app, what else keeps a value in, and what the inspector costs with no session, with a session, and in a production build.
+
+## Libraries: In practice
+
+- [A declined card, found step by step](https://rocket-state.com/libraries/xstate/worked-session): A worked session in which a coding agent finds an XState checkout that stops working after a declined card - an invoked promise with no onError - with status, wait_for_event and get_state, fixes the machine and checks the fix.
+
+## Libraries: Reference
+
+- [rocket-state/adapters/xstate](https://rocket-state.com/libraries/xstate/reference): Every export of rocket-state/adapters/xstate - xstateInspector(), reportXStateActor(), reportXStateStore() and their types - with signatures, every option, and what each reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/xstate/releases): Every release of XState from 5.0.0 and of XState Store from 1.0.0 is run against the adapter's tests, and each new one the day it is published; what differs between versions.
+
+## Libraries: Beyond the adapter
+
+- [What the engine adds](https://rocket-state.com/libraries/xstate/engine): Rocket State's own state engine, for someone who uses XState - pods that components read one field at a time, beside your machines, in one app and one MCP session - and where to start.
+
 ## Libraries: TanStack Query
 
 - [Your cache, read by your agent](https://rocket-state.com/libraries/tanstack-query/): Report a TanStack Query client to the Rocket State MCP server, so a coding agent reads every query and mutation, each fetch, success, error and invalidation in the order the cache made them, and the calls that matched nothing.

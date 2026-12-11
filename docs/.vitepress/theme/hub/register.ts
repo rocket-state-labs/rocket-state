@@ -92,6 +92,7 @@ export function registerHubComponents(app: App): void {
   // Jotai
   app.component('JotaiAgentReplay', JotaiAgentReplay);
   app.component('JotaiLiveStage', JotaiLiveStage);
+
   // XState and XState Store
   app.component('XStateAgentReplay', XStateAgentReplay);
   app.component('XStateDoor', XStateDoor);
