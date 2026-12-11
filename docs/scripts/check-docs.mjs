@@ -97,8 +97,10 @@ function routeOf(file) {
 }
 
 /**
- * A heading's text without its tags. Taken out again until nothing is left to take: one pass
- * over `<<b>i>` leaves `<i>`, a tag made of what was around the one removed.
+ * A heading's text without its tags, taken out until a pass changes nothing. The code scanner
+ * asks for that of every removal of markup, since some patterns leave markup made of what was
+ * around the piece removed. This one does not (a `<` that one pass leaves has no `>` after
+ * it), so the second pass finds nothing.
  */
 function withoutTags(text) {
   let remaining = text;

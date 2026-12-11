@@ -80,16 +80,22 @@ async function startServer(port) {
 }
 
 /**
- * What is left of a piece of HTML without its comments and its tags. Taken out again until
- * nothing is left to take: one pass over `<<b>i>` leaves `<i>`, a tag made of what was around
- * the one removed. (A comment may span lines, and ends at `-->` or at `--!>`.)
+ * What is left of a piece of HTML without its comments and its tags. Comments are taken out
+ * until none is left: one pass over `<!<!-- a -->-- b -->` leaves `<!-- b -->`, a comment made
+ * of what was around the one removed. (A comment may span lines, and ends at `-->` or at
+ * `--!>`.) Tags are taken out the same way, which the code scanner asks for; for this pattern
+ * the second pass finds nothing, because a `<` that one pass leaves has no `>` after it.
  */
 function textOf(html) {
   let remaining = html;
   let before;
   do {
     before = remaining;
-    remaining = remaining.replace(/<!--[\s\S]*?--!?>/g, '').replace(/<[^>]+>/g, '');
+    remaining = remaining.replace(/<!--[\s\S]*?--!?>/g, '');
+  } while (remaining !== before);
+  do {
+    before = remaining;
+    remaining = remaining.replace(/<[^>]+>/g, '');
   } while (remaining !== before);
   return remaining;
 }
