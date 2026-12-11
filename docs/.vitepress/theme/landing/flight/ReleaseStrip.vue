@@ -128,7 +128,7 @@ const width = computed(() => Math.max(marks.value.length, 1));
   pointer-events: none;
 }
 
-:global(.rs-js) .rs-strip:not(.has-arrived) .rs-strip-track::after {
+.rs-js .rs-strip:not(.has-arrived) .rs-strip-track::after {
   transform: translateX(-24px);
 }
 
@@ -182,7 +182,7 @@ const width = computed(() => Math.max(marks.value.length, 1));
     animation: none;
   }
 
-  :global(.rs-js) .rs-strip:not(.has-arrived) .rs-strip-track::after {
+  .rs-js .rs-strip:not(.has-arrived) .rs-strip-track::after {
     transform: translateX(101%);
   }
 }

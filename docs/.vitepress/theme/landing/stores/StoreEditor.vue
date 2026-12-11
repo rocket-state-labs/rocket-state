@@ -108,7 +108,7 @@ function addedOrder(paneIndex: number, lineIndex: number): number {
     0 40px 70px -30px rgba(22, 24, 28, 0.3);
 }
 
-:global(.dark) .rs-seditor {
+.dark .rs-seditor {
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.03),
     0 18px 40px -12px rgba(0, 0, 0, 0.7),

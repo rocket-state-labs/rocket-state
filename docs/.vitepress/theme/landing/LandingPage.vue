@@ -7,6 +7,7 @@
  * the footer. Each is a component of its own in this folder.
  */
 import LandingBench from './LandingBench.vue';
+import LandingEngine from './LandingEngine.vue';
 import LandingEra from './LandingEra.vue';
 import LandingFlight from './LandingFlight.vue';
 import LandingFooter from './LandingFooter.vue';
@@ -24,6 +25,7 @@ import LandingSyntax from './LandingSyntax.vue';
     <LandingStores />
     <LandingMission />
     <LandingFlight />
+    <LandingEngine />
     <LandingSyntax />
     <LandingBench />
     <LandingOrbit />
