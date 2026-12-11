@@ -212,7 +212,7 @@ export function CouponField() {
 | [Valtio](/reference/adapters#valtio) | What changed | The writes of one turn are one event, as Valtio tells a component |
 | [Jotai](/reference/adapters#jotai) | What changed, atom by atom | Reporting an atom mounts it: its `onMount` runs at once. Connect it where the session is on, in development |
 | [Recoil](/reference/adapters#recoil) | What changed, atom by atom | Render `<ReportRecoilState />` inside the `<RecoilRoot>`, once per root. Each atom is reported under its key |
-| [Legend-State 2 and 3](/reference/adapters#legend-state) | What changed; in version 3 the origin `sync` or `persist` | It listens as any listener does, so a lazy observable is activated as it is connected |
+| [Legend-State](/reference/adapters#legend-state) | What changed; in version 3 the origin `sync` or `persist` | It listens as any listener does, so a lazy observable is activated as it is connected |
 | [React](/reference/adapters#react) | What changed; for `useReducer`, the action | The label is one more, last argument. Give it on every render of a component or on none |
 
 Each `report...()` call returns the function that ends it, `reduxReporter()` has `stopReporting()`, and the React hooks and `<ReportRecoilState />` end as they unmount. Each one does nothing until a session is on, and never throws into your store.

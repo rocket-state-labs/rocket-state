@@ -100,7 +100,7 @@ Reports an event that changes no state: `broadcast('checkout started', { cartId 
 
 ## `rocket-state/adapters/redux` {#redux}
 
-Redux 4 and 5, and Redux Toolkit 1 and 2. It imports nothing of Redux.
+Redux 1.0.0 and later, and Redux Toolkit 1.0.3 and later: every release of both is tested. It imports nothing of Redux.
 
 ### `reduxReporter()` {#reduxreporter}
 
@@ -183,7 +183,7 @@ export const useCart = create(() => ({ items: [] as string[] }));
 reportZustandStore(useCart, { identify: 'Cart' });
 ```
 
-Reports a store made with `create()` (the hook) or `createStore()` (`zustand/vanilla`), in every version of Zustand from 3 on. Returns the function that ends it. It imports nothing of Zustand.
+Reports a store made with `create()` (the hook) or `createStore()` (`zustand/vanilla`), in every version of Zustand (before Zustand 3, hand it the `api` that `create()` returns beside the hook). Returns the function that ends it. It imports nothing of Zustand.
 
 - A function the store holds beside its data (an action) is written as its name, and never
   called.
@@ -247,7 +247,7 @@ export const cart = proxy({ items: [] as string[] });
 reportValtioProxy(cart, { identify: 'Cart' });
 ```
 
-Reports a `proxy()` state. Returns the function that ends it. Valtio 1 or later is a peer dependency; the adapter imports `subscribe` and `snapshot` from `valtio/vanilla`, which loads no React.
+Reports a `proxy()` state. Returns the function that ends it. Valtio 1.0.0 or later is a peer dependency; the adapter imports `subscribe` and `snapshot` from `valtio/vanilla`, which loads no React.
 
 - **What is reported** is Valtio's `snapshot()`: nested objects and arrays as plain data, a getter
   as the value it gives, a `proxyMap()` or a `proxySet()` as a `Map` or a `Set`.
@@ -278,7 +278,7 @@ export const countAtom = atom((get) => get(cartAtom).length);
 reportJotaiAtoms(getDefaultStore(), { Cart: cartAtom, Count: countAtom });
 ```
 
-Reports each atom under its key in `atoms`, with the store the app gives its `<Provider>`, or `getDefaultStore()`. Returns the function that ends all of it. Jotai 2 and 3; it imports nothing of Jotai.
+Reports each atom under its key in `atoms`, with the store the app gives its `<Provider>`, or `getDefaultStore()`. Returns the function that ends all of it. Jotai 2.0.0 and later; it imports nothing of Jotai.
 
 - **Reporting an atom mounts it.** Each atom is subscribed to in the store: its `onMount` runs now,
   not when a component first uses it, and it stays mounted (a derived atom keeps its dependencies
@@ -321,7 +321,7 @@ export function Root() {
 }
 ```
 
-Reports the atoms of the `<RecoilRoot>` it is rendered in, each as a piece of state of its own. `<ReportRecoilState />` renders nothing; `useReportRecoilState()` is the same as a hook. Render it once in each root. Recoil 0.7 or later is a peer dependency.
+Reports the atoms of the `<RecoilRoot>` it is rendered in, each as a piece of state of its own. `<ReportRecoilState />` renders nothing; `useReportRecoilState()` is the same as a hook. Render it once in each root. Recoil 0.0.11 or later is a peer dependency.
 
 - **As it mounts**, it reports every atom that has been read and has a value; after that, every
   atom a transaction modified, once per transaction. Unmounting ends it.
@@ -361,7 +361,7 @@ export const shop$ = observable({ cart: { items: [] as string[] } });
 reportLegendObservable(shop$, { identify: 'Shop' });
 ```
 
-Reports an observable of Legend-State 2 or 3: one made with `observable()`, a child of one (`shop$.cart`), one that holds a primitive or an array, a `computed()`. Returns the function that ends it. It imports nothing of Legend-State. Its events are `legend/<label>`.
+Reports an observable of Legend-State 1.2.0 and later, version 3's pre-releases included: one made with `observable()`, a child of one (`shop$.cart`), one that holds a primitive or an array, a `computed()`. Returns the function that ends it. It imports nothing of Legend-State. Its events are `legend/<label>`.
 
 - **A change anywhere inside the observable is reported**: `shop$.cart.items[0].qty` changing is a
   report of `shop$`, once per `set()` or once per `batch()`.

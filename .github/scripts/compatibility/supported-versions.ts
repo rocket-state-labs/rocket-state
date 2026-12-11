@@ -76,8 +76,14 @@ export const SUPPORTED_VERSIONS: Readonly<Record<LineId, SupportedVersions>> = {
     pinned: ['0.0.11', '0.7.7'],
   },
 
-  // Placeholders, until every release of Legend-State has been run: the versions
-  // package.json installs today.
-  'legend-state-2': { minimum: '2.1.15', excluded: {}, pinned: ['2.1.15'] },
-  'legend-state-3': { minimum: '3.0.0-beta.48', excluded: {}, pinned: ['3.0.0-beta.48'] },
+  'legend-state-2': {
+    minimum: '1.2.0',
+    excluded: {},
+    pinned: ['1.2.0', '1.11.3', '2.1.15'],
+  },
+  'legend-state-3': {
+    minimum: '3.0.0-alpha.35',
+    excluded: {},
+    pinned: ['3.0.0-alpha.35', '3.0.0-beta.48', '3.0.0-next.1'],
+  },
 };

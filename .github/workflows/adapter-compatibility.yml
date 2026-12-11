@@ -1,7 +1,7 @@
 name: Adapter Compatibility Watchdog
 
 # Daily: tests every release of each library an adapter supports (Redux, Redux Toolkit,
-# Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 2 and the betas of Legend-State 3) that
+# Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 1 and 2 and the pre-releases of Legend-State 3) that
 # compatibility/verified.json does not list yet, newest first, with that adapter's tests. The
 # lines, and the versions each supports, are in .github/scripts/compatibility/. A release that
 # passes is recorded in that file and in the README's adapters table, on the branch

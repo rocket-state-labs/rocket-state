@@ -31,7 +31,7 @@ const ENTRIES = [
   { name: '/adapters/valtio', logo: 'valtio', holds: 'Valtio', path: 'dist/adapters/valtio/index.js' },
   { name: '/adapters/jotai', logo: 'jotai', holds: 'Jotai', path: 'dist/adapters/jotai/index.js' },
   { name: '/adapters/recoil', logo: 'recoil', holds: 'Recoil', path: 'dist/adapters/recoil/index.js' },
-  { name: '/adapters/legend-state', logo: 'legend', holds: 'Legend-State 2 and 3', path: 'dist/adapters/legend-state/index.js' },
+  { name: '/adapters/legend-state', logo: 'legend', holds: 'Legend-State 1, 2 and 3', path: 'dist/adapters/legend-state/index.js' },
   { name: '/adapters/react', logo: '', holds: 'useState, useReducer, useMemo', path: 'dist/adapters/react/index.js' },
 ];
 

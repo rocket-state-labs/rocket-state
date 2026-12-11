@@ -69,7 +69,7 @@ The adapters are drawn on the same scale. None of them holds any of the engine:
 | `rocket-state/adapters/valtio` | `reportValtioProxy` | `valtio` 1 or later |
 | `rocket-state/adapters/jotai` | `reportJotaiAtoms` | Nothing |
 | `rocket-state/adapters/recoil` | `ReportRecoilState`, `useReportRecoilState` | `recoil` 0.7 or later, React |
-| `rocket-state/adapters/legend-state` | `reportLegendObservable`: Legend-State 2 and 3 | Nothing |
+| `rocket-state/adapters/legend-state` | `reportLegendObservable`: Legend-State 1, 2 and 3 | Nothing |
 | `rocket-state/adapters/react` | `useState`, `useReducer`, `useMemo` that also report | React |
 
 `mobx`, `valtio` and `recoil` are optional peer dependencies, as React is: your app already has the one it uses. The other adapters are handed your store and import nothing of its library.

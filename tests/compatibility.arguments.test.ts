@@ -86,7 +86,7 @@ describe('What the report step writes on GitHub', () => {
       [{ lineId: legendThree.id, line: legendThree, version: '3.0.0-beta.49', outcome: 'passed' }],
       'https://github.com/owner/repo/actions/runs/1',
     );
-    expect(body).toContain('- Legend-State 3 (beta) `3.0.0-beta.49`');
+    expect(body).toContain('- Legend-State 3 (pre-releases) `3.0.0-beta.49`');
     expect(body).toContain('Run: https://github.com/owner/repo/actions/runs/1');
     expect(body).toContain('close this pull request and reopen it');
   });

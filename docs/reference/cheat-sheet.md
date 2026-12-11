@@ -138,7 +138,7 @@ import { useState, useReducer, useMemo } from 'rocket-state/adapters/react';
 | `reportValtioProxy(proxy, { identify })` | Report a Valtio `proxy()` | [Connect a store](/learn/practice/adapters#connect) |
 | `reportJotaiAtoms(store, { Label: atom })` | Report Jotai atoms, each under its key | [Connect a store](/learn/practice/adapters#connect) |
 | `<ReportRecoilState />`, `useReportRecoilState()` | Report the atoms of a `<RecoilRoot>`, from inside it | [Connect a store](/learn/practice/adapters#connect) |
-| `reportLegendObservable(observable, { identify })` | Report a Legend-State 2 or 3 observable | [Connect a store](/learn/practice/adapters#connect) |
+| `reportLegendObservable(observable, { identify })` | Report a Legend-State observable | [Connect a store](/learn/practice/adapters#connect) |
 | `useState`, `useReducer`, `useMemo` | React's hooks, which report their value given `{ identify }` as one more, last argument | [Connect a store](/learn/practice/adapters#connect) |
 
 Reference: [`rocket-state/adapters`](/reference/adapters).

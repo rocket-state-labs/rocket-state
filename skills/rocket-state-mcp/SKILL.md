@@ -78,8 +78,8 @@ fix is `npx rocket-state mcp --allow-origin <that origin>`.
 
 ## State kept in another library
 
-The server shows the state of Redux (and Redux Toolkit), Zustand, MobX 6+, Valtio, Jotai, Recoil,
-Legend-State 2 and 3, and React's `useState` / `useReducer` / `useMemo` through adapters, which load
+The server shows the state of Redux (and Redux Toolkit), Zustand, MobX 6+, Valtio, Jotai 2+, Recoil,
+Legend-State, and React's `useState` / `useReducer` / `useMemo` through adapters, which load
 none of Rocket State's engine. To see that state, connect its store to its adapter; do not move it
 into pods. In the entry file, the session first, then one line per store, all behind the
 build-time check:

@@ -77,7 +77,7 @@ describe("The adapters' table", () => {
       LINES,
     );
     expect(table).toContain(
-      '| Legend-State 3 (beta) | `@legendapp/state` | `3.0.0-beta.9` to `3.0.0-beta.48` | 3 | `3.0.0-beta.48` | 2026-12-03 |',
+      '| Legend-State 3 (pre-releases) | `@legendapp/state` | `3.0.0-beta.9` to `3.0.0-beta.48` | 3 | `3.0.0-beta.48` | 2026-12-03 |',
     );
     expect(table.trim().split('\n')).toHaveLength(3);
   });

@@ -144,21 +144,24 @@ const LINE_DEFINITIONS: readonly LineWithoutVersions[] = [
   {
     id: 'legend-state-2',
     name: 'Legend-State',
-    label: 'Legend-State 2',
+    // (The stable releases, which are versions 1 and 2: the id is the name of the slot the
+    // tests import them from, `@legendapp/state`, as against `@legendapp/state-v3`)
+    label: 'Legend-State 1 and 2',
     watchdog: 'adapters',
     installs: [samePackage('@legendapp/state')],
-    versionPattern: /^2\.\d+\.\d+$/,
+    versionPattern: /^[12]\.\d+\.\d+$/,
     testCommand: adapterTests('tests/adapters.legend-state'),
   },
   {
-    // Version 3 has no stable release yet: its betas are the line, and nothing else of
-    // version 3 (`3.0.0-next.N`, `3.0.0-alpha.N`) is.
+    // Version 3 has no stable release yet: its pre-releases are the line (`alpha`, then
+    // `beta`, then `next`, which semantic versioning sorts in that order), and its stable
+    // releases will be from the day there is one.
     id: 'legend-state-3',
     name: 'Legend-State',
-    label: 'Legend-State 3 (beta)',
+    label: 'Legend-State 3 (pre-releases)',
     watchdog: 'adapters',
     installs: [{ packageName: '@legendapp/state', installAs: '@legendapp/state-v3' }],
-    versionPattern: /^3\.0\.0-beta\.\d+$/,
+    versionPattern: /^3\.\d+\.\d+(-(alpha|beta|next)\.\d+)?$/,
     testCommand: adapterTests('tests/adapters.legend-state'),
   },
 ];

@@ -121,7 +121,7 @@ changed.
 | Valtio | `rocket-state/adapters/valtio` | `reportValtioProxy()` |
 | Jotai | `rocket-state/adapters/jotai` | `reportJotaiAtoms()` |
 | Recoil | `rocket-state/adapters/recoil` | `<ReportRecoilState />` inside the `<RecoilRoot>` |
-| Legend-State 2 and 3 | `rocket-state/adapters/legend-state` | `reportLegendObservable()` |
+| Legend-State 1, 2 and 3 | `rocket-state/adapters/legend-state` | `reportLegendObservable()` |
 | React's `useState`, `useReducer`, `useMemo` | `rocket-state/adapters/react` | The same hooks, given `{ identify }` as one more argument |
 
 Every adapter, and what it reports: **[Adapters](https://rocket-state.com/reference/adapters)**.

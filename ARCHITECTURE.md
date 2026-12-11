@@ -2440,11 +2440,12 @@ Numbers on the site and in the README are never typed by hand. `pnpm bench:repor
 ## Release compatibility checks (`.github/scripts/compatibility/`)
 
 - **One engine, ten lines** (2026-12-10). A line is one library and series: React, Redux, Redux
-  Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 2 and the betas of Legend-State 3
+  Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 1 and 2 and the pre-releases of Legend-State 3
   (`lines.ts`). Each says which packages must have published a version, how a candidate is
   installed (Legend-State 3 under the alias the tests import, `@legendapp/state-v3`), which
-  versions it follows (an anchored pattern: a stable line never takes a pre-release, the beta
-  line takes `3.0.0-beta.N` and not `3.0.0-next.N`), and its test command (the whole suite with
+  versions it follows (an anchored pattern: a stable line never takes a pre-release, and the
+  line of Legend-State 3 takes its `alpha`, `beta` and `next` pre-releases, which semantic
+  versioning sorts in that order), and its test command (the whole suite with
   coverage for React, which includes the adapter of React's hooks; the adapter's own test files
   for the others, kept complete by `tests/compatibility.workflows.test.ts`). The versions each
   supports, `minimum`, `excluded` and `pinned`, are one table, `supported-versions.ts`. Versions

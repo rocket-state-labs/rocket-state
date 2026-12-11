@@ -124,7 +124,7 @@
     "ignore": ["react", "react-dom", "recoil"]
   },
   {
-    "name": "adapters: legend-state (Legend-State 2 and 3) (rocket-state/adapters/legend-state)",
+    "name": "adapters: legend-state (Legend-State 1, 2 and 3) (rocket-state/adapters/legend-state)",
     "path": "dist/adapters/legend-state/index.js",
     "import": "*",
     "limit": "0.44 kB",
