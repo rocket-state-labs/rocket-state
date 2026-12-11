@@ -20,6 +20,9 @@ import TanStackQueryDoor from '../libraries/tanstack-query/TanStackQueryDoor.vue
 import TanStackQueryLife from '../libraries/tanstack-query/TanStackQueryLife.vue';
 import { TanStackQueryAgentReplay } from '../libraries/tanstack-query/tanstackQueryReplay';
 import { TanStackQueryLiveStage } from '../libraries/tanstack-query/tanstackQueryStage';
+// Jotai
+import { JotaiAgentReplay } from '../libraries/jotai/jotaiReplay';
+import { JotaiLiveStage } from '../libraries/jotai/jotaiStage';
 import HubCompare from './HubCompare.vue';
 import HubDoor from './HubDoor.vue';
 import HubHero from './HubHero.vue';
@@ -80,4 +83,7 @@ export function registerHubComponents(app: App): void {
   app.component('TanStackQueryLiveStage', TanStackQueryLiveStage);
   app.component('TanStackQueryLife', TanStackQueryLife);
   app.component('TanStackQueryDoor', TanStackQueryDoor);
+  // Jotai
+  app.component('JotaiAgentReplay', JotaiAgentReplay);
+  app.component('JotaiLiveStage', JotaiLiveStage);
 }
