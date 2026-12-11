@@ -1,6 +1,6 @@
-/// <reference types="vite/client" />
 import { defineFrameStage } from '../../hub/stage/defineLiveStage';
-import reactStageModule from './reactStage.frame.tsx?worker&url';
+// (Its own bundle, with React's development build: `hub/stage/stageFrames.ts`)
+import reactStageModule from './reactStage.frame.tsx?frame';
 
 /**
  * The live stage of React's own hooks: a React app rendered in a frame of its own, whose state is

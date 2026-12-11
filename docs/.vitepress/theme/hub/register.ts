@@ -1,6 +1,7 @@
 import type { App } from 'vue';
 import { ReduxAgentReplay } from '../libraries/redux/reduxReplay';
 import { ReactLiveStage } from '../libraries/react/reactStage';
+import { RecoilLiveStage } from '../libraries/recoil/recoilStage';
 import { ReduxLiveStage } from '../libraries/redux/reduxStage';
 import HubCompare from './HubCompare.vue';
 import HubDoor from './HubDoor.vue';
@@ -37,4 +38,7 @@ export function registerHubComponents(app: App): void {
 
   // React's own hooks (a stage run in a frame: React needs a page)
   app.component('ReactLiveStage', ReactLiveStage);
+
+  // Recoil (a stage run in a frame, on React 18: Recoil does not run on React 19)
+  app.component('RecoilLiveStage', RecoilLiveStage);
 }

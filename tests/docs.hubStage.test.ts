@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   applyMiddleware,
@@ -17,6 +18,11 @@ import { runStage, type StageApp } from '../docs/.vitepress/theme/hub/stage/runS
 import type { StageCommand, StageMessage } from '../docs/.vitepress/theme/hub/stage/stageProtocol';
 import { StageReader } from '../docs/.vitepress/theme/hub/stage/stageReader';
 import { runFrameStage } from '../docs/.vitepress/theme/hub/stage/runFrameStage';
+import {
+  bundleFrame,
+  frameFileName,
+  stageFrames,
+} from '../docs/.vitepress/theme/hub/stage/stageFrames';
 import {
   FRAME_APP_ELEMENT_ID,
   FRAME_STYLES,
@@ -511,4 +517,109 @@ describe('a stage, given a message that is no command of its own', () => {
     expect(acted).toEqual([]);
     expect(messages.filter((message) => message.kind === 'threw')).toEqual([]);
   });
+});
+
+describe("a stage frame's script, as the site bundles it", () => {
+  const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
+  const theme = `${root}/docs/.vitepress/theme`;
+  const aliases = [
+    { find: /^rocket-state\/adapters\/([\w-]+)$/, replacement: `${root}/src/adapters/$1/index.ts` },
+    { find: /^rocket-state\/adapters$/, replacement: `${root}/src/adapters/index.ts` },
+  ];
+  const reactFrame = `${theme}/libraries/react/reactStage.frame.tsx`;
+  const recoilFrame = `${theme}/libraries/recoil/recoilStage.frame.tsx`;
+
+  it("runs React's development build and keeps every name, as on a developer's machine", async () => {
+    const { code, inputs } = await bundleFrame(reactFrame, undefined, aliases, root);
+
+    expect(code).toContain('react.development');
+    expect(code).not.toContain('react.production');
+    expect(code).toMatch(/function AddButton\(/);
+    expect(inputs).toContain(reactFrame);
+  }, 60_000);
+
+  it('runs on the React a frame asks for, as the frame, the library and the adapter import it', async () => {
+    const { code, inputs } = await bundleFrame(recoilFrame, '18', aliases, root);
+
+    expect(code).toContain('var ReactVersion = "18.3.1"');
+    expect(code).not.toContain('"19.');
+    expect(inputs.some((input) => /react-dom@18\./.test(input))).toBe(true);
+    expect(inputs.some((input) => input.includes(`${root}/src/adapters/recoil/`))).toBe(true);
+  }, 60_000);
+
+  it('refuses a React the repository does not install', async () => {
+    await expect(bundleFrame(recoilFrame, '17', aliases, root)).rejects.toThrow(
+      'A frame asks for React 17, which the repository does not install',
+    );
+  });
+
+  it('names the script after its module, its React and its content', () => {
+    expect(frameFileName('/a/recoilStage.frame.tsx', '18', 'one')).toMatch(
+      /^assets\/stage-frames\/recoilStage\.frame-react18-[0-9a-f]{10}\.js$/,
+    );
+    expect(frameFileName('/a/x.frame.tsx', undefined, 'one')).toBe(
+      frameFileName('/b/x.frame.tsx', undefined, 'one'),
+    );
+    expect(frameFileName('/a/x.frame.tsx', undefined, 'one')).not.toBe(
+      frameFileName('/a/x.frame.tsx', undefined, 'two'),
+    );
+  });
+
+  it('serves the same script on the dev server as it writes in the build, and none to the server render', async () => {
+    type Hooked = {
+      resolve: (source: string) => Promise<{ id: string }>;
+      addWatchFile: (file: string) => void;
+      emitFile: (file: { fileName: string; source: string }) => string;
+    };
+    const emitted: Array<{ fileName: string; source: string }> = [];
+    const context: Hooked = {
+      resolve: async (source) => ({
+        id: source.startsWith('./') ? `${theme}/libraries/recoil/${source.slice(2)}` : source,
+      }),
+      addWatchFile: () => {},
+      emitFile: (file) => {
+        emitted.push(file);
+        return 'ref1';
+      },
+    };
+    const build = stageFrames({ aliases, root: `${root}/` });
+    build.configResolved({ command: 'build', base: '/' });
+    const id = (await build.resolveId.call(
+      context as never,
+      './recoilStage.frame.tsx?frame&react=18',
+      'x',
+    )) as string;
+    expect(await build.load.call(context as never, id, { ssr: true })).toBe('export default "";');
+    expect(await build.load.call(context as never, id)).toBe(
+      'export default import.meta.ROLLUP_FILE_URL_ref1;',
+    );
+
+    const serve = stageFrames({ aliases, root });
+    serve.configResolved({ command: 'serve', base: '/' });
+    const address = JSON.parse(
+      ((await serve.load.call(context as never, id)) as string).replace(/^export default |;$/g, ''),
+    ) as string;
+    type Middleware = (
+      request: { url?: string },
+      response: { setHeader(): void; end(body: string): void },
+      next: () => void,
+    ) => void;
+    let handler: Middleware | undefined;
+    serve.configureServer({
+      middlewares: {
+        use: (added: Middleware) => {
+          handler = added;
+        },
+      },
+    } as never);
+    let served = '';
+    handler?.(
+      { url: `${address}?t=1` },
+      { setHeader() {}, end: (body) => (served = body) },
+      () => {},
+    );
+
+    expect(`/${emitted[0].fileName}`).toBe(address);
+    expect(served).toBe(emitted[0].source);
+  }, 60_000);
 });

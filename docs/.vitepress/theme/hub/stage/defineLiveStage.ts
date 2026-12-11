@@ -31,9 +31,12 @@ export function defineLiveStage(setup: LiveStageSetup) {
 /** What a library hands a stage that runs in a frame: as for a worker, with its frame's module. */
 export interface FrameStageSetup extends Omit<LiveStageSetup, 'createWorker'> {
   /**
-   * The address of its frame's module, as the bundler builds it, written in the library's own
-   * folder as `import frameModule from './<id>Stage.frame.tsx?worker&url'`: the bundler builds a
-   * module imported so into one file of its own, with everything it imports, and the frame loads it.
+   * The address of its frame's script, written in the library's own folder as
+   * `import frameModule from './<id>Stage.frame.tsx?frame'` (`?frame&react=18` for a library
+   * that runs on React 18): the site bundles the module, with everything it imports and React's
+   * development build, into one script of its own (`stageFrames.ts`), the same on the dev
+   * server and in the build. (`?worker&url` loads too, as the site's build makes a worker:
+   * minified, and with React's production build.)
    */
   frameModule: string;
 }

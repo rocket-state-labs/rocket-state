@@ -9,20 +9,17 @@ description: Report a Redux or Redux Toolkit store to the Rocket State MCP serve
 
 <HubHero library="redux" lines="redux,redux-toolkit" imports="reduxReporter, reportReduxStore" fact="Imports nothing of Redux" fact-text="It reads the store you hand it, never changes a state or an action, and never throws into it." />
 
-## An agent finds a Redux bug {#watch}
+## An agent at work on a Redux app {#watch}
 
-<!--
-  The home page's agent scene, asked for one library, belongs here once it takes one:
-  <AgentScene library="redux" />. Until then, Redux's own replay stands in its place.
--->
+<div class="rs-visual vp-raw rs-bay">
+<AgentScene library="redux" />
+</div>
 
-<ReduxAgentReplay />
-
-The badge says 0, and the screen cannot say why. The store can: the click reached it, `cart/added` changed the count, and the server saw that the state after the action was the very object it was before. A reducer had changed it in place, so `useSelector` compared the object, saw no change, and never rendered the badge again. Redux's own documentation calls that the most common Redux bug. Here it is one event.
+Two sessions on one Redux Toolkit store. In the first, the cart badge stays at 0: the agent clicks, reads that `cart/itemAdded` did put the item in `Shop.cart.items`, and so knows the fault is in the badge, which read `store.getState()` while rendering and never subscribed. In the second, it adds a coupon to the slice and checks it in the running app: `cart/couponApplied` set the coupon, and the `total` selector went from 40 to 36. Neither answer is on the screen. Both are in the store.
 
 ## What the agent reads {#what-it-reads}
 
-Every action is an event. This is the one the agent got back in the replay, as `npx rocket-state mcp` returned it:
+Every action is an event. This one comes from a store whose reducer changed the state in place, the bug Redux's own documentation calls the most common, as `npx rocket-state mcp` returned it ([an agent finding it](/libraries/redux/what-the-agent-reads#changed-in-place)):
 
 <HubResult tool="wait_for_event" call='since: "33059640648-33059640647001", detail: "changes"' open="events.0" result='{"events":[{"id":33059640647002,"msSinceSessionStart":36,"type":"redux/Shop","action":{"type":"cart/added","payload":"fuel-cell"},"changedInPlace":true,"changes":[{"path":"Shop.cart.items[0]","after":"fuel-cell"},{"path":"Shop.cart.count","before":0,"after":1}]}],"cursor":"33059640648-33059640647002","timedOut":false}'>
 <template #type>The library and the label you gave the store: <code>redux/Shop</code>.</template>

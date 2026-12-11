@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { type DefaultTheme, defineConfigWithTheme, postcssIsolateStyles } from 'vitepress';
 import { darkCodeTheme, lightCodeTheme } from './codeThemes';
 import { readDocsVersion } from './docsVersion';
+import { stageFrames } from './theme/hub/stage/stageFrames';
 import { nav, sidebar } from './sidebar';
 import type { RocketThemeConfig } from './theme/versions';
 
@@ -58,6 +59,31 @@ function findStartPage(): string {
 }
 
 const startPage = findStartPage();
+
+/**
+ * The live demos on the site run the library's source, so they can never show behaviour that
+ * differs from the code in this repository. The frames of the libraries' live stages resolve
+ * through the same aliases (`stageFrames`).
+ */
+const siteAliases = [
+  { find: /^rocket-state\/react$/, replacement: fromRepoRoot('src/react/index.ts') },
+  { find: /^rocket-state\/async$/, replacement: fromRepoRoot('src/async/index.ts') },
+  { find: /^rocket-state\/reducer$/, replacement: fromRepoRoot('src/reducer/index.ts') },
+  { find: /^rocket-state\/devtools$/, replacement: fromRepoRoot('src/devtools/index.ts') },
+  { find: /^rocket-state\/collections$/, replacement: fromRepoRoot('src/collections/index.ts') },
+  {
+    find: /^rocket-state\/collections\/react$/,
+    replacement: fromRepoRoot('src/collections/react/index.ts'),
+  },
+  { find: /^rocket-state\/adapters$/, replacement: fromRepoRoot('src/adapters/index.ts') },
+  {
+    find: /^rocket-state\/adapters\/([\w-]+)$/,
+    replacement: fromRepoRoot('src/adapters/$1/index.ts'),
+  },
+  { find: /^rocket-state$/, replacement: fromRepoRoot('src/index.ts') },
+  { find: /^@rocket-internal\/(.*)$/, replacement: fromRepoRoot('src/$1') },
+  { find: /^@benchmarks\/(.*)$/, replacement: fromRepoRoot('benchmarks/$1') },
+];
 
 export default defineConfigWithTheme<RocketThemeConfig>({
   // The site opens dark for a first visit. A visitor who picks light with the switch
@@ -140,28 +166,11 @@ export default defineConfigWithTheme<RocketThemeConfig>({
         plugins: [postcssIsolateStyles({ includeFiles: [/vp-doc\.css/] })],
       },
     },
+    // A library's live stage that runs in a frame is bundled on its own, with React's
+    // development build and every name kept, the same way here and in the build
+    plugins: [stageFrames({ aliases: siteAliases, root: fromRepoRoot('.') })],
     resolve: {
-      // The live demos on the site run the library's source, so they can never
-      // show behaviour that differs from the code in this repository
-      alias: [
-        { find: /^rocket-state\/react$/, replacement: fromRepoRoot('src/react/index.ts') },
-        { find: /^rocket-state\/async$/, replacement: fromRepoRoot('src/async/index.ts') },
-        { find: /^rocket-state\/reducer$/, replacement: fromRepoRoot('src/reducer/index.ts') },
-        { find: /^rocket-state\/devtools$/, replacement: fromRepoRoot('src/devtools/index.ts') },
-        { find: /^rocket-state\/collections$/, replacement: fromRepoRoot('src/collections/index.ts') },
-        {
-          find: /^rocket-state\/collections\/react$/,
-          replacement: fromRepoRoot('src/collections/react/index.ts'),
-        },
-        { find: /^rocket-state\/adapters$/, replacement: fromRepoRoot('src/adapters/index.ts') },
-        {
-          find: /^rocket-state\/adapters\/([\w-]+)$/,
-          replacement: fromRepoRoot('src/adapters/$1/index.ts'),
-        },
-        { find: /^rocket-state$/, replacement: fromRepoRoot('src/index.ts') },
-        { find: /^@rocket-internal\/(.*)$/, replacement: fromRepoRoot('src/$1') },
-        { find: /^@benchmarks\/(.*)$/, replacement: fromRepoRoot('benchmarks/$1') },
-      ],
+      alias: siteAliases,
     },
     ssr: {
       // React is only ever loaded in the browser, inside the live demos

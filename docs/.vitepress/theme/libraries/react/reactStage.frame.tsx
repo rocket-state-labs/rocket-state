@@ -4,6 +4,10 @@
  * frame (`runFrameStage`), where it reports to a session of its own. Its buttons are React's:
  * a click is a real event handler calling a real setter.
  *
+ * The add and coupon buttons are components of their own, so that the agent reads where each
+ * change came from: `origin` is `AddButton` or `CouponButton`, from React's owner stack, which
+ * React's development build keeps (the frame's script runs it, on the built site too).
+ *
  * The frame is a window of its own, so what it throws stays in it: an error a render throws is
  * caught by the boundary below and reported by `reportRootErrors()`, and one a handler throws is
  * uncaught in the frame and reported by `reportErrors()`. The page that hosts it hears of
@@ -58,6 +62,25 @@ class ReceiptBoundary extends React.Component<{ children: React.ReactNode }, { h
   }
 }
 
+/** A button of its own: the owner stack names it as where the cart's change came from. */
+function AddButton({ onAdd }: { onAdd: () => void }) {
+  return (
+    <button className="stage-control" type="button" onClick={onAdd}>
+      <b>Add a fuel cell</b>
+      <span>dispatch(added)</span>
+    </button>
+  );
+}
+
+function CouponButton({ onApply }: { onApply: () => void }) {
+  return (
+    <button className="stage-control" type="button" onClick={onApply}>
+      <b>Apply ORBIT10</b>
+      <span>setCoupon</span>
+    </button>
+  );
+}
+
 function Cart({ onCommit }: { onCommit: (view: CommittedView) => void }) {
   const [items, dispatch] = useReducer(cartReducer, [] as string[], { identify: 'Cart' });
   const [coupon, setCoupon] = useState('', { identify: 'Coupon' });
@@ -70,18 +93,12 @@ function Cart({ onCommit }: { onCommit: (view: CommittedView) => void }) {
   return (
     <>
       <div className="stage-controls">
-        <button className="stage-control" type="button" onClick={() => dispatch({ type: 'added', item: 'fuel-cell' })}>
-          <b>Add a fuel cell</b>
-          <span>dispatch(added)</span>
-        </button>
+        <AddButton onAdd={() => dispatch({ type: 'added', item: 'fuel-cell' })} />
         <button className="stage-control" type="button" onClick={() => dispatch({ type: 'emptied' })}>
           <b>Empty the cart</b>
           <span>dispatch(emptied)</span>
         </button>
-        <button className="stage-control" type="button" onClick={() => setCoupon('ORBIT10')}>
-          <b>Apply ORBIT10</b>
-          <span>setCoupon</span>
-        </button>
+        <CouponButton onApply={() => setCoupon('ORBIT10')} />
         <button className="stage-control" type="button" onClick={() => setCoupon((code) => code)}>
           <b>Set the same coupon</b>
           <span>setCoupon, no change</span>

@@ -2813,12 +2813,18 @@ the same stage with `defineFrameStage()` and runs it with `runFrameStage()` in a
 standing where the buttons do and its app rendering into the element it is given. A frame, because
 it is a window of its own: its `fetch`, its `error` events (`reportErrors()`), its React and its
 DevTools hook are not the page's, so neither a replaced global nor a thrown error reaches the page;
-same-origin, because its module is one file of the site's, built by Vite's worker pipeline
-(`import url from './x.frame.tsx?worker&url'`), which a frame of no origin could not load. Every
-other library uses the worker. The other parts are a replay of an agent at work made with
-`defineAgentReplay()` from steps (`hub/replay/replayScript.ts`), which stands where
-`<AgentScene library="...">` will go once the hero's scene takes a library; `<HubResult>` (a tool's result drawn field by field, a note beside each
-field a page explains), `<HubRows>` and `<HubRow>` (events as a list shows them), `<HubCompare>` (an
+same-origin, because its module is one file of the site's, which a frame of no origin could not
+load. That file is bundled apart from the site, by the site's configuration (`stageFrames` in
+`hub/stage/stageFrames.ts`, imported as `./x.frame.tsx?frame`), with esbuild, the same way on the
+dev server and in the build: React's development build, so that owner stacks give a hook's change
+its `origin`; no minifying, so that an error lists the components the source names; one script
+named after its content, so that the built site reports what the dev server reports, field for
+field; and, for `?frame&react=18`, `react` and `react-dom` taken from the React 18 copies the
+repository installs, for that frame alone (Recoil does not run on React 19). The site's own
+bundles are not touched. Every other library uses the worker. The other parts are a replay of an
+agent at work made with `defineAgentReplay()` from steps (`hub/replay/replayScript.ts`), for a story
+of the library's own beside the hero's (`<AgentScene library="...">` on its first page);
+`<HubResult>` (a tool's result drawn field by field, a note beside each field a page explains), `<HubRows>` and `<HubRow>` (events as a list shows them), `<HubCompare>` (an
 option's before and after), `<HubSession>` and `<HubStep>` (a worked session, tool by tool),
 `<HubDoor>` (what the engine adds, and the library's "Coming from" guide) and `<HubSize>` (an entry's
 size limit in a sentence). Each arrives through `useHubReveal()`, the home page's `useReveal`. What

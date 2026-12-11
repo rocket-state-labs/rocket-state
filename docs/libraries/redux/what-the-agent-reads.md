@@ -77,6 +77,8 @@ A thunk's failure is not a thrown dispatch: `createAsyncThunk` turns it into a `
 
 ## A state changed in place {#changed-in-place}
 
+<ReduxAgentReplay />
+
 Redux tells a store's subscribers that something changed, and they compare objects: `useSelector` re-renders a component when the value it selected is another object than before. A reducer that changes the state in place and returns it leaves the same object, so no component hears of it, while the store holds the new content. The screen is stale, and nothing on it says why.
 
 The reporter notes, after every action, whether the state is the very object it was (or holds the very same top-level values). Only the server knows what the state held before, so the server decides: content that changed all the same is marked `changedInPlace`.
