@@ -39,7 +39,19 @@ function findCreator(entry: unknown, name: string): StoreCreator | undefined {
   return findCreator(exported.default, name);
 }
 
-const createHook = findCreator(await import('zustand'), 'create') as StoreCreator;
+/**
+ * `undefined` where the `zustand` entry cannot be loaded as it is published: from 3.0.0
+ * to 3.5.3 it needs `@babel/runtime` or a global `regeneratorRuntime`, which an app of
+ * that time had and this repository does not. `zustand/vanilla` loads in those releases,
+ * and its store is what the tests then use.
+ */
+const createHook = findCreator(
+  await import('zustand')
+    // (3.4.0 and 3.5.3 load, and throw as `create()` is first called)
+    .then((entry) => (findCreator(entry, 'create')?.(() => ({})), entry))
+    .catch(() => undefined),
+  'create',
+);
 const createVanillaStore = findCreator(
   await import('zustand/vanilla').catch(() => undefined),
   'createStore',
@@ -49,11 +61,11 @@ function createTestStore<State>(createState: (set: SetState<State>) => State): T
   if (createVanillaStore !== undefined) {
     return createVanillaStore(createState) as TestStore<State>;
   }
-  return (createHook(createState) as [unknown, TestStore<State>])[1];
+  return ((createHook as StoreCreator)(createState) as [unknown, TestStore<State>])[1];
 }
 
 /** From Zustand 3 on, the hook `create()` returns is a store as well. */
-const hookIsAStore = !Array.isArray(createHook(() => ({})));
+const hookIsAStore = createHook !== undefined && !Array.isArray(createHook(() => ({})));
 
 interface CartState {
   items: string[];
@@ -136,7 +148,9 @@ describe('reportZustandStore', () => {
     async () => {
       const requests = captureRequests();
       rocketStateMcp.enable();
-      const useCounter = createHook<{ count: number }>(() => ({ count: 0 })) as TestStore<{
+      const useCounter = (createHook as StoreCreator)<{ count: number }>(() => ({
+        count: 0,
+      })) as TestStore<{
         count: number;
       }>;
       stops.push(reportZustandStore(useCounter, { identify: 'Counter' }));
