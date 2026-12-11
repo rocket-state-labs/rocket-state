@@ -1,71 +1,149 @@
 /**
  * The actions that led to a committed state of a reducer hook.
  *
- * React gives the hook no word of which actions a commit applied: it may call a reducer
- * more than once for one action (StrictMode, a render it threw away and did again, an
- * update replayed after an urgent one), and apply several actions in one render. So
- * the reducer React is given notes every step it takes (the state before, the action,
- * the state after), and the commit follows them back from the state it shows to the
- * state reported before it. A step of a render React threw away leads to a state no
- * commit shows, and is never followed.
+ * React says nowhere which actions a commit applied. Each render of the hook runs the
+ * reducer over the updates still waiting, from the state React last kept; React may
+ * throw a render away and run the same updates again, call the reducer twice for one
+ * update (StrictMode), replay updates it committed already over one it held back (a
+ * transition an urgent update overtook), and in React 16 and 17 call the reducer for an
+ * update as it is dispatched. A state alone cannot tell these calls apart: a counter or
+ * a toggle comes back to the same value again and again. So every call is noted in the
+ * steps of the render that made it, and a commit reads the steps of its own render.
+ *
+ * (A hook's steps and a render's are tuples of functions: the names of properties
+ * survive the minifying of an app's build, and this entry has little room)
  */
-export interface ReducerStep {
-  previousState: unknown;
-  action: unknown;
-  nextState: unknown;
-}
+type Reducer<State> = (previousState: State, action: unknown) => State;
 
-/**
- * How many steps wait for a commit at most. Each commit takes the steps it used, so only
- * steps no commit shows (renders thrown away again and again) could pile up.
- */
-const MOST_STEPS_KEPT = 100;
+/** Notes one call of the reducer: the state it was given, the action, and whether it changed the state. */
+type NoteCall = (previousState: unknown, action: unknown, hasChanged: boolean) => void;
 
-/** `reducer`, noting each step that changed the state. It calls `reducer` once per call. */
-export function noteStepsOf<State>(
-  reducer: (previousState: State, action: unknown) => State,
-  steps: ReducerStep[],
-): (previousState: State, action: unknown) => State {
-  return (previousState, action) => {
-    const nextState = reducer(previousState, action);
-    // (An action that changes nothing is not part of any change: React commits nothing)
-    if (!Object.is(nextState, previousState)) {
-      if (steps.push({ previousState, action, nextState }) > MOST_STEPS_KEPT) {
-        steps.shift();
+/** What one render of a reducer hook applied. */
+export type RenderSteps = [
+  /**
+   * Its one action, or `{ batched }` with every action in the order React applied them
+   * (the first hundred, and `actionsNotListed` counting those after them when there were
+   * more). `undefined` when none of its calls changed the state.
+   */
+  describe: () => unknown,
+  /**
+   * Called as React has run the reducer, with the state the render reached (`isCommitted`
+   * false), and by every commit of the render that runs effects (`isCommitted` true).
+   * After a commit, or a render that ends at the committed state (which React may commit
+   * with no effect run, keeping what is on screen, and its hooks with it), the next
+   * render gets steps of its own. (So does a dispatch during that render: the actions
+   * before it, which changed nothing together, are then not listed)
+   */
+  finish: (state: unknown, isCommitted: boolean) => void,
+  /** The reducer's calls go to these steps until `finish`: call it as React is to run it. */
+  startNoting: () => void,
+];
+
+/** One reducer hook's steps, from render to render. */
+export type ReducerHookSteps = [
+  /** `reducer`, noting each call. It calls `reducer` once per call. */
+  noteStepsOf: <State>(reducer: Reducer<State>) => Reducer<State>,
+  /** Changes whenever the next render must get steps of its own (`useReducer.ts`). */
+  generation: () => number,
+  /** The steps of a render React starts afresh, which React runs `reducerOfThisRender` in. */
+  startRender: (reducerOfThisRender: unknown) => RenderSteps,
+];
+
+/** How many actions one report lists at most. */
+const MOST_ACTIONS_LISTED = 100;
+
+export function createHookSteps(): ReducerHookSteps {
+  let generation = 0;
+  let committedState: unknown;
+  let noteOfThisRender: NoteCall | undefined;
+  // React 16 and 17 call the reducer for an update dispatched to a component that has
+  // none waiting at once, outside render, and the renders after it use that state
+  // without calling the reducer again if they are given the same one. Such a call, with
+  // the reducer that made it, waits here until a commit has applied it. (There is one at
+  // most: until that commit React computes no other update at dispatch)
+  let eagerCall: [previousState: unknown, action: unknown, reducer: unknown] | undefined;
+
+  function noteStepsOf<State>(reducer: Reducer<State>): Reducer<State> {
+    const reducerThatNotes: Reducer<State> = (previousState, action) => {
+      const nextState = reducer(previousState, action);
+      const hasChanged = !Object.is(nextState, previousState);
+      if (noteOfThisRender !== undefined) {
+        noteOfThisRender(previousState, action, hasChanged);
+      } else if (hasChanged) {
+        eagerCall = [previousState, action, reducerThatNotes];
       }
-    }
-    return nextState;
-  };
-}
+      return nextState;
+    };
+    return reducerThatNotes;
+  }
 
-/**
- * What led from `reportedState` to `committedState`: the one action, or `{ batched }`
- * with every action in the order React applied them when one render applied several.
- * `undefined` when no step leads there. The steps it used are taken off the list, and
- * so are those before them; the steps after them belong to a render still to come.
- */
-export function takeActionsBetween(
-  steps: ReducerStep[],
-  reportedState: unknown,
-  committedState: unknown,
-): unknown {
-  const actions: unknown[] = [];
-  let stateReached = committedState;
-  let newestStepUsed = -1;
-  for (let index = steps.length - 1; index >= 0; index -= 1) {
-    if (Object.is(stateReached, reportedState)) {
-      break;
+  function startRender(reducerOfThisRender: unknown): RenderSteps {
+    const actions: unknown[] = [];
+    let actionsNotListed = 0;
+    let lastPreviousState: unknown;
+    let lastAction: unknown;
+    let didLastCallChange = false;
+    const eagerCallSeen = eagerCall;
+
+    const note: NoteCall = (previousState, action, hasChanged) => {
+      // React 19's StrictMode calls the reducer twice for each update, one call right
+      // after the other with the same state and action, and keeps what the second
+      // returns. (Two calls in a row of one render share a state only then: the next
+      // starts from what the last returned, unless the last changed nothing)
+      if (
+        didLastCallChange &&
+        Object.is(previousState, lastPreviousState) &&
+        Object.is(action, lastAction)
+      ) {
+        // (The newest action is the last listed, unless some are counted after them)
+        if (actionsNotListed > 0) {
+          actionsNotListed -= 1;
+        } else {
+          actions.pop();
+        }
+      }
+      lastPreviousState = previousState;
+      lastAction = action;
+      didLastCallChange = hasChanged;
+      if (!hasChanged) {
+        return;
+      }
+      if (actions.length < MOST_ACTIONS_LISTED) {
+        actions.push(action);
+      } else {
+        actionsNotListed += 1;
+      }
+    };
+
+    const describe = (): unknown => {
+      if (actionsNotListed > 0) {
+        return { batched: actions, actionsNotListed };
+      }
+      return actions.length > 1 ? { batched: actions } : actions[0];
+    };
+
+    const finish = (state: unknown, isCommitted: boolean): void => {
+      noteOfThisRender = undefined;
+      if (isCommitted) {
+        committedState = state;
+      } else if (!Object.is(state, committedState)) {
+        return;
+      }
+      generation += 1;
+      // (A call made at dispatch after this render began is for a later render)
+      if (eagerCall === eagerCallSeen) {
+        eagerCall = undefined;
+      }
+    };
+
+    if (eagerCall !== undefined && eagerCall[2] === reducerOfThisRender) {
+      note(eagerCall[0], eagerCall[1], true);
     }
-    const step = steps[index];
-    if (Object.is(step.nextState, stateReached)) {
-      newestStepUsed = Math.max(newestStepUsed, index);
-      actions.unshift(step.action);
-      stateReached = step.previousState;
-    }
+    const startNoting = () => {
+      noteOfThisRender = note;
+    };
+    return [describe, finish, startNoting];
   }
-  steps.splice(0, newestStepUsed + 1);
-  if (actions.length > 1) {
-    return { batched: actions };
-  }
-  return actions[0];
+
+  return [noteStepsOf, () => generation, startRender];
 }

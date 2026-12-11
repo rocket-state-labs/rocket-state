@@ -81,6 +81,91 @@ describe('a render React does not commit', () => {
     expect(sentEvents(requests).map((event) => event.value)).toEqual(['live']);
   });
 
+  itWithTransitions(
+    'lists the actions of the render React commits, not those of one it threw away',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const gate = createGate();
+      let dispatch: (step: number) => void = () => {};
+      function Slow(props: { total: number }) {
+        if (props.total >= 10 && !gate.isOpen()) {
+          throw gate.promise;
+        }
+        return <p>{props.total}</p>;
+      }
+      function Total() {
+        const [total, dispatchStep] = useReducer((sum: number, step: number) => sum + step, 0, {
+          identify: 'Total',
+        });
+        dispatch = dispatchStep;
+        return (
+          <Suspense fallback={<p>loading</p>}>
+            <Slow total={total} />
+          </Suspense>
+        );
+      }
+      const { container } = render(<Total />);
+      // (The transition's render suspends, and React keeps what is on screen)
+      act(() => startTransition?.(() => dispatch(10)));
+      act(() => dispatch(1));
+      const shownBeforeTheGate = container.textContent;
+      gate.open();
+      await settle(gate.promise);
+      await untilSent();
+
+      expect(shownBeforeTheGate).toBe('1');
+      expect(container.textContent).toBe('11');
+      expect(sentEvents(requests).map(({ value, action }) => ({ value, action }))).toEqual([
+        { value: 0, action: undefined },
+        { value: 1, action: 1 },
+        { value: 11, action: { batched: [10, 1] } },
+      ]);
+    },
+  );
+
+  itWithTransitions(
+    'lists none of the actions of a commit that changed nothing with a later one',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const gate = createGate();
+      let dispatch: (step: number) => void = () => {};
+      function Slow(props: { total: number }) {
+        if (props.total >= 10 && !gate.isOpen()) {
+          throw gate.promise;
+        }
+        return <p>{props.total}</p>;
+      }
+      function Total() {
+        const [total, dispatchStep] = useReducer((sum: number, step: number) => sum + step, 0, {
+          identify: 'Total',
+        });
+        dispatch = dispatchStep;
+        return (
+          <Suspense fallback={<p>loading</p>}>
+            <Slow total={total} />
+          </Suspense>
+        );
+      }
+      render(<Total />);
+      // (A commit that keeps what is on screen, and runs no effect)
+      act(() => {
+        dispatch(1);
+        dispatch(-1);
+      });
+      // (A render React throws away, then one it commits)
+      act(() => startTransition?.(() => dispatch(10)));
+      act(() => dispatch(2));
+      await untilSent();
+
+      expect(sentEvents(requests).map(({ value, action }) => ({ value, action }))).toEqual([
+        { value: 0, action: undefined },
+        { value: 2, action: 2 },
+      ]);
+    },
+  );
+
   it('reports a component that suspended as it mounts only once it commits', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();

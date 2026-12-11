@@ -13,10 +13,10 @@ interface HookReport {
 }
 
 /**
- * Says what led from the value reported last to the one just committed: the action of a
- * reducer hook. Called once for each commit that changed the value.
+ * Says what led to the value just committed: the action of a reducer hook. Called once
+ * for each commit that changed the value, from the effect of the render it commits.
  */
-export type DescribeChange = (reportedValue: unknown, committedValue: unknown) => unknown;
+export type DescribeChange = () => unknown;
 
 /**
  * Reports the value a hook holds, as React commits it: from effects, never during a
@@ -52,7 +52,7 @@ export function useCommittedReport(
     if (Object.is(hookReport.reportedValue, committedValue)) {
       return;
     }
-    const action = describeChange?.(hookReport.reportedValue, committedValue);
+    const action = describeChange?.();
     hookReport.reportedValue = committedValue;
     hookReport.stateReport.reportChange(action);
   }, [committedValue]);

@@ -370,3 +370,208 @@ describe('useReducer as React’s own hook', () => {
     expect(container.textContent).toBe('Caught: broken cart');
   });
 });
+
+type CountAction = { type: 'like' } | { type: 'unlike' } | { type: 'view' };
+
+const LIKE: CountAction = { type: 'like' };
+const UNLIKE: CountAction = { type: 'unlike' };
+const VIEW: CountAction = { type: 'view' };
+
+function countReducer(count: number, action: CountAction): number {
+  return action.type === 'unlike' ? count - 1 : count + 1;
+}
+
+/** Hands a test the `dispatch` of the counter, to call from outside it. */
+const counter = { dispatch: (_action: CountAction) => {} };
+
+function Counter() {
+  const [count, dispatch] = useReducer(countReducer, 0, { identify: 'Count' });
+  counter.dispatch = dispatch;
+  return <b>{count}</b>;
+}
+
+/** React 18+ only: lets a test mark an update as a transition. */
+const startTransition = (React as { startTransition?: (work: () => void) => void }).startTransition;
+const itWithTransitions = it.skipIf(startTransition === undefined);
+
+function valuesAndActions(requests: ReturnType<typeof captureRequests>) {
+  return sentEvents(requests).map(({ value, action }) => ({ value, action }));
+}
+
+describe('the actions a commit of useReducer lists', () => {
+  it('are every action its render applied, when the state comes back to a value it had', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    render(<Counter />);
+    act(() => {
+      counter.dispatch(LIKE);
+      counter.dispatch(UNLIKE);
+      counter.dispatch(LIKE);
+    });
+    await untilSent();
+
+    expect(valuesAndActions(requests)).toEqual([
+      { value: 0, action: undefined },
+      { value: 1, action: { batched: [LIKE, UNLIKE, LIKE] } },
+    ]);
+  });
+
+  it('are every action of the render in StrictMode too, where React 19 calls the reducer twice', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    render(
+      <React.StrictMode>
+        <Counter />
+      </React.StrictMode>,
+    );
+    act(() => {
+      counter.dispatch(LIKE);
+      counter.dispatch(UNLIKE);
+      counter.dispatch(LIKE);
+    });
+    await untilSent();
+
+    expect(valuesAndActions(requests)).toEqual([
+      { value: 0, action: undefined },
+      { value: 1, action: { batched: [LIKE, UNLIKE, LIKE] } },
+    ]);
+  });
+
+  it('are the first hundred, with a count of those after them, when the render applied more', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    render(<Counter />);
+    act(() => {
+      for (let view = 0; view < 150; view += 1) {
+        counter.dispatch(VIEW);
+      }
+    });
+    await untilSent();
+
+    expect(sentEvents(requests)[1]).toMatchObject({
+      value: 150,
+      action: { batched: Array.from({ length: 100 }, () => VIEW), actionsNotListed: 50 },
+    });
+  });
+
+  it('leave out the actions of a commit that changed nothing, which reports nothing', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    render(<Counter />);
+    act(() => {
+      counter.dispatch(LIKE);
+      counter.dispatch(UNLIKE);
+    });
+    act(() => counter.dispatch(VIEW));
+    await untilSent();
+
+    expect(valuesAndActions(requests)).toEqual([
+      { value: 0, action: undefined },
+      { value: 1, action: VIEW },
+    ]);
+  });
+
+  it('leave out an action that changed the state in place and returned it, as React sees no change', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    type ListAction = { type: 'add'; item: string } | { type: 'push'; item: string };
+    let dispatch: (action: ListAction) => void = () => {};
+    function List() {
+      const [items, dispatchAction] = useReducer(
+        (list: string[], action: ListAction) => {
+          if (action.type === 'push') {
+            list.push(action.item);
+            return list;
+          }
+          return [...list, action.item];
+        },
+        [],
+        { identify: 'List' },
+      );
+      dispatch = dispatchAction;
+      return <p>{items.join()}</p>;
+    }
+    render(<List />);
+    act(() => {
+      dispatch({ type: 'add', item: 'tea' });
+      dispatch({ type: 'push', item: 'milk' });
+    });
+    await untilSent();
+
+    expect(sentEvents(requests)[1]).toMatchObject({
+      value: ['tea', 'milk'],
+      action: { type: 'add', item: 'tea' },
+    });
+  });
+
+  it('include a dispatch made during the render, with the action that led to it', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    function Echo(props: { word: string }) {
+      const [heard, dispatch] = useReducer(
+        (words: string[], word: string) => [...words, word],
+        [],
+        { identify: 'Heard' },
+      );
+      if (heard[heard.length - 1] !== props.word) {
+        dispatch(props.word);
+      }
+      return <p>{heard.join()}</p>;
+    }
+    const { rerender } = render(<Echo word="hello" />);
+    rerender(<Echo word="again" />);
+    await untilSent();
+
+    expect(valuesAndActions(requests)).toEqual([
+      { value: ['hello'], action: undefined },
+      { value: ['hello', 'again'], action: 'again' },
+    ]);
+  });
+
+  it('are those of each hook, when one component has two', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const send = { likes: (_action: CountAction) => {}, views: (_action: CountAction) => {} };
+    function Post() {
+      const [likes, dispatchLike] = useReducer(countReducer, 0, { identify: 'Likes' });
+      const [views, dispatchView] = useReducer(countReducer, 0, { identify: 'Views' });
+      send.likes = dispatchLike;
+      send.views = dispatchView;
+      return <p>{likes + views}</p>;
+    }
+    render(<Post />);
+    act(() => {
+      send.views(VIEW);
+      send.likes(LIKE);
+      send.views(VIEW);
+    });
+    await untilSent();
+
+    expect(sentEvents(requests).map(({ identify, action }) => [identify, action])).toEqual([
+      ['Likes', undefined],
+      ['Views', undefined],
+      ['Likes', LIKE],
+      ['Views', { batched: [VIEW, VIEW] }],
+    ]);
+  });
+
+  itWithTransitions(
+    'list again, after a transition React held back, the urgent action it had committed first',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      render(<Counter />);
+      act(() => {
+        startTransition?.(() => counter.dispatch(VIEW));
+        counter.dispatch(LIKE);
+      });
+      await untilSent();
+
+      expect(valuesAndActions(requests)).toEqual([
+        { value: 0, action: undefined },
+        { value: 1, action: LIKE },
+        { value: 2, action: { batched: [VIEW, LIKE] } },
+      ]);
+    },
+  );
+});

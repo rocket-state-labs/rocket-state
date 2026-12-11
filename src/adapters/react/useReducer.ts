@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { ReducerActionArguments, ReportedHookOptions } from './hookOptions';
-import { noteStepsOf, takeActionsBetween, type ReducerStep } from './reducerSteps';
+import { createHookSteps, type ReducerHookSteps } from './reducerSteps';
 import { useCommittedReport } from './useCommittedReport';
 
 type Reducer<State> = (previousState: State, action: unknown) => State;
@@ -13,19 +13,31 @@ type ReactUseReducer = <State>(
 ) => [State, (action: unknown) => void];
 
 /**
- * React's `useReducer`, which also reports the state it holds, and the action that
+ * React's `useReducer`, which also reports the state it holds, and the actions that
  * changed it, to the MCP session (`npx rocket-state mcp`) when it is given a label:
  * `const [form, dispatch] = useReducer(formReducer, initialForm, { identify: 'Checkout form' })`.
  * With an `init` function the label comes after it, as the fourth argument.
  *
  * It returns what React's hook returns: the state, and the same stable `dispatch`. The
  * state is reported when the component mounts, then once for every commit that changed
- * it, with the action as a Redux event carries it. When several dispatches are applied
- * in one render (three clicks' worth batched by React), the commit is one report whose
- * action is `{ batched: [first, second, third] }`, in the order React applied them; an
- * action that changed nothing is left out of that list. The reducer is called exactly
- * as often as React calls it, never more. Without the label it is React's hook and
- * reports nothing; give the label on every render of a component or on none.
+ * it, with the actions React applied in the render it committed, as a Redux event
+ * carries an action: the one action, or `{ batched: [first, second, third] }` in the
+ * order React applied them when it applied several (three clicks' worth batched into one
+ * render). A hundred are listed at most: `{ batched, actionsNotListed: 50 }` counts those
+ * after them. An action that changed nothing is left out, as is one that changed the
+ * state in place and returned the same object, which React sees as no change either. A
+ * dispatch made during render is listed with the commit of that render (when the actions
+ * before it in the render changed nothing together, they are left out).
+ *
+ * React may hold an update back (a transition) and commit later ones first. The render
+ * that applies it at last applies the later ones again after it, from the state before
+ * it, and its commit lists all it applied: `startTransition(() => dispatch(view))` then
+ * `dispatch(like)` on a counter reports 1 with `like`, then 2 with `{ batched: [view, like] }`.
+ * An action is listed with every commit that applied it.
+ *
+ * The reducer is called exactly as often as React calls it, never more. Without the
+ * label it is React's hook and reports nothing; give the label on every render of a
+ * component or on none.
  */
 export function useReducer<State, Arguments extends ReducerActionArguments>(
   reducer: (previousState: State, ...actionArguments: Arguments) => State,
@@ -50,21 +62,35 @@ export function useReducer<State>(
   if (options === undefined) {
     return useReactReducer(reducer, initialArgument, init);
   }
-  const stepsHolder = React.useRef<ReducerStep[] | undefined>(undefined);
-  if (stepsHolder.current === undefined) {
-    stepsHolder.current = [];
+  const hookStepsHolder = React.useRef<ReducerHookSteps | undefined>(undefined);
+  if (hookStepsHolder.current === undefined) {
+    hookStepsHolder.current = createHookSteps();
   }
-  const steps = stepsHolder.current;
+  const [noteStepsOf, generation, startRender] = hookStepsHolder.current;
   // A new function only for a new reducer: React 16 and 17 call the reducer again for an
   // update they computed as it was dispatched when the reducer they are given has changed
-  const reducerThatNotesSteps = React.useMemo(() => noteStepsOf(reducer, steps), [reducer, steps]);
-  const stateAndDispatch = useReactReducer(reducerThatNotesSteps, initialArgument, init);
-  useCommittedReport(
-    'useReducer',
-    options.identify,
-    stateAndDispatch[0],
-    (reportedState, committedState) => takeActionsBetween(steps, reportedState, committedState),
+  const reducerThatNotes = React.useMemo(() => noteStepsOf(reducer), [reducer, noteStepsOf]);
+  // React starts a render afresh from the hooks it committed, whose generation is an
+  // older one, so the render gets steps of its own. When it calls the component again
+  // within one render (a dispatch during render, React 19's StrictMode) it hands back the
+  // hooks of the first call, and so the same steps
+  const [describe, finish, startNoting] = React.useMemo(
+    () => startRender(reducerThatNotes),
+    [generation()],
   );
+  startNoting();
+  let stateAndDispatch: [State, (action: unknown) => void] | undefined;
+  try {
+    stateAndDispatch = useReactReducer(reducerThatNotes, initialArgument, init);
+  } finally {
+    // (The reducer's calls stop going to these steps, also when it threw: React then
+    // throws the render away)
+    finish(stateAndDispatch?.[0], false);
+  }
+  const state = stateAndDispatch[0];
+  // (Every commit that runs effects: the render after it gets steps of its own)
+  React.useEffect(() => finish(state, true));
+  useCommittedReport('useReducer', options.identify, state, describe);
   return stateAndDispatch;
 }
 
