@@ -81,8 +81,8 @@ function reportRootError(kind: string, error: unknown, errorInfo: RootErrorInfo 
  * (`"TypeError: user is undefined"`) and the action `{ message, name, components }`: the
  * names of the first five components of React's component stack, the one that threw first
  * (`['Profile', 'ErrorBoundary', 'App']`; React's own elements, `div`, are left out). Never
- * the stack, nor the error itself (React 18.0 hands over no component stack: no component
- * is listed there). It counts them in `status`.
+ * the stack, nor the error itself (React 18.0 and 18.1 hand over no component stack: no
+ * component is listed there). It counts them in `status`.
  *
  * Giving a root one of these callbacks replaces what React does by default for that kind
  * of error, so each callback then does what React's default does, unless the app hands

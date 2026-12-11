@@ -1986,7 +1986,7 @@ React 16.8 and later.
   calling them throws what calling React's missing hook throws.
 - The origin needs `captureOwnerStack()`, which React has from 19.1, in development builds.
 - `reportRootErrors()`: React 19 calls all three callbacks, React 18 only `onRecoverableError`,
-  React 16.8 and 17 none. React 18.0 hands over no component stack: no component is listed.
+  React 16.8 and 17 none. React 18.0 and 18.1 hand over no component stack: no component is listed.
 - On React 16, which cleans up and sets up one component after another, a label two components
   swap in one commit is numbered.
 

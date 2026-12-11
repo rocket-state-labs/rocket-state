@@ -186,6 +186,9 @@ describe('a render React does not commit', () => {
     const sentWhileSuspended = sentEvents(requests).length;
     gate.open();
     await settle(gate.promise);
+    // (Where `act` awaits no promise, before React 18.3.1, the effect that reports runs in a
+    // later task of React's than the commit, and how much later is the machine's business)
+    await vi.waitFor(() => expect(sentEvents(requests)).not.toEqual([]), { interval: 2 });
     await untilSent();
 
     expect(sentWhileSuspended).toBe(0);

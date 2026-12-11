@@ -54,6 +54,9 @@ async function loadClient(): Promise<ClientModule | undefined> {
 
 const client = await loadClient();
 const reactMajor = Number.parseInt(React.version, 10);
+const reactMinor = Number.parseInt(React.version.split('.')[1], 10);
+/** React 18.2 and later hand the component stack to `onRecoverableError`; 18.0 and 18.1 none. */
+const handsOverComponentStack = reactMajor > 18 || reactMinor >= 2;
 /** React 19 and later: caught and uncaught errors are handed to the root. */
 const itOnReact19 = it.skipIf(reactMajor < 19);
 /** React 18 and later: a hydration mismatch is handed to the root. */
@@ -214,7 +217,9 @@ describe('reportRootErrors with React’s roots', () => {
       expect.objectContaining({
         source: 'error',
         identify: 'react recoverable',
-        action: expect.objectContaining({ components: ['Clock'] }),
+        action: expect.objectContaining({
+          components: handsOverComponentStack ? ['Clock'] : [],
+        }),
         error: expect.stringMatching(/hydrat|does not match/i),
       }),
     );
