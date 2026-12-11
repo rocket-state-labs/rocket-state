@@ -1,0 +1,4 @@
+# Every file has one owner. The ruleset "main: owner approval" asks for a code owner's
+# approval before a pull request is merged into `main`, so this line is what makes that
+# approval the project owner's (SETUP_CHECKLIST.md, "GitHub repository").
+* @sameerdewan
