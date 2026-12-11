@@ -117,7 +117,7 @@ What the rows mean, and what to know before touching them:
 - **`devtools alone`** includes the engine modules the bridge reads (`satellite`, `tracking`), which
   a real app already has from the core. **`core + devtools`** is the honest number for an app that
   enables the bridge.
-- **The `react` row is seven bytes under its limit.** The next change of any size to `src/react/`
+- **The `react` row is three bytes under its limit** (seven before 2026-12-10, see "Adapters")**.** The next change of any size to `src/react/`
   goes over, and esbuild's choice of short names alone moves a row by two or three bytes when a name
   is added to `INTERNAL_PROPERTY_NAMES` anywhere in the build. Code in `src/collections/` moves the
   other rows for the same reason: the short names are handed out by how often each is used in the
@@ -1986,6 +1986,60 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   are handed the store and are typed structurally: their published types need no library
   installed. MobX, Valtio and Recoil are watched with functions of their own, so those three
   are optional peer dependencies and `external` in `tsup.config.ts`.
+
+- **`isSessionOn()`** is for the one adapter whose library makes watching cost something. MobX
+  tells a watcher of a change only if the watcher read the observable, all of it, so the
+  adapter reads it (`toJS` inside `Reaction.track`) when a session asks what it holds, and at
+  the first change after a session ended it does not read again: MobX then tells it nothing
+  more. (As first written it copied the whole observable after every change, session or not.)
+- **`broadcast()` of `rocket-state/adapters`** is the one of an app without pods. The one of
+  `rocket-state/devtools` goes through the core's instrumentation hook, which lives in the
+  engine's chunk; this one hands the event to the session that is on, after
+  `reportEverythingConnected()`. Its origin is a name, not an `Origin`: that class is in the
+  engine's chunk too. A module of its own, as the other is, so an app that calls it and
+  turns the session on in development only ships the function and none of the sender.
+- **The adapters, one by one** (what each reports is in its doc comment; here is why):
+  - `redux`: a middleware, `reduxReporter()`, because only a middleware sees the action of
+    each change; it goes last in the chain, so that what reaches it is what reaches the
+    reducers. Its `next` is generic: Redux 5 hands a middleware a `next` that takes anything and
+    Redux 4 one that takes actions, and a middleware typed for either is refused by the other.
+    `reportReduxStore()` is for a store the app cannot add a middleware to, and has no action.
+  - `zustand`, `legend-state`, `jotai`: structural, one subscription. Jotai's labels are the
+    keys of the object of atoms; a subscription mounts the atom; a pending promise is read as
+    `undefined`, as Jotai's `unwrap()` reads it, because the store does not announce when a
+    promise settles. Legend-State's `LegendChange` declares `value`, which the adapter does not
+    read: without a property both versions have, TypeScript's weak-type check refuses every
+    observable of version 2, whose listener is handed neither flag.
+  - `mobx`: a `Reaction`, not `reaction()`, whose effect MobX runs as an action of its own
+    that every spy would show beside the app's. The action of a report is the outermost one
+    open in MobX's `spy`, which is a no-op in a production build of MobX.
+  - `valtio`: `subscribe` and `snapshot` of `valtio/vanilla`. Valtio is published as ES modules
+    and as CommonJS, and Node gives an `import` one and a `require` the other, while an
+    `import` of this package is handed its CommonJS build: the adapter watched proxies with a
+    Valtio that never made them and reported nothing. So `reportValtioProxyWith()` takes the
+    two functions, it is built as `dist/adapters/valtio/withValtio.cjs` (a tsup entry that
+    `exports` does not name), and the file Node imports for the adapter imports Valtio as the
+    app does and hands it over (`ENTRIES_WITH_A_LIBRARY` in `scripts/write-node-entries.mjs`;
+    `tests/dist/packaging.mjs` lets that one `import` differ from the `require`). MobX names a
+    `node` condition and Recoil has no `exports`: Node gives each one build either way.
+  - `recoil`: a component inside the `<RecoilRoot>`, on Recoil's transaction observer.
+    Selectors are not reported: no observer is told which of them changed, and running one
+    would run the app's code where the app did not. Its tests run on React 18 whatever `react`
+    is installed (Recoil cannot render on React 19): the test file has Node resolve `react`
+    for Recoil and React DOM 18 to `react-18`, for the length of loading them.
+  - `react`: `useState`, `useReducer` and `useMemo` with one more, last argument. They report
+    from effects, never from a render, which React may throw away. A reducer's actions are
+    found by noting every step the reducer takes and following them back from the committed
+    state: React says nowhere which actions a commit applied, and calls a reducer more than
+    once for one.
+- **The Recoil and React adapters import React in files of their own**, which
+  `tests/dist/packaging.mjs` allows for `adapters/` only: the bindings take React's namespace
+  from one module so that an app's bundler makes one namespace object, and that module is in
+  the engine's chunk.
+- **Sizes** (gzip, 2026-12-10): the switch with `broadcast` 1,993 bytes; `redux` 524, `zustand`
+  378, `mobx` 821, `valtio` 424, `jotai` 545, `recoil` 796, `legend-state` 418, `react` 904, each
+  with the 350 bytes of `reportedState.ts` every adapter shares. An app of the switch and one
+  adapter is about 2.2 kB, in development only.
 
 ## Skills for coding agents (`skills/`, `src/mcp/skillsCommand.ts`)
 - `npx rocket-state skills` writes two skills into the project (`.claude/skills/` by default,

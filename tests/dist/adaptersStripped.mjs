@@ -180,6 +180,22 @@ launchPods(() => cart$.items.set(1));`,
       `a production build still carries ${mark}: the session was not left out`,
     );
   }
+  // (An app that calls `broadcast()` everywhere keeps that one function, and no sender)
+  const productionWithBroadcast = await bundle(
+    `import { broadcast } from 'rocket-state/adapters';\n${BEHIND_A_CHECK}\nbroadcast('app started', { at: 1 });`,
+    'production-broadcast',
+    { minify: true, mode: 'production' },
+  );
+  for (const mark of SENDER_MARKS) {
+    assert.ok(
+      !productionWithBroadcast.code.includes(mark),
+      `a production build that calls broadcast() carries the sender (${mark})`,
+    );
+  }
+  assert.ok(
+    productionWithBroadcast.code.includes('"app started"'),
+    'a production build keeps its broadcast() calls',
+  );
   const development = await bundle(BEHIND_A_CHECK, 'development', { minify: true });
   const added = development.code.length - production.code.length;
   assert.ok(added > 1500, `the session adds only ${added} bytes: is it in both bundles?`);
