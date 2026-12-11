@@ -130,6 +130,8 @@ Waits until an event arrives after the cursor, and returns it with those that ca
 | `except` | Something noisy hides the rest | `{ "label": ["Clock", "Mouse"] }` |
 | `match` | You know part of the type or of the origin | `"AddButton"` |
 
+The `action` filter reads an action's `type` alone. An action that has none, as the `{ batched: [...] }` list a reducer hook of [React's hooks](/libraries/react/what-the-agent-reads) reports for several actions in one commit, never matches it, and `except: { action }` never leaves it out: find such an event by its `label` or `source`, or with `match` on its type or origin.
+
 When a wait times out and the filters left events out, the result says so, and the agent widens its filters instead of concluding that nothing happened:
 
 ```json

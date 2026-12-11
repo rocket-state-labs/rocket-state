@@ -259,7 +259,7 @@ none of those under `except`. Each but `error` takes one value or a list of alte
 | `source` | Its source is one of these. Any other is refused, with the list | `"redux"`, `["pod", "broadcast"]`, `"error"` |
 | `label` | Its label is one of these, exactly | `"Shop"` |
 | `path` | It changed something at, below or above one of these paths, or was triggered there. An event that ended, or changed more than twenty paths, is taken to touch its whole label | `"Cart.items"` takes a change of `Cart.items[3].qty` and of the whole `Cart` |
-| `action` | Its action's `type` (or its action, when that is a string) contains one of these, in any case | `"fulfilled"`: a request finished |
+| `action` | Its action's `type` (or its action, when that is a string) contains one of these, in any case. An action with no `type` of its own, as `{ batched: [...] }` of React's reducer hooks, never matches, nor is left out by `except`: use `label`, `source` or `match` | `"fulfilled"`: a request finished |
 | `error` | It carries an error. Takes `true` only | `true` |
 | `except` | It meets none of these, read as the filters of the same names | `{ "action": "tick" }`, `{ "label": ["Clock", "Mouse"] }` |
 | `match` | Its type or its origin contains this, in any case | `"AddButton"` |
