@@ -89,15 +89,15 @@ and do not raise a limit without a maintainer's decision.
 | core + devtools | 7.3 kB |
 | collections (`rocket-state/collections`) | 7.1 kB |
 | collections + react rows (`rocket-state/collections/react`) | 10.25 kB |
-| adapters: the switch and `broadcast` (`rocket-state/adapters`), with the sender | 2 kB |
-| adapters: `redux` | 0.55 kB |
-| adapters: `zustand` | 0.4 kB |
+| adapters: the switch and `broadcast` (`rocket-state/adapters`), with the sender | 2.05 kB |
+| adapters: `redux` | 0.73 kB |
+| adapters: `zustand` | 0.41 kB |
 | adapters: `mobx` | 0.85 kB |
 | adapters: `valtio` | 0.45 kB |
-| adapters: `jotai` | 0.57 kB |
+| adapters: `jotai` | 0.6 kB |
 | adapters: `recoil` | 0.82 kB |
 | adapters: `legend-state` | 0.44 kB |
-| adapters: `react` | 0.93 kB |
+| adapters: `react` | 1.03 kB |
 
 - Method and property names survive minification; function and variable names do not. Internal
   helpers are therefore module functions that take the node as their first argument, not

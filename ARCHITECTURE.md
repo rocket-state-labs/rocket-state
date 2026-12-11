@@ -2059,18 +2059,26 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
     is installed (Recoil cannot render on React 19): the test file has Node resolve `react`
     for Recoil and React DOM 18 to `react-18`, for the length of loading them.
   - `react`: `useState`, `useReducer` and `useMemo` with one more, last argument. They report
-    from effects, never from a render, which React may throw away. A reducer's actions are
-    found by noting every step the reducer takes and following them back from the committed
-    state: React says nowhere which actions a commit applied, and calls a reducer more than
-    once for one.
+    from effects, never from a render, which React may throw away. React says nowhere which
+    actions a commit applied, and calls a reducer more than once for one, so every call of the
+    reducer is noted in the steps of the render that made it (a `useMemo` whose dependency
+    changes after every commit, and after a render that ends at the committed state), and a
+    commit lists its own render's steps: one action, or `{ batched }` in order, a hundred at
+    most with `actionsNotListed` counting the rest. React 19's StrictMode calls the reducer
+    twice in a row, and the second call replaces the first; React 16 and 17 run it once as an
+    action is dispatched, and that call opens the steps of the renders that use it. As first
+    written the steps were followed back from the committed state by value, which a counter
+    or a toggle repeats: a batch was cut short, and a rebased transition named the wrong
+    action.
 - **The Recoil and React adapters import React in files of their own**, which
   `tests/dist/packaging.mjs` allows for `adapters/` only: the bindings take React's namespace
   from one module so that an app's bundler makes one namespace object, and that module is in
   the engine's chunk.
-- **Sizes** (gzip, 2026-12-10): the switch with `broadcast` 1,993 bytes; `redux` 524, `zustand`
-  378, `mobx` 821, `valtio` 424, `jotai` 545, `recoil` 796, `legend-state` 418, `react` 904, each
-  with the 350 bytes of `reportedState.ts` every adapter shares. An app of the switch and one
-  adapter is about 2.2 kB, in development only.
+- **Sizes** (gzip, 2026-12-10): the switch with `broadcast` 2,017 bytes; `redux` 723, `zustand`
+  400, `mobx` 841, `valtio` 434, `jotai` 592, `recoil` 800, `legend-state` 418, `react` 1,020,
+  each with what `reportedState.ts` and `sessions.ts` cost every adapter. An app of the switch
+  and one adapter is about 2.2 kB, in development only. (`redux` was 524 and `react` 904 before
+  they reported actions in the order they were applied.)
 
 ## Skills for coding agents (`skills/`, `src/mcp/skillsCommand.ts`)
 - `npx rocket-state skills` writes two skills into the project (`.claude/skills/` by default,

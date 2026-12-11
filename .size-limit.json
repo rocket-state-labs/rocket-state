@@ -134,7 +134,7 @@
     "name": "adapters: react (useState, useReducer, useMemo) (rocket-state/adapters/react)",
     "path": "dist/adapters/react/index.js",
     "import": "*",
-    "limit": "0.93 kB",
+    "limit": "1.03 kB",
     "gzip": true,
     "ignore": ["react", "react-dom"]
   }
