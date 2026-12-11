@@ -9,90 +9,39 @@ import {
   atomFamily,
   selector,
   RecoilRoot,
-  useRecoilCallback,
   useRecoilTransaction_UNSTABLE,
-  useRecoilValue,
   useRecoilValueLoadable,
   useSetRecoilState,
-  type RecoilValueReadOnly,
 } from 'recoil';
 import { rocketStateMcp } from '../src/adapters';
 import {
   ReportRecoilState,
   useReportRecoilState,
+  type RecoilNodeDescription,
   type ReportRecoilStateOptions,
+  type ReportRecoilStateProps,
 } from '../src/adapters/recoil';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 import { startMcpServerUnderTest } from './helpers/mcpServer';
+import {
+  createRecoilHarness,
+  Reads,
+  sentValues,
+  Writer,
+  type WriteToRoot,
+} from './adapters.recoil.helpers';
 
-/**
- * Recoil is archived and does not run on React 19, the React this repository installs
- * (and CI runs the suite with React 16.8, 17 and 18 installed as `react` too). So this
- * file runs Recoil, and the adapter, on React 18 whatever `react` is: `react-18` and
- * `react-dom-18` are installed beside it. Recoil and React DOM 18 are loaded by Node with
- * their `react` and `react-dom` redirected to those (through Node's module resolution,
- * `Module._resolveFilename`, put back as soon as they are loaded), and `vi.mock` hands
- * the same modules to the adapter and to this file.
- */
-const reactOn18 = await vi.hoisted(async () => {
-  const { default: Module, createRequire } = await import('node:module');
-  const { dirname, sep } = await import('node:path');
-  type ResolveFilename = (
-    request: string,
-    parent?: { filename?: string },
-    ...rest: unknown[]
-  ) => string;
-  const nodeModules = Module as unknown as { _resolveFilename: ResolveFilename };
-  const requireHere = createRequire(import.meta.url);
-  const folderOf = (name: string) => dirname(requireHere.resolve(`${name}/package.json`)) + sep;
-  const redirectedFolders = [folderOf('recoil'), folderOf('react-dom-18')];
-  const resolveAsNodeDoes = nodeModules._resolveFilename;
-  nodeModules._resolveFilename = function (request, parent, ...rest) {
-    const isRedirected = redirectedFolders.some((folder) => parent?.filename?.startsWith(folder));
-    const renamed = request.replace(/^(react-dom|react)(?=\/|$)/, '$1-18');
-    if (isRedirected && renamed !== request) {
-      return requireHere.resolve(renamed);
-    }
-    return resolveAsNodeDoes.call(this, request, parent, ...rest);
-  };
-  try {
-    return {
-      React: requireHere('react-18') as typeof import('react'),
-      createRoot: (requireHere('react-dom-18/client') as typeof import('react-dom/client'))
-        .createRoot,
-      Recoil: requireHere('recoil') as typeof import('recoil'),
-      // (In brackets: the build's list of names it shortens has `version` on it)
-      recoilVersion: (requireHere('recoil/package.json') as Record<string, string>)['version'],
-    };
-  } finally {
-    nodeModules._resolveFilename = resolveAsNodeDoes;
-  }
-});
-
+// Recoil and the adapter run on React 18 whatever React is installed (`adapters.recoil.react18.ts`)
+const reactOn18 = await vi.hoisted(async () =>
+  (await import('./adapters.recoil.react18')).loadRecoilOnReact18(),
+);
 vi.mock('react', () => ({ ...reactOn18.React, default: reactOn18.React }));
 vi.mock('recoil', () => reactOn18.Recoil);
 
-// Tells React 18 that updates are wrapped in `act()`, so it does not warn
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-function act(work: () => void): void {
-  reactOn18.React.act(work);
-}
-
-/** What every test mounted, unmounted in `afterEach`. */
-const unmounts: Array<() => void> = [];
-
-function render(element: React.ReactElement) {
-  const container = document.createElement('div');
-  const root = reactOn18.createRoot(container);
-  act(() => root.render(element));
-  const unmount = () => act(() => root.unmount());
-  unmounts.push(unmount);
-  return { container, rerender: (next: React.ReactElement) => act(() => root.render(next)) };
-}
+const { act, render, unmountAll, isRecoilAtLeast, renderRoot } = createRecoilHarness(reactOn18);
 
 afterEach(() => {
-  unmounts.splice(0).forEach((unmount) => unmount());
+  unmountAll();
   rocketStateMcp.disable();
   vi.unstubAllGlobals();
 });
@@ -105,68 +54,6 @@ const tagsAtom = atom({ key: 'tags', default: new Set(['new']) });
 const unreadAtom = atom({ key: 'unread', default: 3 });
 const todoFamily = atomFamily({ key: 'todo', default: (id: number) => ({ id, done: false }) });
 const doubledSelector = selector({ key: 'doubled', get: ({ get }) => get(countAtom) * 2 });
-
-/**
- * Whether the Recoil under test is `version` or a later release. The adapter works from
- * Recoil 0.0.11, and these tests run on every release from there: a few things that
- * Recoil itself does differently in older releases are asked here.
- */
-function isRecoilAtLeast(version: string): boolean {
-  const installedParts = reactOn18.recoilVersion.split('.').map(Number);
-  const wantedParts = version.split('.').map(Number);
-  const firstDifference = installedParts.findIndex((part, index) => part !== wantedParts[index]);
-  return firstDifference === -1 || installedParts[firstDifference] > wantedParts[firstDifference];
-}
-
-function Read({ recoilValue }: { recoilValue: RecoilValueReadOnly<unknown> }) {
-  return <>{JSON.stringify(useRecoilValue(recoilValue))}</>;
-}
-
-/** Reads atoms, as the components of an app do: Recoil knows of an atom once it is read. */
-function Reads({ atoms }: { atoms: ReadonlyArray<RecoilValueReadOnly<unknown>> }) {
-  return (
-    <>
-      {atoms.map((recoilValue) => (
-        <Read key={recoilValue.key} recoilValue={recoilValue} />
-      ))}
-    </>
-  );
-}
-
-type RecoilWrite = Parameters<Parameters<typeof useRecoilCallback>[0]>[0];
-type WriteToRoot = (work: (tools: RecoilWrite) => void) => void;
-
-/** Hands the test a function that writes to the root it is rendered in. */
-function Writer({ onWrite }: { onWrite: (write: WriteToRoot) => void }) {
-  const write = useRecoilCallback(
-    (tools) => (work: (tools: RecoilWrite) => void) => work(tools),
-    [],
-  );
-  React.useEffect(() => {
-    onWrite(write);
-  }, [onWrite, write]);
-  return null;
-}
-
-/** A root with a reporter, a component reading `atoms`, and a way to write to it. */
-function renderRoot(
-  atoms: ReadonlyArray<RecoilValueReadOnly<unknown>>,
-  options: ReportRecoilStateOptions = {},
-) {
-  let writeToRoot: WriteToRoot = () => {};
-  render(
-    <RecoilRoot>
-      <ReportRecoilState {...options} />
-      <Reads atoms={atoms} />
-      <Writer onWrite={(write) => (writeToRoot = write)} />
-    </RecoilRoot>,
-  );
-  return (work: (tools: RecoilWrite) => void) => act(() => writeToRoot(work));
-}
-
-function sentValues(requests: Parameters<typeof sentEvents>[0]) {
-  return sentEvents(requests).map((event) => [event.identify, event.value]);
-}
 
 describe('the React these tests run on', () => {
   it('is React 18 for Recoil and the adapter, whatever React is installed', () => {
@@ -230,7 +117,7 @@ describe('<ReportRecoilState />', () => {
       render(
         <RecoilRoot>
           <ReportRecoilState />
-          <Reads atoms={[countAtom, nameAtom]} />
+          <Reads nodes={[countAtom, nameAtom]} />
           <Both />
         </RecoilRoot>,
       );
@@ -311,7 +198,7 @@ describe('<ReportRecoilState />', () => {
       <RecoilRoot>
         <ReportRecoilState />
         <ReadsLoadable />
-        <Reads atoms={[countAtom]} />
+        <Reads nodes={[countAtom]} />
         <Writer onWrite={(write) => (writeToRoot = write)} />
       </RecoilRoot>,
     );
@@ -322,7 +209,7 @@ describe('<ReportRecoilState />', () => {
     expect(eventTypes(requests)).toEqual(['recoil/count', 'recoil/count']);
   });
 
-  it('reports an atom that is loading once it has a value', async () => {
+  it('reports an atom that is loading as a promise, then with its value as it settles', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     let deliver: (value: string) => void = () => {};
@@ -341,12 +228,38 @@ describe('<ReportRecoilState />', () => {
       </RecoilRoot>,
     );
     await untilSent();
-    expect(sentEvents(requests)).toEqual([]);
+    expect(sentValues(requests)).toEqual([['greeting', { __type: 'Promise' }]]);
 
     deliver('hello');
 
     // (Recoil writes the value when the promise settles, and React renders it later)
-    await vi.waitFor(() => expect(sentValues(requests)).toEqual([['greeting', 'hello']]));
+    await vi.waitFor(() =>
+      expect(sentValues(requests)).toEqual([
+        ['greeting', { __type: 'Promise' }],
+        ['greeting', 'hello'],
+      ]),
+    );
+  });
+
+  it('tells a session that starts later of an atom that is still loading', async () => {
+    const requests = captureRequests();
+    const pendingAtom = atom({ key: 'pending', default: new Promise<string>(() => {}) });
+    function ReadsLoadable() {
+      useRecoilValueLoadable(pendingAtom);
+      return null;
+    }
+    render(
+      <RecoilRoot>
+        <ReportRecoilState />
+        <ReadsLoadable />
+      </RecoilRoot>,
+    );
+    rocketStateMcp.enable();
+    await untilSent();
+
+    expect(requests[requests.length - 1].batch.state).toEqual({
+      pending: { __type: 'Promise' },
+    });
   });
 
   // (An atom whose default is a loadable takes the loadable's state from Recoil 0.7.0:
@@ -379,7 +292,7 @@ describe('<ReportRecoilState />', () => {
   // Recoil itself then leaves a rejection unhandled, with no reporter rendered too, which
   // fails the run; from 0.7.0 the test above fails an atom with no promise)
   it.skipIf(isRecoilAtLeast('0.5.0'))(
-    'reports an atom whose default promise rejected with its error',
+    'reports an atom whose default promise rejected as a promise, then with its error',
     async () => {
       const requests = captureRequests();
       rocketStateMcp.enable();
@@ -399,12 +312,13 @@ describe('<ReportRecoilState />', () => {
         </RecoilRoot>,
       );
       await untilSent();
-      expect(sentEvents(requests)).toEqual([]);
+      expect(sentValues(requests)).toEqual([['rejected', { __type: 'Promise' }]]);
 
       fail(new Error('offline'));
 
       await vi.waitFor(() =>
         expect(sentValues(requests)).toEqual([
+          ['rejected', { __type: 'Promise' }],
           ['rejected', { __type: 'Error', value: 'Error: offline' }],
         ]),
       );
@@ -477,7 +391,7 @@ describe('<ReportRecoilState />', () => {
     const app = (withReporter: boolean) => (
       <RecoilRoot>
         {withReporter && <ReportRecoilState />}
-        <Reads atoms={[countAtom]} />
+        <Reads nodes={[countAtom]} />
         <Writer onWrite={(write) => (writeToRoot = write)} />
       </RecoilRoot>
     );
@@ -527,7 +441,7 @@ describe('<ReportRecoilState />', () => {
     const { container } = render(
       <RecoilRoot>
         <ReportRecoilState />
-        <Reads atoms={[countAtom]} />
+        <Reads nodes={[countAtom]} />
         <Writer onWrite={(write) => write(({ set }) => set(countAtom, 8))} />
       </RecoilRoot>,
     );
@@ -550,7 +464,7 @@ describe('<ReportRecoilState />', () => {
         <React.StrictMode>
           <RecoilRoot>
             <ReportRecoilState />
-            <Reads atoms={[countAtom]} />
+            <Reads nodes={[countAtom]} />
             <Writer onWrite={(write) => (writeToRoot = write)} />
           </RecoilRoot>
         </React.StrictMode>,
@@ -585,7 +499,7 @@ describe('<ReportRecoilState />', () => {
     rocketStateMcp.enable();
     function App() {
       useReportRecoilState({ identify: (key) => `App ${key}` });
-      return <Reads atoms={[nameAtom]} />;
+      return <Reads nodes={[nameAtom]} />;
     }
     render(
       <RecoilRoot>
@@ -598,13 +512,109 @@ describe('<ReportRecoilState />', () => {
   });
 
   it('takes an `identify` that names or refuses a key, and nothing else', () => {
-    expectTypeOf(ReportRecoilState).parameter(0).toEqualTypeOf<ReportRecoilStateOptions>();
+    expectTypeOf(useReportRecoilState)
+      .parameter(0)
+      .toEqualTypeOf<ReportRecoilStateOptions | undefined>();
     expectTypeOf<{ identify: (key: string) => string }>().toMatchTypeOf<ReportRecoilStateOptions>();
+    expectTypeOf<{
+      identify: (key: string, description: RecoilNodeDescription) => string | undefined;
+    }>().toMatchTypeOf<ReportRecoilStateOptions>();
     expectTypeOf<{ identify: undefined }>().toMatchTypeOf<ReportRecoilStateOptions>();
     expectTypeOf<{ identify: string }>().not.toMatchTypeOf<ReportRecoilStateOptions>();
     expectTypeOf<{
       identify: (key: number) => string;
     }>().not.toMatchTypeOf<ReportRecoilStateOptions>();
+  });
+
+  it('takes `selectors` as a prop of the component, and not as an option of the hook', () => {
+    expectTypeOf(ReportRecoilState).parameter(0).toEqualTypeOf<ReportRecoilStateProps>();
+    expectTypeOf<{ selectors: true }>().toMatchTypeOf<ReportRecoilStateProps>();
+    expectTypeOf<{ selectors: undefined }>().toMatchTypeOf<ReportRecoilStateProps>();
+    expectTypeOf<ReportRecoilStateOptions>().not.toHaveProperty('selectors');
+  });
+});
+
+describe('the atoms <ReportRecoilState /> finds, and how it names them', () => {
+  it('reports an atom first read after it mounted at the next transaction', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const betaFlagAtom = atom({ key: 'betaFlag', default: false });
+    let writeToRoot: WriteToRoot = () => {};
+    const app = (withFlag: boolean) => (
+      <RecoilRoot>
+        <ReportRecoilState />
+        <Reads nodes={withFlag ? [countAtom, betaFlagAtom] : [countAtom]} />
+        <Writer onWrite={(write) => (writeToRoot = write)} />
+      </RecoilRoot>
+    );
+    const { rerender } = render(app(false));
+    rerender(app(true));
+    await untilSent();
+    // (Recoil tells nothing of a first read)
+    expect(sentValues(requests)).toEqual([['count', 0]]);
+
+    act(() => writeToRoot(({ set }) => set(countAtom, 1)));
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([
+      ['count', 0],
+      ['count', 1],
+      ['betaFlag', false],
+    ]);
+  });
+
+  it('tells `identify` whether a key is an atom, and the family and parameter of a member', async () => {
+    rocketStateMcp.enable();
+    captureRequests();
+    const cellFamily = atomFamily({ key: 'cell', default: 0 });
+    const identify = vi.fn((key: string) => key);
+    const write = renderRoot([countAtom], { identify });
+    write(({ set }) => set(cellFamily({ row: 1, column: 2 }), 5));
+    write(({ set }) => set(todoFamily(2), { id: 2, done: true }));
+    await untilSent();
+
+    expect(identify.mock.calls).toEqual([
+      ['count', { type: 'atom', family: undefined }],
+      [
+        'cell__{"column":2,"row":1}',
+        { type: 'atom', family: { key: 'cell', parameter: { column: 2, row: 1 } } },
+      ],
+      ['todo__2', { type: 'atom', family: { key: 'todo', parameter: 2 } }],
+    ]);
+  });
+
+  it('labels the members of a family readably with the pattern of its documentation', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const write = renderRoot([countAtom], {
+      identify: (key, { family }) =>
+        family === undefined ? key : `${family.key} ${JSON.stringify(family.parameter)}`,
+    });
+    write(({ set }) => set(todoFamily(3), { id: 3, done: true }));
+    await untilSent();
+
+    expect(eventTypes(requests)).toEqual(['recoil/count', 'recoil/todo 3']);
+  });
+
+  it('leaves out a key `identify` throws for, and goes on with the others', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const write = renderRoot([countAtom, nameAtom], {
+      identify: (key) => {
+        if (key === 'name') {
+          throw new Error('no label');
+        }
+        return key;
+      },
+    });
+    write(({ set }) => set(nameAtom, 'Grace'));
+    write(({ set }) => set(countAtom, 1));
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([
+      ['count', 0],
+      ['count', 1],
+    ]);
   });
 });
 
@@ -628,7 +638,7 @@ describe('a Recoil app reporting to the MCP server', () => {
       const { container } = render(
         <RecoilRoot>
           <ReportRecoilState />
-          <Reads atoms={[cartAtom]} />
+          <Reads nodes={[cartAtom]} />
           <AddToCart />
         </RecoilRoot>,
       );
