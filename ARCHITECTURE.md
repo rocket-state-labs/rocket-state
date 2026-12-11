@@ -2425,8 +2425,9 @@ version has no home page (its root and its title lead to its first doc page), no
 canonical link, no `llms.txt`, and `noindex`. A link the theme builds from the page's path must
 take the build's base off first (`DocEyebrow.vue` did not, and was empty under any base).
 `CONTRIBUTING.md`, "Versions of the docs", is the maintainer's page. Proven on 2026-12-04 with
-two tagged commits in a scratch repository; real tags, Cloudflare Pages and the workflow's cache
-step have not run. **A pre-release is never an older version** (2026-12-05, for the launch as
+two tagged commits in a scratch repository; real tags and Cloudflare Pages have not run. CI keeps
+no cache of the older builds (2026-12-10: see "Release compatibility checks", no job that holds a
+secret restores a cache). **A pre-release is never an older version** (2026-12-05, for the launch as
 "0.1.0-alpha.0"): `build-versions.mjs` builds older versions from release tags only, and while
 `main` is a pre-release the root shows it with its stage, `0.1 alpha` (`toDocsLabel` in
 `docsVersion.ts`; the newest build's label is read back from the `versions.json` it writes, so
@@ -2464,6 +2465,17 @@ Numbers on the site and in the README are never typed by hand. `pnpm bench:repor
   verified, and its outcome is one of three words; all else is printed quoted and dropped.
   Not covered: code of a release that takes over the runner (hosted runners give `sudo`) could
   reach the runner's own credentials for the cache and artifacts; no secret is on that runner.
+- **No job that holds a secret or an identity token restores a cache** (2026-12-10). Any job
+  that runs on `main` can write Actions cache entries in `main`'s scope, and an entry, once
+  written, is kept: whoever writes a key first decides what every later restore gets, and a key
+  that names a lockfile hash or a tag's commit can be computed before its legitimate entry
+  exists. `release.yml` (`id-token: write`) and `deploy-docs.yml` (its build is deployed with the
+  Cloudflare token) therefore restore nothing: no pnpm store, no `docs-versions-*` (each older
+  version of the docs is built from its tag at every deploy), and `package-manager-cache: false`
+  says so to `setup-node`. `ci.yml` still restores the pnpm store: it holds no secret and no
+  write permission, the worst a planted store does there is fake a check or run code with a
+  read-only token, and `release.yml` runs every check again from the registry. The artifacts a
+  job downloads are its own run's.
 - **`compatibility/verified.json` is the record; README's two tables are generated from it**
   (`readme-blocks.ts`), between markers, and running the generation twice changes nothing.
   React's table keeps the exact bytes it had when it was written by hand (a test holds it); the

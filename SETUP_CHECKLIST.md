@@ -11,7 +11,8 @@ The rules everything below serves:
 - **Only the release owner releases.** A release is started by hand, by the one account
   `release.yml` names, and approved by that account in the `npm` environment.
 - **No secret is ever near code from a pull request.** The two jobs that hold one (`release` and
-  `deploy docs`) run for `main` only, inside an environment.
+  `deploy docs`) run for `main` only, inside an environment, and restore no Actions cache (any job
+  of `main` can write one).
 
 ## GitHub repository
 

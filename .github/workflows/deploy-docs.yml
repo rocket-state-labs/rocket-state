@@ -18,8 +18,14 @@ name: Deploy Docs to Cloudflare Pages
 # root, and each older one, built from its own release tag, under v/<version>/
 # (docs/scripts/build-versions.mjs; which versions: docs/.vitepress/versions.config.json).
 # A release needs nothing more: its tag is the source of that version's build
-# once a newer version replaces it at the root. An older version's build never
-# changes, so it is made once and kept in the Actions cache.
+# once a newer version replaces it at the root.
+#
+# No Actions cache is restored here, neither pnpm's store nor the builds of older
+# versions: what this job builds is deployed with the Cloudflare token, and a cache
+# of `main` can be written by any job that runs on `main`, a compromised one
+# included, under a key it can compute in advance. Every older version is built
+# from its tag on every run instead (a few minutes each; there is none while the
+# package is at 0.x).
 
 on:
   push:
@@ -50,7 +56,7 @@ jobs:
     # Only `main` is deployed, also when the run is started by hand.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # An older version that is not in the cache yet takes a few minutes of its own
+    # Each older version takes a few minutes of its own
     timeout-minutes: 30
     permissions:
       contents: read
@@ -65,33 +71,17 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
 
+      # No cache (see the top of this file).
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '26'
-          cache: 'pnpm'
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The cache is named after the older versions to build (each tag's commit)
-      # and their settings, so it is saved again only when that list changes.
-      - name: Plan the docs versions
-        id: versions
-        run: |
-          node docs/scripts/build-versions.mjs --plan | tee "$RUNNER_TEMP/docs-versions-plan.txt"
-          older_builds="$(grep '^\[versions\] older:' "$RUNNER_TEMP/docs-versions-plan.txt" || true)"
-          plan_hash="$(printf '%s\n' "$older_builds" | cat - docs/.vitepress/versions.config.json | sha256sum | cut -c1-16)"
-          echo "key=docs-versions-$plan_hash" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the builds of older docs versions
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/docs-versions
-          key: ${{ steps.versions.outputs.key }}
-          # The newest cache holds every older build but the one just added
-          restore-keys: docs-versions-
-
+      # Every older version is built from its tag, into a folder of this run's own.
       - name: Build VitePress site, every version
         env:
           DOCS_VERSIONS_CACHE: ${{ runner.temp }}/docs-versions

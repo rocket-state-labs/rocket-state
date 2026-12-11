@@ -10,6 +10,8 @@ const CI = readRepositoryFile('.github/workflows/ci.yml');
 const REACT_WATCHDOG = readRepositoryFile('.github/workflows/react-compatibility.yml');
 const ADAPTERS_WATCHDOG = readRepositoryFile('.github/workflows/adapter-compatibility.yml');
 const GATES = readRepositoryFile('scripts/run-gates.mjs');
+const RELEASE = readRepositoryFile('.github/workflows/release.yml');
+const DEPLOY_DOCS = readRepositoryFile('.github/workflows/deploy-docs.yml');
 
 /** The lines of one job of a workflow: from `  <jobId>:` to the next job. */
 function jobBlock(workflow: string, jobId: string): string {
@@ -58,6 +60,16 @@ describe('The adapters watchdog', () => {
       'all',
       ...adapterLines.map((line) => line.id),
     ]);
+  });
+});
+
+describe('The jobs that hold a secret or an identity token', () => {
+  it.each([
+    ['release.yml', RELEASE],
+    ['deploy-docs.yml', DEPLOY_DOCS],
+  ])('%s restores no cache: a job of `main` could have planted it', (_name, workflow) => {
+    expect(workflow).not.toMatch(/^ +cache:|actions\/cache|restore-keys/m);
+    expect(workflow).toContain('package-manager-cache: false');
   });
 });
 

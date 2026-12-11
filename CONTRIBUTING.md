@@ -270,8 +270,10 @@ its figures and samples are that release's.
 **Cutting a version: nothing to do.** semantic-release tags every release (`v2.0.0`), and
 `release.yml` then runs `deploy-docs.yml`, whose `pnpm docs:build:versions` reads the tags. When
 `2.0.0` is released, the root shows 2.0 and the newest `v1.*` tag is built into `v/1/`. A later
-`v1.*` release (from a maintenance branch) replaces that build. An older version's build never
-changes, so CI makes it once and keeps it in the Actions cache.
+`v1.*` release (from a maintenance branch) replaces that build. CI builds every older version from
+its tag at every deploy: the deploy holds the Cloudflare token, so it restores no Actions cache,
+which any job of `main` could have written (`ARCHITECTURE.md`, "Release compatibility checks").
+
 
 **Pre-releases** (`v0.1.0-alpha.3`, `v0.1.0-beta.1`) are never kept as an older version: each is
 replaced by the next, at the root, where the header names its stage (`v0.1 alpha`, then
@@ -286,13 +288,12 @@ What decides the versions is `docs/.vitepress/versions.config.json`:
 | :--- | :--- |
 | `granularity` | `"major"`: one older version per major (`v/1/`, built from the newest `v1.*` tag). `"minor"`: one per minor (`v/1.4/`). Every `feat:` commit releases a minor, so minors would come quickly. |
 | `removed` | Versions to take off the site, as their path names them: `["1"]`, or `["1.4"]` with minors. The build is deleted at the next deploy and the menu stops listing it. |
-| `rebuild` | A number. Raise it by one to build every older version again from its tag, instead of taking it from the cache (after a change to how versions are built, say). |
+| `rebuild` | A number. Raise it by one to build every older version again from its tag, instead of taking it from the local cache (after a change to how versions are built, say). CI keeps no cache and always builds them. |
 
 - **Removing a version:** add it to `removed`, commit (`docs: ...`), and the next deploy leaves it
   out. Links to it then reach the site's 404 page.
-- **Rebuilding:** raise `rebuild`, commit. To rebuild once without a commit, run the
-  `Deploy Docs to Cloudflare Pages` workflow by hand after deleting its `docs-versions-*` caches
-  (Actions -> Caches).
+- **Rebuilding:** run the `Deploy Docs to Cloudflare Pages` workflow by hand: CI builds every
+  older version afresh. Locally, raise `rebuild` or delete `node_modules/.cache/rocket-state-docs`.
 - **Trying it locally:** `pnpm docs:build:versions` builds the newest version and every older one
   into `docs/.vitepress/dist` (each older one in a `git worktree` of its tag, with its own
   `pnpm install`; finished builds are kept in `node_modules/.cache/rocket-state-docs`), and
