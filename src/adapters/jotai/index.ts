@@ -1,5 +1,7 @@
 /**
- * `rocket-state/adapters/jotai`: the adapter is written in this folder next.
- * (An entry with nothing in it yet, so that the build and the packaging know of it.)
+ * `rocket-state/adapters/jotai`: reports Jotai atoms to the MCP server
+ * (`npx rocket-state mcp`), where a coding agent reads their state and every change.
+ * It imports nothing of Jotai and nothing of Rocket State's engine.
  */
-export {};
+export { reportJotaiAtoms } from './reportJotaiAtoms';
+export type { JotaiAtom, JotaiStore, ReportedJotaiAtoms } from './reportJotaiAtoms';

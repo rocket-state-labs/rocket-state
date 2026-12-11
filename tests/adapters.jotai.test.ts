@@ -1,0 +1,205 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { atom, createStore, getDefaultStore } from 'jotai/vanilla';
+import { atomWithReset, RESET } from 'jotai/vanilla/utils';
+import { rocketStateMcp } from '../src/adapters';
+import { reportJotaiAtoms, type JotaiAtom } from '../src/adapters/jotai';
+import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
+
+/** What every test connected, ended in `afterEach`. */
+const stops: Array<() => void> = [];
+
+afterEach(() => {
+  stops.splice(0).forEach((stop) => stop());
+  rocketStateMcp.disable();
+  vi.unstubAllGlobals();
+});
+
+/** The values the requests carried, in the order the app reported them. */
+const sentValues = (requests: Parameters<typeof sentEvents>[0]) =>
+  sentEvents(requests).map((event) => event.value);
+
+describe('reportJotaiAtoms', () => {
+  it('reports what each atom holds as it is connected, each under its label', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const countAtom = atom(1);
+    const cartAtom = atom({ items: ['tea'], total: 3 });
+    stops.push(reportJotaiAtoms(store, { Count: countAtom, Cart: cartAtom }));
+    await untilSent();
+
+    expect(eventTypes(requests)).toEqual(['jotai/Count', 'jotai/Cart']);
+    expect(requests[0].batch.state).toEqual({ Count: 1, Cart: { items: ['tea'], total: 3 } });
+  });
+
+  it('reports every change of a primitive atom', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const countAtom = atom(0);
+    stops.push(reportJotaiAtoms(store, { Count: countAtom }));
+    store.set(countAtom, 1);
+    store.set(countAtom, (count) => count + 1);
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([0, 1, 2]);
+  });
+
+  it('reports a new object written to an object atom', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const cartAtom = atom({ items: [] as string[] });
+    stops.push(reportJotaiAtoms(store, { Cart: cartAtom }));
+    store.set(cartAtom, (cart) => ({ items: [...cart.items, 'tea'] }));
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([{ items: [] }, { items: ['tea'] }]);
+  });
+
+  it('reports a derived atom as state, and its new value when what it reads changes', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const priceAtom = atom(2);
+    const doubledAtom = atom((get) => get(priceAtom) * 2);
+    stops.push(reportJotaiAtoms(store, { Doubled: doubledAtom }));
+    store.set(priceAtom, 5);
+    await untilSent();
+
+    expect(eventTypes(requests)).toEqual(['jotai/Doubled', 'jotai/Doubled']);
+    expect(sentValues(requests)).toEqual([4, 10]);
+  });
+
+  it('reports the atoms a write-only atom writes, one event for each', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const itemsAtom = atom<string[]>([]);
+    const totalAtom = atom(0);
+    const addItemAtom = atom(null, (get, set, item: string) => {
+      set(itemsAtom, [...get(itemsAtom), item]);
+      set(totalAtom, get(totalAtom) + 1);
+    });
+    stops.push(reportJotaiAtoms(store, { Items: itemsAtom, Total: totalAtom }));
+    store.set(addItemAtom, 'tea');
+    await untilSent();
+
+    expect(eventTypes(requests).slice(2)).toEqual(['jotai/Items', 'jotai/Total']);
+    expect(requests[requests.length - 1].batch.state).toEqual({ Items: ['tea'], Total: 1 });
+  });
+
+  it('reports a write-only atom given anyway as `null`, and leaves it working', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const countAtom = atom(0);
+    const incrementAtom = atom(null, (get, set) => set(countAtom, get(countAtom) + 1));
+    // (As a caller without the types gives it: they refuse a write-only atom)
+    const uncheckedAtom: JotaiAtom<unknown> = incrementAtom;
+    stops.push(reportJotaiAtoms(store, { Increment: uncheckedAtom }));
+    store.set(incrementAtom);
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([null]);
+    expect(store.get(countAtom)).toBe(1);
+  });
+
+  it('reports atoms of two stores, each under its own label', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const countAtom = atom(0);
+    const firstStore = createStore();
+    const secondStore = getDefaultStore();
+    stops.push(reportJotaiAtoms(firstStore, { FirstCount: countAtom }));
+    stops.push(reportJotaiAtoms(secondStore, { SecondCount: countAtom }));
+    secondStore.set(countAtom, 7);
+    await untilSent();
+
+    expect(eventTypes(requests)).toEqual([
+      'jotai/FirstCount',
+      'jotai/SecondCount',
+      'jotai/SecondCount',
+    ]);
+    expect(requests[requests.length - 1].batch.state).toEqual({ FirstCount: 0, SecondCount: 7 });
+    secondStore.set(countAtom, 0);
+  });
+
+  it('reports what a reset writes to an `atomWithReset` atom', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const filterAtom = atomWithReset('all');
+    stops.push(reportJotaiAtoms(store, { Filter: filterAtom }));
+    store.set(filterAtom, 'done');
+    store.set(filterAtom, RESET);
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual(['all', 'done', 'all']);
+  });
+
+  it('writes what JSON cannot hold as the wire tags it', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const oddAtom = atom({
+      tags: new Set(['a']),
+      byId: new Map([[1, 'one']]),
+      at: new Date(0),
+      missing: undefined,
+    });
+    const nothingAtom = atom<string | undefined>(undefined);
+    stops.push(reportJotaiAtoms(store, { Odd: oddAtom, Nothing: nothingAtom }));
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([
+      {
+        tags: { __type: 'Set', value: ['a'] },
+        byId: { __type: 'Map', value: [[1, 'one']] },
+        at: { __type: 'Date', value: '1970-01-01T00:00:00.000Z' },
+      },
+      { __type: 'Undefined' },
+    ]);
+  });
+
+  it('stops listening, and unmounts the atoms, when the function it returned is called', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const unmounted = vi.fn();
+    const countAtom = atom(0);
+    countAtom.onMount = () => unmounted;
+    const stop = reportJotaiAtoms(store, { Count: countAtom });
+    stop();
+    store.set(countAtom, 1);
+    await untilSent();
+
+    expect(unmounted).toHaveBeenCalledTimes(1);
+    expect(sentValues(requests)).toEqual([0]);
+  });
+
+  it('leaves the atoms working as before while no session is on', () => {
+    const requests = captureRequests();
+    const store = createStore();
+    const countAtom = atom(0);
+    const doubledAtom = atom((get) => get(countAtom) * 2);
+    stops.push(reportJotaiAtoms(store, { Count: countAtom, Doubled: doubledAtom }));
+    store.set(countAtom, 3);
+
+    expect(store.get(doubledAtom)).toBe(6);
+    expect(requests).toHaveLength(0);
+  });
+
+  it('tells a session that starts later what the atoms hold by then', async () => {
+    const requests = captureRequests();
+    const store = createStore();
+    const countAtom = atom(0);
+    stops.push(reportJotaiAtoms(store, { Count: countAtom }));
+    store.set(countAtom, 4);
+    rocketStateMcp.enable();
+    store.set(countAtom, 5);
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([4, 5]);
+  });
+});

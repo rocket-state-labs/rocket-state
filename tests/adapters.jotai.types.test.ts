@@ -1,0 +1,48 @@
+import { describe, it, expectTypeOf } from 'vitest';
+import { atom, createStore, getDefaultStore } from 'jotai/vanilla';
+import { atomWithReset } from 'jotai/vanilla/utils';
+import { reportJotaiAtoms, type JotaiAtom, type JotaiStore } from '../src/adapters/jotai';
+
+const countAtom = atom(0);
+const doubledAtom = atom((get) => get(countAtom) * 2);
+const resettableAtom = atomWithReset('all');
+const asyncAtom = atom(async () => [1, 2]);
+const nullableAtom = atom<string | null>(null);
+const incrementAtom = atom(null, (get, set) => set(countAtom, get(countAtom) + 1));
+
+/** Whether `reportJotaiAtoms` takes these atoms, by the labels they are given. */
+type TakesAtoms<Atoms extends Record<string, JotaiAtom<unknown>>> = Atoms extends Parameters<
+  typeof reportJotaiAtoms<Atoms>
+>[1]
+  ? true
+  : false;
+
+describe('the types of reportJotaiAtoms', () => {
+  it("takes Jotai's own stores without a cast", () => {
+    expectTypeOf(createStore()).toMatchTypeOf<JotaiStore>();
+    expectTypeOf(getDefaultStore()).toMatchTypeOf<JotaiStore>();
+  });
+
+  it('refuses what is not a store', () => {
+    expectTypeOf<{ get(): number }>().not.toMatchTypeOf<JotaiStore>();
+    expectTypeOf(countAtom).not.toMatchTypeOf<JotaiStore>();
+  });
+
+  it("takes Jotai's atoms without a cast: primitive, derived, async, of `jotai/utils`", () => {
+    expectTypeOf(countAtom).toMatchTypeOf<JotaiAtom<number>>();
+    expectTypeOf<
+      TakesAtoms<{
+        Count: typeof countAtom;
+        Doubled: typeof doubledAtom;
+        Filter: typeof resettableAtom;
+        Numbers: typeof asyncAtom;
+        Name: typeof nullableAtom;
+      }>
+    >().toEqualTypeOf<true>();
+  });
+
+  it('refuses a write-only atom, which holds no state, and what is not an atom', () => {
+    expectTypeOf<TakesAtoms<{ Increment: typeof incrementAtom }>>().toEqualTypeOf<false>();
+    expectTypeOf<{ Total: number }>().not.toMatchTypeOf<Parameters<typeof reportJotaiAtoms>[1]>();
+  });
+});
