@@ -23,6 +23,7 @@
 import {
   ATX_HEADING,
   CLOSING_FENCE,
+  containsBlockEnd,
   enterQuote,
   HTML_BLOCKS,
   type HtmlBlockKind,
@@ -50,7 +51,7 @@ type Leaf =
    * `endsAt`: what a line of the block contains when it is the last; none: a blank
    * line ends it. `closing`: a line that ends it, for the kinds a blank line does not.
    */
-  | { kind: 'html'; endsAt: RegExp | undefined; closing: string | undefined };
+  | { kind: 'html'; endsAt: RegExp | string | undefined; closing: string | undefined };
 
 export class MarkdownBlocks {
   /** The containers the last line was in, outermost first. */
@@ -132,7 +133,9 @@ export class MarkdownBlocks {
     }
     if (leaf.kind === 'html') {
       const isLast =
-        leaf.endsAt === undefined ? line.isBlank : leaf.endsAt.test(line.text.slice(line.offset));
+        leaf.endsAt === undefined
+          ? line.isBlank
+          : containsBlockEnd(line.text.slice(line.offset), leaf.endsAt);
       if (isLast) {
         this.leaf = undefined;
       }
@@ -214,7 +217,7 @@ export class MarkdownBlocks {
   private startHtmlBlock(line: MarkdownLine, depth: number, kind: HtmlBlockKind): boolean {
     const opening = line.text.slice(line.offset);
     const { endsAt } = kind;
-    const endsHere = endsAt !== undefined && endsAt.test(opening);
+    const endsHere = endsAt !== undefined && containsBlockEnd(opening, endsAt);
     const closing = kind.closing?.(line.rest);
     this.addLeaf(depth, endsHere ? undefined : { kind: 'html', endsAt, closing });
     return this.containers.length === 0;

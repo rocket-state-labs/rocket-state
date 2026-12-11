@@ -40,8 +40,18 @@ const CLOSING_TAG = '</[A-Za-z][A-Za-z0-9-]*\\s*>';
  */
 export interface HtmlBlockKind {
   start: RegExp;
-  endsAt: RegExp | undefined;
+  endsAt: RegExp | string | undefined;
   closing: ((opening: string) => string) | undefined;
+}
+
+/**
+ * `true` for a line that contains what ends its HTML block. The spec gives four of the kinds
+ * a string the line must contain, and those are looked for as strings: a comment ends at
+ * `-->` and nowhere else. (`--!>` ends a comment for an HTML parser, not for Markdown: a
+ * renderer goes on reading the block as HTML after it.)
+ */
+export function containsBlockEnd(text: string, endsAt: RegExp | string): boolean {
+  return typeof endsAt === 'string' ? text.includes(endsAt) : endsAt.test(text);
 }
 
 export const HTML_BLOCKS: HtmlBlockKind[] = [
@@ -51,10 +61,10 @@ export const HTML_BLOCKS: HtmlBlockKind[] = [
     // The closing tag of the tag that opened the block: `<pre class="log">` ends at `</pre>`
     closing: (opening) => `</${opening.slice(1).split(/[\s>]/, 1)[0].toLowerCase()}>`,
   },
-  { start: /^<!--/, endsAt: /-->/, closing: () => '-->' },
-  { start: /^<\?/, endsAt: /\?>/, closing: () => '?>' },
-  { start: /^<![A-Za-z]/, endsAt: />/, closing: () => '>' },
-  { start: /^<!\[CDATA\[/, endsAt: /\]\]>/, closing: () => ']]>' },
+  { start: /^<!--/, endsAt: '-->', closing: () => '-->' },
+  { start: /^<\?/, endsAt: '?>', closing: () => '?>' },
+  { start: /^<![A-Za-z]/, endsAt: '>', closing: () => '>' },
+  { start: /^<!\[CDATA\[/, endsAt: ']]>', closing: () => ']]>' },
   {
     start: new RegExp(`^</?(?:${BLOCK_TAG_NAMES})(?:\\s|/?>|$)`, 'i'),
     endsAt: undefined,
