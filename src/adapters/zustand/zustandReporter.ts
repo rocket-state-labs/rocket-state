@@ -106,7 +106,8 @@ function describeAction(nameOrAction: unknown): unknown {
  * One reporter is for one store: to report several, give each a reporter of its own,
  * with a label of its own. Making more than one store, it reports each under the one
  * label, and the server shows the store that was made or changed last; in development a
- * warning says so, once per label. That is what a store made again needs: a module run
+ * warning says so, once per label (for the first three labels of a program).
+ * That is what a store made again needs: a module run
  * again by hot reload, a store made per request, or a store made in a `useState`
  * initializer under React's StrictMode, which React makes twice and keeps one of. The
  * reporter holds no list of the stores, only the one shown: a store thrown away is let

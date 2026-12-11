@@ -15,7 +15,7 @@ import { watchStoreWrites } from './storeWrites';
  * ended. Atoms of two stores are reported by two calls, under labels of their own. Two
  * calls under the same labels (a `<Provider>` per row, each reported) report one value
  * per label: the server shows the atom of the store that changed last, and in
- * development a warning says so, once per label.
+ * development a warning says so, once per label (for the first three labels of a program).
  *
  * Each atom is subscribed to in the store, which mounts it: its `onMount` runs now, not
  * when a component first uses it, and it stays mounted (a derived atom keeps its

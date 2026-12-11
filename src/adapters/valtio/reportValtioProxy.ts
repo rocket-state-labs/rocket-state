@@ -41,7 +41,7 @@ import { reportValtioProxyWith, type ReportValtioProxyOptions } from './reportVa
  * Valtio names no cause for a change, so a change is reported with no action: the server
  * shows which paths it changed, and the values before and after.
  *
- * It works with Valtio 1.0.0 and later. (Node cannot `import` Valtio 1.0.7 to 1.2.0 at
+ * It works with Valtio 1.0.0 and later. (Node cannot `import` Valtio 1.1.1 to 1.2.0 at
  * all, adapter or not: their ES module build asks a CommonJS dependency for named
  * exports. A bundler, or `require`, loads them.)
  */
