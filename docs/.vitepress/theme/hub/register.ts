@@ -1,10 +1,36 @@
 import type { App } from 'vue';
+import { ReduxAgentReplay } from '../libraries/redux/reduxReplay';
+import { ReduxLiveStage } from '../libraries/redux/reduxStage';
+import HubCompare from './HubCompare.vue';
+import HubDoor from './HubDoor.vue';
+import HubHero from './HubHero.vue';
+import HubResult from './HubResult.vue';
+import HubRow from './HubRow.vue';
+import HubRows from './HubRows.vue';
+import HubSession from './HubSession.vue';
+import HubSize from './HubSize.vue';
+import HubStep from './HubStep.vue';
 
 /**
  * Registers the components every library's pages share (the parts a hub page is built from)
  * and each library's own visuals, so that a page writes `<HubHero library="redux" />` without
  * importing anything. Called once, as the theme starts.
+ *
+ * A library's own visuals are made in its folder (`libraries/<id>/`) with `defineLiveStage()`
+ * and `defineAgentReplay()`, and registered below under the library's name.
  */
 export function registerHubComponents(app: App): void {
-  void app;
+  app.component('HubHero', HubHero);
+  app.component('HubResult', HubResult);
+  app.component('HubRows', HubRows);
+  app.component('HubRow', HubRow);
+  app.component('HubCompare', HubCompare);
+  app.component('HubSession', HubSession);
+  app.component('HubStep', HubStep);
+  app.component('HubDoor', HubDoor);
+  app.component('HubSize', HubSize);
+
+  // Redux and Redux Toolkit
+  app.component('ReduxAgentReplay', ReduxAgentReplay);
+  app.component('ReduxLiveStage', ReduxLiveStage);
 }
