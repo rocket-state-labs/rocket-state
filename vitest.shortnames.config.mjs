@@ -42,6 +42,12 @@ function shortenInternalNames() {
       if (path.includes('/src/mcp/') || /\/tests\/mcp\.[^/]*$/.test(path)) {
         return null;
       }
+      // The release-compatibility scripts (`.github/scripts/compatibility/`) are no part of
+      // the published build and are never shortened: their tests are left as written, so
+      // that a field such as `version` is the same name on both sides
+      if (/\/tests\/(helpers\/)?compatibility[^/]*$/i.test(path)) {
+        return null;
+      }
       const result = await transform(code, {
         loader: path.endsWith('.tsx') ? 'tsx' : 'ts',
         jsx: 'transform',
