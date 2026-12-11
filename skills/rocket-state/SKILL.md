@@ -22,6 +22,7 @@ disagree, the installed types win: `node_modules/rocket-state/dist/*.d.ts`.
 | `rocket-state/devtools` | `rocketStateReduxDevTools`, `broadcast` | no |
 | `rocket-state/collections` | `enableMapsAndSets`: the pod of a `Map` or a `Set` becomes a pod of its entries | no |
 | `rocket-state/collections/react` | `enableMapsAndSets`, which also lets `<Satellite.Each>` list a `Map` or a `Set` | yes |
+| `rocket-state/adapters`, and `/redux`, `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/react` under it | `rocketStateMcp` and one adapter per library: state kept in another library, shown to the MCP server (see the `rocket-state-mcp` skill) | `/recoil` and `/react` only |
 
 There is no default export and no provider component. Name pod variables with a trailing `$`.
 

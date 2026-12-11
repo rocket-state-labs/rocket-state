@@ -85,6 +85,47 @@ React Native. **Docs: [rocket-state.com](https://rocket-state.com)**
 _The Redux DevTools inspector, recreated from the library's real DevTools reports by
 `pnpm docs:images`._
 
+## Already on Redux, Zustand or MobX? Your agent can see that too
+
+Keep the state library you chose. Connect its store to an adapter, and `npx rocket-state mcp` shows
+your coding agent what the store holds and every change of it, with the action that made it where
+the library names one. The adapters load none of Rocket State's engine.
+
+```ts
+import { create } from 'zustand';
+import { rocketStateMcp } from 'rocket-state/adapters';
+import { reportZustandStore } from 'rocket-state/adapters/zustand';
+
+export const useCart = create(() => ({ items: [] as string[], coupon: '' }));
+
+// Development only: a production build carries none of it
+if (process.env.NODE_ENV !== 'production') {
+  rocketStateMcp.enable();
+  reportZustandStore(useCart, { identify: 'Cart' });
+}
+```
+
+The agent reads the store as `Cart`, and every change as a `zustand/Cart` event with the paths it
+changed.
+
+- **Several libraries:** connect each store to its own adapter, under a label of its own. They all
+  report into the one session `rocketStateMcp.enable()` starts.
+- **Alongside pods:** turn the session on with `rocketStateReduxDevTools.enable({ mcp: {} })` from
+  `rocket-state/devtools` instead, and your pods and your other stores appear side by side.
+
+| Library | Import | Connect it with |
+| :-- | :-- | :-- |
+| Redux, Redux Toolkit | `rocket-state/adapters/redux` | `reduxReporter()`, a middleware that reports each action |
+| Zustand | `rocket-state/adapters/zustand` | `reportZustandStore()` |
+| MobX | `rocket-state/adapters/mobx` | `reportMobxObservable()`, with the name of each action |
+| Valtio | `rocket-state/adapters/valtio` | `reportValtioProxy()` |
+| Jotai | `rocket-state/adapters/jotai` | `reportJotaiAtoms()` |
+| Recoil | `rocket-state/adapters/recoil` | `<ReportRecoilState />` inside the `<RecoilRoot>` |
+| Legend-State 2 and 3 | `rocket-state/adapters/legend-state` | `reportLegendObservable()` |
+| React's `useState`, `useReducer`, `useMemo` | `rocket-state/adapters/react` | The same hooks, given `{ identify }` as one more argument |
+
+Every adapter, and what it reports: **[Adapters](https://rocket-state.com/reference/adapters)**.
+
 ## Measured in real Chrome
 
 Every state library in the charts ran the same app in the same Chrome on the same machine, with the
@@ -219,11 +260,14 @@ export function Posts() {
 | `rocket-state/devtools` | `rocketStateReduxDevTools`, `broadcast` |
 | `rocket-state/collections` | `enableMapsAndSets`: a pod per entry of a `Map` or a `Set` |
 | `rocket-state/collections/react` | `enableMapsAndSets`, which also lists a `Map` or a `Set` in `Satellite.Each` |
+| `rocket-state/adapters` | `rocketStateMcp`, `broadcast`: the MCP session of an app whose state is in another library |
+| `rocket-state/adapters/redux`, `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/react` | One adapter per library, which reports its state to the MCP server |
 | `npx rocket-state mcp` | A command, not an import: the MCP server a coding agent reads your state from |
 
 The core is under 6.35 kB gzipped, under 4.95 kB for an app that imports neither `persist` nor `refPod`, and never
 imports React. The package declares `"sideEffects": false`, so you ship only what you import.
-React (`>=16.8.0`) is an optional peer dependency, needed only for `rocket-state/react` and `rocket-state/collections/react`.
+React (`>=16.8.0`) is an optional peer dependency, needed only for `rocket-state/react`, `rocket-state/collections/react`
+and the React and Recoil adapters. The MobX, Valtio and Recoil adapters use the copy of that library your app already installs.
 
 ## Documentation
 
@@ -239,6 +283,7 @@ React (`>=16.8.0`) is an optional peer dependency, needed only for `rocket-state
   [Recoil](https://rocket-state.com/from/recoil) · [Context and useState](https://rocket-state.com/from/context) ·
   [Legend-State](https://rocket-state.com/from/legend-state)
 - **Reference:** [Every export on one page](https://rocket-state.com/reference/cheat-sheet) ·
+  [Adapters for other state libraries](https://rocket-state.com/reference/adapters) ·
   [Errors and what they mean](https://rocket-state.com/learn/practice/errors) · [Caveats](https://rocket-state.com/reference/caveats)
 
 ## Trade-offs, and why

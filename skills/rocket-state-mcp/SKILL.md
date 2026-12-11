@@ -1,6 +1,6 @@
 ---
 name: rocket-state-mcp
-description: See the live state of a running app built with rocket-state, and what every change caused, through the rocket-state MCP server (tools status, get_state, list_events, get_event, wait_for_event). Use when you run, debug or verify such an app, when a change "does nothing" on screen, or when asked to set the server up.
+description: See the live state of a running app, and what every change caused, through the rocket-state MCP server (tools status, get_state, list_events, get_event, wait_for_event). Works for an app built with rocket-state and, through rocket-state's adapters, for one whose state is in Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State or React's useState / useReducer / useMemo. Use when you run, debug or verify such an app, when a change "does nothing" on screen, or when asked to set the server up.
 ---
 
 # The Rocket State MCP server
@@ -14,6 +14,9 @@ If your tool list already has `status`, `get_state`, `list_events`, `get_event` 
 `wait_for_event` from a server named `rocket-state`, skip to "The loop".
 
 ## Set it up (once per project)
+
+State kept in another library (Redux, Zustand, MobX, ...): steps 1 and 2 are in "State kept in
+another library" below; step 3 is the same.
 
 **1. The app reports.** In the app's entry file, before the pods are written:
 
@@ -73,11 +76,72 @@ machine or the private network (`localhost`, `*.localhost`, `*.test`, `192.168.x
 served from anywhere else is refused: `status` then lists it under `refusedReportsFrom`, and the
 fix is `npx rocket-state mcp --allow-origin <that origin>`.
 
+## State kept in another library
+
+The server shows the state of Redux (and Redux Toolkit), Zustand, MobX 6+, Valtio, Jotai, Recoil,
+Legend-State 2 and 3, and React's `useState` / `useReducer` / `useMemo` through adapters, which load
+none of Rocket State's engine. To see that state, connect its store to its adapter; do not move it
+into pods. In the entry file, the session first, then one line per store, all behind the
+build-time check:
+
+```ts
+import { configureStore, createSlice } from '@reduxjs/toolkit';
+import { create } from 'zustand';
+import { rocketStateMcp } from 'rocket-state/adapters';
+import { reduxReporter } from 'rocket-state/adapters/redux';
+import { reportZustandStore } from 'rocket-state/adapters/zustand';
+
+if (process.env.NODE_ENV !== 'production') {
+  rocketStateMcp.enable(); // takes `port`, `host`, `only`, `except` as `mcp: {}` does, and `name`
+}
+
+const cart = createSlice({
+  name: 'cart',
+  initialState: { items: [] as string[] },
+  reducers: { added: (state, action: { payload: string }) => void state.items.push(action.payload) },
+});
+
+export const store = configureStore({
+  reducer: { cart: cart.reducer },
+  // Last in the chain: it reports what reaches the reducers, with each action
+  middleware: (getDefaultMiddleware) =>
+    process.env.NODE_ENV !== 'production'
+      ? getDefaultMiddleware().concat(reduxReporter({ identify: 'Shop' }))
+      : getDefaultMiddleware(),
+});
+
+export const useSettings = create(() => ({ theme: 'dark' }));
+if (process.env.NODE_ENV !== 'production') {
+  reportZustandStore(useSettings, { identify: 'Settings' });
+}
+```
+
+| Library | Import from | Connect |
+| :-- | :-- | :-- |
+| Redux, Redux Toolkit | `rocket-state/adapters/redux` | `reduxReporter({ identify })`, the last middleware. `reportReduxStore(store, { identify })` only for a store you cannot add a middleware to: it reports no action |
+| Zustand | `rocket-state/adapters/zustand` | `reportZustandStore(useCart, { identify })` |
+| MobX | `rocket-state/adapters/mobx` | `reportMobxObservable(cartStore, { identify })` |
+| Valtio | `rocket-state/adapters/valtio` | `reportValtioProxy(cart, { identify })` |
+| Jotai | `rocket-state/adapters/jotai` | `reportJotaiAtoms(store, { Cart: cartAtom })`, with the `<Provider>`'s store or `getDefaultStore()`. It mounts the atoms |
+| Recoil | `rocket-state/adapters/recoil` | `<ReportRecoilState />` inside each `<RecoilRoot>`, rendered in development only: its atoms, under their keys. Selectors are not reported |
+| Legend-State | `rocket-state/adapters/legend-state` | `reportLegendObservable(state$, { identify })` |
+| React hooks | `rocket-state/adapters/react` | `useState`, `useReducer`, `useMemo` imported from here, with `{ identify: 'Checkout form' }` as one more, last argument; without it each is React's own hook |
+
+Each `report...()` returns the function that ends it.
+
+- **Several libraries:** one `rocketStateMcp.enable()`, one line per store; they share its session.
+- **Pods as well:** the session is the one `rocketStateReduxDevTools.enable({ mcp: {} })` starts
+  (step 1 above); do not also call `rocketStateMcp.enable()` (it would do nothing). Enable it before
+  the stores are connected, and the adapters report into it beside the pods.
+- **Labels are the names in `get_state`**: give no store the label of a pod or of another store.
+- `broadcast(name, payload?, originName?)` of an app without pods comes from
+  `rocket-state/adapters`; its origin is a plain string.
+
 ## The loop
 
 1. `status`: is the server listening, and is an app connected? If no app is connected, the app is
-   not running, did not call `enable({ mcp })`, or uses another port.
-2. `get_state`: the labelled pods now. **Keep the `cursor` it returns.**
+   not running, did not call `enable({ mcp })` (or `rocketStateMcp.enable()`), or uses another port.
+2. `get_state`: the labelled pods and connected stores now. **Keep the `cursor` it returns.**
 3. Act in the app (a click in the browser, a request, a test).
 4. `wait_for_event` with `since: <cursor>`: returns as soon as the app has reacted. Do not sleep for
    a fixed time.
@@ -116,6 +180,13 @@ No tool changes the app's state. To change state, act in the app or change its c
   changed no state (`broadcast/checkout started`). Its `action` is the payload (two levels deep in
   a list; whole in `get_event`), its `origin` where it came from. It never has `changed` or
   `triggeredBy`, and `get_state` does not move for it. `match: "broadcast/"` waits for one.
+- A store's event is `<adapter>/<label>`: `redux/Shop`, `zustand/Cart`, `mobx`, `valtio`, `jotai`,
+  `recoil`, `legend`, and for the hooks `useState`, `useReducer/Checkout form`, `useMemo`. It has
+  `changed` as a write does, never `triggeredBy`. Its `action` is the Redux action (from
+  `reduxReporter` only), MobX's outermost action (`{ "type": "addLine", "args": [7, 12] }`), or
+  the `useReducer` action (`{ "batched": [...] }` when one commit applied several). The other
+  libraries name no cause: the event says what changed, not who asked. Legend-State 3 gives
+  `origin` `sync` or `persist` for a change made by its sync or persistence plugin.
 
 ## What the result tells you
 
@@ -124,6 +195,10 @@ No tool changes the app's state. To change state, act in the app or change its c
 - **No event followed the action**: the action never reached the state (the handler did not run, it
   wrote a copy, or the pod has no `identify`). An action that is not meant to change state (a
   request sent, a page handed over to) leaves an event only where the app calls `broadcast()`.
+  For a store of another library: it is not connected (or another instance of it is), or the
+  change is one its adapter does not see (a Recoil selector; a MobX field that is not observable).
+- **One event for several writes** of a store: a Valtio turn, a MobX action and a Legend-State
+  `batch()` are reported once each, as their own reactions see them. That is not a fault.
 - **The write is there and an expected reaction is not**: that reaction did not read the changed
   path with `.get()` (it used `.peek()`, read after an `await`, or reads a different pod).
 - **A reaction ran that should not have**: its `triggeredBy` names what woke it; it is reading
@@ -149,7 +224,8 @@ No tool changes the app's state. To change state, act in the app or change its c
 Two things to expect on a first look:
 
 - A pod is listed only once it has been written after `enable()`. Its first write reports the
-  whole pod as changed, with no value before. To see a clean before and after, act twice.
+  whole pod as changed, with no value before. To see a clean before and after, act twice. A store
+  connected with an adapter is listed as soon as it is connected, if the session is on by then.
 - The tools say what triggered a reaction, never what it depends on. A missing reaction is your
   evidence that it does not read the path that changed.
 
