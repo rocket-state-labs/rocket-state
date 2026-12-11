@@ -2821,8 +2821,11 @@ Numbers on the site and in the README are never typed by hand. `pnpm bench:repor
   job downloads are its own run's.
 - **`compatibility/verified.json` is the record; README's two tables are generated from it**
   (`readme-blocks.ts`), between markers, and running the generation twice changes nothing.
-  React's table keeps the exact bytes it had when it was written by hand (a test holds it); the
-  adapters' table has one row per library, not one per release. The lines are in the
+  React's table has one row per major and the adapters' one row per library, never one per
+  release: each row gives the range, the count and the newest release, so a release that passes
+  changes a row and adds none. (React's table was one row per release, held to its hand-written
+  bytes by a test, until every release was tested on 2026-12-11: 57 rows, and a test that the
+  watchdog's first recorded release would have failed.) The lines are in the
   configuration's order with React first, so that the React pull request and the adapters' one
   change parts of the file far enough apart for git to merge both.
 - **The review branch is the tested commit plus one commit that changes the record alone**,

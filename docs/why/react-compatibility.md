@@ -9,7 +9,7 @@ description: Which React versions Rocket State supports, how one build covers th
 
 <ReactVersions />
 
-The whole test suite passes on 16.8.0, 17.0.2, 18.3.1 and 19.0.0, and each new 19.x release is checked the day it appears. Every release verified so far, with the day it passed, is below and in the project README.
+Not a sample of React's versions: every stable release from 16.8.0 to the newest has run the whole test suite, with its coverage thresholds, in a container of its own. Each new release is run the day it appears. Every release verified so far is below, and the project README counts them by major.
 
 <VerifiedReleases lines="react" />
 
@@ -65,7 +65,7 @@ A scheduled workflow runs every day:
 
 1. It lists every stable React release from 16.8.0 on and compares it with the versions already verified.
 2. For each new one it installs that `react` and `react-dom` on their own, with install scripts switched off, and runs the full test suite, with the coverage thresholds.
-3. If the suite passes, it opens a pull request that adds the version and the date to the table in the README, and a maintainer merges it.
+3. If the suite passes, it opens a pull request that adds the version and the date to the record this page and the README's table are made from, and a maintainer merges it.
 4. If it fails, it opens an issue titled `Compatibility failure with React <version>`, and closes it once a later run passes. (A run opens five such issues at most, and lists any others in one summary.)
 
 The release is tested inside a container with no network, in a job that can only read the repository. The pull request and the issue are written by a second job, which installs nothing and runs no test, so the code of a new release never runs next to a token that can write.

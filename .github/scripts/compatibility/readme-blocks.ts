@@ -1,7 +1,7 @@
 /**
  * The two tables in README.md that are generated from `compatibility/verified.json`: React's,
- * one row per verified release, and the adapters', one row per library. Each lives between two
- * markers, and only what is between them is ever rewritten.
+ * one row per major, and the adapters', one row per library. Each lives between two markers,
+ * and only what is between them is ever rewritten.
  */
 import type { Line } from './lines.ts';
 import type { VerifiedData } from './verified-data.ts';
@@ -28,23 +28,41 @@ function versionsOldestFirst(versions: Readonly<Record<string, string>>): string
   return Object.keys(versions).sort(compareVersions);
 }
 
-/** React's table, one row per release; the `react-verified` marker is kept for readers of it. */
-export function buildReactTable(versions: Readonly<Record<string, string>>): string {
-  const rows = versionsOldestFirst(versions).map(
-    (version) =>
-      `| \`${version}\` | ✅ Verified | ${versions[version]} | <!-- react-verified:${version} -->\n`,
-  );
-  return '\n\n| React Version | Status | Verified Date |\n| :--- | :--- | :--- |\n' + rows.join('');
-}
-
-function adapterRow(line: Line, versions: Readonly<Record<string, string>>): string {
+/** The cells that sum up a set of releases: its range, its count, the newest and its day. */
+function releaseCells(versions: Readonly<Record<string, string>>): string {
   const ordered = versionsOldestFirst(versions);
   const oldest = ordered[0];
   const newest = ordered[ordered.length - 1];
   const range = oldest === newest ? `\`${newest}\`` : `\`${oldest}\` to \`${newest}\``;
+  return `${range} | ${ordered.length} | \`${newest}\` | ${versions[newest]}`;
+}
+
+/**
+ * React's table, one row per major. (It was one row per release while only a handful were
+ * tested: with every release tested that is a row more for each, and the site lists them.)
+ */
+export function buildReactTable(versions: Readonly<Record<string, string>>): string {
+  const releasesByMajor = new Map<string, Record<string, string>>();
+  for (const version of versionsOldestFirst(versions)) {
+    const major = version.split('.')[0];
+    const releases = releasesByMajor.get(major) ?? {};
+    releases[version] = versions[version];
+    releasesByMajor.set(major, releases);
+  }
+  const rows = [...releasesByMajor].map(
+    ([major, releases]) => `| React ${major} | ${releaseCells(releases)} |\n`,
+  );
+  return (
+    '\n\n| React | Verified releases | Releases | Newest verified | Verified Date |\n' +
+    '| :--- | :--- | ---: | :--- | :--- |\n' +
+    rows.join('')
+  );
+}
+
+function adapterRow(line: Line, versions: Readonly<Record<string, string>>): string {
   const packages = [...new Set(line.installs.map((install) => install.packageName))];
   const packageText = packages.map((packageName) => `\`${packageName}\``).join(', ');
-  return `| ${line.label} | ${packageText} | ${range} | ${ordered.length} | \`${newest}\` | ${versions[newest]} |\n`;
+  return `| ${line.label} | ${packageText} | ${releaseCells(versions)} |\n`;
 }
 
 /** The adapters' table: one row per library with at least one verified release. */

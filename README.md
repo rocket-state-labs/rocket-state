@@ -331,21 +331,20 @@ practice: **[Trade-offs, and why we made them](https://rocket-state.com/why/trad
 
 <!-- REACT_COMPAT_START -->
 
-| React Version | Status | Verified Date |
-| :--- | :--- | :--- |
-| `16.8.0` | ✅ Verified | 2026-11-22 | <!-- react-verified:16.8.0 -->
-| `17.0.2` | ✅ Verified | 2026-11-22 | <!-- react-verified:17.0.2 -->
-| `18.3.1` | ✅ Verified | 2026-11-22 | <!-- react-verified:18.3.1 -->
-| `19.0.0` | ✅ Verified | 2026-11-22 | <!-- react-verified:19.0.0 -->
-| `19.3.1` | ✅ Verified | 2026-11-22 | <!-- react-verified:19.3.1 -->
+| React | Verified releases | Releases | Newest verified | Verified Date |
+| :--- | :--- | ---: | :--- | :--- |
+| React 16 | `16.8.0` to `16.14.0` | 16 | `16.14.0` | 2026-12-11 |
+| React 17 | `17.0.0` to `17.0.2` | 3 | `17.0.2` | 2026-11-22 |
+| React 18 | `18.0.0` to `18.3.1` | 5 | `18.3.1` | 2026-11-22 |
+| React 19 | `19.0.0` to `19.3.1` | 33 | `19.3.1` | 2026-11-22 |
 <!-- REACT_COMPAT_END -->
 
-A daily workflow tests every new stable React release with the whole test suite and its coverage
-thresholds, in a container of its own with no network. When a release passes, the workflow opens a
-pull request that adds its row to this table, and a maintainer merges it; when one fails, it opens
-an issue. Every pull request also runs
-the suite against React 16.8.0, 17.0.2, 18.3.1 and 19.0.0. See the
-[compatibility policy](https://rocket-state.com/why/react-compatibility).
+Every stable release of React from 16.8.0 on has run the whole test suite with its coverage
+thresholds, in a container of its own with no network, and this table counts them. A daily
+workflow runs each new release the same way: when it passes, the workflow opens a pull request
+that adds it to this table, and a maintainer merges it; when one fails, it opens an issue. Every
+pull request also runs the suite against React 16.8.0, 17.0.2, 18.3.1 and 19.0.0. See
+[every release, with the day it passed](https://rocket-state.com/why/react-compatibility).
 
 ## Adapter Compatibility
 
@@ -354,7 +353,20 @@ own and run against that adapter's tests. This table counts the releases that pa
 
 <!-- ADAPTER_COMPAT_START -->
 
-Each library's releases are listed here as they pass the adapter's tests.
+| Library | Package | Verified releases | Releases | Newest verified | Verified Date |
+| :--- | :--- | :--- | ---: | :--- | :--- |
+| Redux | `redux` | `1.0.0` to `5.0.1` | 43 | `5.0.1` | 2026-12-11 |
+| Redux Toolkit | `@reduxjs/toolkit` | `1.0.3` to `2.16.0` | 75 | `2.16.0` | 2026-12-11 |
+| Zustand | `zustand` | `0.0.1` to `5.1.0` | 124 | `5.1.0` | 2026-12-11 |
+| MobX | `mobx` | `6.0.0` to `7.1.8` | 81 | `7.1.8` | 2026-12-11 |
+| Valtio | `valtio` | `1.0.0` to `2.3.2` | 74 | `2.3.2` | 2026-12-11 |
+| Jotai | `jotai` | `2.0.0` to `3.1.0` | 75 | `3.1.0` | 2026-12-11 |
+| Recoil | `recoil` | `0.0.11` to `0.7.7` | 24 | `0.7.7` | 2026-12-11 |
+| Legend-State 1 and 2 | `@legendapp/state` | `1.2.0` to `2.1.15` | 62 | `2.1.15` | 2026-12-11 |
+| Legend-State 3 (pre-releases) | `@legendapp/state` | `3.0.0-alpha.35` to `3.0.0-next.1` | 57 | `3.0.0-next.1` | 2026-12-11 |
+| XState | `xstate` | `5.0.0` to `5.33.5` | 75 | `5.33.5` | 2026-12-11 |
+| XState Store | `@xstate/store` | `1.0.0` to `4.3.0` | 60 | `4.3.0` | 2026-12-11 |
+| TanStack Query | `@tanstack/query-core` | `4.0.0` to `5.108.7` | 384 | `5.108.7` | 2026-12-11 |
 <!-- ADAPTER_COMPAT_END -->
 
 A second daily workflow tests each new release of these libraries the day it appears, and records
