@@ -21,7 +21,7 @@ const emit = defineEmits<{ choose: [id: string] }>();
 
 const OTHER_ID = 'other';
 const choiceIds = [...LIBRARIES.map((library) => library.id), OTHER_ID];
-const tabs = ref<HTMLButtonElement[]>([]);
+const list = ref<HTMLElement>();
 
 function choose(id: string): void {
   emit('choose', id);
@@ -43,17 +43,22 @@ function onKeydown(event: KeyboardEvent): void {
   }
   event.preventDefault();
   choose(ids[nextIndex]);
-  tabs.value.find((tab) => tab.dataset.id === ids[nextIndex])?.focus();
+  list.value?.querySelector<HTMLElement>(`[data-id="${ids[nextIndex]}"]`)?.focus();
 }
 </script>
 
 <template>
-  <div class="rs-picker" role="tablist" aria-label="Your state library" @keydown="onKeydown">
+  <div
+    ref="list"
+    class="rs-picker"
+    role="tablist"
+    aria-label="Your state library"
+    @keydown="onKeydown"
+  >
     <button
       v-for="library in LIBRARIES"
       :id="`rs-picker-${library.id}`"
       :key="library.id"
-      ref="tabs"
       type="button"
       role="tab"
       class="rs-picker-tab"
@@ -73,7 +78,6 @@ function onKeydown(event: KeyboardEvent): void {
     <button
       v-if="otherLabel !== undefined"
       id="rs-picker-other"
-      ref="tabs"
       type="button"
       role="tab"
       class="rs-picker-other"

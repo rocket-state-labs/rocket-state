@@ -9,7 +9,7 @@
  * Redux until they pick one; a click here picks it for the whole page. "Any other store" is
  * a choice of this section only: it names no library, so it picks none.
  */
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { LIBRARIES, libraryOf } from '../libraries/libraries';
 import { pickedLibraryId, pickLibrary } from '../libraries/pickedLibrary';
 import LibraryPicker from './stores/LibraryPicker.vue';
@@ -72,6 +72,23 @@ watch(chosenId, () => {
   }
 });
 
+/**
+ * Where the row of libraries scrolls sideways (a phone), the one chosen is brought into it,
+ * also when it was picked elsewhere on the page. Only the row moves, never the page.
+ */
+const pickerRow = ref<HTMLElement>();
+watch(chosenId, async (id) => {
+  await nextTick();
+  const row = pickerRow.value;
+  const tab = row?.querySelector<HTMLElement>(`[data-id="${id}"]`);
+  if (row === undefined || tab === null || tab === undefined || row.scrollWidth <= row.clientWidth) {
+    return;
+  }
+  const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const left = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  row.scrollTo({ left, behavior: isReduced ? 'auto' : 'smooth' });
+});
+
 function choose(id: string): void {
   if (id === OTHER_ID) {
     isOtherChosen.value = true;
@@ -100,7 +117,7 @@ const libraryCount = LIBRARIES.filter((library) => library.id !== 'rocket').leng
         </p>
       </header>
 
-      <div class="rs-lstores-picker rs-rise" style="--rs-rise-order: 2">
+      <div ref="pickerRow" class="rs-lstores-picker rs-rise" style="--rs-rise-order: 2">
         <LibraryPicker
           :chosen-id="chosenId"
           controls="rs-lstores-panel"

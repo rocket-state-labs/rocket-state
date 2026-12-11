@@ -96,7 +96,6 @@ const { isRevealed, hasArrived, wasSeenBefore } = useReveal('mission', root);
 }
 
 .rs-lmission-head a {
-  margin-left: 4px;
   color: var(--rs-text);
   font-weight: 500;
   text-decoration: underline;
