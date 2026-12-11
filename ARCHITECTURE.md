@@ -2900,6 +2900,16 @@ starts with `:global(.x) .y`: Vue keeps only `.x`, and `.rs-js` or `.dark` is th
   supports, `minimum`, `excluded` and `pinned`, are one table, `supported-versions.ts`. Versions
   sort in semantic versioning's order (`beta.9` < `beta.48` < the release), compared as digit
   strings, and a version reaches a command only after an anchored pattern and a length check.
+- **The site's own tests step aside when another React is installed** (2026-12-11). React's
+  line runs the whole suite, and six files of it test the site, not the library, on the set of
+  libraries the site is built with: the recorded runs of the home page's scenes name the React
+  they were made on, a stage's frame is bundled with the installed React, and the samples'
+  libraries ask for a React of their own (`SITE_TESTS` in `vitest.config.ts`). On another
+  React they failed (four pinned versions, and the watchdog would have opened an issue for
+  every new React), so the suite leaves them out unless the installed React is the one the
+  recordings name. What keeps that from hiding them for good is `pnpm docs:check`, which no
+  compatibility run runs: it fails when a recording was made on another release than the
+  installed one, and says to record again (`pnpm docs:hero-scenes`).
 - **Two jobs per watchdog, so that the code of a release never runs beside a token.** `test`
   (`contents: read`, `persist-credentials: false`) plans the run on the runner, and `report`
   holds the write permissions, checks out the commit `test` ran on (`github.sha`), installs

@@ -5,9 +5,13 @@
 //   3. No sample or sentence uses an API name that no longer exists.
 //   4. Every internal link, and every chip in the sidebar, points at a page AND a
 //      heading that exist. (VitePress checks pages; it does not check `#anchors`.)
+//   5. Every recorded run the home page's scenes are drawn from was made on the releases
+//      that are installed. (The tests of the site step aside when another React is
+//      installed, for the compatibility runs: this is what notices a recording gone stale.)
 //
 //   node docs/scripts/check-docs.mjs        exits 1 and lists every problem it finds
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -279,6 +283,27 @@ const sidebarLinks = [
 ];
 for (const link of sidebarLinks) {
   checkLink(sidebarPath, link, headingIdsByRoute, 'sidebar entry');
+}
+
+// ---------------------------------------------------------------------------
+// The recorded runs of the home page's scenes, and the releases installed
+// ---------------------------------------------------------------------------
+
+const fixturesDir = join(docsDir, '.vitepress/theme/landing/scene/fixtures');
+const installedRequire = createRequire(join(repoRoot, 'package.json'));
+for (const name of readdirSync(fixturesDir).filter((file) => file.endsWith('.json'))) {
+  const fixtureFile = join(fixturesDir, name);
+  const { capturedWith } = JSON.parse(readFileSync(fixtureFile, 'utf8'));
+  for (const [packageName, capturedVersion] of Object.entries(capturedWith)) {
+    const installedVersion = installedRequire(`${packageName}/package.json`).version;
+    if (installedVersion !== capturedVersion) {
+      report(
+        fixtureFile,
+        `recorded with ${packageName}@${capturedVersion}, and ${installedVersion} is installed: ` +
+          'record it again with `pnpm docs:hero-scenes`',
+      );
+    }
+  }
 }
 
 if (problems.length > 0) {
