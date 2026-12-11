@@ -123,6 +123,13 @@ export default defineConfigWithTheme<RocketThemeConfig>({
   },
   markdown: {
     theme: { light: lightCodeTheme, dark: darkCodeTheme },
+    // Every table of a page is put in a box that scrolls sideways by itself
+    // (`.table-scroll`, styles/vitepress.css): a wide table then never widens the page,
+    // which on a phone would make the whole page scroll sideways
+    config(markdown) {
+      markdown.renderer.rules.table_open = () => '<div class="table-scroll"><table>\n';
+      markdown.renderer.rules.table_close = () => '</table></div>\n';
+    },
   },
   vite: {
     css: {
