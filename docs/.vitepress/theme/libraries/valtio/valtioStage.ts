@@ -5,9 +5,5 @@ export const ValtioLiveStage = defineLiveStage({
   library: 'valtio',
   storeKind: 'a Valtio proxy',
   label: 'Shop',
-  createWorker: () =>
-    new Worker(new URL('./valtioStage.worker.ts', import.meta.url), {
-      type: 'module',
-      name: 'Valtio live stage',
-    }),
+  workerModule: () => import('./valtioStage.worker.ts?stage'),
 });

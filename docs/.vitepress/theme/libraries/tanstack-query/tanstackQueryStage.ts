@@ -8,9 +8,5 @@ export const TanStackQueryLiveStage = defineLiveStage({
   library: 'tanstack-query',
   storeKind: 'a TanStack Query client',
   label: 'Queries',
-  createWorker: () =>
-    new Worker(new URL('./tanstackQueryStage.worker.ts', import.meta.url), {
-      type: 'module',
-      name: 'TanStack Query live stage',
-    }),
+  workerModule: () => import('./tanstackQueryStage.worker.ts?stage'),
 });

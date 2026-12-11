@@ -8,9 +8,5 @@ export const LegendStateLiveStage = defineLiveStage({
   library: 'legend-state',
   storeKind: 'a Legend-State 3 observable',
   label: 'Todos',
-  createWorker: () =>
-    new Worker(new URL('./legendStateStage.worker.ts', import.meta.url), {
-      type: 'module',
-      name: 'Legend-State live stage',
-    }),
+  workerModule: () => import('./legendStateStage.worker.ts?stage'),
 });
