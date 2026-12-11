@@ -5,7 +5,7 @@ description: Rocket State's own state engine, for someone who uses Legend-State 
 
 # What the engine adds
 
-<p class="lede">Everything on these pages works with the Legend-State you have, and keeps working. Rocket State also has a state engine of its own, built around the same session from the start. It is the closest relative Legend-State has: use it for one new screen, or move an observable over when you want to. Both run in one app, and report to one agent.</p>
+<p class="lede">Everything on these pages works with the Legend-State you have, and keeps working. Rocket State also has a state engine of its own, built around the same session from the start. The two are close relatives: use it for one new screen, or move an observable over when you want to. Both run in one app, and report to one agent.</p>
 
 <HubDoor library="legend-state" guide="/from/legend-state" guide-name="Legend-State" title="The same get, peek and set, with a name on every write">
 
