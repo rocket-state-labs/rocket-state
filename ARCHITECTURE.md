@@ -2800,6 +2800,28 @@ memory; every sample is whole and type-checks on its own against the library as 
 it (`tests/docs.librarySamples.test.ts`); no figure is typed; and each page is looked at at 1280 and
 375 px, dark and light, and with reduced motion.
 
+**The home page tells one story, the agent tooling first and the engine after the turn**
+(2026-12-11). From the top: the hero; the code that connects the reader's own library
+(`LandingStores.vue`); every library and a pod reporting to one session (`LandingMission.vue`);
+every release of every library tested (`LandingFlight.vue`); the turn, the engine's own hero,
+which holds the line "Reactive state for React and TypeScript" (`LandingEngine.vue`); then the
+engine's four sections (the live code, the benchmarks, "Launch from any orbit", "Built for the
+Agentic Era"); the two ways in, the engine's last (`LandingStart.vue`); the footer, whose lists
+follow the navigation. Every new section arrives through `useReveal` and moves only once it has.
+The library a section shows follows `pickedLibraryId` and only a click writes it; until then the
+code section shows Redux. **What these sections show is run, not written down**: each library's
+file in `landing/stores/samples/` is shown from its `#region snippet`, checked by `pnpm typecheck`
+(the types in `tests/docs.homeStores.test.ts` name every file), and run against a real server by
+`tests/docs.homeStores.*`, which checks the event the section prints for it
+(`stores/storeEvents.ts`); the one-session scene's shop is built with the real libraries by
+`tests/docs.homeMission.test.ts`, which checks every value and event of `mission/missionStores.ts`.
+Those tests run in the `core` project with a document of their own (`provideDocument`), because the
+`react` project's transform refuses `rocket-state/...` before any mock is in place. Every figure is
+read: the release counts from `compatibility/verified.json`, the engine's from the benchmark
+report, the size gate and the React record (`engine/engineFigures.ts`). A scoped style never
+starts with `:global(.x) .y`: Vue keeps only `.x`, and `.rs-js` or `.dark` is the page's root
+(a clip path there once blanked the whole page); write `.x .y`, or `:global(.x .y)` whole.
+
 ## Release compatibility checks (`.github/scripts/compatibility/`)
 
 - **One engine, ten lines** (2026-12-10). A line is one library and series: React, Redux, Redux
