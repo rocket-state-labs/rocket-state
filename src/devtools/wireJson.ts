@@ -2,14 +2,15 @@ import { kindOf } from '../values';
 
 /**
  * Turns what the bridge reports into JSON for the MCP server. A pod may hold what JSON
- * cannot: a `Map`, a `Set`, a `Date`, a `BigInt`, a function, an `Error`, a value that
- * contains itself. Each is written as `{ __type, value }`, the form `persist` uses for
+ * cannot: a `Map`, a `Set`, a `Date`, a `BigInt`, a function, an `Error`, a promise, a
+ * value that contains itself. Each is written as `{ __type, value }`, the form `persist` uses for
  * the first three, so that nothing is lost silently and nothing can make this throw.
  * An object of the app's own with a `__type` field is written under the tag `Object`,
  * as `persist` writes it: on the wire, an object with a `__type` is a tag.
  */
 
-function tagValue(typeName: string, value: unknown): { __type: string; value: unknown } {
+/** A tag. One with no `value` is written as its type alone: `{ "__type": "Circular" }`. */
+function tagValue(typeName: string, value?: unknown): { __type: string; value: unknown } {
   return { __type: typeName, value };
 }
 
@@ -47,7 +48,7 @@ export function toWireJson(message: unknown): string {
       ancestors.pop();
     }
     if (ancestors.includes(value)) {
-      return tagValue('Circular', undefined);
+      return tagValue('Circular');
     }
     const kind = kindOf(value);
     if (value instanceof Error || kind === 'Error') {
@@ -57,6 +58,10 @@ export function toWireJson(message: unknown): string {
     let tagged: object | undefined;
     if (kind === 'Map' || kind === 'Set') {
       tagged = tagValue(kind, Array.from(value as Iterable<unknown>));
+    } else if (kind === 'Promise') {
+      // What it will settle to is not known yet, and it has no fields of its own:
+      // written as an object it would be `{}`, which reads as an empty value
+      tagged = tagValue(kind);
     } else if (!Array.isArray(value) && '__type' in value) {
       // The app's own object, which would be taken for a tag: written as `persist`
       // writes it, under the tag `Object`, so that an object on the wire that has a

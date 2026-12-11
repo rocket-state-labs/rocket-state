@@ -320,9 +320,10 @@ export function createMcpSender(mcpOptions: McpOptions, name: string): McpSender
     isStopped = true;
     queuedEvents = [];
     clearTimeout(retryTimer);
-    // (Only the sender of the session that is on is ever stopped: a newer one stops
-    // the one before it as it begins)
-    reportToActiveSession = stopActiveSessionNow = undefined;
+    // (Only the sender of the session that is on is ever stopped: a newer one stops the
+    // one before it as it begins. `stopActiveSessionNow` is left as it is: stopping a
+    // sender twice does nothing, and clearing it here is bytes of the bridge)
+    reportToActiveSession = undefined;
   }
 
   reportToActiveSession = reportToServer;

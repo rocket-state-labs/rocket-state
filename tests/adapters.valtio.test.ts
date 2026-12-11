@@ -199,7 +199,7 @@ describe('reportValtioProxy', () => {
     ]);
   });
 
-  it('writes a promise the proxy holds as an empty object: Valtio 2 keeps it as it is', async () => {
+  it('writes a promise the proxy holds as a promise: Valtio 2 keeps it as it is', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const search = proxy<{ query: string; results: Promise<string[]> }>({
@@ -210,7 +210,7 @@ describe('reportValtioProxy', () => {
     await untilSent();
 
     expect(sentEvents(requests).map((event) => event.value)).toEqual([
-      { query: 'boots', results: {} },
+      { query: 'boots', results: { __type: 'Promise' } },
     ]);
   });
 

@@ -1953,9 +1953,16 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   or in types (`tests/adapters.names.test.ts` walks the syntax tree of every file): it would
   also be shortened where an adapter reads another library's object (`store.getSnapshot`). A
   property of that name is read with a string in brackets, which the build leaves alone.
-- **What the bridge pays:** `core + devtools` 7,278 -> 7,297 bytes and `devtools alone`
-  3,353 -> 3,371 (limits 7,300 and 3,400, not raised). Tried and not kept: `stopActiveSession()`
-  called by `createMcpSender` (the bridge then carries that function for one call: 7,301).
+- **What the bridge pays:** `core + devtools` 7,278 -> 7,300 bytes and `devtools alone`
+  3,353 -> 3,370 (limits 7,300 and 3,400, not raised; `core + devtools` is at its limit to the
+  byte), the tag of a promise below included. Tried and not kept: `stopActiveSession()` called
+  by `createMcpSender` (the bridge then carries that function for one call). A sender that is
+  stopped clears the session's report function and leaves the stop function where it is:
+  stopping a sender twice does nothing, and the second assignment was three bytes.
+- **A promise is written `{ __type: 'Promise' }`** (2026-12-10, `toWireJson`), for a pod and
+  for a store alike. As an object it was `{}`, which reads as an empty value: Valtio 2 and
+  Legend-State keep a pending promise in the state as it is. `tagValue()` leaves `value` out
+  for it, as for `Circular`.
 - **`values.ts` is a chunk of its own since then.** The sender's `toWireJson` needs `kindOf`,
   and a module two sets of entries share is split out by the build: the engine's entries
   import one chunk more, and the adapters load `values.ts` (helpers only, no state of the

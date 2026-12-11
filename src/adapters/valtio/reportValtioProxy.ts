@@ -12,8 +12,8 @@ import { reportValtioProxyWith, type ReportValtioProxyOptions } from './reportVa
  * never throws into the app. What is reported is Valtio's `snapshot()`: nested objects
  * and arrays as plain data, a getter as the value it gives, a `proxyMap()` or a
  * `proxySet()` as a `Map` or a `Set`. A `ref()` value is written as it is when a change
- * is reported: Valtio announces no change made inside it. A promise is written as `{}`
- * by Valtio 2, which keeps it in the snapshot as it is. Valtio 1 puts the value it
+ * is reported: Valtio announces no change made inside it. A promise is written as a
+ * promise (`{ __type: 'Promise' }`) with Valtio 2, which keeps it in the snapshot as it is. Valtio 1 puts the value it
  * settled with there, and reports a change as it settles; until then its snapshot
  * cannot be read, and the state is written as `Unserializable`. Valtio names no action
  * for a change, so the server shows what changed and not who asked for it.
