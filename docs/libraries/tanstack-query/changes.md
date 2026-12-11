@@ -81,7 +81,7 @@ Offline, a query that wants to fetch waits. Its `fetch` leaves it `paused`, then
 What your code writes into the cache (`setQueryData`, `setQueriesData`, an optimistic update and its rollback) is a `success` with the origin `setQueryData`, which no fetch ever has:
 
 <HubRows tool="list_events" call='since: "…", detail: "changes"'>
-<HubRow type='tanstackQuery/Queries ["orders"]' action="success" note='origin "setQueryData"' changes='….status pending → success, ….isStale true → false, ….dataUpdatedAt, ….data → [{ id: 1, item: "Fuel cell" }, { id: 2, item: "Heat shield" }]' />
+<HubRow type='tanstackQuery/Queries ["orders"]' action="success" origin="setQueryData" changes='….status pending → success, ….isStale true → false, ….dataUpdatedAt, ….data → [{ id: 1, item: "Fuel cell" }, { id: 2, item: "Heat shield" }]' />
 </HubRows>
 
 So the agent tells a write of the app's from an answer of the server's at a glance, and finds the write that an answer overwrote: [An optimistic update, found step by step](/libraries/tanstack-query/worked-session).

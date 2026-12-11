@@ -5,7 +5,7 @@ description: Every release of @tanstack/query-core from 4.0.0 is run against the
 
 # Tested releases
 
-<p class="lede">Not a sample of versions: every published release of `@tanstack/query-core` since 4.0.0, the client every binding of TanStack Query 4 and 5 re-exports, is installed on its own and run against the adapter's tests. A new release is run the day it is published. Whichever one your app is on, the adapter has run on it.</p>
+<p class="lede">Not a sample of versions: every published release of <code>@tanstack/query-core</code> since 4.0.0, the client every binding of TanStack Query 4 and 5 re-exports, is installed on its own and run against the adapter's tests. A new release is run the day it is published. Whichever one your app is on, the adapter has run on it.</p>
 
 <VerifiedReleases lines="tanstack-query" />
 

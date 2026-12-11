@@ -9,26 +9,24 @@ description: Report a TanStack Query client to the Rocket State MCP server, so a
 
 <HubHero library="tanstack-query" lines="tanstack-query" imports="reportQueryClient" fact="Imports nothing of TanStack Query" fact-text="It listens to the two caches of the client you hand it, never changes a query, and never throws into the library." />
 
-## An agent finds a TanStack Query bug {#watch}
+## An agent at work on a TanStack Query app {#watch}
 
-<!--
-  The home page's agent scene, asked for one library, belongs here once it takes one:
-  <AgentScene library="tanstack-query" />. Until then, TanStack Query's own replay stands in
-  its place.
--->
+<div class="rs-visual vp-raw rs-bay">
+<AgentScene library="tanstack-query" />
+</div>
 
-<TanStackQueryAgentReplay />
-
-The order was placed, and the list never showed it. The screen cannot say why; the session can. The mutation succeeded, its `onSuccess` called `invalidateQueries({ queryKey: ['order'] })`, and the list's key is `['orders']`. A call that matches nothing changes nothing in the cache, so the cache tells nobody, and devtools have nothing to show. With `trackCalls: true` the call is an event of its own, with `matched: 0`.
+Two sessions on one app whose cart is server state. In the first, the cart badge stays at 0: the agent clicks, reads that the mutation `addItem` succeeded and that `["cart"]` came back with one item, and so knows the fault is in the badge, which read the cart with `getQueryData` and never subscribed. In the second, it adds a coupon and checks it in the running app: `applyCoupon` succeeded, `["cart"]` was refetched, and its `data.total` went from 40 to 36. Neither answer is on the screen. Both are in the cache.
 
 ## What the agent reads {#what-it-reads}
 
-Every change of a query is an event. This is the first answer of a list, as `npx rocket-state mcp` returned it to `wait_for_event` with `action: "success"`:
+Every query is a label the agent reads by its key. This is a list's query once it was answered, as `npx rocket-state mcp` returned it to `get_state`; every change to it is an event, with TanStack Query's own action ([an agent finding an invalidation that matched nothing](/libraries/tanstack-query/calls#matched)):
 
-<HubResult tool="wait_for_event" call='since: "8599684463-8599684462001", action: "success", detail: "changes"' open="events.0" result='{"events":[{"id":8599684462005,"msSinceSessionStart":88,"type":"tanstackQuery/Queries [\"orders\"]","action":{"type":"success"},"changes":[{"path":"[\"Queries [\\\"orders\\\"]\"].state","before":"fetching","after":"fresh"},{"path":"[\"Queries [\\\"orders\\\"]\"].status","before":"pending","after":"success"},{"path":"[\"Queries [\\\"orders\\\"]\"].fetchStatus","before":"fetching","after":"idle"},{"path":"[\"Queries [\\\"orders\\\"]\"].isStale","before":true,"after":false},{"path":"[\"Queries [\\\"orders\\\"]\"].dataUpdatedAt","before":0,"after":1797013507584},{"path":"[\"Queries [\\\"orders\\\"]\"].data","after":[{"id":1,"item":"Fuel cell"},{"id":2,"item":"Heat shield"}]}]}],"cursor":"8599684463-8599684462005","timedOut":false}'>
-<template #type>One label per query: the name you gave the client, then the query's hash, the library's own string of its key.</template>
-<template #action>TanStack Query's own action, as the cache dispatched it: <code>fetch</code>, <code>success</code>, <code>error</code>, <code>invalidate</code> and the rest.</template>
-<template #changes>What the agent would see change in devtools: <code>state</code> from <code>fetching</code> to <code>fresh</code>, the status, and the data that arrived.</template>
+<HubResult tool="get_state" call='path: "[\"Queries [\\\"orders\\\"]\"]"' open="state" result='{"cursor":"51295242728-51295242727005","path":"[\"Queries [\\\"orders\\\"]\"]","state":{"queryKey":["orders"],"state":"fresh","status":"success","fetchStatus":"idle","isStale":false,"isInvalidated":false,"observers":1,"data":[{"id":1,"item":"Fuel cell"},{"id":2,"item":"Heat shield"}],"dataUpdatedAt":1797013125946,"error":null,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null}}'>
+<template #queryKey>One label per query: the name you gave the client, then the query's key, <code>Queries ["orders"]</code>.</template>
+<template #state>The word TanStack Query's devtools would show: <code>fetching</code>, <code>inactive</code>, <code>paused</code>, <code>stale</code> or <code>fresh</code>.</template>
+<template #observers>How many mounted <code>useQuery</code> read it.</template>
+<template #data>What the server answered, redacted by name and trimmed as you choose.</template>
+<template #error>The last error, as its name and message, never the request it holds.</template>
 </HubResult>
 
 The same server reads every other library and Rocket State's own pods, with the same eight tools. What the agent can read of a query client:

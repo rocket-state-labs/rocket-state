@@ -93,13 +93,13 @@ reportQueryClient(queryClient, {
 <HubCompare before="Without it" after="shouldReportQuery: (query) => query.queryKey[0] !== 'session'">
 <template #before>
 <HubRow type='tanstackQuery/Queries ["session"]' action="added" changes="…" />
-<HubRow type='tanstackQuery/Queries ["session"]' action="success" note='origin "setQueryData"' changes="….status, ….isStale, ….dataUpdatedAt, ….data" />
+<HubRow type='tanstackQuery/Queries ["session"]' action="success" origin="setQueryData" changes="….status, ….isStale, ….dataUpdatedAt, ….data" />
 <HubRow type='tanstackQuery/Queries ["orders"]' action="added" changes="…" />
-<HubRow type='tanstackQuery/Queries ["orders"]' action="success" note='origin "setQueryData"' changes="….status, ….isStale, ….dataUpdatedAt, ….data" />
+<HubRow type='tanstackQuery/Queries ["orders"]' action="success" origin="setQueryData" changes="….status, ….isStale, ….dataUpdatedAt, ….data" />
 </template>
 <template #after>
 <HubRow type='tanstackQuery/Queries ["orders"]' action="added" changes="…" />
-<HubRow type='tanstackQuery/Queries ["orders"]' action="success" note='origin "setQueryData"' changes="….status, ….isStale, ….dataUpdatedAt, ….data" />
+<HubRow type='tanstackQuery/Queries ["orders"]' action="success" origin="setQueryData" changes="….status, ….isStale, ….dataUpdatedAt, ….data" />
 </template>
 </HubCompare>
 

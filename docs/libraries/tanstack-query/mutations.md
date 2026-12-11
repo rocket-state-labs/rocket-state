@@ -5,7 +5,7 @@ description: The latest twenty mutations under one label, with their key, status
 
 # Mutations
 
-<p class="lede">Every mutation your app runs is read with its key, what it was called with, what it answered, and each step it took, in order with what it did to your queries: the agent sees an `onSuccess` invalidate a list and the list refetch, before the mutation itself is done.</p>
+<p class="lede">Every mutation your app runs is read with its key, what it was called with, what it answered, and each step it took, in order with what it did to your queries: the agent sees an <code>onSuccess</code> invalidate a list and the list refetch, before the mutation itself is done.</p>
 
 ## One label, the latest twenty {#label}
 
@@ -49,9 +49,9 @@ The pattern TanStack Query's guide teaches: cancel the list's fetches, write the
 <HubRows tool="list_events" call='since: "…", detail: "changes"'>
 <HubRow type="tanstackQuery/Queries mutations" action='{ type: "added", mutationId: 2, mutationKey: ["cancelOrder"] }' changes='Queries mutations["2"] → { mutationKey: ["cancelOrder"], status: "idle", … }' />
 <HubRow type="tanstackQuery/Queries mutations" action='{ type: "pending", mutationId: 2, mutationKey: ["cancelOrder"] }' changes='….status "idle" → "pending", ….variables → 3' />
-<HubRow type='tanstackQuery/Queries ["orders"]' action="success" note='origin "setQueryData"' changes='….data[2] { id: 3, item: "Antenna" } → removed' />
+<HubRow type='tanstackQuery/Queries ["orders"]' action="success" origin="setQueryData" changes='….data[2] { id: 3, item: "Antenna" } → removed' />
 <HubRow type="tanstackQuery/Queries mutations" action='{ type: "pending", mutationId: 2, mutationKey: ["cancelOrder"] }' changes="….submittedAt" />
-<HubRow type='tanstackQuery/Queries ["orders"]' action="success" note='origin "setQueryData"' changes='….data[2] → { id: 3, item: "Antenna" }' />
+<HubRow type='tanstackQuery/Queries ["orders"]' action="success" origin="setQueryData" changes='….data[2] → { id: 3, item: "Antenna" }' />
 <HubRow type="tanstackQuery/Queries mutations" action='{ type: "error", mutationId: 2, mutationKey: ["cancelOrder"] }' changes='….status "pending" → "error", ….failureCount 0 → 1, ….error → "Error: Order 3 has shipped"' />
 </HubRows>
 

@@ -20,21 +20,21 @@ Each query of the cache is a label of its own, `<identify> <queryHash>`: the nam
 
 ## What a query holds {#value}
 
-`get_state` of one query, its list mounted and answered:
+`get_state` of one query whose fetch failed three times, its last answer a 404:
 
-<HubResult tool="get_state" call='path: "[\"Queries [\\\"orders\\\"]\"]"' open="state" result='{"cursor":"51295242728-51295242727005","path":"[\"Queries [\\\"orders\\\"]\"]","state":{"queryKey":["orders"],"state":"fresh","status":"success","fetchStatus":"idle","isStale":false,"isInvalidated":false,"observers":1,"data":[{"id":1,"item":"Fuel cell"},{"id":2,"item":"Heat shield"}],"dataUpdatedAt":1797013125946,"error":null,"errorUpdatedAt":0,"fetchFailureCount":0,"fetchFailureReason":null}}'>
+<HubResult tool="get_state" call='path: "[\"Queries [\\\"order\\\",7]\"]"' open="state" result='{"cursor":"20771126854-20771126853007","path":"[\"Queries [\\\"order\\\",7]\"]","state":{"queryKey":["order",7],"state":"stale","status":"error","fetchStatus":"idle","isStale":true,"isInvalidated":true,"observers":1,"dataUpdatedAt":0,"error":"AxiosError: Request failed with status code 404","errorUpdatedAt":1797013127422,"fetchFailureCount":3,"fetchFailureReason":"AxiosError: Request failed with status code 404"}}'>
 <template #queryKey>The key, as your code wrote it.</template>
 <template #state>The word TanStack Query's devtools show: <code>fetching</code>, <code>inactive</code>, <code>paused</code>, <code>stale</code> or <code>fresh</code>. <a href="#state">Below</a>.</template>
 <template #status>Whether it has data: <code>pending</code>, <code>success</code> or <code>error</code>. TanStack Query 4's <code>loading</code> is written <code>pending</code>, so an agent reads one word on both majors.</template>
 <template #fetchStatus>Whether its function runs: <code>fetching</code>, <code>paused</code> (waiting for the network) or <code>idle</code>.</template>
 <template #isStale>TanStack Query's own <code>query.isStale()</code>.</template>
 <template #observers>How many observers read it: a <code>useQuery</code> each, mounted.</template>
-<template #data>The data, as <code>serializeData</code> returns it when you give one.</template>
-<template #error>The last error, as <code>"&lt;name&gt;: &lt;message&gt;"</code>.</template>
-<template #fetchFailureCount>The tries that failed in the latest fetch, and why the last one did.</template>
+<template #dataUpdatedAt>When data last arrived, in milliseconds since 1970: <code>0</code>, never. No <code>data</code> field: it has none.</template>
+<template #error>The last error, as <code>"&lt;name&gt;: &lt;message&gt;"</code>. The request the <code>AxiosError</code> held was never sent.</template>
+<template #fetchFailureCount>The tries that failed in the latest fetch (the first and two retries), and why the last one did.</template>
 </HubResult>
 
-- **`dataUpdatedAt` and `errorUpdatedAt`** are the library's own times, in milliseconds since 1970, `0` for never.
+- **`data`** is there once the query has some, as [`serializeData`](/libraries/tanstack-query/options#serializedata) returns it when you give one. **`errorUpdatedAt`** is the library's own time, like `dataUpdatedAt`.
 - **`isInvalidated`** is `true` from an invalidation until the next success. TanStack Query 5 sets it on an error too.
 - **`fetchMore`** is there while an infinite query fetches a page: `forward` or `backward`. [Infinite queries](/libraries/tanstack-query/changes#infinite).
 - **`meta`** is there when the query has one, as you wrote it.

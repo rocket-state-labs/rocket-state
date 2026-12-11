@@ -5,7 +5,7 @@ description: With trackCalls, every invalidateQueries, refetchQueries, resetQuer
 
 # Calls of the client
 
-<p class="lede">The cache says what happened to a query, never which line of your code made it happen, and a call whose key matches no query makes it say nothing at all. With `trackCalls: true` your agent reads the calls themselves: each one, its filters, how many queries it matched, and what it caused.</p>
+<p class="lede">The cache says what happened to a query, never which line of your code made it happen, and a call whose key matches no query makes it say nothing at all. With <code>trackCalls: true</code> your agent reads the calls themselves: each one, its filters, how many queries it matched, and what it caused.</p>
 
 ## `trackCalls` {#track-calls}
 
@@ -24,7 +24,11 @@ Seven methods of the client are noted as they are called: `invalidateQueries`, `
 
 ## A call that matched nothing {#matched}
 
-The bug the cache cannot show: an invalidation whose key is not the query's. With `trackCalls`, it is one event of the label `<identify> calls`, opened here with `get_event`:
+The bug the cache cannot show: an invalidation whose key is not the query's. An order is placed, and the list never shows it:
+
+<TanStackQueryAgentReplay />
+
+The mutation succeeded, its `onSuccess` called `invalidateQueries({ queryKey: ['order'] })`, and the list's key is `['orders']`. A call that matches nothing changes nothing in the cache, so the cache tells nobody, and devtools have nothing to show. With `trackCalls` it is one event of the label `<identify> calls`, opened here with `get_event`:
 
 <HubResult tool="get_event" call="id: 22924105928007" result='{"id":22924105928007,"msSinceSessionStart":143,"type":"tanstackQuery/Queries calls","action":{"type":"invalidateQueries","matched":0},"changes":[{"path":"Queries calls[0]","after":{"method":"invalidateQueries","filters":{"queryKey":["order"]},"matched":0}}],"valueNotShown":"The whole value after this event: include: \"value\" adds it"}'>
 <template #action>The method, and how many queries its filters matched: none.</template>
@@ -41,8 +45,8 @@ Every query report made while a tracked call runs has the call as its `origin`. 
 
 <HubRows tool="list_events" call='since: "…"'>
 <HubRow type="tanstackQuery/Queries calls" action='{ type: "invalidateQueries", matched: 1 }' changes="Queries calls[1]" />
-<HubRow type='tanstackQuery/Queries ["orders"]' action="invalidate" note='origin "invalidateQueries"' changes="….isInvalidated" />
-<HubRow type='tanstackQuery/Queries ["orders"]' action="fetch" note='origin "invalidateQueries"' changes="….state, ….fetchStatus" />
+<HubRow type='tanstackQuery/Queries ["orders"]' action="invalidate" origin="invalidateQueries" changes="….isInvalidated" />
+<HubRow type='tanstackQuery/Queries ["orders"]' action="fetch" origin="invalidateQueries" changes="….state, ….fetchStatus" />
 <HubRow type='tanstackQuery/Queries ["orders"]' action="success" changes="….state, ….fetchStatus, ….isInvalidated, ….dataUpdatedAt" note="22 ms later" />
 </HubRows>
 
@@ -79,15 +83,15 @@ The same calls as events, each with what it did:
 
 <HubRows tool="list_events" call='since: "…"'>
 <HubRow type="tanstackQuery/Queries calls" action='{ type: "setQueryData", matched: 0 }' changes="Queries calls[2]" />
-<HubRow type='tanstackQuery/Queries ["order",3]' action="added" note='origin "setQueryData"' />
-<HubRow type='tanstackQuery/Queries ["order",3]' action="success" note='origin "setQueryData"' changes="….status, ….isStale, ….dataUpdatedAt, ….data" />
+<HubRow type='tanstackQuery/Queries ["order",3]' action="added" origin="setQueryData" />
+<HubRow type='tanstackQuery/Queries ["order",3]' action="success" origin="setQueryData" changes="….status, ….isStale, ….dataUpdatedAt, ….data" />
 <HubRow type="tanstackQuery/Queries calls" action='{ type: "setQueriesData", matched: 1 }' changes="Queries calls[3]" />
-<HubRow type='tanstackQuery/Queries ["order",3]' action="success" note='origin "setQueryData"' changes="….data.shipped" />
+<HubRow type='tanstackQuery/Queries ["order",3]' action="success" origin="setQueryData" changes="….data.shipped" />
 <HubRow type="tanstackQuery/Queries calls" action='{ type: "refetchQueries" }' changes="Queries calls[4]" />
-<HubRow type='tanstackQuery/Queries ["orders"]' action="fetch" note='origin "refetchQueries"' changes="….state, ….fetchStatus" />
+<HubRow type='tanstackQuery/Queries ["orders"]' action="fetch" origin="refetchQueries" changes="….state, ….fetchStatus" />
 <HubRow type='tanstackQuery/Queries ["orders"]' action="success" changes="….state, ….fetchStatus, ….dataUpdatedAt" />
 <HubRow type="tanstackQuery/Queries calls" action='{ type: "resetQueries" }' changes="Queries calls[5]" />
-<HubRow type='tanstackQuery/Queries ["order",3]' action="setState" note='origin "resetQueries"' changes="….status, ….isStale, ….data, ….dataUpdatedAt" />
+<HubRow type='tanstackQuery/Queries ["order",3]' action="setState" origin="resetQueries" changes="….status, ….isStale, ….data, ….dataUpdatedAt" />
 <HubRow type="tanstackQuery/Queries calls" action='{ type: "cancelQueries", matched: 1 }' changes="Queries calls[6]" />
 <HubRow type="tanstackQuery/Queries calls" action='{ type: "removeQueries", matched: 1 }' changes="Queries calls[7]" />
 <HubRow type='tanstackQuery/Queries ["order",3]' flag="ended" />
