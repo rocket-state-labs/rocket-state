@@ -15,6 +15,11 @@ import { ValtioLiveStage } from '../libraries/valtio/valtioStage';
 // Legend-State
 import { LegendStateAgentReplay } from '../libraries/legend-state/legendStateReplay';
 import { LegendStateLiveStage } from '../libraries/legend-state/legendStateStage';
+// TanStack Query
+import TanStackQueryDoor from '../libraries/tanstack-query/TanStackQueryDoor.vue';
+import TanStackQueryLife from '../libraries/tanstack-query/TanStackQueryLife.vue';
+import { TanStackQueryAgentReplay } from '../libraries/tanstack-query/tanstackQueryReplay';
+import { TanStackQueryLiveStage } from '../libraries/tanstack-query/tanstackQueryStage';
 import HubCompare from './HubCompare.vue';
 import HubDoor from './HubDoor.vue';
 import HubHero from './HubHero.vue';
@@ -69,4 +74,9 @@ export function registerHubComponents(app: App): void {
   // Legend-State
   app.component('LegendStateAgentReplay', LegendStateAgentReplay);
   app.component('LegendStateLiveStage', LegendStateLiveStage);
+  // TanStack Query
+  app.component('TanStackQueryAgentReplay', TanStackQueryAgentReplay);
+  app.component('TanStackQueryLiveStage', TanStackQueryLiveStage);
+  app.component('TanStackQueryLife', TanStackQueryLife);
+  app.component('TanStackQueryDoor', TanStackQueryDoor);
 }
