@@ -74,6 +74,7 @@ export function registerHubComponents(app: App): void {
   // Legend-State
   app.component('LegendStateAgentReplay', LegendStateAgentReplay);
   app.component('LegendStateLiveStage', LegendStateLiveStage);
+
   // TanStack Query
   app.component('TanStackQueryAgentReplay', TanStackQueryAgentReplay);
   app.component('TanStackQueryLiveStage', TanStackQueryLiveStage);

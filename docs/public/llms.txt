@@ -192,6 +192,37 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 
 - [What the engine adds](https://rocket-state.com/libraries/legend-state/engine): Rocket State's own state engine, for someone who uses Legend-State - the same get, peek and set, an origin on every write and a cause on every reaction, reporting to the same MCP session - and where to start.
 
+## Libraries: TanStack Query
+
+- [Your cache, read by your agent](https://rocket-state.com/libraries/tanstack-query/): Report a TanStack Query client to the Rocket State MCP server, so a coding agent reads every query and mutation, each fetch, success, error and invalidation in the order the cache made them, and the calls that matched nothing.
+- [Connect your client](https://rocket-state.com/libraries/tanstack-query/setup): Hand a QueryClient to reportQueryClient(), at module level, from a component under the provider, or in Next.js, turn the session on with rocketStateMcp, connect your coding agent, and try it on a live client in the page.
+
+## Libraries: What the agent reads
+
+- [A query's life](https://rocket-state.com/libraries/tanstack-query/queries): One label per query, under its key - its state as TanStack Query's devtools name it, its status, data, error and observers, every step of its life from the first mount to garbage collection, and why a fetch carries no origin.
+- [Fetches, failures and writes](https://rocket-state.com/libraries/tanstack-query/changes): Every action TanStack Query's cache dispatches, as the agent reads it - a fetch and its success, a failed try and its retry, an error, a cancelled fetch, a pause offline, an invalidation, your setQueryData, hydration and an infinite query's next page.
+- [Mutations](https://rocket-state.com/libraries/tanstack-query/mutations): The latest twenty mutations under one label, with their key, status, variables, data and error, every step each takes, an optimistic update and its rollback in order, a mutation paused offline, and what is never sent.
+- [Calls of the client](https://rocket-state.com/libraries/tanstack-query/calls): With trackCalls, every invalidateQueries, refetchQueries, resetQueries, removeQueries, cancelQueries, setQueryData and setQueriesData call is an event with its filters and how many queries it matched, and the reports it caused name it as their origin.
+- [Clients, labels and sessions](https://rocket-state.com/libraries/tanstack-query/clients): How the MCP server shows two query clients, a client made twice under one name, a session that starts after the client, and a report that ends, label by label.
+
+## Libraries: What is sent
+
+- [Choose what is reported](https://rocket-state.com/libraries/tanstack-query/options): The options of reportQueryClient() - identify, serializeData, shouldReportQuery, shouldReportMutation and trackCalls - each with why you would use it and what the agent reads before and after.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/tanstack-query/privacy-and-cost): How secrets in query data, mutation variables and errors are kept in the app, what never leaves, and what the adapter costs with no session, with a session, and in a production build.
+
+## Libraries: In practice
+
+- [An optimistic update, found step by step](https://rocket-state.com/libraries/tanstack-query/worked-session): A worked session in which a coding agent finds a refetch that answered after an optimistic update and undid it, with status, wait_for_event and list_events, fixes onMutate with cancelQueries and checks the fix.
+
+## Libraries: Reference
+
+- [rocket-state/adapters/tanstack-query](https://rocket-state.com/libraries/tanstack-query/reference): Every export of rocket-state/adapters/tanstack-query - reportQueryClient() and its types - with its signature, every option, every label, every field and every action it reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/tanstack-query/releases): Every release of @tanstack/query-core from 4.0.0 is run against the adapter's tests, and each new one the day it is published; the two left out and why, and what differs between versions.
+
+## Libraries: Beyond the adapter
+
+- [What the engine adds](https://rocket-state.com/libraries/tanstack-query/engine): Rocket State's own state engine beside TanStack Query in one app - the state that is not server data in pods, components that hear of the field they read, every write with its origin - both reported to one MCP session.
+
 ## Engine: Start
 
 - [Install](https://rocket-state.com/learn/install): Add Rocket State to a project and pick the import paths you need.
