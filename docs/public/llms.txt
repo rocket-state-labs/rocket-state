@@ -46,6 +46,64 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 
 - [Every library your agent can read](https://rocket-state.com/libraries/): Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks each report to the MCP server through an adapter of one call, and Rocket State's own engine reports through it natively.
 
+## Libraries: Redux and Redux Toolkit
+
+- [Your store, read by your agent](https://rocket-state.com/libraries/redux/): Report a Redux or Redux Toolkit store to the Rocket State MCP server, so a coding agent reads its state, every action with what it changed, the dispatch that threw and the reducer that changed state in place.
+- [Connect your store](https://rocket-state.com/libraries/redux/setup): Add reduxReporter() to a Redux Toolkit or a plain Redux store, turn the session on with rocketStateMcp, connect your coding agent, and try it on a live store in the page.
+
+## Libraries: What the agent reads
+
+- [Actions, changes and errors](https://rocket-state.com/libraries/redux/what-the-agent-reads): The state under its label, every action in the order the reducers ran it, what each one changed, a dispatch that threw and a reducer that changed state in place, as the MCP server returns them.
+- [Thunks, listeners and RTK Query](https://rocket-state.com/libraries/redux/async): What a coding agent reads of createAsyncThunk, the listener middleware, RTK Query's cache and actions, auto-batching, replaceReducer and injected slices.
+- [Stores, labels and reloads](https://rocket-state.com/libraries/redux/stores): How the MCP server shows several Redux stores, a store made again by hot reload or React's StrictMode, a store made per request or per test, and a report that ends.
+
+## Libraries: What is sent
+
+- [Choose what is reported](https://rocket-state.com/libraries/redux/options): The options of reduxReporter() - identify, actionsDenylist, actionsAllowlist, predicate, actionSanitizer, stateSanitizer and selectors - each with why you would use it and what the agent reads before and after.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/redux/privacy-and-cost): How secrets in a Redux store and its actions are redacted before they leave the app, what else keeps a value in, and what the reporter costs with no session, with a session, and in a production build.
+
+## Libraries: In practice
+
+- [A race, found step by step](https://rocket-state.com/libraries/redux/worked-session): A worked session in which a coding agent finds two createAsyncThunk requests answering out of order, with status, wait_for_event and get_state, fixes the reducer and checks the fix.
+
+## Libraries: Reference
+
+- [rocket-state/adapters/redux](https://rocket-state.com/libraries/redux/reference): Every export of rocket-state/adapters/redux - reduxReporter(), reportReduxStore() and their types - with signatures, every option, and what each reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/redux/releases): Every release of Redux from 1.0.0 and of Redux Toolkit from 1.0.3 is run against the adapter's tests, and each new one the day it is published; what differs between versions.
+
+## Libraries: Beyond the adapter
+
+- [What the engine adds](https://rocket-state.com/libraries/redux/engine): Rocket State's own state engine, for someone who uses Redux - your reducers run unchanged, components hear of the field they read, and it reports to the same MCP session - and where to start.
+
+## Libraries: Zustand
+
+- [Your store, read by your agent](https://rocket-state.com/libraries/zustand/): Report a Zustand store to the Rocket State MCP server, so a coding agent reads its state, every write with the name you gave it, and which changes came from a persist hydration or a reset.
+- [Connect your store](https://rocket-state.com/libraries/zustand/setup): Add zustandReporter() to a Zustand store, hook or vanilla, turn the session on with rocketStateMcp, connect your coding agent, and try it on a live store with persist in the page.
+
+## Libraries: What the agent reads
+
+- [Writes, names and state](https://rocket-state.com/libraries/zustand/what-the-agent-reads): The state under its label, the store's functions by their names, every write with the name its set was given, slices, a listener that writes, and a write that changed nothing, as the MCP server returns them.
+- [Among your middlewares](https://rocket-state.com/libraries/zustand/middlewares): zustandReporter() beside devtools, persist, immer, subscribeWithSelector, combine and redux - where to put it, and what the agent reads in each place, before and after.
+- [Hydration and resets](https://rocket-state.com/libraries/zustand/persist-and-reset): How the agent tells the hydration of Zustand's persist middleware from your writes, with synchronous and asynchronous storage, rehydrate(), a hydration that restored nothing or failed, and a reset to the state the store was made with.
+- [Stores, labels and reloads](https://rocket-state.com/libraries/zustand/stores): How the MCP server shows several Zustand stores, a store made per component or per request, a store made again by hot reload or React's StrictMode, and a report that ends.
+
+## Libraries: What is sent
+
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/zustand/privacy-and-cost): How secrets in a Zustand store and the names of its writes are redacted before they leave the app, what else keeps a value in, and what the reporter costs with no session, with a session, and in a production build.
+
+## Libraries: In practice
+
+- [A sign-out, found step by step](https://rocket-state.com/libraries/zustand/worked-session): A worked session in which a coding agent finds a reset that merged instead of replacing, with status, wait_for_event and get_state, fixes the store and checks the fix by its origin reset.
+
+## Libraries: Reference
+
+- [rocket-state/adapters/zustand](https://rocket-state.com/libraries/zustand/reference): Every export of rocket-state/adapters/zustand - zustandReporter(), reportZustandStore() and their types - with signatures, every option, and what each reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/zustand/releases): Every release of Zustand from 0.0.1 is run against the adapter's tests, and each new one the day it is published; the one release left out and why, and what differs between versions.
+
+## Libraries: Beyond the adapter
+
+- [What the engine adds](https://rocket-state.com/libraries/zustand/engine): Rocket State's own state engine, for someone who uses Zustand - a store's fields as pods a component reads one at a time, persistence and derived values built in, and the same MCP session - and where to start.
+
 ## Engine: Start
 
 - [Install](https://rocket-state.com/learn/install): Add Rocket State to a project and pick the import paths you need.
