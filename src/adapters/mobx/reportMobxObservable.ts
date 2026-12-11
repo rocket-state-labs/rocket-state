@@ -1,6 +1,6 @@
 import { Reaction, toJS, untracked } from 'mobx';
 import { isSessionOn, reportState } from '../reportedState';
-import { describeRunningAction, watchActions } from './runningAction';
+import { describeRunningAction, listenToActions } from './runningAction';
 
 export interface ReportMobxObservableOptions {
   /** The name the MCP server shows the observable under, as a pod's `identify` is. */
@@ -25,13 +25,21 @@ export interface ReportMobxObservableOptions {
  * action is that outermost action, by its MobX name and with its arguments where they
  * are plain data: `{ type: 'addItem', args: ['tea'] }` (the step of a `flow` is named as
  * MobX names it, `load - runid: 1 - yield 0`). A write outside any action has none. The
- * names come from MobX's `spy`, which works in development builds of MobX only.
+ * names come from MobX's `spy`, which works in development builds of MobX only, and is
+ * listened to while the observable is watched (below): an action that was already
+ * running when the watching began is not seen, and what it changes is reported with no
+ * action.
  *
  * It does nothing to the observable but read it, never throws into it, and sends
  * nothing until a session is on (`rocketStateMcp.enable()`, or
- * `rocketStateReduxDevTools.enable({ mcp })` in an app that has pods as well). While a
- * session is on it reads the whole observable after every change, which is what a
- * report of it takes; while none is, it does not read or watch the observable at all.
+ * `rocketStateReduxDevTools.enable({ mcp })` in an app that has pods as well). It starts
+ * to watch the observable when a session asks what it holds: as it is connected, if one
+ * is on, or as the next one starts. From then on it reads the whole observable after
+ * every change, which is what a report of it takes, and listens to MobX's spy, which
+ * then describes every action and write of the app. At the first change after the
+ * session ended it stops both: until a session asks again, it does not read or watch
+ * the observable, and once no observable is watched, the adapter does not listen to the
+ * spy.
  */
 export function reportMobxObservable(
   observable: object,
@@ -40,7 +48,8 @@ export function reportMobxObservable(
   let latestCopy: unknown;
   /** `true` while `latestCopy` is what the observable holds now. */
   let hasCopy = false;
-  let isConnected = true;
+  /** Set while the observable is watched for a session: MobX's spy is listened to then. */
+  let stopListeningToActions: (() => void) | undefined;
 
   // Reading everything inside `track` is what makes MobX run the reaction again after
   // any change of it, and the copy that reading makes is what is reported. (A
@@ -55,12 +64,20 @@ export function reportMobxObservable(
     }
   }
 
-  const stopWatchingActions = watchActions();
+  /** Lets go of the copy, and of the spy unless another observable is watched. */
+  function stopWatching(): void {
+    latestCopy = undefined;
+    stopListeningToActions?.();
+    stopListeningToActions = undefined;
+  }
+
   const watcher = new Reaction(`reportMobxObservable(${options.identify})`, () => {
     hasCopy = false;
     if (!isSessionOn()) {
       // Nobody to report to. The observable is not read, so MobX tells this watcher of
-      // no further change: it costs nothing more until a session asks what it holds
+      // no further change, and the spy is not listened to for it: it costs nothing more
+      // until a session asks what it holds
+      stopWatching();
       return;
     }
     let runningAction: ReturnType<typeof describeRunningAction>;
@@ -77,6 +94,7 @@ export function reportMobxObservable(
   // if one is on, and otherwise as the next one starts. Until then it is not watched
   const stateReport = reportState('mobx', options.identify, () => {
     if (!hasCopy) {
+      stopListeningToActions ??= listenToActions();
       watcher.track(copyObservable);
     }
     if (!hasCopy) {
@@ -85,13 +103,10 @@ export function reportMobxObservable(
     return latestCopy;
   });
 
+  // (Each of the three may be called again, and does nothing then)
   return () => {
-    if (!isConnected) {
-      return;
-    }
-    isConnected = false;
     watcher.dispose();
-    stopWatchingActions();
+    stopWatching();
     stateReport.stopReporting();
   };
 }

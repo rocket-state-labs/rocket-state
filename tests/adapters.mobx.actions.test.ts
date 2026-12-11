@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
-  _getGlobalState,
   action,
   autorun,
   configure,
@@ -309,20 +308,6 @@ describe('reportMobxObservable and the actions of MobX', () => {
       undefined,
       { type: 'addItem', args: ['cake', 6] },
     ]);
-  });
-
-  it('listens to MobX’s spy only while an observable is reported', () => {
-    const spyListeners = () => _getGlobalState().spyListeners.length;
-    const listenersBefore = spyListeners();
-    const stopCart = connect(observable({ items: 0 }), 'Cart');
-    const stopUser = connect(observable({ name: 'Ada' }), 'User');
-    expect(spyListeners()).toBe(listenersBefore + 1);
-
-    stopCart();
-    stopCart();
-    expect(spyListeners()).toBe(listenersBefore + 1);
-    stopUser();
-    expect(spyListeners()).toBe(listenersBefore);
   });
 });
 

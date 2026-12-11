@@ -1,51 +1,64 @@
-import { isObservable, spy, toJS } from 'mobx';
+import { _getGlobalState, isObservable, spy, toJS } from 'mobx';
 
-/** An action MobX has started and not yet ended, as its spy announced it. */
-interface StartedAction {
-  name: string;
-  actionArguments: unknown[];
+type SpyEvent = Parameters<Parameters<typeof spy>[0]>[0];
+
+/** An action MobX's spy has announced as started and not yet as ended. */
+interface OpenAction {
+  /** How many batches MobX was in as it announced the action. */
+  batchDepth: number;
+  /** What it announced: the action's name and arguments. */
+  spyEvent: Extract<SpyEvent, { type: 'action' }>;
 }
 
 /**
- * What MobX's spy has started and not yet ended, outermost first: an action, or
- * `undefined` for anything else that has a start and an end (a write, a reaction's run).
- * MobX names the action a change belongs to nowhere else, so the adapter keeps this
- * list while at least one observable is reported.
+ * The actions MobX's spy has started and not yet ended, outermost first. MobX names the
+ * action a change belongs to nowhere else, so the adapter keeps this list while it
+ * watches an observable for a session.
  */
-const openSpyReports: Array<StartedAction | undefined> = [];
+let openActions: OpenAction[] = [];
 
-let reportsWatchingActions = 0;
-/** Set while `reportsWatchingActions` is above zero. */
+/**
+ * Keeps `openActions` in step with MobX by its batch depth, so that no throw can put it
+ * out of step. MobX announces an action at some depth, runs the action's body at least
+ * one batch deeper, and announces the action's end back at its own depth. So whatever
+ * MobX announces at an action's depth or a shallower one, the action's body is over:
+ * that is the action's end, or comes after an end a throw kept MobX from announcing.
+ * (Matching ends to starts went out of step for good: a listener of `observe` that
+ * throws inside a write leaves the write's end unannounced, and the action's end was
+ * then taken for the write's.) The reactions MobX runs as the outermost action ends run
+ * a batch deeper too, and see it open, as the report of a change needs.
+ */
+function hearSpyEvent(spyEvent: SpyEvent): void {
+  // (MobX 6 and 7 keep the depth there; no public function says it)
+  const batchDepth = _getGlobalState().inBatch;
+  openActions = openActions.filter((openAction) => openAction.batchDepth < batchDepth);
+  if (spyEvent.type === 'action') {
+    openActions.push({ batchDepth, spyEvent });
+  }
+}
+
+let reportsListening = 0;
+/** Set while `reportsListening` is above zero. */
 let stopSpying: () => void;
 
 /**
- * Starts listening to MobX's spy for the first observable reported, and returns the
- * function that stops it once the last one has ended (call it once): a spy listener
- * makes MobX describe every action and every write, and an app that reports nothing
- * should not pay for that. In a production build of MobX the spy is a no-op (MobX
- * says so in the console), and reports carry no action.
+ * Listens to MobX's spy, for an observable watched for a session, and returns the
+ * function that stops it (call it once). A spy listener makes MobX describe every
+ * action and every write, so the last one to stop removes it. In a production build of
+ * MobX the spy is a no-op (MobX says so in the console), and reports carry no action.
  */
-export function watchActions(): () => void {
-  reportsWatchingActions += 1;
-  if (reportsWatchingActions === 1) {
-    // (Whatever was open before the spy listened will never be announced as ended)
-    openSpyReports.length = 0;
-    stopSpying = spy((spyEvent) => {
-      if (spyEvent.type === 'report-end') {
-        openSpyReports.pop();
-      } else if (spyEvent.spyReportStart === true) {
-        openSpyReports.push(
-          spyEvent.type === 'action'
-            ? { name: spyEvent.name, actionArguments: spyEvent.arguments }
-            : undefined,
-        );
-      }
-    });
+export function listenToActions(): () => void {
+  reportsListening += 1;
+  if (reportsListening === 1) {
+    stopSpying = spy(hearSpyEvent);
   }
   return () => {
-    reportsWatchingActions -= 1;
-    if (reportsWatchingActions === 0) {
+    reportsListening -= 1;
+    if (reportsListening === 0) {
       stopSpying();
+      // (Nothing open now will be announced as ended to this listener, and the
+      // arguments of an action are the app's objects, which are not to be kept)
+      openActions = [];
     }
   };
 }
@@ -84,11 +97,11 @@ function describeArguments(actionArguments: unknown[]): unknown[] | undefined {
  * arguments or arguments that are not plain data. `undefined` outside any action.
  */
 export function describeRunningAction(): { type: string; args?: unknown[] } | undefined {
-  const outermostAction = openSpyReports.find((openReport) => openReport !== undefined);
+  const outermostAction = openActions[0]?.spyEvent;
   if (outermostAction === undefined) {
     return undefined;
   }
-  const plainArguments = describeArguments(outermostAction.actionArguments);
+  const plainArguments = describeArguments(outermostAction.arguments);
   if (plainArguments === undefined || plainArguments.length === 0) {
     return { type: outermostAction.name };
   }
