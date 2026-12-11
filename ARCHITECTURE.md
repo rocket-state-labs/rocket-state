@@ -11,7 +11,7 @@ measurement taken; "tried and not kept" entries are there so that the same idea 
 
 ## Subpath Architecture
 
-The package ships sixteen entry points: seven of its own and nine for the adapters (the table is in `AGENTS.md`). The rules that keep them apart:
+The package ships eighteen entry points: seven of its own and eleven for the adapters (the table is in `AGENTS.md`). The rules that keep them apart:
 
 - The core (`src/*.ts` outside the subpath folders) must **never** import `react` or
   `react-dom`. `"sideEffects": false` depends on it.
