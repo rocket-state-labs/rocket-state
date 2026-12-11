@@ -1,5 +1,8 @@
 /**
- * `rocket-state/adapters/valtio`: the adapter is written in this folder next.
- * (An entry with nothing in it yet, so that the build and the packaging know of it.)
+ * `rocket-state/adapters/valtio`: reports a Valtio `proxy()` state to the MCP server
+ * (`npx rocket-state mcp`), where a coding agent reads its state and every change.
+ * It imports `subscribe` and `snapshot` from `valtio/vanilla` (no React) and nothing of
+ * Rocket State's engine.
  */
-export {};
+export { reportValtioProxy } from './reportValtioProxy';
+export type { ReportValtioProxyOptions } from './reportValtioProxy';
