@@ -143,7 +143,7 @@ describe('POST /events', () => {
     await postJson(`${origin}/events`, A_BATCH, { Origin: 'https://shop.example' });
     await postJson(`${origin}/events`, A_BATCH, { Origin: 'https://shop.example' });
 
-    expect(logLines.filter((line) => line.includes('https://shop.example'))).toEqual([
+    expect(logLines.filter((line) => line.startsWith('Refused reports from '))).toEqual([
       'Refused reports from https://shop.example: it is not a page served from this machine or network. ' +
         'If it is your app, start the server with --allow-origin https://shop.example',
     ]);
