@@ -40,7 +40,7 @@ A scheduled workflow runs every day:
 3. A release that passes is added to the record with the day, in a pull request that a maintainer merges. This page and the README are generated from that record, so neither is ever typed by hand.
 4. A release that fails opens an issue titled `Compatibility failure with <library> <version>`. It is run again every day, and the issue is closed by the run it passes.
 
-The work is split between two jobs. The first runs the release: it can only read the repository and holds no token, so the code of a new release never runs next to anything that can write. The second records the result and opens the pull request or the issue; it installs nothing and runs no test.
+The work is split between two jobs. The first runs the release, inside a container with no network: the job can only read the repository and holds no token, so the code of a new release never runs next to anything that can write. The second records the result and opens the pull request or the issue; it installs nothing and runs no test.
 
 Every pull request to Rocket State also runs each adapter against the releases marked with a dot, spread across each library's major versions.
 

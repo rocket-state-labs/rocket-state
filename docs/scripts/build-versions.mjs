@@ -28,8 +28,9 @@
 // version is a release of an earlier major, as always.
 //
 // Environment: `DOCS_BASE` is the root of the whole site (`/`, or `/rocket-state/` for a
-// fork); `DOCS_VERSIONS_CACHE` is where finished older builds are kept between runs (CI
-// restores and saves that folder), by default `node_modules/.cache/rocket-state-docs`.
+// fork); `DOCS_VERSIONS_CACHE` is where finished older builds are kept between runs on a
+// developer's machine, by default `node_modules/.cache/rocket-state-docs`. (CI keeps none:
+// the deploy job restores no cache, since a cache is something another job could plant.)
 import { execFileSync } from 'node:child_process';
 import {
   cpSync,

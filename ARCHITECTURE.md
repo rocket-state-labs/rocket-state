@@ -2012,15 +2012,35 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
     reducers. Its `next` is generic: Redux 5 hands a middleware a `next` that takes anything and
     Redux 4 one that takes actions, and a middleware typed for either is refused by the other.
     `reportReduxStore()` is for a store the app cannot add a middleware to, and has no action.
-  - `zustand`, `legend-state`, `jotai`: structural, one subscription. Jotai's labels are the
-    keys of the object of atoms; a subscription mounts the atom; a pending promise is read as
-    `undefined`, as Jotai's `unwrap()` reads it, because the store does not announce when a
-    promise settles. Legend-State's `LegendChange` declares `value`, which the adapter does not
+    The reports are in the order the reducers ran, each with the state its action left
+    (`actionOrder.ts`): Redux calls a store's listeners inside `dispatch`, so an action a
+    listener dispatches is through the reducers before the dispatch that woke it returns, and
+    reporting as each dispatch returned showed the outer action last, changing nothing. The
+    reporter has only `getState`, so it places an action by what the state did (a change found
+    as another action arrives belongs to the innermost dispatch under way; one found as a
+    dispatch returns belongs to that action) and sends the reports as the outermost dispatch
+    returns. `replaceReducer()` runs past the middleware: its change is reported, with no
+    action, as the next action arrives.
+  - `zustand`, `legend-state`, `jotai`: structural, one subscription. Zustand's listener
+    skips a state it has already reported (`Object.is`, as Zustand compares): an app listener
+    that sets state again made the adapter hear of the later state twice. Jotai's labels are
+    the keys of the object of atoms; a subscription mounts the atom; a pending promise is read
+    as `undefined`, as Jotai's `unwrap()` reads it, because the store does not announce when a
+    promise settles. What mounting an atom wrote is found by comparing what it holds before
+    and after `store.sub`: Jotai tells the listener being added of it from 2.10.3 on, and not
+    before. An atom whose `onMount` throws is unmounted again by subscribing the same
+    listener and unsubscribing at once. Legend-State's `LegendChange` declares `value`, which the adapter does not
     read: without a property both versions have, TypeScript's weak-type check refuses every
     observable of version 2, whose listener is handed neither flag.
   - `mobx`: a `Reaction`, not `reaction()`, whose effect MobX runs as an action of its own
-    that every spy would show beside the app's. The action of a report is the outermost one
-    open in MobX's `spy`, which is a no-op in a production build of MobX.
+    that every spy would show beside the app's. The observable is read (`toJS` inside
+    `Reaction.track`) when a session asks what it holds, and not while none is on. The action
+    of a report is the outermost one open in MobX's `spy`, which is a no-op in a production
+    build of MobX. An action is open from its start until any spy event at its own batch depth
+    or shallower (`_getGlobalState().inBatch`, there since 6.0.0: no public API gives the
+    depth): matching each end to the last start went out of step for good when a throw made
+    MobX skip a write's end, and every later write carried a stale action. The spy is listened
+    to only while an observable is watched for a session.
   - `valtio`: `subscribe` and `snapshot` of `valtio/vanilla`. Valtio is published as ES modules
     and as CommonJS, and Node gives an `import` one and a `require` the other, while an
     `import` of this package is handed its CommonJS build: the adapter watched proxies with a
@@ -2030,6 +2050,9 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
     app does and hands it over (`ENTRIES_WITH_A_LIBRARY` in `scripts/write-node-entries.mjs`;
     `tests/dist/packaging.mjs` lets that one `import` differ from the `require`). MobX names a
     `node` condition and Recoil has no `exports`: Node gives each one build either way.
+    `snapshot()` is handed a second argument that returns a fulfilled promise's value: Valtio
+    1.7.3 to 1.13.2 call it, and without it one pending or rejected promise made the whole
+    state unreadable; Valtio 2 ignores it.
   - `recoil`: a component inside the `<RecoilRoot>`, on Recoil's transaction observer.
     Selectors are not reported: no observer is told which of them changed, and running one
     would run the app's code where the app did not. Its tests run on React 18 whatever `react`
