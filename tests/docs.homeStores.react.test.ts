@@ -39,7 +39,10 @@ describe("the home page's code section shows what the server really holds", () =
     const sample = sampleOf('react');
     const React = await import('react');
     // (The harness speaks to whichever React is installed, 16.8 to 19, and loads React DOM)
-    const { act, cleanup, render } = await import('./helpers/reactHarness');
+    // (`cleanup` is read in brackets: the suite of shortened names shortens it as a property)
+    const harness = await import('./helpers/reactHarness');
+    const { act, render } = harness;
+    const cleanup = harness['cleanup'];
     const { rocketStateMcp } = await import('rocket-state/adapters');
     const { AddButton } = await import(`${SAMPLES_FOLDER}react`);
     rocketStateMcp.enable({ name: 'Orbit Supply', port: server.port });

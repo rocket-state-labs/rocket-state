@@ -168,8 +168,9 @@ describe.each(LIBRARY_SCENES.map((scene) => [scene.id, scene] as const))(
     it('come from a capture of this library, made with the release the repository installs', () => {
       expect(fixture.library).toBe(id);
       for (const [name, version] of Object.entries(fixture.capturedWith)) {
+        // (Read in brackets: the suite of shortened names shortens `version` as a property)
         const manifest = rootRequire(`${name}/package.json`) as { version: string };
-        expect(`${name}@${version}`).toBe(`${name}@${manifest.version}`);
+        expect(`${name}@${version}`).toBe(`${name}@${manifest['version']}`);
       }
     });
 
