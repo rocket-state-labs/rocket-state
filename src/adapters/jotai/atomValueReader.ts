@@ -5,6 +5,15 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   return typeof (value as { then?: unknown } | null | undefined)?.then === 'function';
 }
 
+/** What the store holds for an atom, or what its read threw, as it is: no promise is waited for. */
+export function readStoredValue(store: JotaiStore, atom: JotaiAtom<unknown>): unknown {
+  try {
+    return store.get(atom);
+  } catch (error) {
+    return error;
+  }
+}
+
 /**
  * Makes the function that reads what one atom holds, as the MCP server is shown it.
  *
@@ -19,36 +28,27 @@ export function createAtomValueReader(
   atom: JotaiAtom<unknown>,
   onSettled: () => void,
 ): () => unknown {
-  // The promise the atom held when it was last read, and what it settled to
+  // The promise the atom held when it was last read, and what it settled to (`undefined`
+  // while it is pending)
   let promiseRead: PromiseLike<unknown> | undefined;
-  let settlement: { outcome: unknown } | undefined;
-
-  function settle(promise: PromiseLike<unknown>, outcome: unknown): void {
-    // A promise the atom no longer holds is not its state
-    if (promise !== promiseRead) {
-      return;
-    }
-    settlement = { outcome };
-    onSettled();
-  }
+  let outcome: unknown;
 
   function waitFor(promise: PromiseLike<unknown>): void {
     promiseRead = promise;
-    settlement = undefined;
+    outcome = undefined;
+    const settle = (settledTo: unknown) => {
+      // A promise the atom no longer holds is not its state
+      if (promise === promiseRead) {
+        outcome = settledTo;
+        onSettled();
+      }
+    };
     // A rejection is handled here as a resolution is, so none is left unhandled
-    promise.then(
-      (resolvedValue) => settle(promise, resolvedValue),
-      (reason) => settle(promise, reason),
-    );
+    promise.then(settle, settle);
   }
 
   return () => {
-    let value: unknown;
-    try {
-      value = store.get(atom);
-    } catch (error) {
-      return error;
-    }
+    const value = readStoredValue(store, atom);
     if (!isPromiseLike(value)) {
       promiseRead = undefined;
       return value;
@@ -56,6 +56,6 @@ export function createAtomValueReader(
     if (value !== promiseRead) {
       waitFor(value);
     }
-    return settlement?.outcome;
+    return outcome;
   };
 }

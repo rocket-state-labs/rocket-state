@@ -1,5 +1,5 @@
 import { reportState } from '../reportedState';
-import { createAtomValueReader } from './atomValueReader';
+import { createAtomValueReader, readStoredValue } from './atomValueReader';
 
 /**
  * An atom, as far as this adapter needs one: something a store can read. Every atom
@@ -11,7 +11,7 @@ export interface JotaiAtom<Value> {
 
 /**
  * The part of a Jotai store this adapter uses: what `createStore()` and
- * `getDefaultStore()` return, in Jotai 2 and 3.
+ * `getDefaultStore()` return in Jotai 2.0.0 and later.
  */
 export interface JotaiStore {
   get(atom: JotaiAtom<unknown>): unknown;
@@ -36,14 +36,25 @@ function reportJotaiAtom(store: JotaiStore, atom: JotaiAtom<unknown>, identify: 
   const readValue = createAtomValueReader(store, atom, () => stateReport.reportChange());
   // (Reported before it is subscribed to: a value its `onMount` sets is then a change)
   const stateReport = reportState('jotai', identify, readValue);
+  const valueBeforeMount = readStoredValue(store, atom);
+  let mounted = false;
   let unsubscribe: () => void;
   try {
-    unsubscribe = store.sub(atom, () => stateReport.reportChange());
+    // (What the store announces while it mounts the atom is left to the comparison below)
+    unsubscribe = store.sub(atom, () => mounted && stateReport.reportChange());
   } catch (error) {
     // The atom's own `onMount` threw, out of the store: the app hears of it as it would
     // from a component, and this atom is not left connected to a store it is not in
     stateReport.stopReporting();
     throw error;
+  }
+  // What mounting wrote (an `onMount` that sets its atom, or one of an atom it reads) is
+  // announced to the listener being added by Jotai 2.10.3 and later, and not by the
+  // versions before: so it is found the same way on all of them, by comparing what the
+  // atom holds now with what it held before it was mounted
+  mounted = true;
+  if (!Object.is(readStoredValue(store, atom), valueBeforeMount)) {
+    stateReport.reportChange();
   }
   return () => {
     unsubscribe();

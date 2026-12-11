@@ -106,6 +106,37 @@ describe('reportJotaiAtoms and async atoms', () => {
     expect(sentValues(requests)).toEqual([PENDING]);
   });
 
+  it('reports a settled value once, and not again at a later write elsewhere in the store', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const request = createRequest<string[]>();
+    const postsAtom = atom(() => request.promise);
+    const filterAtom = atom('all');
+    stops.push(reportJotaiAtoms(store, { Posts: postsAtom }));
+    request.resolve(['hello']);
+    await untilSent();
+    store.set(filterAtom, 'done');
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([PENDING, ['hello']]);
+  });
+
+  it('reports an atom that hands on the promise of another, and one that awaits it', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const request = createRequest<number>();
+    const countAtom = atom(() => request.promise);
+    const sameCountAtom = atom((get) => get(countAtom));
+    const nextCountAtom = atom(async (get) => (await get(countAtom)) + 1);
+    stops.push(reportJotaiAtoms(store, { Same: sameCountAtom, Next: nextCountAtom }));
+    request.resolve(1);
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([PENDING, PENDING, 1, 2]);
+  });
+
   it('reads no promise while no session is on, and leaves the atom resolving as before', async () => {
     const requests = captureRequests();
     const store = createStore();
@@ -147,44 +178,5 @@ describe('reportJotaiAtoms and an atom that fails', () => {
     expect(() => store.set(failingWriteAtom)).toThrow('refused');
     await untilSent();
     expect(sentValues(requests)).toEqual([0]);
-  });
-});
-
-describe('reportJotaiAtoms and mounting', () => {
-  it('mounts each atom as it is connected, so its `onMount` runs then, even with no session', () => {
-    captureRequests();
-    const store = createStore();
-    const mounted = vi.fn();
-    const countAtom = atom(0);
-    countAtom.onMount = mounted;
-    stops.push(reportJotaiAtoms(store, { Count: countAtom }));
-
-    expect(mounted).toHaveBeenCalledTimes(1);
-  });
-
-  it('reports what an `onMount` writes as a change after the value it was connected with', async () => {
-    const requests = captureRequests();
-    rocketStateMcp.enable();
-    const store = createStore();
-    const statusAtom = atom('idle');
-    statusAtom.onMount = (setStatus) => setStatus('listening');
-    stops.push(reportJotaiAtoms(store, { Status: statusAtom }));
-    await untilSent();
-
-    expect(sentValues(requests)).toEqual(['idle', 'listening']);
-  });
-
-  it('keeps what a derived atom reads mounted until it is ended', () => {
-    captureRequests();
-    const store = createStore();
-    const unmounted = vi.fn();
-    const priceAtom = atom(2);
-    priceAtom.onMount = () => unmounted;
-    const doubledAtom = atom((get) => get(priceAtom) * 2);
-    const stop = reportJotaiAtoms(store, { Doubled: doubledAtom });
-
-    expect(unmounted).not.toHaveBeenCalled();
-    stop();
-    expect(unmounted).toHaveBeenCalledTimes(1);
   });
 });

@@ -138,6 +138,25 @@ describe('reportJotaiAtoms', () => {
     expect(sentValues(requests)).toEqual(['all', 'done', 'all']);
   });
 
+  it('reports an atom of `atomFamily`, where the installed Jotai has it (Jotai 3 removed it)', async () => {
+    // (Read from the module, not imported by name: the types of Jotai 3 have no such export)
+    const utilities: Record<string, unknown> = await import('jotai/vanilla/utils');
+    const atomFamily = utilities.atomFamily as
+      | ((createAtom: (id: number) => JotaiAtom<number>) => (id: number) => JotaiAtom<number>)
+      | undefined;
+    if (atomFamily === undefined) {
+      return;
+    }
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const scoreAtomOf = atomFamily((id) => atom(id * 10));
+    stops.push(reportJotaiAtoms(store, { Score: scoreAtomOf(2) }));
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([20]);
+  });
+
   it('writes what JSON cannot hold as the wire tags it', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
