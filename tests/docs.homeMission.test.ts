@@ -144,7 +144,9 @@ async function buildTheShop(): Promise<() => void> {
   const stock = new QueryObserver(queryClient, stockQuery);
   cleanups.push(
     stock.subscribe(() => {}),
-    () => checkout.stop(),
+    () => {
+      checkout.stop();
+    },
     () => queryClient.clear(),
   );
 
@@ -177,7 +179,7 @@ describe("the home page's one-session scene shows what the server really holds",
     const server = await startMcpServerUnderTest();
     cleanups.push(() => server.stop());
     const clickAddToCart = await buildTheShop();
-    rocketStateReduxDevTools.enable({ mcp: { name: 'Orbit Supply', port: server.port } });
+    rocketStateReduxDevTools.enable({ mcp: { port: server.port } });
     cleanups.push(() => rocketStateReduxDevTools.disable());
 
     const held = await eventsOnceHeld(server, STARTING_EVENTS.length);
