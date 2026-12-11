@@ -178,6 +178,26 @@ describe('reportJotaiAtoms', () => {
     expect(sentValues(requests)).toEqual([0]);
   });
 
+  it('hands on what an `onMount` throws, and leaves no atom of the call connected', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const countAtom = atom(0);
+    const brokenAtom = atom(0);
+    brokenAtom.onMount = () => {
+      throw new Error('the socket is closed');
+    };
+
+    // (Jotai hands the error on as it is, or gathered with others in an `AggregateError`)
+    expect(() => reportJotaiAtoms(store, { Count: countAtom, Broken: brokenAtom })).toThrow();
+    store.set(countAtom, 1);
+    store.set(brokenAtom, 1);
+    await untilSent();
+
+    // (What each held as it was connected, and nothing after)
+    expect(sentValues(requests)).toEqual([0, 0]);
+  });
+
   it('leaves the atoms working as before while no session is on', () => {
     const requests = captureRequests();
     const store = createStore();

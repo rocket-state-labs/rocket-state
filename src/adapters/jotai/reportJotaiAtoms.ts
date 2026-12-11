@@ -36,7 +36,15 @@ function reportJotaiAtom(store: JotaiStore, atom: JotaiAtom<unknown>, identify: 
   const readValue = createAtomValueReader(store, atom, () => stateReport.reportChange());
   // (Reported before it is subscribed to: a value its `onMount` sets is then a change)
   const stateReport = reportState('jotai', identify, readValue);
-  const unsubscribe = store.sub(atom, () => stateReport.reportChange());
+  let unsubscribe: () => void;
+  try {
+    unsubscribe = store.sub(atom, () => stateReport.reportChange());
+  } catch (error) {
+    // The atom's own `onMount` threw, out of the store: the app hears of it as it would
+    // from a component, and this atom is not left connected to a store it is not in
+    stateReport.stopReporting();
+    throw error;
+  }
   return () => {
     unsubscribe();
     stateReport.stopReporting();
@@ -63,12 +71,24 @@ function reportJotaiAtom(store: JotaiStore, atom: JotaiAtom<unknown>, identify: 
  * whose read throws is reported as what it threw. Jotai names no action for a change,
  * so the server shows what changed and not who asked for it. Reporting does nothing
  * until a session is on (`rocketStateMcp.enable()`, or `rocketStateReduxDevTools.enable({ mcp })`
- * in an app that has pods as well), and never throws into the store.
+ * in an app that has pods as well), and never throws into the store. An atom whose
+ * `onMount` throws makes this call throw that error, as mounting it in a component
+ * would, and leaves no atom of the call connected.
  */
 export function reportJotaiAtoms<Atoms extends Record<string, JotaiAtom<unknown>>>(
   store: JotaiStore,
   atoms: Atoms & ReportedJotaiAtoms<Atoms>,
 ): () => void {
-  const stops = Object.keys(atoms).map((label) => reportJotaiAtom(store, atoms[label], label));
+  const stops: Array<() => void> = [];
+  try {
+    for (const label of Object.keys(atoms)) {
+      stops.push(reportJotaiAtom(store, atoms[label], label));
+    }
+  } catch (error) {
+    // One atom could not be mounted: the ones before it are ended, since no function
+    // that could end them is returned
+    stops.forEach((stop) => stop());
+    throw error;
+  }
   return () => stops.forEach((stop) => stop());
 }
