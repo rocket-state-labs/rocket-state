@@ -2003,8 +2003,7 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   more. (As first written it copied the whole observable after every change, session or not.)
 - **`broadcast()` of `rocket-state/adapters`** is the one of an app without pods. The one of
   `rocket-state/devtools` goes through the core's instrumentation hook, which lives in the
-  engine's chunk; this one hands the event to the session that is on, after
-  `reportEverythingConnected()`. Its origin is a name, not an `Origin`: that class is in the
+  engine's chunk; this one hands the event to the session that is on. Its origin is a name, not an `Origin`: that class is in the
   engine's chunk too. A module of its own, as the other is, so an app that calls it and
   turns the session on in development only ships the function and none of the sender.
 - **The adapters, one by one** (what each reports is in its doc comment; here is why):
