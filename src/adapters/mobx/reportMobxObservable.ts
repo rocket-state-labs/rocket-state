@@ -1,5 +1,5 @@
 import { Reaction, toJS, untracked } from 'mobx';
-import { reportState } from '../reportedState';
+import { isSessionOn, reportState } from '../reportedState';
 import { describeRunningAction, watchActions } from './runningAction';
 
 export interface ReportMobxObservableOptions {
@@ -27,15 +27,16 @@ export interface ReportMobxObservableOptions {
  *
  * It does nothing to the observable but read it, never throws into it, and sends
  * nothing until a session is on (`rocketStateMcp.enable()`, or
- * `rocketStateReduxDevTools.enable({ mcp })` in an app that has pods as well). But it
- * reads the whole observable after every change while it is connected, session or not,
- * so connect it in development only.
+ * `rocketStateReduxDevTools.enable({ mcp })` in an app that has pods as well). While a
+ * session is on it reads the whole observable after every change, which is what a
+ * report of it takes; while none is, it does not read or watch the observable at all.
  */
 export function reportMobxObservable(
   observable: object,
   options: ReportMobxObservableOptions,
 ): () => void {
   let latestCopy: unknown;
+  /** `true` while `latestCopy` is what the observable holds now. */
   let hasCopy = false;
   let isConnected = true;
 
@@ -54,6 +55,12 @@ export function reportMobxObservable(
 
   const stopWatchingActions = watchActions();
   const watcher = new Reaction(`reportMobxObservable(${options.identify})`, () => {
+    hasCopy = false;
+    if (!isSessionOn()) {
+      // Nobody to report to. The observable is not read, so MobX tells this watcher of
+      // no further change: it costs nothing more until a session asks what it holds
+      return;
+    }
     let runningAction: ReturnType<typeof describeRunningAction>;
     watcher.track(() => {
       copyObservable();
@@ -63,9 +70,13 @@ export function reportMobxObservable(
     });
     stateReport.reportChange(runningAction);
   });
-  watcher.track(copyObservable);
 
+  // The observable is first read when a session asks what it holds: as it is connected,
+  // if one is on, and otherwise as the next one starts. Until then it is not watched
   const stateReport = reportState('mobx', options.identify, () => {
+    if (!hasCopy) {
+      watcher.track(copyObservable);
+    }
     if (!hasCopy) {
       throw new Error('The observable could not be read');
     }

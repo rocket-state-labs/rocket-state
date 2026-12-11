@@ -57,6 +57,16 @@ export function reportEverythingConnected(
 }
 
 /**
+ * `true` while a session is on. For an adapter whose library makes it pay to watch a
+ * store at all (MobX: a watcher must read all of an observable to hear of its changes):
+ * it watches while this is `true`, and not before. Every other adapter only calls
+ * `reportChange()`, which costs one comparison while no session is on.
+ */
+export function isSessionOn(): boolean {
+  return readActiveSession() !== undefined;
+}
+
+/**
  * Connects one piece of state. `readValue` returns what it holds now, as something
  * JSON can be made of (the session writes it down at once, so a value the library goes
  * on changing in place is safe to return). What it holds as it is connected is

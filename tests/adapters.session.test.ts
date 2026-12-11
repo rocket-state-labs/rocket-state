@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { pod, restorePods } from '../src';
 import { rocketStateMcp } from '../src/adapters';
-import { reportState, type StateReport } from '../src/adapters/reportedState';
+import { isSessionOn, reportState, type StateReport } from '../src/adapters/reportedState';
 import { rocketStateReduxDevTools } from '../src/devtools';
 import {
   captureRequests,
@@ -319,6 +319,18 @@ describe('one session for pods and adapters', () => {
       'With pods',
     ]);
     expect(requests[1].batch.state).toEqual({ Cart: { items: 1 } });
+  });
+
+  it('tells an adapter whether a session is on, whichever switch started it', () => {
+    captureRequests();
+    expect(isSessionOn()).toBe(false);
+    rocketStateMcp.enable();
+    expect(isSessionOn()).toBe(true);
+    rocketStateMcp.disable();
+    rocketStateReduxDevTools.enable({ mcp: {} });
+    expect(isSessionOn()).toBe(true);
+    rocketStateReduxDevTools.disable();
+    expect(isSessionOn()).toBe(false);
   });
 
   it('reports nothing of a store once the bridge is disabled', async () => {

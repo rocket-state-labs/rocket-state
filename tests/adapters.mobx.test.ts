@@ -2,6 +2,7 @@ import { describe, it, expect, expectTypeOf, vi, afterEach } from 'vitest';
 import {
   configure,
   makeAutoObservable,
+  onBecomeObserved,
   observable,
   ObservableMap,
   ObservableSet,
@@ -203,6 +204,57 @@ describe('reportMobxObservable', () => {
     await untilSent();
 
     expect(sentValues(requests)).toEqual([{ items: 1 }]);
+  });
+
+  it('does not watch the observable while no session is on', () => {
+    captureRequests();
+    const cart = observable({ items: 0 });
+    const watched = vi.fn();
+    stops.push(onBecomeObserved(cart, 'items', watched));
+    connect(cart, 'Cart');
+    runInAction(() => {
+      cart.items = 1;
+    });
+
+    expect(watched).not.toHaveBeenCalled();
+    rocketStateMcp.enable();
+    expect(watched).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads nothing of the observable once the session has ended, and reports again to the next', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const cart = observable({ items: 0 });
+    // (A field MobX does not observe: its getter runs once per copy of the observable)
+    let copiesMade = 0;
+    Object.defineProperty(cart, 'copies', {
+      enumerable: true,
+      get: () => {
+        copiesMade += 1;
+        return 0;
+      },
+    });
+    connect(cart, 'Cart');
+    await untilSent();
+    rocketStateMcp.disable();
+    runInAction(() => {
+      cart.items = 1;
+    });
+    runInAction(() => {
+      cart.items = 2;
+    });
+
+    expect(copiesMade).toBe(1);
+    rocketStateMcp.enable();
+    runInAction(() => {
+      cart.items = 3;
+    });
+    await untilSent();
+    expect(sentValues(requests)).toEqual([
+      { items: 0, copies: 0 },
+      { items: 2, copies: 0 },
+      { items: 3, copies: 0 },
+    ]);
   });
 
   it('skips a report while the observable cannot be read, and reports again once it can', async () => {
