@@ -74,6 +74,6 @@ What the reporter does not do, so that nothing surprises you:
 - **`replaceReducer()` and an injected slice are reported with the next action.** [Code splitting](/libraries/redux/async#code-splitting).
 - **`reportReduxStore()` names no action, reports no error, and hears auto-batched actions as one change.** [The reference](/libraries/redux/reference#reportreduxstore).
 - **The server keeps the latest hundred events** (`lru`), and always the latest state of every label. The agent reads what happened since its cursor, so a session is read as it goes.
-- **One server shows one app**, and one session per program: a browser and a Node server behind it are two programs, on [two servers](/learn/practice/mcp#server).
+- **One server shows one app**, and one session per program: a browser and a Node server behind it are two programs, on [two servers](/agent/session#server).
 
 <p class="next">Next <a href="/libraries/redux/worked-session">A race, found step by step</a></p>

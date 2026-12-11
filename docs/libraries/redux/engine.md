@@ -37,7 +37,7 @@ app$.dispatch(() => app.actions.renamed('Grace'));
 
 - **No selector work per dispatch.** React Redux runs every mounted `useSelector()` after each dispatch, to see whether its result changed. A component that reads `app$.user.name` is told when that field changes, and at no other time. [The measurements](/why/speed).
 - **No store and no provider.** A pod lives in a module of its own; a component imports the one it reads.
-- **The agent sees more.** Every write of a pod says where it came from, and every reaction says what woke it: what `triggeredBy` and `origin` add to what you read on these pages. [Let a coding agent see your state](/learn/practice/mcp).
+- **The agent sees more.** Every write of a pod says where it came from, and every reaction says what woke it: what `triggeredBy` and `origin` add to what you read on these pages. [What the agent reads back](/agent/events#origin).
 - **Less ceremony where a slice wants none.** State that needs no actions is a plain pod, and a change is a call: `user$.name.set('Grace')`. [The guide](/from/redux-toolkit#less-ceremony).
 
 ## One app, both {#both}

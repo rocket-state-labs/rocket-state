@@ -174,7 +174,7 @@ The server ships in the package as `npx rocket-state mcp`. Your agent's client s
 claude mcp add rocket-state -- npx rocket-state mcp
 ```
 
-Cursor, Codex and any other MCP client take the same command: [Let a coding agent see your state](/learn/practice/mcp#the-server). Then run your app and ask, in your own words: "Add a fuel cell to the cart and tell me what that changed." The agent calls `status`, acts in the app, and calls `wait_for_event`. How it reads the answer: [What the agent reads](/libraries/redux/what-the-agent-reads).
+Cursor, Codex and any other MCP client take the same command: [Run the server, connect your agent](/agent/connect#clients). Then run your app and ask, in your own words: "Add a fuel cell to the cart and tell me what that changed." The agent calls `status`, acts in the app, and calls `wait_for_event`. How it reads the answer: [What the agent reads](/libraries/redux/what-the-agent-reads).
 
 ## A store you cannot add a middleware to {#reportreduxstore}
 
