@@ -32,6 +32,7 @@ const why: SidebarItem[] = [
       page('Bundle size', '/why/bundle-size'),
       page('Feature comparison', '/why/comparison'),
       page('React 16.8 to 19', '/why/react-compatibility'),
+      page('Every release of every library, tested', '/why/adapter-compatibility'),
       page('Trade-offs, and why', '/why/trade-offs'),
       page('Questions people ask', '/why/faq'),
       page('The full benchmark report', '/why/report'),

@@ -217,6 +217,8 @@ export function CouponField() {
 
 Each `report...()` call returns the function that ends it, `reduxReporter()` has `stopReporting()`, and the React hooks and `<ReportRecoilState />` end as they unmount. Each one does nothing until a session is on, and never throws into your store.
 
+Whichever version of a library your app is on, its adapter has been run against it: every release of each library, from the oldest the adapter supports, is installed on its own and run against the adapter's tests, and a new release is run the day it is published. See [Every release of every library, tested](/why/adapter-compatibility).
+
 ## Several libraries at once {#several-libraries}
 
 An app that grew up with more than one library connects each store under its own label. They all report to the one session:

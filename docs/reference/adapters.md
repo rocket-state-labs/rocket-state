@@ -98,6 +98,12 @@ Reports an event that changes no state: `broadcast('checkout started', { cartId 
 | `legend` | [`reportLegendObservable()`](#legend-state) |
 | `useState`, `useReducer`, `useMemo` | [The hooks of `rocket-state/adapters/react`](#react) |
 
+## Tested releases {#tested-releases}
+
+Every release of each library from the oldest each adapter supports, each installed on its own and run against that adapter's tests; a new release is run the day it is published. How, and what differs between versions: [Every release of every library, tested](/why/adapter-compatibility).
+
+<VerifiedReleases compact />
+
 ## `rocket-state/adapters/redux` {#redux}
 
 Redux 1.0.0 and later, and Redux Toolkit 1.0.3 and later: every release of both is tested. It imports nothing of Redux.

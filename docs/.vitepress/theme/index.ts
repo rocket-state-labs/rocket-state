@@ -53,6 +53,7 @@ import SizeChart from './components/SizeChart.vue';
 import SizeLimits from './components/SizeLimits.vue';
 import SyncTimeline from './components/SyncTimeline.vue';
 import Verdicts from './components/Verdicts.vue';
+import VerifiedReleases from './components/VerifiedReleases.vue';
 import OldVersionNotice from './components/OldVersionNotice.vue';
 import VersionSwitcher from './components/VersionSwitcher.vue';
 import type { RocketThemeConfig } from './versions';
@@ -133,6 +134,7 @@ const theme: Theme = {
     app.component('ProofTiles', ProofTiles);
     app.component('BenchGap', BenchGap);
     app.component('ReactVersions', ReactVersions);
+    app.component('VerifiedReleases', VerifiedReleases);
     app.component('RecipeSource', RecipeSource);
     app.component('Tradeoff', Tradeoff);
     app.component('Card', Card);
