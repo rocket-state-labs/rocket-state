@@ -28,7 +28,7 @@ adapters. Each one is a separate tsup entry and a separate `exports` subpath in 
 | `rocket-state/devtools` | `src/devtools/` | Redux DevTools integration and the MCP sender (`rocketStateReduxDevTools`), and `broadcast()`, an event of the app's own for both, which an app ships without the bridge when it enables the bridge in development only |
 | `rocket-state/collections` | `src/collections/` | `enableMapsAndSets()` and nothing else at run time: the switch that makes the pod of a `Map` or a `Set` a pod of its entries, in an entry of its own so that the core entry's size row stays the core's |
 | `rocket-state/collections/react` | `src/collections/react/` | `enableMapsAndSets()` for a React app that shows a `Map` or a `Set` in `<Satellite.Each>`: it calls the one of `rocket-state/collections` and registers the rows of `<Satellite.Each>` over a `Map` or a `Set`. It imports React and the React bindings' modules (`react` and `react-dom` external, as for every entry), so it shares chunks with `rocket-state/react` |
-| `rocket-state/adapters` | `src/adapters/` | `rocketStateMcp`: the switch of an app that keeps its state in other libraries and has no pods, and that app's `broadcast()`. It starts the MCP session with the sender alone, **none of the engine**. An app that has pods as well uses `rocketStateReduxDevTools.enable({ mcp })`, and the adapters report to that session |
+| `rocket-state/adapters` | `src/adapters/` | `rocketStateMcp`: the switch of an app that keeps its state in other libraries and has no pods, that app's `broadcast()`, and `reportStore()`, for any store that has a `subscribe` and a `getSnapshot`. It starts the MCP session with the sender alone, **none of the engine**. An app that has pods as well uses `rocketStateReduxDevTools.enable({ mcp })`, and the adapters report to that session |
 | `rocket-state/adapters/redux`, `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/react` | `src/adapters/<library>/` | One adapter per library (Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 1, 2 and 3, and React's `useState` / `useReducer` / `useMemo`): it reports that library's state to the MCP session that is on, as a labelled pod is reported. None reaches the engine. MobX, Valtio and Recoil are imported by their adapters (optional peer dependencies, `external`); the others are handed the store |
 
 Rules that keep the architecture intact:
@@ -89,7 +89,7 @@ and do not raise a limit without a maintainer's decision.
 | core + devtools | 7.3 kB |
 | collections (`rocket-state/collections`) | 7.1 kB |
 | collections + react rows (`rocket-state/collections/react`) | 10.25 kB |
-| adapters: the switch and `broadcast` (`rocket-state/adapters`), with the sender | 2.05 kB |
+| adapters: the switch, `broadcast` and `reportStore` (`rocket-state/adapters`), with the sender | 2.2 kB |
 | adapters: `redux` | 0.73 kB |
 | adapters: `zustand` | 0.41 kB |
 | adapters: `mobx` | 0.85 kB |

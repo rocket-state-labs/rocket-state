@@ -68,6 +68,10 @@ const ADAPTER_SOURCES: ReadonlyArray<InstrumentationSource> = [
   'useState',
   'useReducer',
   'useMemo',
+  'useActionState',
+  'useOptimistic',
+  'useReport',
+  'store',
 ];
 
 /** One `enable({ mcp })` call: a new session makes the server forget the one before. */

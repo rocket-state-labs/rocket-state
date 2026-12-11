@@ -1005,7 +1005,8 @@ export type InstrumentationSource =
 
 /**
  * The state of another library, reported by an adapter (`rocket-state/adapters/...`):
- * the library the store belongs to, or the React hook that holds the value.
+ * the library the store belongs to, the React hook that holds the value, or `store` for
+ * any store handed over with a `subscribe` and a `getSnapshot` (`reportStore()`).
  */
 export type AdapterSource =
   | 'redux'
@@ -1017,7 +1018,11 @@ export type AdapterSource =
   | 'legend'
   | 'useState'
   | 'useReducer'
-  | 'useMemo';
+  | 'useMemo'
+  | 'useActionState'
+  | 'useOptimistic'
+  | 'useReport'
+  | 'store';
 
 /**
  * What the DevTools bridge reports — only for things created with `{ identify }`,

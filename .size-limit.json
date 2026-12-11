@@ -72,10 +72,10 @@
     "gzip": true
   },
   {
-    "name": "adapters: the switch and broadcast (rocket-state/adapters), with the sender and none of the engine",
+    "name": "adapters: the switch, broadcast and reportStore (rocket-state/adapters), with the sender and none of the engine",
     "path": "dist/adapters/index.js",
     "import": "*",
-    "limit": "2.05 kB",
+    "limit": "2.2 kB",
     "gzip": true
   },
   {
