@@ -9,16 +9,19 @@ description: Report an XState actor and its children, or an XState Store store, 
 
 <HubHero library="xstate" lines="xstate,xstate-store" imports="xstateInspector, reportXStateActor, reportXStateStore" fact="Imports nothing of XState" fact-text="It reads what XState's inspection API tells it, never asks a guard, and never throws into send()." />
 
-## An agent finds an XState bug {#watch}
+## An agent at work on an XState app {#watch}
 
-<!--
-  The home page's agent scene, asked for one library, belongs here once it takes one:
-  <AgentScene library="xstate" />. Until then, XState's own replay stands in its place.
--->
+<div class="rs-visual vp-raw rs-bay">
+<AgentScene library="xstate" />
+</div>
+
+Two sessions on one cart machine. In the first, the cart badge stays at 0: the agent clicks, reads that `ADD_ITEM` did put the item in `Cart.context.items`, and so knows the fault is in the badge, which read `cartActor.getSnapshot()` while rendering and never subscribed. In the second, it adds a coupon to the machine and checks it in the running app: `APPLY_COUPON` set the coupon, and `Cart.context.total` went from 40 to 36. Neither answer is on the screen. Both are in the actor.
+
+## A guard that said no {#guard}
 
 <XStateAgentReplay />
 
-The button did nothing, and the screen cannot say why. The session can: `CHECKOUT` reached the actor, was processed, and changed nothing. That leaves two causes, and `handles` tells them apart: the event types the active state has transitions for, read before any guard is asked. `cart` lists `CHECKOUT`, so the transition was there and its guard said no. From there it is one line of the machine to read.
+Here the button did nothing, and the screen cannot say why. The session can: `CHECKOUT` reached the actor, was processed, and changed nothing. That leaves two causes, and `handles` tells them apart: the event types the active state has transitions for, read before any guard is asked. `cart` lists `CHECKOUT`, so the transition was there and its guard said no. From there it is one line of the machine to read.
 
 ## What the agent reads {#what-it-reads}
 

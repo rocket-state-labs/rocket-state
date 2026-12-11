@@ -20,10 +20,10 @@ import {
   WIDE_LAYOUT,
   type ChartState,
 } from './checkoutChart';
-import type { ChildStatus, MachineStep } from './machineReading';
+import type { ChildStatus, MachineReading } from './machineReading';
 
 const props = defineProps<{
-  reading: { current: string; status: string; child: ChildStatus; step: MachineStep | undefined };
+  reading: MachineReading;
   /** The label the actor is reported under. */
   label: string;
   /** The machine's id. */

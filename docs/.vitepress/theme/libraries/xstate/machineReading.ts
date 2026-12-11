@@ -4,7 +4,6 @@
  * the state the actor is in, the step the last event took, and the invoked charge. Nothing is
  * read from the actor itself: the drawing is the session's, as the agent would draw it.
  */
-import { reactive } from 'vue';
 import { chartStateOf, INITIAL_STATE, type ChartStateId } from './checkoutChart';
 
 export type StepKind =
@@ -44,18 +43,28 @@ interface ReadEvent {
   changes?: Array<{ path: string; before?: unknown; after?: unknown }>;
 }
 
+/** What the drawing shows: the state, the status, the invoked charge and the last step. */
+export interface MachineReading {
+  current: ChartStateId;
+  status: string;
+  child: ChildStatus;
+  step: MachineStep | undefined;
+}
+
+export function createEmptyReading(): MachineReading {
+  return { current: INITIAL_STATE, status: 'active', child: 'none', step: undefined };
+}
+
 /**
- * What the drawing reads, and the function that takes every `read` the stage's worker posts.
- * `label` is the actor's label, `rootId` the root actor's id: the origin of what it sends its
- * children.
+ * The function that takes every message the stage's worker posts, and writes what it reads into
+ * `reading` (a page hands a reactive object, so that the drawing follows). `label` is the
+ * actor's label, `rootId` the root actor's id: the origin of what it sends its children.
  */
-export function createMachineReading(label: string, rootId: string) {
-  const reading = reactive({
-    current: INITIAL_STATE as ChartStateId,
-    status: 'active',
-    child: 'none' as ChildStatus,
-    step: undefined as MachineStep | undefined,
-  });
+export function createMachineReading(
+  label: string,
+  rootId: string,
+  reading: MachineReading = createEmptyReading(),
+) {
   let lastSeenId = 0;
   let beat = 0;
 

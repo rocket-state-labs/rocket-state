@@ -23,6 +23,8 @@ import { TanStackQueryLiveStage } from '../libraries/tanstack-query/tanstackQuer
 // Jotai
 import { JotaiAgentReplay } from '../libraries/jotai/jotaiReplay';
 import { JotaiLiveStage } from '../libraries/jotai/jotaiStage';
+// XState and XState Store
+import XStateDoor from '../libraries/xstate/XStateDoor.vue';
 import XStateHandles from '../libraries/xstate/XStateHandles.vue';
 import { XStateAgentReplay } from '../libraries/xstate/xstateReplay';
 import XStateStage from '../libraries/xstate/XStateStage.vue';
@@ -92,6 +94,7 @@ export function registerHubComponents(app: App): void {
   app.component('JotaiLiveStage', JotaiLiveStage);
   // XState and XState Store
   app.component('XStateAgentReplay', XStateAgentReplay);
+  app.component('XStateDoor', XStateDoor);
   app.component('XStateHandles', XStateHandles);
   app.component('XStateLiveStage', XStateStage);
 }
