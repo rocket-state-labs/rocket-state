@@ -13,10 +13,10 @@ Every event of the observable, in order: connected, then loaded from the device,
 
 <HubRows tool="list_events" call='since: "…", label: "Todos", detail: "changes"'>
 <HubRow type="legend/Todos" changes="Todos → { items: [] }" note="connected" />
-<HubRow type="legend/Todos" flag='origin: "persist"' changes='Todos.items[0] → "Check the fuel"' />
-<HubRow type="legend/Todos" flag='origin: "sync"' changes='Todos.items[1] → "Fold the panels"' />
+<HubRow type="legend/Todos" origin="persist" changes='Todos.items[0] → "Check the fuel"' />
+<HubRow type="legend/Todos" origin="sync" changes='Todos.items[1] → "Fold the panels"' />
 <HubRow type="legend/Todos" changes='Todos.items[2] → "Pack the antenna"' />
-<HubRow type="legend/Todos" flag='origin: "sync"' changes='Todos.items[3] → "Check the seals"' />
+<HubRow type="legend/Todos" origin="sync" changes='Todos.items[3] → "Check the seals"' />
 </HubRows>
 
 | `origin` | The change |
@@ -85,8 +85,8 @@ reportLegendObservable(todos$, {
 </template>
 <template #after>
 <HubRow type="legend/Todos" changes="Todos → { items: [] }" note="connected" />
-<HubRow type="legend/Todos" flag='origin: "persist"' changes='Todos.items[0] → "saved"' />
-<HubRow type="legend/Todos" flag='origin: "sync"' changes='Todos.items[0] "saved" → "remote"' />
+<HubRow type="legend/Todos" origin="persist" changes='Todos.items[0] → "saved"' />
+<HubRow type="legend/Todos" origin="sync" changes='Todos.items[0] "saved" → "remote"' />
 <HubRow type="legend/Todos" changes='Todos.items[1] → "cake"' />
 </template>
 </HubCompare>

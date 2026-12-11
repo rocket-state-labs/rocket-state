@@ -52,7 +52,7 @@ A change anywhere inside the observable is an event of its label, `legend/<label
 
 Legend-State tells a listener once for each `set()`, and once for a whole `batch()`. The adapter reports each time it is told, with what the observable holds then:
 
-<HubCompare before="Two sets" after="The same two, in batch()">
+<HubCompare before="Two writes" after="Two writes in batch()">
 <template #before>
 <HubRow type="legend/Shop" changes='Shop.user "Grace" → "Edsger"' />
 <HubRow type="legend/Shop" changes="Shop.cart.total 20 → 24" />
@@ -78,10 +78,10 @@ Legend-State changes a value by writing it, and names no action, so an event car
 
 <HubRows tool="list_events" call='label: "Todos", detail: "changes"'>
 <HubRow type="legend/Todos" changes="Todos → { items: [] }" note="connected" />
-<HubRow type="legend/Todos" flag='origin: "persist"' changes='Todos.items[0] → "Check the fuel"' />
-<HubRow type="legend/Todos" flag='origin: "sync"' changes='Todos.items[1] → "Fold the panels"' />
+<HubRow type="legend/Todos" origin="persist" changes='Todos.items[0] → "Check the fuel"' />
+<HubRow type="legend/Todos" origin="sync" changes='Todos.items[1] → "Fold the panels"' />
 <HubRow type="legend/Todos" changes='Todos.items[2] → "Pack the antenna"' />
-<HubRow type="legend/Todos" flag='origin: "sync"' changes='Todos.items[3] → "Check the seals"' />
+<HubRow type="legend/Todos" origin="sync" changes='Todos.items[3] → "Check the seals"' />
 </HubRows>
 
 Version 3 says so by itself; versions 1.10.0 to 2.x when you hand over `loadingState`. [Where a change came from](/libraries/legend-state/origins).

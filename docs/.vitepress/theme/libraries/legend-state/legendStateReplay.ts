@@ -47,7 +47,7 @@ export const LegendStateAgentReplay = defineAgentReplay({
       ],
     },
     { kind: 'tool', server: 'browser', call: 'click', detail: '"Add" after "Pack the antenna"' },
-    { kind: 'report', value: 'none', action: 'pendingChanges["items/1"]', screen: '2' },
+    { kind: 'report', value: 'none', action: 'pendingChanges', screen: '2' },
     { kind: 'report', value: 'Error: 401 Unauthorized', action: 'error', screen: '2' },
     {
       kind: 'tool',
@@ -111,7 +111,7 @@ export const LegendStateAgentReplay = defineAgentReplay({
     },
     { kind: 'reload' },
     { kind: 'tool', server: 'browser', call: 'click', detail: '"Add" after "Pack the antenna"' },
-    { kind: 'report', value: 'none', action: 'pendingChanges["items/1"]', screen: '2' },
+    { kind: 'report', value: 'none', action: 'pendingChanges', screen: '2' },
     { kind: 'report', value: 'none', action: 'pendingChanges: {}', screen: '2' },
     {
       kind: 'tool',

@@ -56,10 +56,10 @@ export function refresh() {
 
 What to look for on the stage:
 
-- **The first request carries every label**: `Todos`, `Todos sync` and `Session`, each shown as soon as it is connected, its first event naming the whole label as changed. Then the server's list arrives and `isLoaded` flips. Pick that event and open *What the app sent*: it carries `origin: "sync"`, the data is the server's.
+- **The first request carries every label**: `Todos`, `Todos sync` and `Session`, each shown as soon as it is connected, its first event naming the whole label as changed. Then the server's list arrives, with `origin: "sync"`, and `isLoaded` flips.
 - **Every change is one event**, with the paths it changed. `Tick them all` ticks every todo inside one `batch()`, and is one event.
 - **A save is four.** The change, then `Todos sync` lists it in `pendingChanges`, `isSetting` goes up as the save starts, and both come down when the server answers.
-- **A teammate's todo arrives with `origin: "sync"`** (open *What the app sent*): the server's list was loaded again, so the change is not the app's. While a change of yours is still queued, Legend-State keeps your list over the server's.
+- **A teammate's todo arrives with `origin: "sync"`**: the server's list was loaded again, so the change is not the app's. While a change of yours is still queued, Legend-State keeps your list over the server's.
 - **Sign in sends a token**, and the session never gets it: `accessToken` is written `{ "__type": "Redacted" }` before it leaves the app. Pick the event and open *What the app sent*.
 - **Refuse the next save, then add a todo.** The screen shows the todo; `Todos sync` shows the `error` the save threw and the change still queued.
 
