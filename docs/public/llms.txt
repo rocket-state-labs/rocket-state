@@ -133,6 +133,36 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 
 - [What the engine adds](https://rocket-state.com/libraries/mobx/engine): Rocket State's own state engine, for someone who uses MobX - the same fine-grained reads, with plain immutable values, every write with where it came from, reported to the same MCP session - and where to start.
 
+## Libraries: Valtio
+
+- [Your proxy, read by your agent](https://rocket-state.com/libraries/valtio/): Report a Valtio proxy to the Rocket State MCP server, so a coding agent reads what it holds, every turn of mutations as one event, and the paths each one changed, before and after.
+- [Connect your proxy](https://rocket-state.com/libraries/valtio/setup): Report a Valtio proxy with reportValtioProxy(), turn the session on with rocketStateMcp, connect your coding agent, and try it on a live proxy in the page.
+
+## Libraries: What the agent reads
+
+- [Mutations, turns and changes](https://rocket-state.com/libraries/valtio/what-the-agent-reads): The proxy under its label, one event per turn of mutations, every path a turn changed deep inside objects and arrays, and why a Valtio change carries no action, as the MCP server returns them.
+- [Getters, refs, Maps and Sets](https://rocket-state.com/libraries/valtio/values): What a coding agent reads of the values Valtio treats in a way of its own - getters, class instances, ref(), proxyMap(), proxySet(), and a Map, a Set or a Date of the language.
+- [Promises in the state](https://rocket-state.com/libraries/valtio/promises): What a coding agent reads of a promise kept in a Valtio proxy - pending, fulfilled with a value, or rejected with a reason - on Valtio 2 and on each release of Valtio 1.
+- [Proxies, labels and components](https://rocket-state.com/libraries/valtio/proxies): How the MCP server shows several Valtio proxies, a proxy inside another, a proxy made in a component or made twice by React's StrictMode, and a report that ends.
+
+## Libraries: What is sent
+
+- [Choose what is reported](https://rocket-state.com/libraries/valtio/options): The options of reportValtioProxy() - identify and select - with why you would use select, for an undo history, a DOM node in a ref(), a class getter or one part of a large state, and what the agent reads before and after.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/valtio/privacy-and-cost): How secrets in a Valtio proxy are redacted before they leave the app, what else keeps a value in, and what the adapter costs with no session, with a session, and in a production build.
+
+## Libraries: In practice
+
+- [A write Valtio never saw, found step by step](https://rocket-state.com/libraries/valtio/worked-session): A worked session in which a coding agent finds a Set kept in a Valtio proxy that Valtio never watched, with status, wait_for_event and get_state, fixes it with proxySet() and checks the fix.
+
+## Libraries: Reference
+
+- [rocket-state/adapters/valtio](https://rocket-state.com/libraries/valtio/reference): Every export of rocket-state/adapters/valtio - reportValtioProxy() and ReportValtioProxyOptions - with its signature, both options, and what it reports of each kind of value, exactly.
+- [Tested releases](https://rocket-state.com/libraries/valtio/releases): Every release of Valtio from 1.0.0 is run against the adapter's tests, and each new one the day it is published; the four that are left out and why, and what differs between versions.
+
+## Libraries: Beyond the adapter
+
+- [What the engine adds](https://rocket-state.com/libraries/valtio/engine): Rocket State's own state engine, for someone who uses Valtio - the same nested state, derived values worked out once, writes that say where they came from, the same MCP session - and where to start.
+
 ## Engine: Start
 
 - [Install](https://rocket-state.com/learn/install): Add Rocket State to a project and pick the import paths you need.
