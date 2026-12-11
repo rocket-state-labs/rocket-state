@@ -349,9 +349,30 @@ describe('reportQueryClient: sessions', () => {
     expect(reportsOf(requests, TODOS, ['data']).slice(-1)[0]).toEqual({ data: 'second' });
     // One warning for each label the second took over: every query's, and the mutations'
     expect(
-      warn.mock.calls.map(([message]) => /^Rocket State: "(.*)" was/.exec(String(message))?.[1]),
+      warn.mock.calls.map(
+        ([message]) =>
+          /two stores are reported as "(.*)" \(tanstackQuery/.exec(String(message))?.[1],
+      ),
     ).toEqual(['Queries mutations', 'Queries ["todos"]']);
   });
 
-  it.todo('gives a label back to the first client when one of its queries changes');
+  it('gives a label back to the first client when one of its queries changes', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const first = new core.QueryClient();
+    first.setQueryData(['todos'], 'first');
+    stops.push(reportQueryClient(first, { identify: 'Queries' }));
+    const second = new core.QueryClient();
+    second.setQueryData(['todos'], 'second');
+    stops.push(reportQueryClient(second, { identify: 'Queries' }));
+
+    first.setQueryData(['todos'], 'first again');
+    await untilSent();
+
+    expect(reportsOf(requests, TODOS, ['data']).slice(-1)[0]).toMatchObject({
+      data: 'first again',
+      origin: 'setQueryData',
+    });
+  });
 });

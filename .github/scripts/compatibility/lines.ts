@@ -185,6 +185,8 @@ const LINE_DEFINITIONS: readonly LineWithoutVersions[] = [
     installs: [samePackage('@xstate/store')],
     versionPattern: STABLE,
     testCommand: adapterTests('tests/adapters.xstateStore'),
+  },
+  {
     // `@tanstack/query-core`, the client every binding re-exports (`@tanstack/react-query`
     // and the others), from 4.0.0, its first release
     id: 'tanstack-query',
