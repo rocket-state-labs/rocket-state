@@ -1,66 +1,50 @@
 ---
 name: rocket-state-mcp
-description: See the live state of a running app, what every change did and what threw, through the rocket-state MCP server (tools status, wait_for_event, list_events, get_event, get_state, find_in_state). Works for an app built with rocket-state and, with no pods at all, for one whose state is in Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query, React's hooks or any store with subscribe and getSnapshot. Use when you run, debug or verify such an app, when a change "does nothing" on screen, or when asked to set the server up.
+description: See the live state of a running app, what every change did and what threw, through the rocket-state MCP server (tools status, wait_for_event, list_events, get_event, get_state, find_in_state). Works whatever holds the app's state (Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, XState Store, TanStack Query, React's own hooks or any store with subscribe and getSnapshot, each connected by one call of its adapter, with no pods at all) and for Rocket State's own pods. Use when you run, debug or verify such an app, when a change "does nothing" on screen, or when asked to set the server up or connect a store to it.
 ---
 
 # The Rocket State MCP server
 
-`npx rocket-state mcp` is an MCP server that a running app reports to. It shows you the current
-value under every label (a Rocket State pod, or a store of another library), and every change as
-an event: which paths changed and their values before and after, who made it (`origin`), the
-library's action, what a reaction was triggered by, and what threw. Use it to know what an action
-did, instead of guessing from the screen or adding `console.log`.
+`npx rocket-state mcp` is an MCP server that a running app reports to, whatever library holds its
+state. A store of Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query
+or React's own hooks reports through its library's adapter: one call per store, nothing to migrate,
+and none of Rocket State's engine in the app. Rocket State's own pods report to it natively. The
+server shows you the current value under every label, and every change as an event: which paths
+changed and their values before and after, who made it (`origin`), the library's action, what a
+reaction was triggered by, and what threw. Use it to know what an action did, instead of guessing
+from the screen or adding `console.log`.
 
 If your tool list already has `status` and `wait_for_event` from a server named `rocket-state`,
 skip to "The loop".
 
 ## Set it up (once per project)
 
-**1. The app reports.** In the app's entry file, behind a build-time check. An app with pods:
+**1. The app opens a session.** In the app's entry file, behind a build-time check:
 
 ```ts
-import { rocketStateReduxDevTools } from 'rocket-state/devtools';
+import { rocketStateMcp } from 'rocket-state/adapters';
 
 // Behind a build-time check, so a production build carries none of it
 if (process.env.NODE_ENV !== 'production') {
-  rocketStateReduxDevTools.enable({ mcp: {} });
+  rocketStateMcp.enable({ name: 'Shop' }); // also takes `port`, `host`, `lru`, `only`, `except`, `redact`
 }
 ```
 
-An app without pods calls `rocketStateMcp.enable()` from `rocket-state/adapters` instead (same
-options, and `name`). Never both: an app with pods uses the line above, and its adapters report
-into that session. Vite: `import.meta.env.DEV`. React Native: `if (__DEV__) { ... }`, with
-`mcp: { host: '<the computer's address>' }` on a phone. It works in a Node process too.
+An app that has pods as well turns the session on with `rocketStateReduxDevTools.enable({ mcp: {} })`
+from `rocket-state/devtools` instead (it takes the same options under `mcp`, and also feeds Redux
+DevTools); its adapters report into that session. Never both. Vite: `import.meta.env.DEV`. React
+Native: `if (__DEV__) { ... }`, with `host: '<the computer's address>'` on a phone. It works in a
+Node process too.
 
-**2. Things have names.** Only what has a label is reported. A pod or reaction gets `identify`, and
-a write shows where it came from only when it is given an `origin`:
-
-```ts
-import { origin, pod, satellite } from 'rocket-state';
-
-const cart$ = pod({ items: 0 }, { identify: 'Cart' });
-satellite(() => void cart$.items.get(), { identify: 'Save cart' });
-
-cart$.items.set(1, origin('AddToCartButton'));
-```
-
-`identify` is also an option of computed pods, `.onChange`, `usePodValue`, `usePod`,
-`useSatellite`, `reducerPod`, `asyncPod` and a prop of `<Satellite>`. If state you need is missing
-from `get_state`, add a label to it: that is a normal, small code change.
-
-A store of another library is connected to its adapter; do not move it into pods. One line per
-store, behind the same check:
+**2. Each store reports, under a label.** Only what has a label is reported. Connect each store to
+its library's adapter, in one call; do not move it into pods unless the user asks. Behind the same
+check:
 
 ```ts
 import { configureStore, createSlice } from '@reduxjs/toolkit';
 import { create } from 'zustand';
-import { rocketStateMcp } from 'rocket-state/adapters';
 import { reduxReporter } from 'rocket-state/adapters/redux';
 import { reportZustandStore } from 'rocket-state/adapters/zustand';
-
-if (process.env.NODE_ENV !== 'production') {
-  rocketStateMcp.enable(); // takes `port`, `host`, `only`, `except`, `redact` as `mcp: {}` does, and `name`
-}
 
 const cart = createSlice({
   name: 'cart',
@@ -83,30 +67,51 @@ if (process.env.NODE_ENV !== 'production') {
 }
 ```
 
-| Library | Import from | Connect |
-| :-- | :-- | :-- |
-| Redux, Redux Toolkit | `rocket-state/adapters/redux` | `reduxReporter({ identify })`, the last middleware. `reportReduxStore(store, { identify })` only for a store you cannot add a middleware to: it reports no action |
-| Zustand | `rocket-state/adapters/zustand` | `zustandReporter({ identify })` around the store's function, inside the other middlewares: each change with the name given to `set()`. `reportZustandStore(useCart, { identify })` only for a store you cannot change where it is created: it reports no action |
-| MobX | `rocket-state/adapters/mobx` | `reportMobxObservable(cartStore, { identify })` |
-| Valtio | `rocket-state/adapters/valtio` | `reportValtioProxy(cart, { identify })` |
-| Jotai | `rocket-state/adapters/jotai` | `reportJotaiAtoms(store, { Cart: cartAtom })`, with the `<Provider>`'s store or `getDefaultStore()`. It mounts the atoms |
-| Recoil | `rocket-state/adapters/recoil` | `<ReportRecoilState />` inside each `<RecoilRoot>`, rendered in development only: its atoms, under their keys; `<ReportRecoilState selectors />` adds the selectors, by the value Recoil already has |
-| Legend-State | `rocket-state/adapters/legend-state` | `reportLegendObservable(state$, { identify })` |
-| XState | `rocket-state/adapters/xstate` | `createActor(machine, { inspect: xstateInspector({ identify }) })`, or `reportXStateActor(actor, { identify })` for an actor already made; `reportXStateStore(store, { identify })` for XState Store |
-| TanStack Query | `rocket-state/adapters/tanstack-query` | `reportQueryClient(queryClient, { identify })`: every query and mutation |
-| React hooks | `rocket-state/adapters/react` | `useState`, `useReducer`, `useMemo`, `useActionState`, `useOptimistic` imported from here, with `{ identify: 'Checkout form' }` as one more, last argument; without it each is React's own hook |
-| Any other store | `rocket-state/adapters` | `reportStore(subscribe, getSnapshot, { identify })` |
-| Uncaught errors | `rocket-state/adapters`, `rocket-state/adapters/react` | `reportErrors()` once: what nothing caught becomes an `error/uncaught` event. `createRoot(container, { ...reportRootErrors() })`: what React caught or recovered from |
+Every library has pages of its own (setup, every option, what the agent reads, a worked session,
+the tested releases), linked in the last column. Read the pages of the project's library before
+you connect its store.
+
+| Library | Import from | Connect | Its pages |
+| :-- | :-- | :-- | :-- |
+| Redux, Redux Toolkit | `rocket-state/adapters/redux` | `reduxReporter({ identify })`, the last middleware. `reportReduxStore(store, { identify })` only for a store you cannot add a middleware to: it reports no action | <https://rocket-state.com/libraries/redux/> |
+| Zustand | `rocket-state/adapters/zustand` | `zustandReporter({ identify })` around the store's function, inside the other middlewares: each change with the name given to `set()`. `reportZustandStore(useCart, { identify })` only for a store you cannot change where it is created: it reports no action | <https://rocket-state.com/libraries/zustand/> |
+| MobX | `rocket-state/adapters/mobx` | `reportMobxObservable(cartStore, { identify })` | <https://rocket-state.com/libraries/mobx/> |
+| Valtio | `rocket-state/adapters/valtio` | `reportValtioProxy(cart, { identify })` | <https://rocket-state.com/libraries/valtio/> |
+| Jotai | `rocket-state/adapters/jotai` | `reportJotaiAtoms(store, { Cart: cartAtom })`, with the `<Provider>`'s store or `getDefaultStore()`. It mounts the atoms. `reportJotaiFamily()` for an `atomFamily` | <https://rocket-state.com/libraries/jotai/> |
+| Recoil | `rocket-state/adapters/recoil` | `<ReportRecoilState />` inside each `<RecoilRoot>`, rendered in development only: its atoms, under their keys; `<ReportRecoilState selectors />` adds the selectors, by the value Recoil already has | <https://rocket-state.com/libraries/recoil/> |
+| Legend-State 1, 2 and 3 | `rocket-state/adapters/legend-state` | `reportLegendObservable(state$, { identify })` | <https://rocket-state.com/libraries/legend-state/> |
+| XState, XState Store | `rocket-state/adapters/xstate` | `createActor(machine, { inspect: xstateInspector({ identify }) })`, or `reportXStateActor(actor, { identify })` for an actor already made; `reportXStateStore(store, { identify })` for XState Store | <https://rocket-state.com/libraries/xstate/> |
+| TanStack Query | `rocket-state/adapters/tanstack-query` | `reportQueryClient(queryClient, { identify })`: every query and mutation | <https://rocket-state.com/libraries/tanstack-query/> |
+| React hooks | `rocket-state/adapters/react` | `useState`, `useReducer`, `useMemo`, `useActionState`, `useOptimistic` imported from here, with `{ identify: 'Checkout form' }` as one more, last argument; without it each is React's own hook | <https://rocket-state.com/libraries/react/> |
+| Any other store | `rocket-state/adapters` | `reportStore(subscribe, getSnapshot, { identify })` | <https://rocket-state.com/agent/any-store> |
+| Uncaught errors | `rocket-state/adapters`, `rocket-state/adapters/react` | `reportErrors()` once: what nothing caught becomes an `error/uncaught` event. `createRoot(container, { ...reportRootErrors() })`: what React caught or recovered from | <https://rocket-state.com/agent/errors> |
 
 Each `report...()` returns the function that ends it. Give every store a label of its own: two
 under one label overwrite each other. `broadcast(name, payload?, origin?)` (from
-`rocket-state/devtools` with pods, `rocket-state/adapters` without; there the origin is a plain
-string) reports an event that changes no state: `broadcast('checkout started', { cartId })`.
+`rocket-state/adapters` without pods, where the origin is a plain string; from
+`rocket-state/devtools` with pods) reports an event that changes no state:
+`broadcast('checkout started', { cartId })`.
+
+**Pods** (Rocket State's own state) report natively. A pod or a reaction gets `identify`, and a
+write shows where it came from only when it is given an `origin`:
+
+```ts
+import { origin, pod, satellite } from 'rocket-state';
+
+const cart$ = pod({ items: 0 }, { identify: 'Cart' });
+satellite(() => void cart$.items.get(), { identify: 'Save cart' });
+
+cart$.items.set(1, origin('AddToCartButton'));
+```
+
+`identify` is also an option of computed pods, `.onChange`, `usePodValue`, `usePod`,
+`useSatellite`, `reducerPod`, `asyncPod` and a prop of `<Satellite>`. If state you need is missing
+from `get_state`, add a label to it: that is a normal, small code change.
 
 **3. The client starts the server.** The command is `npx rocket-state mcp`.
 
 - Claude Code: `claude mcp add rocket-state -- npx rocket-state mcp`
-- Any client with a JSON configuration (`.mcp.json`, Cursor, Codex, ...):
+- A project's `.mcp.json`, Cursor's `.cursor/mcp.json`, and any client with a JSON configuration:
 
 ```json
 {
@@ -116,13 +121,21 @@ string) reports an event that changes no state: `broadcast('checkout started', {
 }
 ```
 
+- Codex: a table in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.rocket-state]
+command = "npx"
+args = ["rocket-state", "mcp"]
+```
+
 - By URL: `http://127.0.0.1:7717/mcp` (start `npx rocket-state mcp` yourself).
 
-The app sends to port 7717 on this machine unless told otherwise: `enable({ mcp: { port } })` and
-`npx rocket-state mcp --port <port>` must agree. Adding the server to a client's configuration is
-the user's decision: propose it, do not do it silently. A page served from anywhere but this
-machine or the private network is refused: `status` lists it under `refusedReportsFrom`, and the
-fix is `npx rocket-state mcp --allow-origin <that origin>`.
+The app sends to port 7717 on this machine unless told otherwise: `enable({ port })` (or
+`enable({ mcp: { port } })` with pods) and `npx rocket-state mcp --port <port>` must agree. Adding
+the server to a client's configuration is the user's decision: propose it, do not do it silently.
+A page served from anywhere but this machine or the private network is refused: `status` lists it
+under `refusedReportsFrom`, and the fix is `npx rocket-state mcp --allow-origin <that origin>`.
 
 ## The loop
 
@@ -245,4 +258,6 @@ tool returned it (`Rollout["eu.west"]`, `["Catalog.preview"].summary`, `Users.ge
 - The tools say what triggered a reaction, never what it depends on. A missing reaction is your
   evidence that it does not read the path that changed.
 
-More: <https://rocket-state.com/agent/> and <https://rocket-state.com/reference/mcp>.
+More: <https://rocket-state.com/agent/> (the server and the loop, for any library),
+<https://rocket-state.com/libraries/> (every library's own pages) and
+<https://rocket-state.com/reference/mcp> (every flag and every field a tool returns).
