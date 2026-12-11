@@ -92,6 +92,7 @@ reportXStateStore(theme, { identify: 'Theme' });
 
 - **A computed atom is not computed for the report while no session is on.** The adapter subscribes to an atom only once a session first reads it, because a subscription makes a computed atom compute.
 - **A computed atom that makes a new object each time** is reported each time it computes, as a new value: give `select` the part that matters.
+- **A report that changed nothing is counted, not kept.** A report of an atom, or of a store before XState Store 2.2.0, has no action, so one whose value did not change is no event: `status` counts it in `unchangedReportsNotStored`. A store from 2.2.0 reports every event it is sent, as its action, even one that changed nothing.
 
 ## Extensions {#extensions}
 

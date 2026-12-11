@@ -37,7 +37,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 ```
 
-**It is a guard by the name of a key.** An atom whose whole value is a secret (`atom({ key: 'apiKey', default: '' })`) has no key inside it to match, and a secret inside a string is a string. For those:
+**It is a guard by the name of a key.** An atom whose whole value is a secret (`atom({ key: 'apiKey', default: '' })`) has no key inside it to match, and a secret inside a string is a string: [a secret with no key of its own](/agent/redaction#no-key). For those:
 
 | To keep out | Use |
 | :-- | :-- |

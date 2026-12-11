@@ -40,7 +40,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 ### A secret passed as an argument {#arguments}
 
-Redaction goes by the name of a key, and an argument has none: a token passed on its own to a write is sent as it is. Pass it under a key, and it is redacted like any other:
+Redaction goes by the name of a key, and an argument has none: a token passed on its own to a write is sent as it is. Every library's rule: [a secret with no key of its own](/agent/redaction#no-key). Pass it under a key, and it is redacted like any other:
 
 <HubCompare before="set(signInAtom, 'ada', token)" after="set(signInAtom, { user: 'ada', accessToken: token })">
 <template #before>

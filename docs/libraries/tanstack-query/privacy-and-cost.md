@@ -36,7 +36,7 @@ The value under a key that names a secret is written `{ "__type": "Redacted" }` 
 - **An error leaves as `"<name>: <message>"`.** An `AxiosError` holds the request, with its `Authorization` header, and the response: neither is sent, only the name and the message.
 - **Never sent at all**: the `Query` and `Mutation` objects, their options and observers, a query's `fetchMeta` (which can hold a copy of its options), and a mutation's `context`, the value `onMutate` returned.
 
-**It is a guard by the name of a key.** A secret under another name, or inside a string (a signed URL, a body), is sent as it is. For those:
+**It is a guard by the name of a key.** A secret under another name, or inside a string (a signed URL, a body), is sent as it is. A value passed on its own has no key at all: [a secret with no key of its own](/agent/redaction#no-key). For those:
 
 | To keep out | Use |
 | :-- | :-- |

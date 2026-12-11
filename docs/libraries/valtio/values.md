@@ -56,7 +56,7 @@ A getter written on the state's object is reported as the value it gives, beside
 </HubRows>
 
 - **A getter of a class is on its prototype**, as `Order`'s `sum` is: Valtio's snapshot leaves it out, and so does the report. `select` can read it and report it: [a class getter](/libraries/valtio/options#class-getters).
-- **A getter that throws** (an average of no items) makes Valtio's own `snapshot()` throw. That report is not made, and nothing is thrown into your app; the next turn in which the getter gives a value is reported. In what `select` returns, a getter that throws is written `{ "getterThrew": <the error> }` in its place, and the rest is reported.
+- **A getter that throws** (an average of no items) makes Valtio's own `snapshot()` throw. That report is not made, and nothing is thrown into your app; the next turn in which the getter gives a value is reported. In what `select` returns, or in a plain object inside a `ref()`, a getter that throws is written `{ "getterThrew": <the error> }` in its place, and the rest is reported.
 
 ## `ref()` {#ref}
 

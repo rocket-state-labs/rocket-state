@@ -28,7 +28,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 ```
 
-**It is a guard by the name of a key.** A secret under another name, or inside a string, is sent as it is. For those:
+**It is a guard by the name of a key.** A secret under another name, or inside a string, is sent as it is. A value passed on its own has no key at all: [a secret with no key of its own](/agent/redaction#no-key). For those:
 
 | To keep out | Use |
 | :-- | :-- |

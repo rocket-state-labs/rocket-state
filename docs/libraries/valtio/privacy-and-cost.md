@@ -55,7 +55,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 ```
 
-**It is a guard by the name of a key.** A secret under another name, or inside a string (a URL with a key in it, a request's body), is sent as it is. For those:
+**It is a guard by the name of a key.** A secret under another name, or inside a string (a URL with a key in it, a request's body), is sent as it is. A value passed on its own has no key at all: [a secret with no key of its own](/agent/redaction#no-key). For those:
 
 | To keep out | Use |
 | :-- | :-- |
@@ -86,6 +86,7 @@ What the adapter does not do, so that nothing surprises you:
 
 - **It names no action and no origin.** Valtio does not say which code made a write, and the adapter does not guess. [`broadcast()`](/libraries/valtio/what-the-agent-reads#no-action) says what your code meant.
 - **A change inside a `ref()`, or inside a `Map`, a `Set` or a `Date` of the language, is reported with the next change Valtio announces**, not when it is made. [Getters, refs, Maps and Sets](/libraries/valtio/values#ref).
+- **After a getter threw in Valtio's `snapshot()`, a snapshot can miss fields.** Valtio keeps what it copied before the getter threw, and until the next write every later `snapshot()` of the state, the adapter's and `useSnapshot()`'s included, returns that copy: without the getter and without every field after it. Write a getter that returns a value for every state (`undefined` or `0` for no items) rather than one that throws. [A getter that throws](/libraries/valtio/values#getters).
 - **A getter of a class is not reported** unless `select` reads it. [A class getter](/libraries/valtio/options#class-getters).
 - **A report of a nested proxy hears nothing once it is replaced.** [Report the proxy `proxy()` made](/libraries/valtio/proxies#report-the-root).
 - **It does not number labels.** Two proxies under one label overwrite each other: give each instance of a component its own. [In a component](/libraries/valtio/proxies#in-a-component).

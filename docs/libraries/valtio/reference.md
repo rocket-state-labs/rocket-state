@@ -49,7 +49,7 @@ A turn that leaves what is reported the same is sent and not stored by the serve
 | Objects, arrays, class instances Valtio made proxies of | Plain data: their own enumerable fields |
 | A getter of an object | The value it gives |
 | A getter of a class | Nothing: it is on the prototype, and the snapshot leaves it out. `select` can read it |
-| A getter that throws | In Valtio's snapshot, Valtio's `snapshot()` throws with it, and that report is not made. In what `select` returns, `{ "getterThrew": <the error> }` in its place, and the rest is reported |
+| A getter that throws | In Valtio's snapshot, Valtio's `snapshot()` throws with it, and that report is not made. In what `select` returns, or in a plain object inside a `ref()`, `{ "getterThrew": <the error> }` in its place, and the rest is reported |
 | `proxyMap()`, `proxySet()` | A `Map`, a `Set` (`{}` on Valtio 1.2.9 to 1.7.2, whose own JSON of them is that) |
 | A `ref()`, a `Map`, a `Set` or a `Date` of the language | As it is when a change is reported. Valtio announces no change made inside one |
 | A promise | Pending: `{ "__type": "Promise" }` on Valtio 2, left out on Valtio 1. Settled: [by release](/libraries/valtio/promises#valtio-1) |

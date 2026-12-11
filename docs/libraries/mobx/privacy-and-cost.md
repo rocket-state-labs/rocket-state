@@ -28,7 +28,7 @@ And `get_state` of `Session` afterwards, where `maxTokens` is ordinary state and
 
 - **The default list**, `defaultRedactedKeys`: `password`, `passwd`, `pwd`, `secret`, `credential`, `authorization`, `api_key`, `private_key`, `jwt`, any key that ends in `token`, and cookies, in any case. Your own list replaces it, or adds to it: [Redaction](/agent/redaction#redact).
 - **It covers everything the adapter sends**: the store, the arguments of every action and every flow step, the computed values `computeds` reports, and the whole store sent again after a lost request.
-- **It is a guard by the name of a key.** An argument has no key: `setToken('tok_9a1b')` sends its token as it is. Hand a secret to an action inside an object, under a name that says what it is (`signIn({ user, accessToken })`), as the sample above does.
+- **It is a guard by the name of a key.** An argument has no key: `setToken('tok_9a1b')` sends its token as it is. Hand a secret to an action inside an object, under a name that says what it is (`signIn({ user, accessToken })`), as the sample above does. Every library's rule: [a secret with no key of its own](/agent/redaction#no-key).
 
 For what has no such key:
 
