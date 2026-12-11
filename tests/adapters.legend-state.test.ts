@@ -1,19 +1,25 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import * as legendStateV2 from '@legendapp/state';
 import * as legendStateV3 from '@legendapp/state-v3';
+import { version as legendStateV2Version } from '@legendapp/state/package.json';
+import { version as legendStateV3Version } from '@legendapp/state-v3/package.json';
 import { rocketStateMcp } from '../src/adapters';
 import { reportLegendObservable, type LegendObservable } from '../src/adapters/legend-state';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 
 /**
- * Every test runs with Legend-State 2 and with Legend-State 3. The tests are typed
- * against version 3's functions, and each version's own functions run: that the
- * observables of both fit the adapter as they are, without a cast, is
- * `adapters.legend-state.types.test.ts`.
+ * Every test runs with the two releases installed, each named by its version:
+ * `@legendapp/state` (version 2, or a release of version 1 when one is tried) and
+ * `@legendapp/state-v3` (a pre-release of version 3). The tests are typed against
+ * version 3's functions, and each version's own functions run: that the observables of
+ * both fit the adapter as they are, without a cast, is `adapters.legend-state.types.test.ts`.
  */
 const legendStateVersions = [
-  { name: 'Legend-State 2', legendState: legendStateV2 as unknown as typeof legendStateV3 },
-  { name: 'Legend-State 3', legendState: legendStateV3 },
+  {
+    name: `Legend-State ${legendStateV2Version}`,
+    legendState: legendStateV2 as unknown as typeof legendStateV3,
+  },
+  { name: `Legend-State ${legendStateV3Version}`, legendState: legendStateV3 },
 ];
 
 function createShop() {

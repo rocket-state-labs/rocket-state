@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import * as legendStateV2 from '@legendapp/state';
 import * as legendStateV3 from '@legendapp/state-v3';
+import { version as legendStateV2Version } from '@legendapp/state/package.json';
+import { version as legendStateV3Version } from '@legendapp/state-v3/package.json';
 import { synced, type ObservablePersistPlugin } from '@legendapp/state-v3/sync';
 import { rocketStateMcp } from '../src/adapters';
 import { reportLegendObservable } from '../src/adapters/legend-state';
@@ -36,7 +38,7 @@ function createMemoryPersistence(tables: Record<string, unknown>): ObservablePer
   };
 }
 
-describe('reportLegendObservable with Legend-State 3 only', () => {
+describe(`reportLegendObservable with Legend-State 3 only (${legendStateV3Version})`, () => {
   it('names `sync` as the origin of what a sync plugin loaded from the remote', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
@@ -179,19 +181,50 @@ describe('reportLegendObservable with Legend-State 3 only', () => {
   });
 });
 
-describe('reportLegendObservable with Legend-State 2 only', () => {
-  it('reports a promise inside the observable by its value as soon as it settles', async () => {
-    const requests = captureRequests();
-    rocketStateMcp.enable();
-    const account$ = legendStateV2.observable({
-      user: Promise.resolve({ name: 'Ada' }),
-    });
-    stops.push(reportLegendObservable(account$, { identify: 'Account' }));
-    await wait(10);
+/**
+ * `@legendapp/state` is version 2, or a release of version 1 when one is tried: they
+ * differ in what they do with a promise placed inside an observable (version 1 keeps
+ * it), and with a `computed()` placed inside one (kept as the observable before 1.9.0).
+ */
+const [legendStateMajorVersion, legendStateMinorVersion] = legendStateV2Version
+  .split('.')
+  .map(Number);
+const keepsComputedsPlacedInside = legendStateMajorVersion === 1 && legendStateMinorVersion < 9;
 
-    const values = sentEvents(requests).map((event) => event.value);
-    expect(values[values.length - 1]).toEqual({ user: { name: 'Ada' } });
-  });
+describe(`reportLegendObservable with Legend-State 1 or 2 only (${legendStateV2Version})`, () => {
+  // (Version 1 never replaces such a promise by its value: the observable holds the
+  // promise, and the adapter reports what it holds)
+  it.skipIf(legendStateMajorVersion < 2)(
+    'reports a promise inside the observable by its value as soon as it settles',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const account$ = legendStateV2.observable({
+        user: Promise.resolve({ name: 'Ada' }),
+      });
+      stops.push(reportLegendObservable(account$, { identify: 'Account' }));
+      await wait(10);
+
+      const values = sentEvents(requests).map((event) => event.value);
+      expect(values[values.length - 1]).toEqual({ user: { name: 'Ada' } });
+    },
+  );
+
+  it.skipIf(legendStateMajorVersion >= 2)(
+    'reports a promise inside the observable as the promise Legend-State 1 keeps there',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const account$ = legendStateV2.observable({
+        user: Promise.resolve({ name: 'Ada' }),
+      });
+      stops.push(reportLegendObservable(account$, { identify: 'Account' }));
+      await wait(10);
+
+      // (A promise has no fields of its own to write)
+      expect(sentEvents(requests).map((event) => event.value)).toEqual([{ user: {} }]);
+    },
+  );
 
   it('activates a `computed()` as it is connected, as any listener does', () => {
     const shop$ = legendStateV2.observable({ quantity: 2 });
@@ -200,5 +233,76 @@ describe('reportLegendObservable with Legend-State 2 only', () => {
     stops.push(reportLegendObservable(double$, { identify: 'Double' }));
 
     expect(compute).toHaveBeenCalledTimes(1);
+  });
+
+  it.skipIf(keepsComputedsPlacedInside)(
+    'reports a `computed()` placed inside the observable by its value',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const shop$ = legendStateV2.observable({
+        price: 2,
+        double: legendStateV2.computed(() => 4),
+      });
+      stops.push(reportLegendObservable(shop$, { identify: 'Shop' }));
+      await untilSent();
+
+      expect(sentEvents(requests).map((event) => event.value)).toEqual([{ price: 2, double: 4 }]);
+    },
+  );
+
+  // (Before 1.9.0 the `computed()` stays there as an observable, as in the next test)
+  it.skipIf(!keepsComputedsPlacedInside)(
+    'cannot write an observable that holds a `computed()`, before Legend-State 1.9.0',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const shop$ = legendStateV2.observable({
+        price: 2,
+        double: legendStateV2.computed(() => 4),
+      });
+      stops.push(reportLegendObservable(shop$, { identify: 'Shop' }));
+      await untilSent();
+
+      expect(sentEvents(requests).map((event) => event.value)).toEqual([
+        { __type: 'Unserializable' },
+      ]);
+    },
+  );
+
+  it('cannot write an observable that holds another observable, until it holds plain data again', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const prices$ = legendStateV2.observable({ tea: 2 });
+    const shop$ = legendStateV2.observable({ prices: prices$, open: true });
+    stops.push(reportLegendObservable(shop$, { identify: 'Shop' }));
+    prices$.tea.set(3);
+    shop$.open.set(false);
+    shop$.prices.set({ tea: 4 });
+    await untilSent();
+
+    // Legend-State 1 and 2 keep the observable itself there, unlinked: `shop$.get()`
+    // returns it, and a change of it is no change of `shop$`. Its keys are observables
+    // too, which no value can be written of, and so nothing of `shop$` is written
+    expect(shop$.peek().prices).toEqual({ tea: 4 });
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([
+      { __type: 'Unserializable' },
+      { __type: 'Unserializable' },
+      { prices: { tea: 4 }, open: false },
+    ]);
+  });
+
+  it('writes an observable of a primitive placed inside it as Legend-State’s own object', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const count$ = legendStateV2.observable(5);
+    const shop$ = legendStateV2.observable({ count: count$ });
+    stops.push(reportLegendObservable(shop$, { identify: 'Shop' }));
+    await untilSent();
+
+    // (Its fields, its node among them, and not the value it holds)
+    expect(sentEvents(requests)[0].value).toEqual({
+      count: expect.objectContaining({ _node: expect.any(Object) }),
+    });
   });
 });

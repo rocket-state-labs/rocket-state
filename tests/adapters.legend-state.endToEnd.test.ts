@@ -1,18 +1,23 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import * as legendStateV2 from '@legendapp/state';
 import * as legendStateV3 from '@legendapp/state-v3';
+import { version as legendStateV2Version } from '@legendapp/state/package.json';
+import { version as legendStateV3Version } from '@legendapp/state-v3/package.json';
 import { rocketStateMcp } from '../src/adapters';
 import { reportLegendObservable } from '../src/adapters/legend-state';
 import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
 
 /**
  * A Legend-State observable reported across a real connection to a real server, and
- * read back with the tools a coding agent has, for each version. (Typed against
+ * read back with the tools a coding agent has, for each release installed. (Typed against
  * version 3's functions, as `adapters.legend-state.test.ts` explains.)
  */
 const legendStateVersions = [
-  { name: 'Legend-State 2', legendState: legendStateV2 as unknown as typeof legendStateV3 },
-  { name: 'Legend-State 3', legendState: legendStateV3 },
+  {
+    name: `Legend-State ${legendStateV2Version}`,
+    legendState: legendStateV2 as unknown as typeof legendStateV3,
+  },
+  { name: `Legend-State ${legendStateV3Version}`, legendState: legendStateV3 },
 ];
 
 let server: McpServerUnderTest;
