@@ -65,6 +65,8 @@ const ADAPTER_SOURCES: ReadonlyArray<InstrumentationSource> = [
   'jotai',
   'recoil',
   'legend',
+  'xstate',
+  'xstateStore',
   'useState',
   'useReducer',
   'useMemo',

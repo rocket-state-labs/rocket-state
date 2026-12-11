@@ -131,6 +131,13 @@
     "gzip": true
   },
   {
+    "name": "adapters: xstate (XState 5 and XState Store) (rocket-state/adapters/xstate)",
+    "path": "dist/adapters/xstate/index.js",
+    "import": "*",
+    "limit": "1.93 kB",
+    "gzip": true
+  },
+  {
     "name": "adapters: react (useState, useReducer, useMemo) (rocket-state/adapters/react)",
     "path": "dist/adapters/react/index.js",
     "import": "*",

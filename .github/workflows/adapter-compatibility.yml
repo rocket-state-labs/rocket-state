@@ -36,6 +36,8 @@ on:
           - recoil
           - legend-state-2
           - legend-state-3
+          - xstate
+          - xstate-store
       cap:
         description: 'The most releases of each line to test in this run'
         required: false
@@ -79,6 +81,8 @@ jobs:
           - recoil
           - legend-state-2
           - legend-state-3
+          - xstate
+          - xstate-store
     steps:
       - name: Checkout repository
         if: ${{ env.LINE == 'all' || env.LINE == matrix.line }}

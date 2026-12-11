@@ -14,5 +14,7 @@
   "jotai": {},
   "recoil": {},
   "legend-state-2": {},
-  "legend-state-3": {}
+  "legend-state-3": {},
+  "xstate": {},
+  "xstate-store": {}
 }

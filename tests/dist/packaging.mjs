@@ -50,6 +50,7 @@ const ENTRY_NAMES = [
   'adapters/jotai',
   'adapters/recoil',
   'adapters/legend-state',
+  'adapters/xstate',
   'adapters/react',
 ];
 

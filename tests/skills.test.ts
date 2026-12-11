@@ -175,6 +175,7 @@ describe('the skills that `npx rocket-state skills` installs', () => {
       'rocket-state/adapters/jotai': 'src/adapters/jotai/index.ts',
       'rocket-state/adapters/recoil': 'src/adapters/recoil/index.ts',
       'rocket-state/adapters/legend-state': 'src/adapters/legend-state/index.ts',
+      'rocket-state/adapters/xstate': 'src/adapters/xstate/index.ts',
       'rocket-state/adapters/react': 'src/adapters/react/index.ts',
     };
     const problems: string[] = [];

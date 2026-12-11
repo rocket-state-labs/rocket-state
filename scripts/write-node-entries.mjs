@@ -53,6 +53,7 @@ const ENTRY_FOLDERS = [
   'adapters/jotai/',
   'adapters/recoil/',
   'adapters/legend-state/',
+  'adapters/xstate/',
   'adapters/react/',
 ];
 

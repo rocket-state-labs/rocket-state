@@ -232,6 +232,30 @@ jobs:
             version: '3.0.0-beta.48'
           - line: legend-state-3
             version: '3.0.0-next.1'
+          - line: xstate
+            version: '5.0.0'
+          - line: xstate
+            version: '5.13.2'
+          - line: xstate
+            version: '5.14.0'
+          - line: xstate
+            version: '5.33.5'
+          - line: xstate-store
+            version: '1.0.0'
+          - line: xstate-store
+            version: '2.0.0'
+          - line: xstate-store
+            version: '2.2.0'
+          - line: xstate-store
+            version: '2.6.2'
+          - line: xstate-store
+            version: '3.0.0'
+          - line: xstate-store
+            version: '3.17.5'
+          - line: xstate-store
+            version: '4.0.0'
+          - line: xstate-store
+            version: '4.3.0'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

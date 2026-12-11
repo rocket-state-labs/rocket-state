@@ -86,4 +86,23 @@ export const SUPPORTED_VERSIONS: Readonly<Record<LineId, SupportedVersions>> = {
     excluded: {},
     pinned: ['3.0.0-alpha.35', '3.0.0-beta.48', '3.0.0-next.1'],
   },
+
+  // (5.14.0 is the first release whose `system.inspect()` returns a subscription; XState 4
+  // has no inspection API of this kind and is not served)
+  xstate: {
+    minimum: '5.0.0',
+    excluded: {},
+    pinned: ['5.0.0', '5.13.2', '5.14.0', '5.33.5'],
+  },
+  // (2.2.0 is the first release with `store.inspect()`, 3.0.0 the first with
+  // `createStore({ context, on })`, 4.0.0 the first that sends `@xstate.transition`)
+  'xstate-store': {
+    minimum: '1.0.0',
+    excluded: {
+      '3.17.4':
+        'Published broken: `dist/xstate-store.cjs.mjs` imports `./dist/xstate-store.cjs.js`, ' +
+        'a file the package does not hold, so Node cannot import it',
+    },
+    pinned: ['1.0.0', '2.0.0', '2.2.0', '2.6.2', '3.0.0', '3.17.5', '4.0.0', '4.3.0'],
+  },
 };

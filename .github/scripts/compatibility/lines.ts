@@ -17,7 +17,9 @@ export type LineId =
   | 'jotai'
   | 'recoil'
   | 'legend-state-2'
-  | 'legend-state-3';
+  | 'legend-state-3'
+  | 'xstate'
+  | 'xstate-store';
 
 /** Which daily workflow tests a line, and which review branch records it. */
 export type WatchdogId = 'react' | 'adapters';
@@ -163,6 +165,25 @@ const LINE_DEFINITIONS: readonly LineWithoutVersions[] = [
     installs: [{ packageName: '@legendapp/state', installAs: '@legendapp/state-v3' }],
     versionPattern: /^3\.\d+\.\d+(-(alpha|beta|next)\.\d+)?$/,
     testCommand: adapterTests('tests/adapters.legend-state'),
+  },
+  {
+    id: 'xstate',
+    name: 'XState',
+    label: 'XState',
+    watchdog: 'adapters',
+    installs: [samePackage('xstate')],
+    versionPattern: STABLE,
+    // (The actors' tests, `@xstate/react` included; the dot leaves out XState Store's)
+    testCommand: adapterTests('tests/adapters.xstate.'),
+  },
+  {
+    id: 'xstate-store',
+    name: 'XState Store',
+    label: 'XState Store',
+    watchdog: 'adapters',
+    installs: [samePackage('@xstate/store')],
+    versionPattern: STABLE,
+    testCommand: adapterTests('tests/adapters.xstateStore'),
   },
 ];
 

@@ -23,7 +23,7 @@ const tsupRequire = createRequire(rootRequire.resolve('tsup/package.json'));
 const { build } = await import(pathToFileURL(tsupRequire.resolve('esbuild')).href);
 
 /** Every adapter entry, as `exports` names it. The switch is `rocket-state/adapters` itself. */
-const ADAPTERS = ['redux', 'zustand', 'mobx', 'valtio', 'jotai', 'recoil', 'legend-state', 'react'];
+const ADAPTERS = ['redux', 'zustand', 'mobx', 'valtio', 'jotai', 'recoil', 'legend-state', 'xstate', 'react'];
 /** What an adapter may import and an app has installed: never bundled. */
 const EXTERNAL = ['react', 'react-dom', 'mobx', 'valtio', 'recoil'];
 

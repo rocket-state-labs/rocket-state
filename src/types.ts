@@ -1016,6 +1016,8 @@ export type AdapterSource =
   | 'jotai'
   | 'recoil'
   | 'legend'
+  | 'xstate'
+  | 'xstateStore'
   | 'useState'
   | 'useReducer'
   | 'useMemo'

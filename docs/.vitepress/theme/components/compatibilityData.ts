@@ -65,6 +65,8 @@ const LOGO_OF_LINE: Record<string, string> = {
   recoil: 'recoil',
   'legend-state-2': 'legend',
   'legend-state-3': 'legend',
+  xstate: 'xstate',
+  'xstate-store': 'xstate',
 };
 
 const verified = verifiedData as Record<string, Record<string, string>>;

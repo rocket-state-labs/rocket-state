@@ -80,6 +80,7 @@ export default defineConfig({
     'adapters/jotai/index': 'src/adapters/jotai/index.ts',
     'adapters/recoil/index': 'src/adapters/recoil/index.ts',
     'adapters/legend-state/index': 'src/adapters/legend-state/index.ts',
+    'adapters/xstate/index': 'src/adapters/xstate/index.ts',
     'adapters/react/index': 'src/adapters/react/index.ts',
   },
   format: ['esm', 'cjs'],
