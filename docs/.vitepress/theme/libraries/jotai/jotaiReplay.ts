@@ -83,8 +83,10 @@ export const JotaiAgentReplay = defineAgentReplay({
       call: 'edit',
       detail: 'src/atoms.ts',
       say: [
-        'The family now compares products by id: ',
-        { code: 'atomFamily(createQuantity, (a, b) => a.id === b.id)' },
+        'The family now compares products by id, its ',
+        { code: 'areEqual' },
+        ': ',
+        { code: '(a, b) => a.id === b.id' },
         '.',
       ],
     },
