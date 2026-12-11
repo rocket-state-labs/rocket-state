@@ -3,6 +3,9 @@ import { ReduxAgentReplay } from '../libraries/redux/reduxReplay';
 import { ReactLiveStage } from '../libraries/react/reactStage';
 import { RecoilLiveStage } from '../libraries/recoil/recoilStage';
 import { ReduxLiveStage } from '../libraries/redux/reduxStage';
+// Zustand
+import { ZustandAgentReplay } from '../libraries/zustand/zustandReplay';
+import { ZustandLiveStage } from '../libraries/zustand/zustandStage';
 import HubCompare from './HubCompare.vue';
 import HubDoor from './HubDoor.vue';
 import HubHero from './HubHero.vue';
@@ -41,4 +44,8 @@ export function registerHubComponents(app: App): void {
 
   // Recoil (a stage run in a frame, on React 18: Recoil does not run on React 19)
   app.component('RecoilLiveStage', RecoilLiveStage);
+
+  // Zustand
+  app.component('ZustandAgentReplay', ZustandAgentReplay);
+  app.component('ZustandLiveStage', ZustandLiveStage);
 }
