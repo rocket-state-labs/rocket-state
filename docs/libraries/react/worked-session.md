@@ -189,7 +189,7 @@ The event in full, with the value the screen showed after it:
 </HubStep>
 <HubStep who="agent" call="The cause">
 
-The saved message was inserted under the one still marked as sending: React applied the pending optimistic update on top of the new `messages`. `setMessages` runs after an `await`, where it is no longer part of the transition, so React committed it at once, while the action went on to `clearDraft()`. Marked as part of the transition, it commits with the end of the action, when React drops the optimistic message.
+The saved message was inserted before the one still marked as sending: React applied the pending optimistic update on top of the new `messages`. `setMessages` runs after an `await`, where it is no longer part of the transition, so React committed it at once, while the action went on to `clearDraft()`. Marked as part of the transition, it commits with the end of the action, when React drops the optimistic message.
 
 </HubStep>
 <HubStep who="editor" call="edit" detail="src/Chat.tsx">

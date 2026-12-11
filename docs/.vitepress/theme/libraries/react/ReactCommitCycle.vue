@@ -69,9 +69,13 @@ function litOf(passIndex: number): number {
   return Math.min(STAGES.length, Math.max(0, litStages.value - passIndex * STAGES.length));
 }
 
-/** The stage a row stops at: a render React throws away, or skips, reaches no effect. */
-function lastStageOf(pass: CyclePass): number {
-  return pass.outcome === 'committed' ? STAGES.length : 3;
+/**
+ * How far along its four stages a row's wire is lit, from 0 to 1: up to the effects for a
+ * commit, up to the commit for a render React threw away, skipped or hid.
+ */
+function wireOf(pass: CyclePass, passIndex: number): number {
+  const lastStage = pass.outcome === 'committed' ? 4 : 3;
+  return Math.min(litOf(passIndex), lastStage) / 4;
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -236,7 +240,7 @@ const OUTCOME_WORDS: Record<CyclePass['outcome'], string> = {
           :style="{ '--rs-pass-lit': litOf(passIndex) }"
         >
           <span class="rs-commit-cycle-track" aria-hidden="true">
-            <i class="rs-commit-cycle-fill" :style="{ width: `${(Math.min(litOf(passIndex), lastStageOf(pass)) / 4) * 100}%` }" />
+            <i class="rs-commit-cycle-fill" :style="{ width: `${wireOf(pass, passIndex) * 100}%` }" />
           </span>
 
           <div class="rs-commit-cycle-cell is-trigger" :class="{ 'is-lit': litOf(passIndex) >= 1 }">
@@ -532,7 +536,7 @@ const OUTCOME_WORDS: Record<CyclePass['outcome'], string> = {
 
 .rs-commit-cycle-cell.is-effect.is-none {
   border-style: dashed;
-  background: transparent;
+  background: var(--rs-paper-tint);
 }
 
 .rs-commit-cycle-cell.is-effect.is-none.is-lit {
