@@ -1,9 +1,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import {
+  configureStore,
+  createSlice,
+  prepareAutoBatched,
+  type PayloadAction,
+} from '@reduxjs/toolkit';
 import { rocketStateMcp } from '../src/adapters';
 import { reduxReporter, type ReduxReporter } from '../src/adapters/redux';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
-import { configureStoreOnAnyToolkit } from './adapters.reduxToolkitVersion';
+import { configureStoreOnAnyToolkit, isToolkitAtLeast } from './adapters.reduxToolkitVersion';
 
 interface CartState {
   items: Array<{ id: number; qty: number }>;
@@ -183,3 +188,31 @@ describe('reduxReporter in a Redux Toolkit store', () => {
     expect(sentEvents(requests)).toHaveLength(1);
   });
 });
+
+describe.skipIf(!isToolkitAtLeast(2, 0))(
+  "reduxReporter, and the `autoBatchEnhancer` of Toolkit 2's `configureStore`",
+  () => {
+    it('reports each auto-batched action with the state it left: the reporter is not a listener', async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const counterSlice = createSlice({
+        name: 'counter',
+        initialState: 0,
+        reducers: {
+          increased: { reducer: (count) => count + 1, prepare: prepareAutoBatched<void>() },
+        },
+      });
+      const reporter = reduxReporter({ identify: 'Counter' });
+      reporters.push(reporter);
+      const store = configureStore({
+        reducer: counterSlice.reducer,
+        middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(reporter),
+      });
+      store.dispatch(counterSlice.actions.increased());
+      store.dispatch(counterSlice.actions.increased());
+      await untilSent();
+
+      expect(sentEvents(requests).map((event) => event.value)).toEqual([0, 1, 2]);
+    });
+  },
+);

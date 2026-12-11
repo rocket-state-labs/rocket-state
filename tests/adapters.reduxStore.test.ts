@@ -173,3 +173,63 @@ describe('reportReduxStore, for a store that takes no middleware', () => {
     expect(sentEvents(requests).map((event) => event.value)).toEqual([0, 1, 2]);
   });
 });
+
+describe('reportReduxStore, with `stateSanitizer` and `selectors`', () => {
+  const shopReducer = combineReducers({ apples: counterReducer, pears: counterReducer });
+  const pearsReducer = (pears = 0, action: UnknownAction) =>
+    action.type === 'pears/added' ? pears + 1 : pears;
+
+  it('reports what `stateSanitizer` returns, and no change that left that as it was', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore(combineReducers({ apples: counterReducer, pears: pearsReducer }));
+    stops.push(
+      reportReduxStore(store, {
+        identify: 'Shop',
+        stateSanitizer: (state) => ({ apples: state.apples }),
+      }),
+    );
+    store.dispatch({ type: 'pears/added' });
+    store.dispatch({ type: 'counter/increased' });
+    await untilSent();
+
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([
+      { apples: 0 },
+      { apples: 1 },
+    ]);
+  });
+
+  it('reports the results of `selectors` under the label `Shop selectors` when one changed', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore(shopReducer);
+    stops.push(
+      reportReduxStore(store, {
+        identify: 'Shop',
+        selectors: { fruit: (state) => state.apples + state.pears },
+      }),
+    );
+    store.dispatch({ type: 'counter/increased' });
+    await untilSent();
+
+    expect(eventTypes(requests)).toEqual([
+      'redux/Shop',
+      'redux/Shop selectors',
+      'redux/Shop',
+      'redux/Shop selectors',
+    ]);
+    expect(sentEvents(requests)[3].value).toEqual({ fruit: 2 });
+  });
+
+  it('stops calling `selectors` when the function it returned is called', () => {
+    captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore(shopReducer);
+    const fruit = vi.fn((state: { apples: number; pears: number }) => state.apples);
+    const stop = reportReduxStore(store, { identify: 'Shop', selectors: { fruit } });
+    stop();
+    store.dispatch({ type: 'counter/increased' });
+
+    expect(fruit).toHaveBeenCalledOnce();
+  });
+});

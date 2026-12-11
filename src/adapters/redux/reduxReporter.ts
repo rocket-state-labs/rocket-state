@@ -1,5 +1,6 @@
-import type { StateReport } from '../reportedState';
 import { reportActionsInOrder } from './actionOrder';
+import type { ReduxReporterOptions } from './reduxOptions';
+import { reportReduxState, type ReduxStateReport } from './reduxState';
 
 /**
  * The part of the middleware API Redux hands every middleware that the reporter uses:
@@ -7,11 +8,6 @@ import { reportActionsInOrder } from './actionOrder';
  */
 export interface ReduxMiddlewareApi {
   getState(): unknown;
-}
-
-export interface ReduxReporterOptions {
-  /** The name the MCP server shows the store's state under, as a pod's `identify` is. */
-  identify: string;
 }
 
 /**
@@ -57,27 +53,55 @@ function isReduxAction(dispatched: unknown): boolean {
  * Toolkit's `configureStore` is a Redux store, and is reported the same way:
  *
  * ```ts
- * configureStore({ reducer, middleware: (getDefault) => getDefault().concat(reduxReporter({ identify: 'Shop' })) })
+ * configureStore({ reducer, middleware: (getDefault) => getDefault().concat(api.middleware, reduxReporter({ identify: 'Shop' })) })
  * createStore(reducer, applyMiddleware(thunk, reduxReporter({ identify: 'Shop' })))
  * ```
  *
+ * (Toolkit 1.0.3 to 1.3 take the list itself: `middleware: [...getDefaultMiddleware(),
+ * reporter]`; the function came in 1.4.0.)
+ *
  * Put it last, after the thunk middleware and every other one: then what reaches it is
- * what reaches the reducers, however the middleware before it dispatched it. A thunk,
- * a promise, anything that is not an object with a `type`, is passed on and not
- * reported, and whatever the rest of the chain returns is returned untouched. An
- * action a reducer throws for is not reported, and the error is the app's as before.
+ * what reaches the reducers, however the middleware before it dispatched it. With RTK
+ * Query it must go after the API's middleware, which hands some of RTK Query's own
+ * actions straight to the next middleware. Placed before it, the reporter never sees
+ * `api/internalSubscriptions/subscriptionsUpdated` (Toolkit 1.9 and later, sent from a
+ * microtask in 1.9 and after 500 ms in 2), and reports its change at the next action,
+ * without one; nor, from Toolkit 2.14, `api/config/middlewareRegistered`, whose change
+ * it puts down to the query's action dispatched then. A thunk, a promise, anything
+ * that is not an object with a `type`, is passed on and not reported, and whatever the
+ * rest of the chain returns is returned untouched. An action a reducer throws for is
+ * not reported, and the error is the app's as before.
  *
  * Actions are reported in the order the reducers ran them, each with the state it
  * left, also when one is dispatched while another is still being dispatched (by a
  * store listener, or by a middleware placed after the reporter). An action that changed
  * nothing is placed before the actions dispatched during its own dispatch: whether its
- * reducers ran before them cannot be seen when it changed nothing.
+ * reducers ran before them cannot be seen when it changed nothing. Toolkit 2's
+ * `configureStore` adds `autoBatchEnhancer`, which delays the store's listeners for
+ * actions tagged `meta.RTK_autoBatch` (most of RTK Query's, and those made with
+ * `prepareAutoBatched`) and leaves the middleware alone: the reporter reports each of
+ * them on its own.
  *
  * `store.replaceReducer()` does not reach a middleware: Redux runs the new reducers
  * past the middleware chain. What they changed is reported, without an action, as the
  * next action reaches the reporter. To have it reported at once, dispatch an action of
  * the app's own right after `replaceReducer()`; or connect the store with
- * `reportReduxStore()` instead, which hears of every change, but of no action.
+ * `reportReduxStore()` instead, which hears of every change, but of no action. A slice
+ * injected with Toolkit 2's `combineSlices().inject()` (or `slice.injectInto()`) changes
+ * no state: Toolkit runs no reducer and tells no listener, and the slice is first in
+ * the state the next action's reducers leave. It is reported there, as that action's
+ * change, as the store holds it; an action of the app's own dispatched right after
+ * `inject()` is the one that reports it.
+ *
+ * `actionsDenylist`, `actionsAllowlist`, `predicate`, `actionSanitizer` and
+ * `stateSanitizer` quiet the reports, as the Redux DevTools options of those names
+ * quiet the DevTools; `selectors` reports derived values (`ReduxReporterOptions`).
+ * The app's functions among them are called only while a session is on.
+ *
+ * One reporter is for one store. Given to several, it reports each under the same
+ * label, so that the server shows whichever reported last, and it holds every store it
+ * was given until `stopReporting()`. For a store made per request on a server, make a
+ * reporter with the store, and call its `stopReporting()` when the store is thrown away.
  *
  * It does nothing until a session is on (`rocketStateMcp.enable()`), never changes a
  * state or an action, and never throws into the store. Prefer it to
@@ -86,13 +110,17 @@ function isReduxAction(dispatched: unknown): boolean {
  * It works with Redux 1.0.0 and later and with Redux Toolkit 1.0.3 and later; its types
  * fit those of Redux 4 and 5 and of Redux Toolkit 1 and 2.
  */
-export function reduxReporter(options: ReduxReporterOptions): ReduxReporter {
-  const storeReports = new Set<StateReport>();
+export function reduxReporter<State = unknown>(
+  options: ReduxReporterOptions<State>,
+): ReduxReporter {
+  const storeReports = new Set<ReduxStateReport>();
 
   // Redux gives a middleware its API as the store is created, with the state the
   // reducers began with: the store is connected then
   function middleware(api: ReduxMiddlewareApi) {
-    const reportDispatch = reportActionsInOrder(api, options.identify, storeReports);
+    const stateReport = reportReduxState(options, () => api.getState());
+    storeReports.add(stateReport);
+    const reportDispatch = reportActionsInOrder(api, stateReport);
     return <Dispatched>(next: (action: Dispatched) => unknown) =>
       (action: Dispatched): unknown => {
         if (!isReduxAction(action)) {

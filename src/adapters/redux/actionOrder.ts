@@ -1,13 +1,17 @@
-import { reportState, type StateReport } from '../reportedState';
 import type { ReduxMiddlewareApi } from './reduxReporter';
+import type { ReduxAction } from './reduxOptions';
+import type { ReduxStateReport } from './reduxState';
 
-/** One action placed in the order the reducers ran: what it was, and the state it left. */
+/**
+ * One action placed in the order the reducers ran: what it was (`undefined` for a change
+ * no action made), and the state it left.
+ */
 type PlacedAction = [action: unknown, stateLeft: unknown];
 
 /**
- * Connects one store, and returns what the reporter runs for every action that reaches
- * it: it passes the action on, and reports it in the order the reducers ran it, with
- * the state it left.
+ * Returns what the reporter runs, for one store, for every action that reaches it: it
+ * passes the action on, and reports it in the order the reducers ran it, with the state
+ * it left.
  *
  * That order is not the order the dispatches return in. Redux calls the store's
  * listeners inside `dispatch`, after the reducers, so an action a listener dispatches is
@@ -21,18 +25,8 @@ type PlacedAction = [action: unknown, stateLeft: unknown];
  */
 export function reportActionsInOrder(
   api: ReduxMiddlewareApi,
-  identify: string,
-  storeReports: Set<StateReport>,
+  stateReport: ReduxStateReport,
 ): <Dispatched>(next: (action: Dispatched) => unknown, action: Dispatched) => unknown {
-  // A report shows the state its action left, which the store has moved past when the
-  // report leaves after the actions dispatched inside that one
-  let isSendingPlaced = false;
-  let stateOfReport: unknown;
-  const stateReport = reportState('redux', identify, () =>
-    isSendingPlaced ? stateOfReport : api.getState(),
-  );
-  storeReports.add(stateReport);
-
   /** The state the last action placed left. */
   let statePlaced = api.getState();
   /**
@@ -69,12 +63,12 @@ export function reportActionsInOrder(
   }
 
   function sendPlacedActions(): void {
-    isSendingPlaced = true;
+    // (Each report shows the state its action left, which the store has moved past when
+    // the report leaves after the actions dispatched inside that one)
     for (const [action, stateLeft] of placedActions) {
-      stateOfReport = stateLeft;
-      stateReport.reportChange(action);
+      // (The reporter hands over objects with a `type` only)
+      stateReport.reportAction(action as ReduxAction | undefined, stateLeft);
     }
-    isSendingPlaced = false;
     placedActions.length = 0;
   }
 

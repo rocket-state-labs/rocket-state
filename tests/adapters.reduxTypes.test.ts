@@ -11,6 +11,7 @@ import { configureStore, createAsyncThunk, type EnhancedStore } from '@reduxjs/t
 import {
   reduxReporter,
   reportReduxStore,
+  type ReduxAction,
   type ReduxReporter,
   type ReduxReporterOptions,
   type ReduxStore,
@@ -75,5 +76,46 @@ describe('the types of the Redux adapter', () => {
     expectTypeOf<{ getState(): number }>().not.toExtend<ReduxStore>();
     expectTypeOf<{}>().not.toExtend<ReportReduxStoreOptions>();
     expectTypeOf<{ identify: number }>().not.toExtend<ReduxReporterOptions>();
+  });
+
+  it("takes `predicate` typed with Redux's own action, and infers the state from the options", () => {
+    interface ShopState {
+      count: number;
+    }
+    const selectCount = (state: ShopState) => state.count;
+    const reporter = reduxReporter({
+      identify: 'Shop',
+      predicate: (_state, action: UnknownAction) => !action.type.startsWith('api/'),
+      stateSanitizer: (state) => state.count,
+      selectors: { count: selectCount },
+    });
+
+    expectTypeOf(reporter).toEqualTypeOf<ReduxReporter>();
+    expectTypeOf<ReduxReporterOptions<ShopState>['stateSanitizer']>()
+      .parameter(0)
+      .toEqualTypeOf<ShopState>();
+    expectTypeOf<UnknownAction>().toExtend<ReduxAction>();
+    expectTypeOf<{
+      identify: 'Shop';
+      actionsDenylist: readonly ['api/', 'persist/'];
+      actionsAllowlist: 'cart/';
+      actionSanitizer: (action: UnknownAction) => { type: string };
+    }>().toExtend<ReduxReporterOptions>();
+    expectTypeOf<{
+      identify: 'Shop';
+      actionsDenylist: RegExp;
+    }>().not.toExtend<ReduxReporterOptions>();
+  });
+
+  it("infers the state of `reportReduxStore`'s options from the store", () => {
+    const report = (store: Store<{ count: number }>) =>
+      reportReduxStore(store, {
+        identify: 'Shop',
+        stateSanitizer: (state) => state.count,
+        selectors: { doubled: (state) => state.count * 2 },
+      });
+
+    expectTypeOf(report).returns.toEqualTypeOf<() => void>();
+    expectTypeOf<ReportReduxStoreOptions<number>>().not.toHaveProperty('predicate');
   });
 });

@@ -8,7 +8,11 @@ import {
   type UnknownAction,
 } from 'redux';
 import { rocketStateMcp } from '../src/adapters';
-import { reduxReporter, type ReduxReporter } from '../src/adapters/redux';
+import {
+  reduxReporter,
+  type ReduxReporter,
+  type ReduxReporterOptions,
+} from '../src/adapters/redux';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 
 interface CartState {
@@ -637,5 +641,378 @@ describe('reduxReporter, given to more than one store, stopped, and given unusua
       type: { __type: 'Symbol', value: 'counter/added' },
     });
     expect(sentEvents(requests)[1].value).toBe(1);
+  });
+});
+
+interface ShopState {
+  cart: CartState;
+  counter: number;
+}
+
+describe('reduxReporter, with the options that quiet it and report derived values', () => {
+  const shopReducer = combineReducers({
+    cart: cartReducer,
+    counter: counterReducer,
+  }) as unknown as Reducer<ShopState, UnknownAction>;
+
+  function createShop(options: Omit<ReduxReporterOptions<ShopState>, 'identify'>) {
+    const reporter = reduxReporter<ShopState>({ identify: 'Shop', ...options });
+    reporters.push(reporter);
+    return createStoreWith(shopReducer, reporter as Middleware);
+  }
+
+  /** Every event's label, action type (`undefined` for none) and value. */
+  function labelsTypesAndValues(requests: Parameters<typeof sentEvents>[0]): unknown[][] {
+    return sentEvents(requests).map((event) => [
+      event.identify,
+      (event.action as { type?: unknown } | undefined)?.type,
+      event.value,
+    ]);
+  }
+
+  const leavingCounterOut = (_state: ShopState, action: { type: unknown }) =>
+    action.type !== 'counter/added';
+
+  it('leaves out an action `predicate` refuses, and reports what it changed without an action', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({ predicate: leavingCounterOut });
+    store.dispatch({ type: 'counter/added' });
+    store.dispatch({ type: 'cart/added', item: 'tea' });
+    await untilSent();
+
+    expect(labelsTypesAndValues(requests)).toEqual([
+      ['Shop', undefined, { cart: { items: [] }, counter: 0 }],
+      ['Shop', undefined, { cart: { items: [] }, counter: 1 }],
+      ['Shop', 'cart/added', { cart: { items: ['tea'] }, counter: 1 }],
+    ]);
+  });
+
+  it('calls `predicate` with the state the action left, and the action', () => {
+    captureRequests();
+    rocketStateMcp.enable();
+    const predicate = vi.fn(() => true);
+    const store = createShop({ predicate });
+    store.dispatch({ type: 'cart/added', item: 'tea' });
+
+    expect(predicate.mock.calls).toEqual([
+      [
+        { cart: { items: ['tea'] }, counter: 0 },
+        { type: 'cart/added', item: 'tea' },
+      ],
+    ]);
+  });
+
+  it('reports nothing for an action left out that changed nothing', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({ predicate: () => false });
+    store.dispatch({ type: 'cart/unknown' });
+    await untilSent();
+
+    expect(sentEvents(requests)).toHaveLength(1);
+  });
+
+  it('keeps an action in when `predicate` throws', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({
+      predicate() {
+        throw new Error('This predicate is broken');
+      },
+    });
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(labelsTypesAndValues(requests)[1]).toEqual([
+      'Shop',
+      'counter/added',
+      { cart: { items: [] }, counter: 1 },
+    ]);
+  });
+
+  it('leaves out the actions whose type `actionsDenylist` matches anywhere in it', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({ actionsDenylist: ['^nothing', 'ter/add'] });
+    store.dispatch({ type: 'counter/added' });
+    store.dispatch({ type: 'cart/added', item: 'tea' });
+    await untilSent();
+
+    expect(labelsTypesAndValues(requests).map(([, type]) => type)).toEqual([
+      undefined,
+      undefined,
+      'cart/added',
+    ]);
+  });
+
+  it('reports only the actions `actionsAllowlist` matches, and then reads no denylist', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({ actionsAllowlist: 'cart/', actionsDenylist: 'cart/' });
+    store.dispatch({ type: 'counter/added' });
+    store.dispatch({ type: 'cart/added', item: 'tea' });
+    await untilSent();
+
+    expect(labelsTypesAndValues(requests).map(([, type]) => type)).toEqual([
+      undefined,
+      undefined,
+      'cart/added',
+    ]);
+  });
+
+  it('matches neither list against a type that is not a string', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    // (Redux 5 takes string types only: this one gives the reducers the symbol's name)
+    const namingSymbols: Middleware = () => (next) => (action) =>
+      next({ type: ((action as { type: symbol }).type as symbol).description });
+    const reporter = reduxReporter({ identify: 'Shop', actionsAllowlist: 'cart/' });
+    reporters.push(reporter);
+    const store = createStoreWith(counterReducer, reporter, namingSymbols);
+    store.dispatch({ type: Symbol('counter/added') } as unknown as UnknownAction);
+    await untilSent();
+
+    expect(sentEvents(requests)[1].action).toEqual({
+      type: { __type: 'Symbol', value: 'counter/added' },
+    });
+  });
+
+  it('keeps an action in when a list is no pattern', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({ actionsDenylist: '(' });
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(labelsTypesAndValues(requests)[1][1]).toBe('counter/added');
+  });
+
+  it('reports the action `actionSanitizer` returns, and the action as it is when it throws', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({
+      actionSanitizer(action) {
+        if (action.type === 'counter/added') {
+          throw new Error('This sanitizer is broken');
+        }
+        return { type: action.type, item: '(left out)' };
+      },
+    });
+    store.dispatch({ type: 'cart/added', item: 'tea' });
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(sentEvents(requests).map((event) => event.action)).toEqual([
+      undefined,
+      { type: 'cart/added', item: '(left out)' },
+      { type: 'counter/added' },
+    ]);
+  });
+
+  it('reports what `stateSanitizer` returns, as the store is created and with every action', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({ stateSanitizer: (state) => state.cart });
+    store.dispatch({ type: 'cart/added', item: 'tea' });
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(labelsTypesAndValues(requests)).toEqual([
+      ['Shop', undefined, { items: [] }],
+      ['Shop', 'cart/added', { items: ['tea'] }],
+      ['Shop', 'counter/added', { items: ['tea'] }],
+    ]);
+  });
+
+  it('reports nothing for an action left out that changed nothing of what `stateSanitizer` returns', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({
+      predicate: leavingCounterOut,
+      stateSanitizer: (state) => ({ items: state.cart.items }),
+    });
+    store.dispatch({ type: 'counter/added' });
+    store.dispatch({ type: 'cart/added', item: 'tea' });
+    await untilSent();
+
+    expect(labelsTypesAndValues(requests)).toEqual([
+      ['Shop', undefined, { items: [] }],
+      ['Shop', 'cart/added', { items: ['tea'] }],
+    ]);
+  });
+
+  it('reports an action left out that changed what `stateSanitizer` returns, without an action', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({
+      predicate: () => false,
+      stateSanitizer: (state) => (state.counter > 1 ? { counter: state.counter } : state.counter),
+    });
+    store.dispatch({ type: 'counter/added' });
+    store.dispatch({ type: 'counter/added' });
+    store.dispatch({ type: 'counter/doubled' });
+    await untilSent();
+
+    expect(labelsTypesAndValues(requests)).toEqual([
+      ['Shop', undefined, 0],
+      ['Shop', undefined, 1],
+      ['Shop', undefined, { counter: 2 }],
+      ['Shop', undefined, { counter: 4 }],
+    ]);
+  });
+
+  it('makes no report `stateSanitizer` throws for, keeps the store working, and makes the next', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({
+      stateSanitizer(state) {
+        if (state.counter === 1) {
+          throw new Error('This sanitizer is broken');
+        }
+        return state.counter;
+      },
+    });
+    store.dispatch({ type: 'counter/added' });
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(store.getState().counter).toBe(2);
+    expect(labelsTypesAndValues(requests)).toEqual([
+      ['Shop', undefined, 0],
+      ['Shop', 'counter/added', 2],
+    ]);
+  });
+
+  it('reports no change `replaceReducer()` made that left what `stateSanitizer` returns as it was', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({ stateSanitizer: (state) => ({ cart: state.cart }) });
+    const withMore = combineReducers({
+      cart: cartReducer,
+      counter: counterReducer,
+      more: counterReducer,
+    }) as unknown as Reducer<ShopState, UnknownAction>;
+    store.replaceReducer(withMore);
+    store.dispatch({ type: 'cart/added', item: 'tea' });
+    await untilSent();
+
+    expect(labelsTypesAndValues(requests)).toEqual([
+      ['Shop', undefined, { cart: { items: [] } }],
+      ['Shop', 'cart/added', { cart: { items: ['tea'] } }],
+    ]);
+  });
+
+  it('reports the results of `selectors` under the label `Shop selectors`, with the action, when one changed', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({
+      selectors: {
+        itemCount: (state) => state.cart.items.length,
+        isEmpty: (state) => state.cart.items.length === 0,
+      },
+    });
+    store.dispatch({ type: 'cart/added', item: 'tea' });
+    store.dispatch({ type: 'counter/added' });
+    store.dispatch({ type: 'cart/unknown' });
+    await untilSent();
+
+    expect(labelsTypesAndValues(requests)).toEqual([
+      ['Shop', undefined, { cart: { items: [] }, counter: 0 }],
+      ['Shop selectors', undefined, { itemCount: 0, isEmpty: true }],
+      ['Shop', 'cart/added', { cart: { items: ['tea'] }, counter: 0 }],
+      ['Shop selectors', 'cart/added', { itemCount: 1, isEmpty: false }],
+      ['Shop', 'counter/added', { cart: { items: ['tea'] }, counter: 1 }],
+      ['Shop', 'cart/unknown', { cart: { items: ['tea'] }, counter: 1 }],
+    ]);
+  });
+
+  it('calls `selectors` only when the state is a new object', () => {
+    captureRequests();
+    rocketStateMcp.enable();
+    const doubled = vi.fn((count: number) => count * 2);
+    const reporter = reduxReporter({ identify: 'Counter', selectors: { doubled } });
+    reporters.push(reporter);
+    const store = createStoreWith(counterReducer, reporter);
+    store.dispatch({ type: 'counter/unknown' });
+    store.dispatch({ type: 'counter/added' });
+
+    expect(doubled.mock.calls).toEqual([[0], [1]]);
+  });
+
+  it('reports a selector that throws as the error it threw, beside the results of the others', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    createShop({
+      selectors: {
+        broken() {
+          throw new Error('This selector is broken');
+        },
+        counter: (state) => state.counter,
+      },
+    });
+    await untilSent();
+
+    expect(sentEvents(requests)[1].value).toEqual({
+      broken: { __type: 'Error', value: 'Error: This selector is broken' },
+      counter: 0,
+    });
+  });
+
+  it('reports the results of `selectors` after an action left out without an action', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShop({
+      predicate: leavingCounterOut,
+      stateSanitizer: (state) => state.cart,
+      selectors: { counter: (state) => state.counter },
+    });
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(labelsTypesAndValues(requests)).toEqual([
+      ['Shop', undefined, { items: [] }],
+      ['Shop selectors', undefined, { counter: 0 }],
+      ['Shop selectors', undefined, { counter: 1 }],
+    ]);
+  });
+
+  it('calls nothing of the app while no session is on, and tells a session that starts what they return', async () => {
+    const requests = captureRequests();
+    const predicate = vi.fn(() => true);
+    const stateSanitizer = vi.fn((state: ShopState) => state.counter);
+    const counter = vi.fn((state: ShopState) => state.counter);
+    const store = createShop({ predicate, stateSanitizer, selectors: { counter } });
+    store.dispatch({ type: 'counter/added' });
+    expect([predicate, stateSanitizer, counter].map((spy) => spy.mock.calls.length)).toEqual([
+      0, 0, 0,
+    ]);
+
+    rocketStateMcp.enable();
+    await untilSent();
+    expect(labelsTypesAndValues(requests)).toEqual([
+      ['Shop', undefined, 1],
+      ['Shop selectors', undefined, { counter: 1 }],
+    ]);
+  });
+
+  it('calls nothing of the app and reports nothing once stopped', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const predicate = vi.fn(() => true);
+    const counter = vi.fn((state: ShopState) => state.counter);
+    const reporter = reduxReporter<ShopState>({
+      identify: 'Shop',
+      predicate,
+      selectors: { counter },
+    });
+    const store = createStoreWith(shopReducer, reporter as Middleware);
+    reporter.stopReporting();
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(predicate).not.toHaveBeenCalled();
+    expect(counter).toHaveBeenCalledOnce();
+    expect(sentEvents(requests)).toHaveLength(2);
   });
 });

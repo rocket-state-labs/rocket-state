@@ -5,6 +5,7 @@
  * State's engine, and works with Redux 1.0.0 and later and Redux Toolkit 1.0.3 and later.
  */
 export { reduxReporter } from './reduxReporter';
-export type { ReduxReporter, ReduxReporterOptions, ReduxMiddlewareApi } from './reduxReporter';
+export type { ReduxReporter, ReduxMiddlewareApi } from './reduxReporter';
+export type { ReduxReporterOptions, ReduxStateOptions, ReduxAction } from './reduxOptions';
 export { reportReduxStore } from './reportReduxStore';
 export type { ReduxStore, ReportReduxStoreOptions } from './reportReduxStore';
