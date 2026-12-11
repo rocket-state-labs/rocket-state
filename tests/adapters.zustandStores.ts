@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import type { ZustandStore } from '../src/adapters/zustand';
 
 /**
@@ -72,4 +73,111 @@ export const hookIsAStore = createHook !== undefined && !Array.isArray(createHoo
 /** From Zustand 3 on, `setState(state, true)` replaces the state instead of merging into it. */
 export function canReplace<State>(store: TestStore<State>): boolean {
   return (store.setState?.length ?? 0) >= 2;
+}
+
+// (Read with a string: `version` is an internal name of the engine, which the run with
+// the short names shortens wherever it is written as a property)
+const zustandVersion = (
+  createRequire(import.meta.url)('zustand/package.json') as Record<string, string>
+)['version'];
+
+/** `true` when the Zustand installed is `version` or later. */
+export function isZustandAtLeast(version: string): boolean {
+  const installed = zustandVersion.split('.').map(Number);
+  const wanted = version.split('.').map(Number);
+  const firstDifference = installed.findIndex((part, index) => part !== wanted[index]);
+  return firstDifference === -1 || installed[firstDifference] > wanted[firstDifference];
+}
+
+/** A function of `zustand/middleware`, called as an app calls it; the tests read the store it makes. */
+export type ZustandMiddleware = (...middlewareArguments: unknown[]) => unknown;
+
+/** A `set` with the third argument Zustand's `devtools` and `redux` pass: the action. */
+export type NamedSet<State> = (
+  partial: Partial<State> | ((state: State) => Partial<State>),
+  replace?: boolean,
+  action?: unknown,
+) => void;
+
+/** What the middlewares put on a store, as the tests use it. */
+export interface MiddlewareStore<State> extends TestStore<State> {
+  setState: NamedSet<State>;
+  getInitialState?: () => State;
+  dispatch?: (action: { type: string; [field: string]: unknown }) => unknown;
+  persist?: { rehydrate(): Promise<void>; hasHydrated(): boolean };
+}
+
+async function loadMiddlewares(path: string): Promise<Record<string, ZustandMiddleware>> {
+  const entry = (await import(/* @vite-ignore */ path).catch(() => ({}))) as Record<
+    string,
+    unknown
+  >;
+  // (A CommonJS entry loaded with `import()` may hold its exports one level down)
+  return { ...(entry.default as object), ...entry } as Record<string, ZustandMiddleware>;
+}
+
+/**
+ * Zustand's middlewares, where the release installed has them: `devtools` and `redux`
+ * from 1.0.0, `combine` and `persist` from 3.2.0, `subscribeWithSelector` from 3.6.0,
+ * `createJSONStorage` from 4.3.0, `immer` from 4.0.0 (and only with `immer` installed).
+ * Those of 3.0.0 to 3.5.x need `@babel/runtime`, which is not installed here, and are
+ * missing as well.
+ */
+export const middlewares: Partial<Record<string, ZustandMiddleware>> = {
+  ...(await loadMiddlewares('zustand/middleware')),
+  immer: (await loadMiddlewares('zustand/middleware/immer')).immer,
+};
+
+/** A store made with middlewares, by `createStore` where the release has it. */
+export function createMiddlewareStore<State>(createState: unknown): MiddlewareStore<State> {
+  return createTestStore(createState as (set: SetState<State>) => State) as MiddlewareStore<State>;
+}
+
+/** Storage of strings that answers at once, as `localStorage` does. */
+export function createSyncStorage(stored: Record<string, string> = {}) {
+  return {
+    getItem: (name: string): string | null => stored[name] ?? null,
+    setItem: (name: string, value: string) => {
+      stored[name] = value;
+    },
+    removeItem: (name: string) => {
+      delete stored[name];
+    },
+  };
+}
+
+/** Storage of strings that answers when the test says, as React Native's `AsyncStorage` does. */
+export function createAsyncStorage(stored: Record<string, string> = {}) {
+  const pendingReads: Array<() => void> = [];
+  return {
+    // (What the storage held as it was asked: the writes made while it answers come later)
+    getItem: (name: string): Promise<string | null> => {
+      const value = stored[name] ?? null;
+      return new Promise((resolve, reject) => {
+        pendingReads.push(() =>
+          name === 'broken' ? reject(new Error('storage failed')) : resolve(value),
+        );
+      });
+    },
+    setItem: async (name: string, value: string) => {
+      stored[name] = value;
+    },
+    removeItem: async (name: string) => {
+      delete stored[name];
+    },
+    /** Answers every read waiting, and lets what the answers start run. */
+    async answerReads(): Promise<void> {
+      pendingReads.splice(0).forEach((answer) => answer());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    },
+  };
+}
+
+/** The options of `persist` for a storage of strings: `storage` from 4.3.0, `getStorage` before. */
+export function persistOptions(name: string, storage: object, more: object = {}): object {
+  const createJSONStorage = middlewares.createJSONStorage;
+  if (createJSONStorage !== undefined) {
+    return { name, storage: createJSONStorage(() => storage), ...more };
+  }
+  return { name, getStorage: () => storage, ...more };
 }

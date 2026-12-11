@@ -1,8 +1,17 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { rocketStateMcp } from '../src/adapters';
-import { reportZustandStore } from '../src/adapters/zustand';
+import { reportZustandStore, zustandReporter } from '../src/adapters/zustand';
 import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
-import { createTestStore } from './adapters.zustandStores';
+import {
+  createAsyncStorage,
+  createMiddlewareStore,
+  createTestStore,
+  isZustandAtLeast,
+  middlewares,
+  persistOptions,
+  type NamedSet,
+  type ZustandMiddleware,
+} from './adapters.zustandStores';
 
 /**
  * The whole way for an app that keeps its state in Zustand and has no pods: the
@@ -64,3 +73,45 @@ describe('an app without pods reporting a Zustand store to the MCP server', () =
     expect(await server.callTool('status')).toMatchObject({ connected: true, app: 'Shop' });
   });
 });
+
+// (`store.persist.hasHydrated()` is there from Zustand 3.6.3 on)
+describe.skipIf(!isZustandAtLeast('3.6.3'))(
+  'an app reporting a Zustand store with `zustandReporter()` inside `persist`',
+  () => {
+    it('lets a client see the action of a write, and which change the hydration made', async () => {
+      rocketStateMcp.enable({ name: 'Shop', port: server.port });
+      const storage = createAsyncStorage({
+        cart: JSON.stringify({ state: { items: ['saved'] }, version: 0 }),
+      });
+      const reporter = zustandReporter({ identify: 'Cart' });
+      stops.push(() => reporter.stopReporting());
+      const cartStore = createMiddlewareStore<{ items: string[]; add: (item: string) => void }>(
+        (middlewares.persist as ZustandMiddleware)(
+          reporter((set: NamedSet<{ items: string[] }>) => ({
+            items: [],
+            add: (item: string) =>
+              set((cart) => ({ items: [...cart.items, item] }), false, 'cart/add'),
+          })),
+          persistOptions('cart', storage),
+        ),
+      );
+      const { cursor } = await server.callTool('wait_for_event', {
+        since: '0-0',
+        match: 'zustand/Cart',
+      });
+
+      cartStore.getState().add('tea');
+      await storage.answerReads();
+
+      await server.callTool('wait_for_event', { since: cursor, timeoutMs: 10_000 });
+      const listed = await server.callTool('list_events', { since: cursor });
+      const events = listed.events as Array<Record<string, unknown>>;
+      expect(events.map((event) => [event.action, event.origin, event.changed])).toEqual([
+        [{ type: 'cart/add' }, undefined, ['Cart.items[0]']],
+        [undefined, 'persist', ['Cart.items[0]']],
+      ]);
+      const hydration = await server.callTool('get_event', { id: events[1].id });
+      expect(hydration.changes).toEqual([{ path: 'Cart.items[0]', before: 'tea', after: 'saved' }]);
+    });
+  },
+);

@@ -1,4 +1,5 @@
 import { reportState } from '../reportedState';
+import { originOfReset, watchHydrations } from './changeOrigin';
 
 /**
  * The part of a Zustand store this adapter uses. From Zustand 3 on, a store made with
@@ -25,22 +26,38 @@ export interface ReportZustandStoreOptions {
 
 /**
  * Reports what a Zustand store holds, and every change of it, to the MCP session that
- * is on: `reportZustandStore(useCart, { identify: 'Cart' })`. Returns the function that
- * ends it.
+ * is on, for a store the app cannot change where it is created (one a library made):
+ * `reportZustandStore(useCart, { identify: 'Cart' })`. Returns the function that ends it.
+ *
+ * Prefer `zustandReporter()`, the middleware, wherever the app creates the store: a
+ * store tells its listeners that it changed, never who changed it, so here a change has
+ * no action. A change may have an origin:
+ *
+ * - `persist`: made by a hydration of the `persist` middleware (from Zustand 3.6.5 on),
+ *   the first change between `onHydrate` and `onFinishHydration`, `rehydrate()` included.
+ *   With synchronous storage (`localStorage`) the store is hydrated as it is created,
+ *   before it can be connected: what it reports first already holds what was stored.
+ *   With asynchronous storage, a write of the app made while the hydration waits for
+ *   its storage cannot be told from the hydration here: the first change is called
+ *   `persist`. A hydration that fails is never said to end, and the first change after
+ *   it is called `persist` too. The middleware has neither fault.
+ * - `reset`: the store went back to the very object it was created with,
+ *   `store.setState(store.getInitialState(), true)` (Zustand 4.5.0 and later).
  *
  * It reports nothing until a session is on (`rocketStateMcp.enable()`, or
  * `rocketStateReduxDevTools.enable({ mcp })` in an app that has pods as well), and it
  * never throws into the store. A function the store holds beside its data (an action)
- * is written as its name, and never called. Zustand names no action for a change, so
- * the server shows what changed and not who asked for it. Each state is reported once,
- * as the adapter hears of it: a state a listener of the app replaced before the adapter
- * was told of it is not reported.
+ * is written as its name, and never called. Each state is reported once, as the adapter
+ * hears of it: a state a listener of the app replaced before the adapter was told of
+ * it is not reported. It listens to the store, and to the hydrations of its `persist`
+ * middleware, until it is ended.
  */
 export function reportZustandStore(
   store: ZustandStore,
   options: ReportZustandStoreOptions,
 ): () => void {
   const stateReport = reportState('zustand', options.identify, () => store.getState());
+  const hydrations = watchHydrations(store);
   // A listener of the app called before this one that writes to the store has this one
   // told of that write first, and of the change it reacted to after, when the store
   // holds the later state, already reported. Zustand announces a change only with
@@ -53,10 +70,14 @@ export function reportZustandStore(
       return;
     }
     stateReported = stateNow;
-    stateReport.reportChange();
+    stateReport.reportChange(
+      undefined,
+      hydrations?.takeHydration() ? 'persist' : originOfReset(store, stateNow),
+    );
   });
   return () => {
     unsubscribe();
+    hydrations?.stopWatching();
     stateReport.stopReporting();
   };
 }
