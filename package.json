@@ -517,10 +517,10 @@
     "ship": "pnpm prepublishOnly && git push origin HEAD:main"
   },
   "peerDependencies": {
-    "mobx": ">=6.0.0",
+    "mobx": "*",
     "react": ">=16.8.0",
-    "recoil": ">=0.0.11",
-    "valtio": ">=1.0.0"
+    "recoil": "*",
+    "valtio": "*"
   },
   "peerDependenciesMeta": {
     "mobx": {
