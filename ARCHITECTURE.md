@@ -2752,7 +2752,9 @@ fixture made with another release than the one installed, and on an "engine" mar
 woke, `triggeredBy`, which only the engine reports) outside Rocket State's scenes. A new release
 of a library, or a change to an adapter's events, is a new capture. `<AgentScene library="<id>" />`
 plays one library's two scenes, with no row; the README's picture (`build-readme-agent.mjs`)
-is Rocket State's bug.
+is Rocket State's bug. The README's row of libraries (`build-readme-libraries.mjs`, in
+`pnpm docs:images`) is the picker's tiles drawn still, from `LIBRARIES` and the logos
+`<LibraryLogo>` draws.
 
 **A race table marks a tie in green** (2026-12-04; `landing/bench/BenchRace.vue`,
 drawn on the home page and, through `<BenchRaces>`, on doc pages). A tie is the report's verdict
