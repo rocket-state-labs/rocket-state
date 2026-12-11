@@ -183,8 +183,12 @@ describe('reportMobxObservable with a store that is not observable', () => {
       captureRequests();
       rocketStateMcp.enable();
       vi.stubGlobal('process', undefined);
-      connect({ theme: 'dark' }, { identify: 'Settings' });
-      vi.unstubAllGlobals();
+      try {
+        connect({ theme: 'dark' }, { identify: 'Settings' });
+      } finally {
+        // (Put back at once: the test runner needs it)
+        vi.unstubAllGlobals();
+      }
 
       expect(warn).toHaveBeenCalledTimes(1);
     },

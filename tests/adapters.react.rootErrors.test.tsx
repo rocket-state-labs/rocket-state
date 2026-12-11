@@ -420,15 +420,28 @@ describe('React’s default for each kind, as the callbacks do it when the app g
     reactVersion.replacement = '19.0.0';
     vi.stubGlobal('reportError', undefined);
     vi.stubGlobal('window', undefined);
-    const emit = vi.spyOn(process, 'emit').mockImplementation(() => true);
+    // Node hands the test runner's own messages to the worker through `process.emit`: only
+    // the uncaught error is kept from it, and for the one call (a mock that swallowed every
+    // event until the test's end lost a message of the runner on a busy machine, which
+    // then waited for ever)
+    const emitted: unknown[][] = [];
+    const emitAsNodeDoes = process.emit;
+    process.emit = function emitButUncaught(this: unknown, ...event: unknown[]): boolean {
+      if (event[0] !== 'uncaughtException') {
+        return Reflect.apply(emitAsNodeDoes, this, event) as boolean;
+      }
+      emitted.push(event);
+      return true;
+    } as typeof process.emit;
     const error = failure();
     try {
       reportRootErrors().onRecoverableError(error, {});
     } finally {
+      process.emit = emitAsNodeDoes;
       vi.unstubAllGlobals();
     }
 
-    expect(emit).toHaveBeenCalledWith('uncaughtException', error);
+    expect(emitted).toEqual([['uncaughtException', error]]);
   });
 
   it('logs the error where there is neither a page nor a `process` (React 19)', () => {
