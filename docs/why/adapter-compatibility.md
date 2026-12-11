@@ -24,11 +24,11 @@ Every release from the oldest each adapter supports, and every release after it 
 | [MobX](/libraries/mobx/releases) | `rocket-state/adapters/mobx` | 6.0.0 |
 | [Valtio](/libraries/valtio/releases) | `rocket-state/adapters/valtio` | 1.0.0 |
 | [Jotai](/libraries/jotai/releases) | `rocket-state/adapters/jotai` | 2.0.0 |
-| [Recoil](/reference/adapters#recoil) | `rocket-state/adapters/recoil` | 0.0.11 |
+| [Recoil](/libraries/recoil/releases) | `rocket-state/adapters/recoil` | 0.0.11 |
 | [Legend-State](/libraries/legend-state/releases) | `rocket-state/adapters/legend-state` | 1.2.0, and 3.0.0-alpha.35 |
 | [XState, XState Store](/libraries/xstate/releases) | `rocket-state/adapters/xstate` | XState 5.0.0, XState Store 1.0.0 |
 | [TanStack Query](/libraries/tanstack-query/releases) | `rocket-state/adapters/tanstack-query` | 4.0.0 (`@tanstack/query-core`, which every binding re-exports) |
-| [React's own hooks](/reference/adapters#react) | `rocket-state/adapters/react` | React 16.8.0 |
+| [React's own hooks](/libraries/react/releases) | `rocket-state/adapters/react` | React 16.8.0 |
 | [Any other store](/reference/adapters#reportstore) | `rocket-state/adapters` | Anything with a `subscribe` and a `getSnapshot` |
 
 </div>

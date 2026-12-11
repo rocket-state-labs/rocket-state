@@ -74,7 +74,7 @@ const MOVED: Record<OldPage, Record<string, string>> = {
     'what-the-agent-sees': '/agent/loop#the-loop',
     'good-to-know': '/agent/events#changes',
   },
-  // The library sections of `/reference/adapters` (Recoil's and React's are still there)
+  // The library sections of `/reference/adapters`
   'reference-adapters': {
     ...librarySection(
       'redux',
@@ -124,6 +124,20 @@ const MOVED: Record<OldPage, Record<string, string>> = {
       'reference#labels',
       'privacy-and-cost#limits',
     ),
+    ...librarySection(
+      'recoil',
+      ['reportrecoilstate'],
+      '#what-it-reads',
+      'privacy-and-cost#limits',
+    ),
+    ...librarySection(
+      'react',
+      ['useactionstate', 'useoptimistic', 'usereport', 'reportrooterrors'],
+      'reference#events',
+      'privacy-and-cost#limits',
+    ),
+    // (React's three plain hooks had one heading; its reference gives each its own)
+    hooks: '/libraries/react/reference#every-hook',
   },
 };
 

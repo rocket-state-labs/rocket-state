@@ -313,9 +313,9 @@ const reference: SidebarItem[] = [
         ['broadcast()', 'broadcast'],
         ['reportStore()', 'reportstore'],
         ['reportErrors()', 'reporterrors'],
+        ['Every adapter', 'every-adapter'],
         ['Each library', 'libraries'],
-        ['/recoil', 'recoil'],
-        ['/react', 'react'],
+        ['No adapter', 'no-adapter'],
       ]),
       page('Types', '/reference/types', [
         ['Pod shapes', 'pod-shapes'],

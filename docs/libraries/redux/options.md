@@ -206,7 +206,7 @@ export const store = configureStore({
 - **Memoize them.** A memoized selector costs a comparison; one that is not runs its work at every change, and one that returns a new object or array every time is reported at every change.
 - **One that throws is reported as the error it threw**, `{ "__type": "Error" }`, beside the others: Toolkit 2's selector of a slice that is not injected yet throws, and then shows its result once the slice is there.
 - **Name selectors that take the state alone.** Under Reselect 4 (Toolkit 1) a selector remembers one call, and the reporter's `selector(state)` would evict a component's `selector(state, id)`. Reselect 5's checks in development run at a selector's first call, which may now be the reporter's.
-- **What a component received** is another question: report a selected value where it is used with [`useReport()`](/reference/adapters#usereport) of `rocket-state/adapters/react`.
+- **What a component received** is another question: report a selected value where it is used with [`useReport()`](/libraries/react/use-report#usereport) of `rocket-state/adapters/react`.
 
 ## One object for both {#with-devtools}
 
