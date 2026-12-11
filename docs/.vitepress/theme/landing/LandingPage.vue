@@ -10,6 +10,7 @@ import LandingBench from './LandingBench.vue';
 import LandingEra from './LandingEra.vue';
 import LandingFooter from './LandingFooter.vue';
 import LandingHero from './LandingHero.vue';
+import LandingMission from './LandingMission.vue';
 import LandingOrbit from './LandingOrbit.vue';
 import LandingStart from './LandingStart.vue';
 import LandingStores from './LandingStores.vue';
@@ -20,6 +21,7 @@ import LandingSyntax from './LandingSyntax.vue';
   <div class="rs-landing-page">
     <LandingHero />
     <LandingStores />
+    <LandingMission />
     <LandingSyntax />
     <LandingBench />
     <LandingOrbit />

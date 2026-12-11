@@ -18,11 +18,11 @@
  * and a play button.
  */
 import { withBase } from 'vitepress';
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { useReplay, type ReplayCue } from '../landing/mission/useReplay';
 import AgentConsole from '../landing/scene/AgentConsole.vue';
 import type { EventRow, RichText, TranscriptItem } from '../landing/scene/scenarios';
 import LibraryLogo from './LibraryLogo.vue';
-import { useInView } from './useInView';
 
 // ------------------------------------------------------------------ the stage
 
@@ -133,10 +133,7 @@ type Stage = typeof stage;
 
 // ------------------------------------------------------------------ the script
 
-interface Cue {
-  at: number;
-  run(onStage: Stage): void;
-}
+type Cue = ReplayCue<Stage>;
 
 /** Milliseconds a light takes down a wire; an event is held when it arrives. */
 const WIRE_MILLISECONDS = 640;
@@ -149,12 +146,21 @@ function createCues(): Cue[] {
   };
 
   // `rocketStateMcp.enable()`: the session starts, and every store connected says what it holds
+  // (a TanStack Query client also reports its list of mutations, under a label of its own)
   at(500, (onStage) => onStage.connectSession());
+  let eventId = 0;
   INITIAL_STORES.forEach((store, index) => {
     const sentAt = 760 + index * 160;
     at(sentAt, (onStage) => onStage.report(store.id));
-    at(sentAt + WIRE_MILLISECONDS, (onStage) => onStage.holdEvent(index + 1, store.type));
+    const types =
+      store.id === 'query' ? ['tanstackQuery/Queries mutations', store.type] : [store.type];
+    types.forEach((type) => {
+      eventId += 1;
+      const id = eventId;
+      at(sentAt + WIRE_MILLISECONDS, (onStage) => onStage.holdEvent(id, type));
+    });
   });
+  const cursor = `1-${eventId}`;
 
   const prompt = 'Add a fuel cell. What did that change?';
   for (let length = 1; length <= prompt.length; length += 1) {
@@ -169,35 +175,40 @@ function createCues(): Cue[] {
   at(4500, (onStage) => {
     onStage.finishTool('status');
     onStage.say('stores', [
-      'Four labels from four libraries: ',
+      'Four libraries report here: ',
       { code: 'Shop' },
       ', ',
       { code: 'Ui' },
       ', ',
       { code: 'Checkout' },
-      ', ',
+      ', and ',
       { code: 'Queries ["stock"]' },
-      '.',
+      ' with its mutations.',
     ]);
   });
 
   // It does what the user would do; two stores of two libraries report
   at(5500, (onStage) => onStage.startTool('click', 'browser', 'click', '"Add to cart"'));
   at(6200, (onStage) => onStage.report('redux', { value: '40', action: 'cart/added' }));
-  at(6200 + WIRE_MILLISECONDS, (onStage) => onStage.holdEvent(5, 'redux/Shop'));
+  at(6200 + WIRE_MILLISECONDS, (onStage) => onStage.holdEvent(eventId + 1, 'redux/Shop'));
   at(6320, (onStage) => onStage.finishTool('click'));
   at(6380, (onStage) => onStage.report('zustand', { value: 'true', action: 'drawer/opened' }));
-  at(6380 + WIRE_MILLISECONDS, (onStage) => onStage.holdEvent(6, 'zustand/Ui'));
+  at(6380 + WIRE_MILLISECONDS, (onStage) => onStage.holdEvent(eventId + 2, 'zustand/Ui'));
 
   // ... and waits for what came after its cursor, each change with its value before and after
   at(7500, (onStage) =>
-    onStage.startTool('events', 'rocket-state', 'wait_for_event', 'cursor: "1-4", detail: "changes"'),
+    onStage.startTool(
+      'events',
+      'rocket-state',
+      'wait_for_event',
+      `cursor: "${cursor}", detail: "changes"`,
+    ),
   );
   at(8300, (onStage) => {
     onStage.finishTool('events');
     onStage.showResult('events-result', [
       {
-        id: 5,
+        id: eventId + 1,
         type: 'redux/Shop',
         fields: [
           { key: 'action', value: '{ type: "cart/added", payload: "fuel-cell" }' },
@@ -205,7 +216,7 @@ function createCues(): Cue[] {
         ],
       },
       {
-        id: 6,
+        id: eventId + 2,
         type: 'zustand/Ui',
         fields: [
           { key: 'action', value: '{ type: "drawer/opened" }' },
@@ -232,102 +243,41 @@ function createCues(): Cue[] {
   return cues.sort((first, second) => first.at - second.at);
 }
 
-const CUES = createCues();
 /** Milliseconds from the first cue to the hand-over to the next replay. */
 const DURATION = 13600;
-/** How long the finished session fades before it starts again. */
-const HANDOVER_MILLISECONDS = 420;
-/** A frame that took longer than this (a sleeping tab, a breakpoint) counts as this long. */
-const LONGEST_FRAME_MILLISECONDS = 64;
 
 // ------------------------------------------------------------------ the clock
 
 const root = ref<HTMLElement>();
 const controls = ref<HTMLElement>();
-const isInView = useInView(root, 0.25);
-const isMounted = ref(false);
-const isTabHidden = ref(false);
-const isPausedByUser = ref(false);
-const isHandingOver = ref(false);
 
-const isRunning = computed(
-  () => isMounted.value && isInView.value && !isTabHidden.value && !isPausedByUser.value,
-);
-
-let elapsed = 0;
-let nextCueIndex = 0;
-let lastFrameTime = 0;
-let frameHandle = 0;
-
-function showProgress(): void {
-  const share = Math.min(1, elapsed / DURATION);
-  controls.value?.style.setProperty('--rs-adapters-progress', share.toFixed(4));
-}
-
-function runCuesUntil(time: number): void {
-  while (nextCueIndex < CUES.length && CUES[nextCueIndex].at <= time) {
-    CUES[nextCueIndex].run(stage);
-    nextCueIndex += 1;
-  }
-}
-
-/** Puts the stage as it is before anything has happened. */
-function loadReplay(): void {
-  INITIAL_STORES.forEach((initialStore, index) => Object.assign(stores[index], initialStore));
-  session.isConnected = false;
-  session.events = [];
-  transcript.value = [];
-  promptText.value = '';
-  isWorking.value = false;
-  toolInUse.value = '';
-  agentPulse.value = 0;
-  isHandingOver.value = false;
-  elapsed = 0;
-  nextCueIndex = 0;
-  showProgress();
-}
-
-/** The whole session at once: what a reader who asked for less motion, or paused, sees. */
-function showFinishedSession(): void {
-  runCuesUntil(Number.POSITIVE_INFINITY);
-  // A still shows where things ended up, not something on its way there
-  stores.forEach((store) => {
-    store.reportCount = 0;
-  });
-  agentPulse.value = 0;
-  elapsed = DURATION;
-  showProgress();
-}
-
-function onFrame(time: number): void {
-  frameHandle = requestAnimationFrame(onFrame);
-  elapsed += Math.min(time - lastFrameTime, LONGEST_FRAME_MILLISECONDS);
-  lastFrameTime = time;
-  runCuesUntil(elapsed);
-  showProgress();
-  if (elapsed >= DURATION) {
-    isHandingOver.value = true;
-  }
-  if (elapsed >= DURATION + HANDOVER_MILLISECONDS) {
-    loadReplay();
-  }
-}
-
-watch(isRunning, (shouldRun) => {
-  cancelAnimationFrame(frameHandle);
-  if (shouldRun) {
-    lastFrameTime = performance.now();
-    frameHandle = requestAnimationFrame(onFrame);
-  }
+const {
+  isPausedByReader: isPausedByUser,
+  isHandingOver,
+  togglePause,
+} = useReplay(root, {
+  cues: createCues(),
+  stage,
+  duration: DURATION,
+  reset() {
+    INITIAL_STORES.forEach((initialStore, index) => Object.assign(stores[index], initialStore));
+    session.isConnected = false;
+    session.events = [];
+    transcript.value = [];
+    promptText.value = '';
+    isWorking.value = false;
+    toolInUse.value = '';
+    agentPulse.value = 0;
+  },
+  settleForStill() {
+    stores.forEach((store) => {
+      store.reportCount = 0;
+    });
+    agentPulse.value = 0;
+  },
+  progressElement: controls,
+  progressProperty: '--rs-adapters-progress',
 });
-
-function togglePause(): void {
-  if (isPausedByUser.value && nextCueIndex >= CUES.length) {
-    // Paused on a finished session: play starts it from the beginning
-    loadReplay();
-  }
-  isPausedByUser.value = !isPausedByUser.value;
-}
 
 // ------------------------------------------------------------------ the wires
 
@@ -422,10 +372,10 @@ function measureWires(): void {
 
 // --------------------------------------------------------------------- set up
 
-let stopWatchingPage: (() => void) | undefined;
+let resizeObserver: ResizeObserver | undefined;
 
 onMounted(() => {
-  const resizeObserver = new ResizeObserver(() => {
+  resizeObserver = new ResizeObserver(() => {
     const width = stageElement.value?.offsetWidth ?? 0;
     isNarrow.value = width > 0 && width < NARROW_STAGE_WIDTH;
     // The cards change places when the layout changes: measure once they have
@@ -434,27 +384,9 @@ onMounted(() => {
   if (stageElement.value !== undefined) {
     resizeObserver.observe(stageElement.value);
   }
-  const onVisibilityChange = (): void => {
-    isTabHidden.value = document.hidden;
-  };
-  document.addEventListener('visibilitychange', onVisibilityChange);
-  stopWatchingPage = () => {
-    resizeObserver.disconnect();
-    document.removeEventListener('visibilitychange', onVisibilityChange);
-  };
-
-  loadReplay();
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    isPausedByUser.value = true;
-    showFinishedSession();
-  }
-  isMounted.value = true;
 });
 
-onBeforeUnmount(() => {
-  cancelAnimationFrame(frameHandle);
-  stopWatchingPage?.();
-});
+onBeforeUnmount(() => resizeObserver?.disconnect());
 </script>
 
 <template>
@@ -467,7 +399,7 @@ onBeforeUnmount(() => {
       An animation of one app that keeps its state in four libraries: a Redux Toolkit store
       labelled Shop, a Zustand store labelled Ui, an XState actor labelled Checkout and a
       TanStack Query query labelled Queries ["stock"]. Each reports to the same Rocket State MCP
-      server. A coding agent calls status, which lists the four labels and gives a cursor,
+      server. A coding agent calls status, which lists their labels and gives a cursor,
       clicks Add to cart, and calls wait_for_event with that cursor: redux/Shop with the action
       cart/added and Shop.cart.total going from 0 to 40, and zustand/Ui with the action
       drawer/opened and Ui.cartOpen going from false to true.
