@@ -15,7 +15,7 @@
     "boot": {
       "events": [
         {
-          "id": 51163891701001,
+          "id": 9017070143001,
           "msSinceSessionStart": 2,
           "type": "mobx/Cart",
           "changed": [
@@ -28,8 +28,8 @@
     "click": {
       "events": [
         {
-          "id": 51163891701002,
-          "msSinceSessionStart": 334,
+          "id": 9017070143002,
+          "msSinceSessionStart": 330,
           "type": "mobx/Cart",
           "action": {
             "type": "addItem",
@@ -61,8 +61,8 @@
     "apply": {
       "events": [
         {
-          "id": 51163891701003,
-          "msSinceSessionStart": 2487,
+          "id": 9017070143003,
+          "msSinceSessionStart": 2450,
           "type": "mobx/Cart",
           "action": {
             "type": "applyCoupon",
@@ -86,7 +86,7 @@
         "path": "Cart.items"
       },
       "result": {
-        "cursor": "51163891702-51163891701001",
+        "cursor": "9017070144-9017070143001",
         "path": "Cart.items",
         "state": []
       }
@@ -94,14 +94,14 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "51163891702-51163891701001",
+        "since": "9017070144-9017070143001",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 51163891701002,
-            "msSinceSessionStart": 334,
+            "id": 9017070143002,
+            "msSinceSessionStart": 330,
             "type": "mobx/Cart",
             "action": {
               "type": "addItem",
@@ -120,7 +120,7 @@
             ]
           }
         ],
-        "cursor": "51163891702-51163891701002",
+        "cursor": "9017070144-9017070143002",
         "timedOut": false
       }
     }
@@ -132,7 +132,7 @@
         "path": "Cart.coupon"
       },
       "result": {
-        "cursor": "51163891702-51163891701002",
+        "cursor": "9017070144-9017070143002",
         "path": "Cart.coupon",
         "state": null
       }
@@ -140,15 +140,14 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "51163891702-51163891701002",
-        "detail": "changes",
+        "since": "9017070144-9017070143002",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 51163891701003,
-            "msSinceSessionStart": 2487,
+            "id": 9017070143003,
+            "msSinceSessionStart": 2450,
             "type": "mobx/Cart",
             "action": {
               "type": "applyCoupon",
@@ -156,32 +155,24 @@
                 "ORBIT10"
               ]
             },
-            "changes": [
-              {
-                "path": "Cart.coupon",
-                "before": null,
-                "after": "ORBIT10"
-              },
-              {
-                "path": "Cart.total",
-                "before": 40,
-                "after": 36
-              }
+            "changed": [
+              "Cart.coupon",
+              "Cart.total"
             ]
           }
         ],
-        "cursor": "51163891702-51163891701003",
+        "cursor": "9017070144-9017070143003",
         "timedOut": false
       }
     },
     "event": {
       "tool": "get_event",
       "arguments": {
-        "id": 51163891701003
+        "id": 9017070143003
       },
       "result": {
-        "id": 51163891701003,
-        "msSinceSessionStart": 2487,
+        "id": 9017070143003,
+        "msSinceSessionStart": 2450,
         "type": "mobx/Cart",
         "action": {
           "type": "applyCoupon",

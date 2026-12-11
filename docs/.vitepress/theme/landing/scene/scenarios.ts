@@ -1,13 +1,30 @@
 /**
- * The two sessions the hero replays: an agent finding a bug, and an agent adding
- * a feature and checking it. Each is a list of cues on one clock; a cue changes
- * what is on the stage (the agent's console, the app in the browser, the DevTools
- * list). Nothing here draws anything.
+ * The two sessions the hero replays, written once for every library: an agent finding a bug,
+ * and an agent adding a feature and checking it. Each is a list of cues on one clock; a cue
+ * changes what is on the stage (the agent's console, the app in the browser, the developer
+ * panel). Nothing here draws anything.
  *
- * The tool names and the fields of every event are the ones `npx rocket-state mcp`
- * returns (`src/mcp/toolDefinitions.ts`, `summarizeEvent` in `src/mcp/eventViews.ts`),
- * and the action types are the ones the DevTools bridge sends. Keep them true.
+ * What differs between libraries comes from the library's entry in `libraryScenes.ts`: every
+ * row of a tool's result and every line of the panel is read from the capture of a real run
+ * (`fixtureRows.ts`), so the two stories cannot drift apart between libraries, nor from what
+ * `npx rocket-state mcp` returns. The loop is the server's own (`src/mcp/toolDefinitions.ts`):
+ * read with `get_state` and keep its cursor, act in the app, `wait_for_event` with the cursor,
+ * and `get_event` for a closer look at one event.
  */
+import {
+  callDetail,
+  eventRow,
+  eventsOf,
+  panelLines,
+  stateRow,
+  type FixtureEvent,
+  type PanelLine,
+  type ResultRow,
+  type StepName,
+} from './fixtureRows';
+import { libraryScene, type CodeEdit, type LibraryScene, type RichText } from './libraryScenes';
+
+export type { CodeEdit, ResultRow, RichText };
 
 export type AssistantId = 'claude' | 'chatgpt';
 
@@ -16,15 +33,6 @@ export type PointerTarget = 'rest' | 'aside' | 'add' | 'coupon' | 'apply';
 
 /** Which of the two arrows between the windows carries something right now. */
 export type LinkName = 'drive' | 'state';
-
-/** A sentence of the agent's: plain words, with the names it quotes set apart as code. */
-export type RichText = Array<string | { code: string }>;
-
-export interface EventRow {
-  id: number;
-  type: string;
-  fields: Array<{ key: string; value: string }>;
-}
 
 export interface UserItem {
   kind: 'user';
@@ -44,23 +52,29 @@ export interface ToolItem {
 export interface ResultItem {
   kind: 'result';
   id: string;
-  rows: EventRow[];
+  rows: ResultRow[];
+}
+
+/** The lines an edit took out and put in, under the edit's line. */
+export interface DiffItem {
+  kind: 'diff';
+  id: string;
+  edit: CodeEdit;
 }
 
 export interface SayItem {
   kind: 'say';
   id: string;
   parts: RichText;
+  /** It rests on what only the engine reports. */
+  isFromEngine: boolean;
 }
 
-export type TranscriptItem = UserItem | ToolItem | ResultItem | SayItem;
+export type TranscriptItem = UserItem | ToolItem | ResultItem | DiffItem | SayItem;
 
-/** One line of the Redux DevTools list. */
-export interface DevtoolsAction {
-  id: number;
-  type: string;
-  /** What DevTools shows after the type: where a write came from, or what woke a reaction. */
-  note: string;
+/** One line of the developer panel. */
+export interface DevtoolsAction extends PanelLine {
+  id: string;
   /** Reported before the session began: drawn quieter. */
   isEarlier?: boolean;
 }
@@ -85,8 +99,9 @@ export interface Stage {
   sendPrompt(text: string): void;
   startTool(id: string, server: ToolItem['server'], call: string, detail: string): void;
   finishTool(id: string): void;
-  showResult(id: string, rows: EventRow[]): void;
-  say(id: string, parts: RichText): void;
+  showResult(id: string, rows: ResultRow[]): void;
+  showDiff(id: string, edit: CodeEdit): void;
+  say(id: string, parts: RichText, isFromEngine: boolean): void;
   finishTurn(): void;
   movePointer(target: PointerTarget): void;
   click(): void;
@@ -103,9 +118,12 @@ export interface Cue {
 
 export interface Scenario {
   id: 'triage' | 'feature';
+  libraryId: string;
   assistant: AssistantId;
   assistantName: string;
   taskName: string;
+  /** The developer panel's name: the extension the library sends to, or the reports themselves. */
+  panelTitle: string;
   initialApp: AppState;
   initialActions: DevtoolsAction[];
   cues: Cue[];
@@ -117,6 +135,8 @@ export interface Scenario {
 
 const MILLISECONDS_PER_PROMPT_LETTER = 24;
 const MILLISECONDS_PER_FIELD_LETTER = 72;
+/** Lines that arrive in the panel together arrive this far apart, so each is seen to land. */
+const MILLISECONDS_BETWEEN_PANEL_LINES = 110;
 
 /** Collects the cues of one scenario in the order they are written, then sorts them by time. */
 function createScript() {
@@ -140,11 +160,18 @@ function createScript() {
     return startTime + text.length * millisecondsPerLetter;
   }
 
+  /** The panel's lines for what one step reported, one after another from `startTime`. */
+  function reportStep(startTime: number, lines: ReadonlyArray<DevtoolsAction>): void {
+    lines.forEach((line, index) => {
+      at(startTime + index * MILLISECONDS_BETWEEN_PANEL_LINES, (stage) => stage.report(line));
+    });
+  }
+
   function finish(): Cue[] {
     return cues.slice().sort((first, second) => first.at - second.at);
   }
 
-  return { at, typeLetters, finish };
+  return { at, typeLetters, reportStep, finish };
 }
 
 const EMPTY_APP: AppState = {
@@ -159,205 +186,234 @@ const EMPTY_APP: AppState = {
   reloadCount: 0,
 };
 
+/** The panel's lines for some steps of the capture, each with an id of its own. */
+function panelFor(scene: LibraryScene, steps: StepName[], isEarlier: boolean): DevtoolsAction[] {
+  return steps.flatMap((step) =>
+    panelLines(scene.fixture.steps[step], scene.usesReduxDevTools).map((line, index) => ({
+      ...line,
+      id: `${step}-${index}`,
+      isEarlier,
+    })),
+  );
+}
+
+function panelTitleOf(scene: LibraryScene): string {
+  return scene.usesReduxDevTools ? 'Redux DevTools' : 'Reported to MCP';
+}
+
+/** The rows of a call's events that the library's entry shows. */
+function rowsOf(scene: LibraryScene, events: FixtureEvent[]): ResultRow[] {
+  const isShown = scene.shows?.event ?? (() => true);
+  return events.filter(isShown).map((event) => eventRow(event, { keepPath: scene.shows?.path }));
+}
+
+/** The line of an edit: the file, and how many lines went in and out where any went out. */
+function editDetail(edit: CodeEdit): string {
+  if (edit.removed.length === 0) {
+    return edit.file;
+  }
+  return `${edit.file}  +${edit.added.length} −${edit.removed.length}`;
+}
+
 /** Claude is told the cart badge is wrong, and finds out whether the state or the screen is. */
-function createTriageScenario(): Scenario {
+function createTriageScenario(scene: LibraryScene): Scenario {
   const script = createScript();
   const prompt = 'The cart badge stays at 0 after Add to cart. Why?';
+  const { read, wait } = scene.fixture.triage;
 
-  const promptTyped = script.typeLetters(400, prompt, MILLISECONDS_PER_PROMPT_LETTER, (stage, text) =>
-    stage.setPrompt(text),
+  const promptTyped = script.typeLetters(
+    400,
+    prompt,
+    MILLISECONDS_PER_PROMPT_LETTER,
+    (stage, text) => stage.setPrompt(text),
   );
   script.at(promptTyped + 320, (stage) => stage.sendPrompt(prompt));
 
-  // The agent does what the user did
+  // It reads the cart first, and keeps the cursor that marks now
   script.at(2500, (stage) => {
+    stage.startTool('read', 'rocket-state', read.tool, callDetail(read));
+    stage.pulse('state');
+  });
+  script.at(3200, (stage) => {
+    stage.finishTool('read');
+    stage.showResult('read-result', [stateRow(read)]);
+  });
+
+  // It does what the user did
+  script.at(3900, (stage) => {
     stage.startTool('click-add', 'browser', 'click', '"Add to cart"');
     stage.movePointer('add');
     stage.pulse('drive');
   });
-  script.at(3350, (stage) => {
+  script.at(4750, (stage) => {
     stage.click();
     stage.patchApp({ pressedTarget: 'add' });
   });
-  script.at(3470, (stage) => {
-    stage.patchApp({ hasCartLine: true });
-    stage.report({ id: 4, type: 'pod/Cart', note: '[origin] AddButton' });
-  });
-  script.at(3560, (stage) => {
+  script.at(4870, (stage) => stage.patchApp({ hasCartLine: true }));
+  script.reportStep(4870, panelFor(scene, ['click'], false));
+  script.at(4960, (stage) => {
     stage.patchApp({ pressedTarget: '' });
     stage.finishTool('click-add');
   });
-  script.at(3700, (stage) => stage.report({ id: 5, type: 'satellite/SaveCart', note: 'Cart.items' }));
-  script.at(4150, (stage) => stage.movePointer('rest'));
+  script.at(5550, (stage) => stage.movePointer('rest'));
 
-  // ... and then reads what the click did to the state
-  script.at(4050, (stage) => {
-    stage.startTool('events', 'rocket-state', 'list_events', 'since: "1-3"');
+  // ... and waits for what the click did to the state, from the cursor on
+  script.at(5450, (stage) => {
+    stage.startTool('wait', 'rocket-state', wait.tool, callDetail(wait));
     stage.pulse('state');
   });
-  script.at(4850, (stage) => {
-    stage.finishTool('events');
-    stage.showResult('events-result', [
-      {
-        id: 4,
-        type: 'pod/Cart',
-        fields: [
-          { key: 'origin', value: 'AddButton' },
-          { key: 'changed', value: 'Cart.items[0]' },
-        ],
-      },
-      { id: 5, type: 'satellite/SaveCart', fields: [{ key: 'triggeredBy', value: 'Cart.items' }] },
-    ]);
+  script.at(6250, (stage) => {
+    stage.finishTool('wait');
+    stage.showResult('wait-result', rowsOf(scene, eventsOf(wait)));
   });
-  script.at(5700, (stage) => {
-    stage.say('diagnosis', [
-      'The click reached the state: ',
-      { code: 'Cart.items' },
-      ' has one item. No ',
-      { code: 'usePodValue/CartBadge' },
-      ' followed, so the badge never read it.',
-    ]);
-  });
-  script.at(6000, (stage) => stage.patchApp({ badgeStatus: 'stale' }));
+  script.at(7150, (stage) =>
+    stage.say('diagnosis', scene.triage.diagnosis, scene.triage.isDiagnosisFromEngine === true),
+  );
+  script.at(7450, (stage) => stage.patchApp({ badgeStatus: 'stale' }));
 
   // The fault is in the component, so that is what it changes
-  script.at(7700, (stage) => stage.startTool('edit-badge', 'editor', 'edit', 'CartBadge.tsx  +1 −1'));
-  script.at(8450, (stage) => {
+  script.at(9100, (stage) =>
+    stage.startTool('edit-badge', 'editor', 'edit', editDetail(scene.triage.badgeEdit)),
+  );
+  script.at(9600, (stage) => stage.showDiff('badge-diff', scene.triage.badgeEdit));
+  script.at(10150, (stage) => {
     stage.finishTool('edit-badge');
     stage.reloadApp();
   });
-  script.at(8800, (stage) => {
-    stage.patchApp({ badgeCount: 1, badgeStatus: 'fixed' });
-    stage.report({ id: 6, type: 'usePodValue/CartBadge', note: 'value: 1' });
-  });
-  script.at(9250, (stage) => {
-    stage.say('fix', [
-      'Fixed. It read the count with ',
-      { code: '.peek()' },
-      ', which never subscribes. It reads with ',
-      { code: 'usePodValue' },
-      ' now.',
-    ]);
-  });
-  script.at(9500, (stage) => stage.finishTurn());
+  script.at(10500, (stage) => stage.patchApp({ badgeCount: 1, badgeStatus: 'fixed' }));
+  script.reportStep(10500, panelFor(scene, ['fix'], false));
+  script.at(10950, (stage) => stage.say('fix', scene.triage.fix, false));
+  script.at(11200, (stage) => stage.finishTurn());
 
   return {
     id: 'triage',
+    libraryId: scene.id,
     assistant: 'claude',
     assistantName: 'Claude',
     taskName: 'Bug triage',
+    panelTitle: panelTitleOf(scene),
     initialApp: { ...EMPTY_APP },
-    initialActions: [
-      { id: 1, type: 'pod/Catalog', note: '[origin] Boot', isEarlier: true },
-      { id: 2, type: 'asyncPod/Products', note: 'status: loading', isEarlier: true },
-      { id: 3, type: 'asyncPod/Products', note: 'status: success', isEarlier: true },
-    ],
+    initialActions: panelFor(scene, ['boot'], true),
     cues: script.finish(),
     finalPointerTarget: 'rest',
-    duration: 12800,
+    duration: 14600,
   };
 }
 
 /** ChatGPT is asked for a coupon field, writes it, uses it, and checks what it did to the state. */
-function createFeatureScenario(): Scenario {
+function createFeatureScenario(scene: LibraryScene): Scenario {
   const script = createScript();
   const prompt = 'Add a coupon field. ORBIT10 takes 10% off.';
   const coupon = 'ORBIT10';
+  const { read, wait, event } = scene.fixture.feature;
 
-  const promptTyped = script.typeLetters(400, prompt, MILLISECONDS_PER_PROMPT_LETTER, (stage, text) =>
-    stage.setPrompt(text),
+  const promptTyped = script.typeLetters(
+    400,
+    prompt,
+    MILLISECONDS_PER_PROMPT_LETTER,
+    (stage, text) => stage.setPrompt(text),
   );
   script.at(promptTyped + 320, (stage) => stage.sendPrompt(prompt));
 
-  script.at(2300, (stage) => stage.startTool('edit-cart', 'editor', 'edit', 'Cart.tsx  +18 −2'));
-  script.at(3100, (stage) => {
-    stage.finishTool('edit-cart');
+  script.at(2300, (stage) =>
+    stage.startTool('edit-store', 'editor', 'edit', editDetail(scene.feature.storeEdit)),
+  );
+  script.at(2800, (stage) => stage.showDiff('store-diff', scene.feature.storeEdit));
+  script.at(3350, (stage) => {
+    stage.finishTool('edit-store');
     stage.reloadApp();
   });
-  script.at(3300, (stage) => stage.patchApp({ hasCouponField: true }));
+  script.at(3550, (stage) => stage.patchApp({ hasCouponField: true }));
+  script.reportStep(3550, panelFor(scene, ['form'], false));
+
+  // Before it acts, the coupon as it is and the cursor that marks now
+  script.at(4000, (stage) => {
+    stage.startTool('read', 'rocket-state', read.tool, callDetail(read));
+    stage.pulse('state');
+  });
+  script.at(4650, (stage) => {
+    stage.finishTool('read');
+    stage.showResult('read-result', [stateRow(read)]);
+  });
 
   // It tries what it built, in the running app
-  script.at(3750, (stage) => {
+  script.at(5250, (stage) => {
     stage.startTool('type-coupon', 'browser', 'type', `"${coupon}"`);
     stage.movePointer('coupon');
     stage.pulse('drive');
   });
-  script.at(4500, (stage) => {
+  script.at(6000, (stage) => {
     stage.click();
     stage.patchApp({ isCouponFocused: true });
   });
-  const couponTyped = script.typeLetters(4560, coupon, MILLISECONDS_PER_FIELD_LETTER, (stage, text) =>
-    stage.patchApp({ couponText: text }),
+  const couponTyped = script.typeLetters(
+    6060,
+    coupon,
+    MILLISECONDS_PER_FIELD_LETTER,
+    (stage, text) => stage.patchApp({ couponText: text }),
   );
   script.at(couponTyped + 120, (stage) => stage.finishTool('type-coupon'));
 
-  script.at(5350, (stage) => {
+  script.at(6850, (stage) => {
     stage.startTool('click-apply', 'browser', 'click', '"Apply"');
     stage.movePointer('apply');
     stage.pulse('drive');
   });
-  script.at(6050, (stage) => {
+  script.at(7550, (stage) => {
     stage.click();
     stage.patchApp({ pressedTarget: 'apply', isCouponFocused: false });
   });
-  script.at(6170, (stage) => {
-    stage.patchApp({ isCouponApplied: true });
-    stage.report({ id: 7, type: 'pod/Cart', note: '[origin] CouponForm' });
-  });
-  script.at(6260, (stage) => {
+  script.at(7670, (stage) => stage.patchApp({ isCouponApplied: true }));
+  script.reportStep(7670, panelFor(scene, ['apply'], false));
+  script.at(7760, (stage) => {
     stage.patchApp({ pressedTarget: '' });
     stage.finishTool('click-apply');
   });
-  script.at(6400, (stage) => stage.report({ id: 8, type: 'computedPod/Total', note: 'Cart.coupon' }));
   // Out of the way of the new total, which is what there is to look at now
-  script.at(6800, (stage) => stage.movePointer('aside'));
+  script.at(8300, (stage) => stage.movePointer('aside'));
 
-  script.at(6750, (stage) => {
-    stage.startTool('events', 'rocket-state', 'list_events', 'since: "1-6"');
+  script.at(8200, (stage) => {
+    stage.startTool('wait', 'rocket-state', wait.tool, callDetail(wait));
     stage.pulse('state');
   });
-  script.at(7550, (stage) => {
-    stage.finishTool('events');
-    stage.showResult('events-result', [
-      {
-        id: 7,
-        type: 'pod/Cart',
-        fields: [
-          { key: 'origin', value: 'CouponForm' },
-          { key: 'changed', value: 'Cart.coupon' },
-        ],
-      },
-      { id: 8, type: 'computedPod/Total', fields: [{ key: 'triggeredBy', value: 'Cart.coupon' }] },
-    ]);
+  script.at(9000, (stage) => {
+    stage.finishTool('wait');
+    stage.showResult('wait-result', rowsOf(scene, eventsOf(wait)));
   });
-  script.at(8350, (stage) => {
-    stage.say('verdict', [
-      'Built and checked in the running app. ',
-      { code: 'CouponForm' },
-      ' wrote ',
-      { code: 'Cart.coupon' },
-      ', and ',
-      { code: 'Total' },
-      ' recomputed once: 40 to 36.',
-    ]);
+
+  // A closer look at the event that moved the total: each change, before and after
+  script.at(9750, (stage) => {
+    stage.startTool('event', 'rocket-state', event.tool, callDetail(event));
+    stage.pulse('state');
   });
-  script.at(8600, (stage) => stage.finishTurn());
+  script.at(10450, (stage) => {
+    stage.finishTool('event');
+    stage.showResult('event-result', rowsOf(scene, eventsOf(event)));
+  });
+  script.at(11250, (stage) =>
+    stage.say('verdict', scene.feature.verdict, scene.feature.isVerdictFromEngine === true),
+  );
+  script.at(11500, (stage) => stage.finishTurn());
 
   return {
     id: 'feature',
+    libraryId: scene.id,
     assistant: 'chatgpt',
     assistantName: 'ChatGPT',
     taskName: 'New feature',
+    panelTitle: panelTitleOf(scene),
     initialApp: { ...EMPTY_APP, hasCartLine: true, badgeCount: 1 },
-    initialActions: [
-      { id: 4, type: 'pod/Cart', note: '[origin] AddButton', isEarlier: true },
-      { id: 5, type: 'satellite/SaveCart', note: 'Cart.items', isEarlier: true },
-      { id: 6, type: 'usePodValue/CartBadge', note: 'value: 1', isEarlier: true },
-    ],
+    initialActions: panelFor(scene, ['boot', 'click', 'fix'], true),
     cues: script.finish(),
     finalPointerTarget: 'aside',
-    duration: 11900,
+    duration: 14700,
   };
 }
 
-export const SCENARIOS: Scenario[] = [createTriageScenario(), createFeatureScenario()];
+/** The bug, then the feature, as they are true of one library. */
+export function createScenarios(scene: LibraryScene): Scenario[] {
+  return [createTriageScenario(scene), createFeatureScenario(scene)];
+}
+
+/** Rocket State's two sessions: what the README's picture of the hero replays. */
+export const SCENARIOS: Scenario[] = createScenarios(libraryScene('rocket'));

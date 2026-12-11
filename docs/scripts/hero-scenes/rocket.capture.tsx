@@ -16,9 +16,17 @@ import {
 
 /** The shop in pods: the cart, the reaction that saves it, and the total derived from it. */
 function createShop() {
-  const cart$ = pod({ items: [] as CartLine[], coupon: null as string | null }, { identify: 'Cart' });
+  const cart$ = pod(
+    { items: [] as CartLine[], coupon: null as string | null },
+    { identify: 'Cart' },
+  );
   const savedCarts: CartLine[][] = [];
-  const [stopSavingCart] = satellite(() => savedCarts.push(cart$.items.get()), { identify: 'SaveCart' });
+  const [stopSavingCart] = satellite(
+    () => {
+      savedCarts.push(cart$.items.get());
+    },
+    { identify: 'SaveCart' },
+  );
   const total$ = pod(() => totalOf(cart$.items.get(), cart$.coupon.get()), { identify: 'Total' });
   // The cart the visitor left last time (none here), restored as the shop starts
   cart$.set({ items: [], coupon: null }, origin('Boot'));
@@ -40,7 +48,7 @@ function createShop() {
   }
 
   function CartBadge() {
-    const count = usePodValue(() => cart$.items.get().length, { identify: 'CartBadge' });
+    const count = usePodValue(() => cart$.items.get().length);
     return <b data-shop="badge">{count}</b>;
   }
 
@@ -82,5 +90,6 @@ it('captures what the server shows of the shop in Rocket State', () =>
       };
     },
     readPaths: { triage: 'Cart.items', feature: 'Cart.coupon' },
-    eventToRead: (events) => events.find((event) => event.type === 'computedPod/Total') ?? events[0],
+    eventToRead: (events) =>
+      events.find((event) => event.type === 'computedPod/Total') ?? events[0],
   }));

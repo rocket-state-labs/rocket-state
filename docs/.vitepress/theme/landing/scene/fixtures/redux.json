@@ -14,7 +14,7 @@
     "boot": {
       "events": [
         {
-          "id": 17350318245001,
+          "id": 39457365997001,
           "msSinceSessionStart": 1,
           "type": "redux/Shop",
           "changed": [
@@ -22,7 +22,7 @@
           ]
         },
         {
-          "id": 17350318245002,
+          "id": 39457365997002,
           "msSinceSessionStart": 1,
           "type": "redux/Shop selectors",
           "changed": [
@@ -35,8 +35,8 @@
     "click": {
       "events": [
         {
-          "id": 17350318245003,
-          "msSinceSessionStart": 340,
+          "id": 39457365997003,
+          "msSinceSessionStart": 327,
           "type": "redux/Shop",
           "action": {
             "type": "cart/itemAdded",
@@ -52,8 +52,8 @@
           ]
         },
         {
-          "id": 17350318245004,
-          "msSinceSessionStart": 340,
+          "id": 39457365997004,
+          "msSinceSessionStart": 327,
           "type": "redux/Shop selectors",
           "action": {
             "type": "cart/itemAdded",
@@ -87,8 +87,8 @@
     "apply": {
       "events": [
         {
-          "id": 17350318245005,
-          "msSinceSessionStart": 2501,
+          "id": 39457365997005,
+          "msSinceSessionStart": 2453,
           "type": "redux/Shop",
           "action": {
             "type": "cart/couponApplied",
@@ -99,8 +99,8 @@
           ]
         },
         {
-          "id": 17350318245006,
-          "msSinceSessionStart": 2501,
+          "id": 39457365997006,
+          "msSinceSessionStart": 2453,
           "type": "redux/Shop selectors",
           "action": {
             "type": "cart/couponApplied",
@@ -126,7 +126,7 @@
         "path": "Shop.cart.items"
       },
       "result": {
-        "cursor": "17350318246-17350318245002",
+        "cursor": "39457365998-39457365997002",
         "path": "Shop.cart.items",
         "state": []
       }
@@ -134,14 +134,14 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "17350318246-17350318245002",
+        "since": "39457365998-39457365997002",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 17350318245003,
-            "msSinceSessionStart": 340,
+            "id": 39457365997003,
+            "msSinceSessionStart": 327,
             "type": "redux/Shop",
             "action": {
               "type": "cart/itemAdded",
@@ -157,8 +157,8 @@
             ]
           },
           {
-            "id": 17350318245004,
-            "msSinceSessionStart": 340,
+            "id": 39457365997004,
+            "msSinceSessionStart": 327,
             "type": "redux/Shop selectors",
             "action": {
               "type": "cart/itemAdded",
@@ -174,7 +174,7 @@
             ]
           }
         ],
-        "cursor": "17350318246-17350318245004",
+        "cursor": "39457365998-39457365997004",
         "timedOut": false
       }
     }
@@ -186,7 +186,7 @@
         "path": "Shop.cart.coupon"
       },
       "result": {
-        "cursor": "17350318246-17350318245004",
+        "cursor": "39457365998-39457365997004",
         "path": "Shop.cart.coupon",
         "state": null
       }
@@ -194,57 +194,48 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "17350318246-17350318245004",
-        "detail": "changes",
+        "since": "39457365998-39457365997004",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 17350318245005,
-            "msSinceSessionStart": 2501,
+            "id": 39457365997005,
+            "msSinceSessionStart": 2453,
             "type": "redux/Shop",
             "action": {
               "type": "cart/couponApplied",
               "payload": "ORBIT10"
             },
-            "changes": [
-              {
-                "path": "Shop.cart.coupon",
-                "before": null,
-                "after": "ORBIT10"
-              }
+            "changed": [
+              "Shop.cart.coupon"
             ]
           },
           {
-            "id": 17350318245006,
-            "msSinceSessionStart": 2501,
+            "id": 39457365997006,
+            "msSinceSessionStart": 2453,
             "type": "redux/Shop selectors",
             "action": {
               "type": "cart/couponApplied",
               "payload": "ORBIT10"
             },
-            "changes": [
-              {
-                "path": "Shop selectors.total",
-                "before": 40,
-                "after": 36
-              }
+            "changed": [
+              "Shop selectors.total"
             ]
           }
         ],
-        "cursor": "17350318246-17350318245006",
+        "cursor": "39457365998-39457365997006",
         "timedOut": false
       }
     },
     "event": {
       "tool": "get_event",
       "arguments": {
-        "id": 17350318245006
+        "id": 39457365997006
       },
       "result": {
-        "id": 17350318245006,
-        "msSinceSessionStart": 2501,
+        "id": 39457365997006,
+        "msSinceSessionStart": 2453,
         "type": "redux/Shop selectors",
         "action": {
           "type": "cart/couponApplied",

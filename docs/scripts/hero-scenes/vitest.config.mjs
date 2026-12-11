@@ -13,8 +13,14 @@ export default defineConfig({
   resolve: {
     // A capture imports the package as an app does; here it is the source
     alias: [
-      { find: /^rocket-state\/adapters\/(.+)$/, replacement: join(repoRoot, 'src/adapters/$1/index.ts') },
-      { find: /^rocket-state\/(react|devtools|async|adapters)$/, replacement: join(repoRoot, 'src/$1/index.ts') },
+      {
+        find: /^rocket-state\/adapters\/(.+)$/,
+        replacement: join(repoRoot, 'src/adapters/$1/index.ts'),
+      },
+      {
+        find: /^rocket-state\/(react|devtools|async|adapters)$/,
+        replacement: join(repoRoot, 'src/$1/index.ts'),
+      },
       { find: /^rocket-state$/, replacement: join(repoRoot, 'src/index.ts') },
     ],
   },

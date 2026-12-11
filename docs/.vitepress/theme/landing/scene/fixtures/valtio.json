@@ -14,8 +14,8 @@
     "boot": {
       "events": [
         {
-          "id": 22247108821001,
-          "msSinceSessionStart": 0,
+          "id": 10068954590001,
+          "msSinceSessionStart": 1,
           "type": "valtio/Cart",
           "changed": [
             "Cart"
@@ -27,8 +27,8 @@
     "click": {
       "events": [
         {
-          "id": 22247108821002,
-          "msSinceSessionStart": 353,
+          "id": 10068954590002,
+          "msSinceSessionStart": 355,
           "type": "valtio/Cart",
           "changed": [
             "Cart.items[0]",
@@ -54,8 +54,8 @@
     "apply": {
       "events": [
         {
-          "id": 22247108821003,
-          "msSinceSessionStart": 2513,
+          "id": 10068954590003,
+          "msSinceSessionStart": 2515,
           "type": "valtio/Cart",
           "changed": [
             "Cart.coupon",
@@ -78,7 +78,7 @@
         "path": "Cart.items"
       },
       "result": {
-        "cursor": "22247108822-22247108821001",
+        "cursor": "10068954591-10068954590001",
         "path": "Cart.items",
         "state": []
       }
@@ -86,14 +86,14 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "22247108822-22247108821001",
+        "since": "10068954591-10068954590001",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 22247108821002,
-            "msSinceSessionStart": 353,
+            "id": 10068954590002,
+            "msSinceSessionStart": 355,
             "type": "valtio/Cart",
             "changed": [
               "Cart.items[0]",
@@ -101,7 +101,7 @@
             ]
           }
         ],
-        "cursor": "22247108822-22247108821002",
+        "cursor": "10068954591-10068954590002",
         "timedOut": false
       }
     }
@@ -113,7 +113,7 @@
         "path": "Cart.coupon"
       },
       "result": {
-        "cursor": "22247108822-22247108821002",
+        "cursor": "10068954591-10068954590002",
         "path": "Cart.coupon",
         "state": null
       }
@@ -121,42 +121,33 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "22247108822-22247108821002",
-        "detail": "changes",
+        "since": "10068954591-10068954590002",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 22247108821003,
-            "msSinceSessionStart": 2513,
+            "id": 10068954590003,
+            "msSinceSessionStart": 2515,
             "type": "valtio/Cart",
-            "changes": [
-              {
-                "path": "Cart.coupon",
-                "before": null,
-                "after": "ORBIT10"
-              },
-              {
-                "path": "Cart.total",
-                "before": 40,
-                "after": 36
-              }
+            "changed": [
+              "Cart.coupon",
+              "Cart.total"
             ]
           }
         ],
-        "cursor": "22247108822-22247108821003",
+        "cursor": "10068954591-10068954590003",
         "timedOut": false
       }
     },
     "event": {
       "tool": "get_event",
       "arguments": {
-        "id": 22247108821003
+        "id": 10068954590003
       },
       "result": {
-        "id": 22247108821003,
-        "msSinceSessionStart": 2513,
+        "id": 10068954590003,
+        "msSinceSessionStart": 2515,
         "type": "valtio/Cart",
         "changes": [
           {

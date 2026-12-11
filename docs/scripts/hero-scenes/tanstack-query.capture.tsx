@@ -133,8 +133,6 @@ it('captures what the server shows of the shop in TanStack Query', () =>
     readPaths: { triage: cartPath('.data.items'), feature: cartPath('.data.coupon') },
     eventToRead: (events) =>
       events.find((event) =>
-        (event.changes as Array<{ path: string }> | undefined)?.some((change) =>
-          change.path.endsWith('.data.total'),
-        ),
+        (event.changed as string[] | undefined)?.some((path) => path.endsWith('.data.total')),
       ) ?? events[0],
   }));

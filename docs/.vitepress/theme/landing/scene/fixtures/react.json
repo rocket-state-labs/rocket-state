@@ -14,16 +14,16 @@
     "boot": {
       "events": [
         {
-          "id": 30464158695001,
-          "msSinceSessionStart": 9,
+          "id": 48429487336001,
+          "msSinceSessionStart": 11,
           "type": "useReducer/Cart",
           "changed": [
             "Cart"
           ]
         },
         {
-          "id": 30464158695002,
-          "msSinceSessionStart": 9,
+          "id": 48429487336002,
+          "msSinceSessionStart": 11,
           "type": "useMemo/Total",
           "changed": [
             "Total"
@@ -35,8 +35,8 @@
     "click": {
       "events": [
         {
-          "id": 30464158695003,
-          "msSinceSessionStart": 342,
+          "id": 48429487336003,
+          "msSinceSessionStart": 341,
           "type": "useReducer/Cart",
           "origin": "AddButton",
           "action": {
@@ -53,8 +53,8 @@
           ]
         },
         {
-          "id": 30464158695004,
-          "msSinceSessionStart": 342,
+          "id": 48429487336004,
+          "msSinceSessionStart": 341,
           "type": "useMemo/Total",
           "changed": [
             "Total"
@@ -74,8 +74,8 @@
     "apply": {
       "events": [
         {
-          "id": 30464158695005,
-          "msSinceSessionStart": 2493,
+          "id": 48429487336005,
+          "msSinceSessionStart": 2484,
           "type": "useReducer/Cart",
           "origin": "CouponForm",
           "action": {
@@ -87,8 +87,8 @@
           ]
         },
         {
-          "id": 30464158695006,
-          "msSinceSessionStart": 2494,
+          "id": 48429487336006,
+          "msSinceSessionStart": 2484,
           "type": "useMemo/Total",
           "changed": [
             "Total"
@@ -105,7 +105,7 @@
         "path": "Cart.items"
       },
       "result": {
-        "cursor": "30464158696-30464158695002",
+        "cursor": "48429487337-48429487336002",
         "path": "Cart.items",
         "state": []
       }
@@ -113,14 +113,14 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "30464158696-30464158695002",
+        "since": "48429487337-48429487336002",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 30464158695003,
-            "msSinceSessionStart": 342,
+            "id": 48429487336003,
+            "msSinceSessionStart": 341,
             "type": "useReducer/Cart",
             "origin": "AddButton",
             "action": {
@@ -137,15 +137,15 @@
             ]
           },
           {
-            "id": 30464158695004,
-            "msSinceSessionStart": 342,
+            "id": 48429487336004,
+            "msSinceSessionStart": 341,
             "type": "useMemo/Total",
             "changed": [
               "Total"
             ]
           }
         ],
-        "cursor": "30464158696-30464158695004",
+        "cursor": "48429487337-48429487336004",
         "timedOut": false
       }
     }
@@ -157,7 +157,7 @@
         "path": "Cart.coupon"
       },
       "result": {
-        "cursor": "30464158696-30464158695004",
+        "cursor": "48429487337-48429487336004",
         "path": "Cart.coupon",
         "state": null
       }
@@ -165,54 +165,45 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "30464158696-30464158695004",
-        "detail": "changes",
+        "since": "48429487337-48429487336004",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 30464158695005,
-            "msSinceSessionStart": 2493,
+            "id": 48429487336005,
+            "msSinceSessionStart": 2484,
             "type": "useReducer/Cart",
             "origin": "CouponForm",
             "action": {
               "type": "applyCoupon",
               "code": "ORBIT10"
             },
-            "changes": [
-              {
-                "path": "Cart.coupon",
-                "before": null,
-                "after": "ORBIT10"
-              }
+            "changed": [
+              "Cart.coupon"
             ]
           },
           {
-            "id": 30464158695006,
-            "msSinceSessionStart": 2494,
+            "id": 48429487336006,
+            "msSinceSessionStart": 2484,
             "type": "useMemo/Total",
-            "changes": [
-              {
-                "path": "Total",
-                "before": 40,
-                "after": 36
-              }
+            "changed": [
+              "Total"
             ]
           }
         ],
-        "cursor": "30464158696-30464158695006",
+        "cursor": "48429487337-48429487336006",
         "timedOut": false
       }
     },
     "event": {
       "tool": "get_event",
       "arguments": {
-        "id": 30464158695006
+        "id": 48429487336006
       },
       "result": {
-        "id": 30464158695006,
-        "msSinceSessionStart": 2494,
+        "id": 48429487336006,
+        "msSinceSessionStart": 2484,
         "type": "useMemo/Total",
         "changes": [
           {

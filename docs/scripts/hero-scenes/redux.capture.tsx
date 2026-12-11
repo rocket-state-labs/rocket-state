@@ -42,7 +42,10 @@ function createShop() {
   function AddButton() {
     const dispatch = useDispatch();
     return (
-      <button data-shop="add" onClick={() => dispatch(cart.actions.itemAdded({ ...FUEL_CELL, qty: 1 }))}>
+      <button
+        data-shop="add"
+        onClick={() => dispatch(cart.actions.itemAdded({ ...FUEL_CELL, qty: 1 }))}
+      >
         Add to cart
       </button>
     );

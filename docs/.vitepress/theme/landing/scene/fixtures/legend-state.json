@@ -14,7 +14,7 @@
     "boot": {
       "events": [
         {
-          "id": 35266373361001,
+          "id": 68454623700001,
           "msSinceSessionStart": 1,
           "type": "legend/Cart",
           "changed": [
@@ -22,7 +22,7 @@
           ]
         },
         {
-          "id": 35266373361002,
+          "id": 68454623700002,
           "msSinceSessionStart": 1,
           "type": "legend/Total",
           "changed": [
@@ -35,7 +35,7 @@
     "click": {
       "events": [
         {
-          "id": 35266373361003,
+          "id": 68454623700003,
           "msSinceSessionStart": 340,
           "type": "legend/Total",
           "changed": [
@@ -43,7 +43,7 @@
           ]
         },
         {
-          "id": 35266373361004,
+          "id": 68454623700004,
           "msSinceSessionStart": 340,
           "type": "legend/Cart",
           "changed": [
@@ -64,16 +64,16 @@
     "apply": {
       "events": [
         {
-          "id": 35266373361005,
-          "msSinceSessionStart": 2502,
+          "id": 68454623700005,
+          "msSinceSessionStart": 2466,
           "type": "legend/Total",
           "changed": [
             "Total"
           ]
         },
         {
-          "id": 35266373361006,
-          "msSinceSessionStart": 2502,
+          "id": 68454623700006,
+          "msSinceSessionStart": 2466,
           "type": "legend/Cart",
           "changed": [
             "Cart.coupon"
@@ -90,7 +90,7 @@
         "path": "Cart.items"
       },
       "result": {
-        "cursor": "35266373362-35266373361002",
+        "cursor": "68454623701-68454623700002",
         "path": "Cart.items",
         "state": []
       }
@@ -98,13 +98,13 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "35266373362-35266373361002",
+        "since": "68454623701-68454623700002",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 35266373361003,
+            "id": 68454623700003,
             "msSinceSessionStart": 340,
             "type": "legend/Total",
             "changed": [
@@ -112,7 +112,7 @@
             ]
           },
           {
-            "id": 35266373361004,
+            "id": 68454623700004,
             "msSinceSessionStart": 340,
             "type": "legend/Cart",
             "changed": [
@@ -120,7 +120,7 @@
             ]
           }
         ],
-        "cursor": "35266373362-35266373361004",
+        "cursor": "68454623701-68454623700004",
         "timedOut": false
       }
     }
@@ -132,7 +132,7 @@
         "path": "Cart.coupon"
       },
       "result": {
-        "cursor": "35266373362-35266373361004",
+        "cursor": "68454623701-68454623700004",
         "path": "Cart.coupon",
         "state": null
       }
@@ -140,49 +140,40 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "35266373362-35266373361004",
-        "detail": "changes",
+        "since": "68454623701-68454623700004",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 35266373361005,
-            "msSinceSessionStart": 2502,
+            "id": 68454623700005,
+            "msSinceSessionStart": 2466,
             "type": "legend/Total",
-            "changes": [
-              {
-                "path": "Total",
-                "before": 40,
-                "after": 36
-              }
+            "changed": [
+              "Total"
             ]
           },
           {
-            "id": 35266373361006,
-            "msSinceSessionStart": 2502,
+            "id": 68454623700006,
+            "msSinceSessionStart": 2466,
             "type": "legend/Cart",
-            "changes": [
-              {
-                "path": "Cart.coupon",
-                "before": null,
-                "after": "ORBIT10"
-              }
+            "changed": [
+              "Cart.coupon"
             ]
           }
         ],
-        "cursor": "35266373362-35266373361006",
+        "cursor": "68454623701-68454623700006",
         "timedOut": false
       }
     },
     "event": {
       "tool": "get_event",
       "arguments": {
-        "id": 35266373361005
+        "id": 68454623700005
       },
       "result": {
-        "id": 35266373361005,
-        "msSinceSessionStart": 2502,
+        "id": 68454623700005,
+        "msSinceSessionStart": 2466,
         "type": "legend/Total",
         "changes": [
           {

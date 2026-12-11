@@ -12,7 +12,7 @@
  *   triage   get_state (keeps the cursor), a click on "Add to cart", wait_for_event since it
  *   fix      the badge that subscribes is swapped in, as a dev server swaps new code in
  *   feature  the coupon form is swapped in; get_state, "ORBIT10" typed and applied,
- *            wait_for_event since the cursor with each change's values, and get_event of one
+ *            wait_for_event since the cursor, and get_event of the event that moved the total
  *
  * The page is checked at each step too: the badge reads 0 after the click and 1 after the fix,
  * and the total goes from $40.00 to $36.00. A library whose shop does not behave as the story
@@ -116,11 +116,11 @@ interface ServerUnderCapture {
 }
 
 async function startServer(): Promise<ServerUnderCapture> {
-  const server = await startMcpServer(
-    { port: 0, host: '127.0.0.1', usesStdio: false },
-    'capture',
-    { input: new PassThrough(), output: new PassThrough(), log: () => {} },
-  );
+  const server = await startMcpServer({ port: 0, host: '127.0.0.1', usesStdio: false }, 'capture', {
+    input: new PassThrough(),
+    output: new PassThrough(),
+    log: () => {},
+  });
   let nextRequestId = 0;
   return {
     port: server.port,
@@ -286,13 +286,11 @@ export async function captureScenes(setup: CaptureSetup): Promise<void> {
     const featureCursor = featureRead.result.cursor as string;
     await inAct(() => typeInto(element(container, 'coupon') as HTMLInputElement, COUPON));
     await inAct(() => element(container, 'apply').click());
-    const totalAfter = textOf(container, 'total');
-    const featureWait = await call('wait_for_event', {
-      since: featureCursor,
-      detail: 'changes',
-      settleMs,
-    });
+    const featureWait = await call('wait_for_event', { since: featureCursor, settleMs });
     await settle(server, featureWait.result.cursor as string);
+    // (What an answer from a server rendered is on the page once React has flushed it)
+    await inAct(() => {});
+    const totalAfter = textOf(container, 'total');
     const apply = await stepSince(featureCursor);
     const eventToRead = setup.eventToRead(featureWait.result.events as ToolResult[]);
     const featureEvent = await call('get_event', { id: eventToRead.id });

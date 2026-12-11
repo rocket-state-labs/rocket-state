@@ -18,7 +18,14 @@ const filters = libraries.map((library) => `docs/scripts/hero-scenes/${library}.
 
 const run = spawnSync(
   'pnpm',
-  ['exec', 'vitest', 'run', '--config', join('docs/scripts/hero-scenes/vitest.config.mjs'), ...filters],
+  [
+    'exec',
+    'vitest',
+    'run',
+    '--config',
+    join('docs/scripts/hero-scenes/vitest.config.mjs'),
+    ...filters,
+  ],
   { cwd: repoRoot, stdio: 'inherit' },
 );
 process.exit(run.status ?? 1);

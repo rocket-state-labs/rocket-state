@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * The app the agent drives: a browser window on localhost with a small shop in
- * it, the strip that says who is in control, the agent's pointer, and Redux
- * DevTools docked at the side (underneath, when the window is narrow). It only
+ * it, the strip that says who is in control, the agent's pointer, and the app's
+ * developer panel docked at the side (underneath, when the window is narrow). It only
  * draws what the scene hands it; `locate()` tells the scene where a button is.
  */
 import { computed, ref } from 'vue';
@@ -14,6 +14,8 @@ const props = defineProps<{
   assistantName: string;
   app: AppState;
   actions: DevtoolsAction[];
+  /** The panel's name: the extension the library sends to, or the reports themselves. */
+  panelTitle: string;
   pointer: { x: number; y: number; clickCount: number; isLabelOnLeft: boolean };
 }>();
 
@@ -180,13 +182,13 @@ defineExpose({ locate });
 
       <aside class="rs-devtools">
         <div class="rs-devtools-head">
-          <span>Redux DevTools</span>
+          <span>{{ panelTitle }}</span>
           <span>{{ actions.length }}</span>
         </div>
         <TransitionGroup name="rs-devtools-row" tag="ol" class="rs-devtools-list">
           <li v-for="action in actions" :key="action.id" :class="{ 'is-earlier': action.isEarlier }">
             <b>{{ action.type }}</b>
-            <span>{{ action.note }}</span>
+            <span>{{ action.note || '\u00a0' }}</span>
           </li>
         </TransitionGroup>
       </aside>

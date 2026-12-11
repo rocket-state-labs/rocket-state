@@ -1,8 +1,10 @@
 <script setup lang="ts">
 /**
- * The agent's window: who it is, what it was asked, the tools it calls and what
- * it says. It only draws what the scene hands it. Two skins: a warm brown one for
- * Claude and a neutral dark one for ChatGPT.
+ * The agent's window: who it is, what it was asked, the tools it calls, what they
+ * returned, the lines it changed and what it says. It only draws what the scene
+ * hands it. Two skins: a warm brown one for Claude and a neutral dark one for
+ * ChatGPT. What only the engine reports (what a write woke, and why) carries a
+ * quiet "engine" mark.
  */
 import { computed } from 'vue';
 import AssistantMark from './AssistantMark.vue';
@@ -77,11 +79,19 @@ const SERVER_NAMES = { browser: 'browser', 'rocket-state': 'rocket-state', edito
           </template>
 
           <template v-else-if="item.kind === 'result'">
-            <div v-for="row in item.rows" :key="row.id" class="rs-console-event">
-              <span class="rs-console-event-id">#{{ row.id }}</span>
-              <span class="rs-console-event-type">{{ row.type }}</span>
+            <div
+              v-for="(row, rowIndex) in item.rows"
+              :key="`${row.tag}-${rowIndex}`"
+              class="rs-console-event"
+              :class="{ 'has-no-tag': row.tag === '' }"
+            >
+              <span v-if="row.tag !== ''" class="rs-console-event-id">{{ row.tag }}</span>
+              <span class="rs-console-event-type">
+                {{ row.type }}
+                <span v-if="row.isEngine" class="rs-console-engine">engine</span>
+              </span>
               <span class="rs-console-event-fields">
-                <span v-for="field in row.fields" :key="field.key">
+                <span v-for="(field, fieldIndex) in row.fields" :key="fieldIndex">
                   <i>{{ field.key }}</i>
                   {{ field.value }}
                 </span>
@@ -89,11 +99,17 @@ const SERVER_NAMES = { browser: 'browser', 'rocket-state': 'rocket-state', edito
             </div>
           </template>
 
+          <template v-else-if="item.kind === 'diff'">
+            <span v-for="(line, index) in item.edit.removed" :key="`removed-${index}`" class="is-removed">{{ line }}</span>
+            <span v-for="(line, index) in item.edit.added" :key="`added-${index}`" class="is-added">{{ line }}</span>
+          </template>
+
           <template v-else>
             <template v-for="(part, index) in item.parts" :key="index">
               <code v-if="typeof part !== 'string'">{{ part.code }}</code>
               <template v-else>{{ part }}</template>
             </template>
+            <span v-if="item.isFromEngine" class="rs-console-engine">engine</span>
           </template>
         </div>
 
@@ -449,6 +465,14 @@ const SERVER_NAMES = { browser: 'browser', 'rocket-state': 'rocket-state', edito
   column-gap: 8px;
 }
 
+.rs-console-event.has-no-tag {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rs-console-event.has-no-tag .rs-console-event-fields {
+  grid-column: 1;
+}
+
 .rs-console-event-id {
   color: var(--k-faint);
 }
@@ -456,6 +480,79 @@ const SERVER_NAMES = { browser: 'browser', 'rocket-state': 'rocket-state', edito
 .rs-console-event-type {
   color: var(--k-text);
   font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * What only the engine reports: a reaction, and what triggered it. Quiet, in the brand's
+ * colour, so that it reads as something more rather than as a warning.
+ */
+.rs-console-engine {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 0 5px 0 4px;
+  border: 1px solid rgba(246, 130, 31, 0.32);
+  border-radius: 4px;
+  font-family: var(--rs-font-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
+  color: var(--rs-orange-light);
+  white-space: nowrap;
+}
+
+.rs-console-engine::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--rs-orange);
+}
+
+/* The lines an edit took out and put in, as a diff shows them */
+.rs-console-line.is-diff {
+  display: flex;
+  flex-direction: column;
+  margin-left: 19px;
+  padding: 5px 0;
+  border: 1px solid var(--k-line);
+  border-radius: 8px;
+  background: var(--k-sunk);
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  overflow: hidden;
+  transition:
+    background-color 0.5s ease,
+    border-color 0.5s ease;
+}
+
+.rs-console-line.is-diff span {
+  padding: 0 10px 0 22px;
+  text-indent: -12px;
+  overflow-wrap: anywhere;
+}
+
+.rs-console-line.is-diff .is-removed {
+  background: rgba(229, 83, 75, 0.13);
+  color: #f0a59d;
+}
+
+.rs-console-line.is-diff .is-added {
+  background: rgba(63, 185, 110, 0.13);
+  color: #9fdcb4;
+}
+
+.rs-console-line.is-diff .is-removed::before {
+  content: '−  ';
+}
+
+.rs-console-line.is-diff .is-added::before {
+  content: '+  ';
 }
 
 .rs-console-event-fields {

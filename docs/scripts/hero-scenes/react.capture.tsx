@@ -46,7 +46,10 @@ function CartProvider({ children }: { children: React.ReactNode }) {
 function AddButton() {
   const { dispatch } = useContext(CartContext);
   return (
-    <button data-shop="add" onClick={() => dispatch({ type: 'addItem', line: { ...FUEL_CELL, qty: 1 } })}>
+    <button
+      data-shop="add"
+      onClick={() => dispatch({ type: 'addItem', line: { ...FUEL_CELL, qty: 1 } })}
+    >
       Add to cart
     </button>
   );

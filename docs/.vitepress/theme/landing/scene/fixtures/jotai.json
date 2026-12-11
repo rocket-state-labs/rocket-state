@@ -14,7 +14,7 @@
     "boot": {
       "events": [
         {
-          "id": 1114216985001,
+          "id": 46496904993001,
           "msSinceSessionStart": 1,
           "type": "jotai/Cart",
           "changed": [
@@ -22,7 +22,7 @@
           ]
         },
         {
-          "id": 1114216985002,
+          "id": 46496904993002,
           "msSinceSessionStart": 1,
           "type": "jotai/Total",
           "changed": [
@@ -35,8 +35,8 @@
     "click": {
       "events": [
         {
-          "id": 1114216985003,
-          "msSinceSessionStart": 339,
+          "id": 46496904993003,
+          "msSinceSessionStart": 336,
           "type": "jotai/Cart",
           "action": {
             "type": "addToCart",
@@ -54,8 +54,8 @@
           ]
         },
         {
-          "id": 1114216985004,
-          "msSinceSessionStart": 339,
+          "id": 46496904993004,
+          "msSinceSessionStart": 336,
           "type": "jotai/Total",
           "action": {
             "type": "addToCart",
@@ -86,8 +86,8 @@
     "apply": {
       "events": [
         {
-          "id": 1114216985005,
-          "msSinceSessionStart": 2488,
+          "id": 46496904993005,
+          "msSinceSessionStart": 2475,
           "type": "jotai/Cart",
           "action": {
             "type": "applyCoupon",
@@ -100,8 +100,8 @@
           ]
         },
         {
-          "id": 1114216985006,
-          "msSinceSessionStart": 2488,
+          "id": 46496904993006,
+          "msSinceSessionStart": 2475,
           "type": "jotai/Total",
           "action": {
             "type": "applyCoupon",
@@ -124,7 +124,7 @@
         "path": "Cart.items"
       },
       "result": {
-        "cursor": "1114216986-1114216985002",
+        "cursor": "46496904994-46496904993002",
         "path": "Cart.items",
         "state": []
       }
@@ -132,14 +132,14 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "1114216986-1114216985002",
+        "since": "46496904994-46496904993002",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 1114216985003,
-            "msSinceSessionStart": 339,
+            "id": 46496904993003,
+            "msSinceSessionStart": 336,
             "type": "jotai/Cart",
             "action": {
               "type": "addToCart",
@@ -157,8 +157,8 @@
             ]
           },
           {
-            "id": 1114216985004,
-            "msSinceSessionStart": 339,
+            "id": 46496904993004,
+            "msSinceSessionStart": 336,
             "type": "jotai/Total",
             "action": {
               "type": "addToCart",
@@ -176,7 +176,7 @@
             ]
           }
         ],
-        "cursor": "1114216986-1114216985004",
+        "cursor": "46496904994-46496904993004",
         "timedOut": false
       }
     }
@@ -188,7 +188,7 @@
         "path": "Cart.coupon"
       },
       "result": {
-        "cursor": "1114216986-1114216985004",
+        "cursor": "46496904994-46496904993004",
         "path": "Cart.coupon",
         "state": null
       }
@@ -196,15 +196,14 @@
     "wait": {
       "tool": "wait_for_event",
       "arguments": {
-        "since": "1114216986-1114216985004",
-        "detail": "changes",
+        "since": "46496904994-46496904993004",
         "settleMs": 300
       },
       "result": {
         "events": [
           {
-            "id": 1114216985005,
-            "msSinceSessionStart": 2488,
+            "id": 46496904993005,
+            "msSinceSessionStart": 2475,
             "type": "jotai/Cart",
             "action": {
               "type": "applyCoupon",
@@ -212,17 +211,13 @@
                 "ORBIT10"
               ]
             },
-            "changes": [
-              {
-                "path": "Cart.coupon",
-                "before": null,
-                "after": "ORBIT10"
-              }
+            "changed": [
+              "Cart.coupon"
             ]
           },
           {
-            "id": 1114216985006,
-            "msSinceSessionStart": 2488,
+            "id": 46496904993006,
+            "msSinceSessionStart": 2475,
             "type": "jotai/Total",
             "action": {
               "type": "applyCoupon",
@@ -230,27 +225,23 @@
                 "ORBIT10"
               ]
             },
-            "changes": [
-              {
-                "path": "Total",
-                "before": 40,
-                "after": 36
-              }
+            "changed": [
+              "Total"
             ]
           }
         ],
-        "cursor": "1114216986-1114216985006",
+        "cursor": "46496904994-46496904993006",
         "timedOut": false
       }
     },
     "event": {
       "tool": "get_event",
       "arguments": {
-        "id": 1114216985006
+        "id": 46496904993006
       },
       "result": {
-        "id": 1114216985006,
-        "msSinceSessionStart": 2488,
+        "id": 46496904993006,
+        "msSinceSessionStart": 2475,
         "type": "jotai/Total",
         "action": {
           "type": "applyCoupon",

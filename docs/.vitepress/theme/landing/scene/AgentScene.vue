@@ -2,7 +2,10 @@
 /**
  * The picture in the hero: an agent's console and the app it drives, joined by
  * two arrows. Down the one, clicks; up the other, what each click did to the
- * state. It replays two scripted sessions in turn (`scenarios.ts`).
+ * state. It replays two scripted sessions in turn (`scenarios.ts`), the bug and
+ * the feature, for each library in `LIBRARIES`, and moves on to the next library
+ * by itself; the row under it puts a library on stage. Given `library`, it plays
+ * that library's two sessions only, and shows no row.
  *
  * This file owns the stage (everything the two windows show), the clock that
  * runs the cues, and the arrows, which are measured from where the windows
@@ -13,10 +16,14 @@
 import { withBase } from 'vitepress';
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useInView } from '../../components/useInView';
+import { LIBRARIES, libraryOf } from '../../libraries/libraries';
+import { pickedLibraryId, pickLibrary } from '../../libraries/pickedLibrary';
 import AgentConsole from './AgentConsole.vue';
 import AppBrowser from './AppBrowser.vue';
 import AssistantMark from './AssistantMark.vue';
-import { SCENARIOS } from './scenarios';
+import LibraryPicker from './LibraryPicker.vue';
+import { LIBRARY_SCENES } from './libraryScenes';
+import { createScenarios } from './scenarios';
 import type { AppState, DevtoolsAction, PointerTarget, Stage, TranscriptItem } from './scenarios';
 
 const props = withDefaults(
@@ -25,25 +32,41 @@ const props = withDefaults(
     canStart?: boolean;
     /** The reader has seen the hero arrive in this visit: the windows are simply there. */
     skipsEntrance?: boolean;
+    /** One library's sessions only, by its id in `LIBRARIES`: a library's own page asks for its own. */
+    library?: string;
   }>(),
-  { canStart: true, skipsEntrance: false },
+  { canStart: true, skipsEntrance: false, library: undefined },
 );
 
 /** How long the finished session fades before the next one begins. */
 const HANDOVER_MILLISECONDS = 420;
 /** A frame that took longer than this (a sleeping tab, a breakpoint) counts as this long. */
 const LONGEST_FRAME_MILLISECONDS = 64;
+/** The panel keeps the newest lines; older ones have scrolled away. */
+const MOST_PANEL_LINES = 5;
 
 // ------------------------------------------------------------------ the stage
 
+/** The libraries on the bill: all of them in the row's order, or the one a page asked for. */
+const playbill = (props.library === undefined ? LIBRARY_SCENES : LIBRARY_SCENES.filter((scene) => scene.id === props.library)).map(
+  (scene) => ({ library: libraryOf(scene.id), scenarios: createScenarios(scene) }),
+);
+if (playbill.length === 0) {
+  throw new Error(`The hero has no scenes for "${props.library}"`);
+}
+const hasPicker = playbill.length > 1;
+
+const libraryIndex = ref(0);
 const scenarioIndex = ref(0);
-const scenario = computed(() => SCENARIOS[scenarioIndex.value]);
+const scenarios = computed(() => playbill[libraryIndex.value].scenarios);
+const scenario = computed(() => scenarios.value[scenarioIndex.value]);
+const libraryOnStage = computed(() => playbill[libraryIndex.value].library);
 
 const transcript = ref<TranscriptItem[]>([]);
 const promptText = ref('');
 const isWorking = ref(false);
-const app = reactive<AppState>({ ...SCENARIOS[0].initialApp });
-const actions = ref<DevtoolsAction[]>([...SCENARIOS[0].initialActions]);
+const app = reactive<AppState>({ ...playbill[0].scenarios[0].initialApp });
+const actions = ref<DevtoolsAction[]>([]);
 const pointer = reactive({ x: 0, y: 0, clickCount: 0, isLabelOnLeft: false });
 const pulses = reactive({ drive: 0, state: 0 });
 const isHandingOver = ref(false);
@@ -84,8 +107,11 @@ const stage: Stage = {
   showResult(id, rows) {
     transcript.value.push({ kind: 'result', id, rows });
   },
-  say(id, parts) {
-    transcript.value.push({ kind: 'say', id, parts });
+  showDiff(id, edit) {
+    transcript.value.push({ kind: 'diff', id, edit });
+  },
+  say(id, parts, isFromEngine) {
+    transcript.value.push({ kind: 'say', id, parts, isFromEngine });
   },
   finishTurn() {
     isWorking.value = false;
@@ -101,7 +127,7 @@ const stage: Stage = {
     app.reloadCount += 1;
   },
   report(action) {
-    actions.value.push(action);
+    actions.value = [...actions.value, action].slice(-MOST_PANEL_LINES);
   },
   pulse(link) {
     pulses[link] += 1;
@@ -134,6 +160,9 @@ let frameHandle = 0;
 function showProgress(): void {
   const share = Math.min(1, elapsed / scenario.value.duration);
   controls.value?.style.setProperty('--rs-scene-progress', share.toFixed(4));
+  // The library's own bar runs through both of its sessions
+  const libraryShare = (scenarioIndex.value + share) / scenarios.value.length;
+  controls.value?.style.setProperty('--rs-library-progress', libraryShare.toFixed(4));
 }
 
 function runCuesUntil(time: number): void {
@@ -144,14 +173,15 @@ function runCuesUntil(time: number): void {
   }
 }
 
-/** Puts a scenario on the stage as it is before anything has happened. */
-function loadScenario(index: number): void {
+/** Puts a library's scenario on the stage as it is before anything has happened. */
+function loadScenario(index: number, library: number = libraryIndex.value): void {
+  libraryIndex.value = library;
   scenarioIndex.value = index;
   transcript.value = [];
   promptText.value = '';
   isWorking.value = false;
   Object.assign(app, scenario.value.initialApp);
-  actions.value = [...scenario.value.initialActions];
+  actions.value = scenario.value.initialActions.slice(-MOST_PANEL_LINES);
   pointer.clickCount = 0;
   pulses.drive = 0;
   pulses.state = 0;
@@ -187,8 +217,21 @@ function onFrame(time: number): void {
     isHandingOver.value = true;
   }
   if (elapsed >= duration + HANDOVER_MILLISECONDS) {
-    loadScenario((scenarioIndex.value + 1) % SCENARIOS.length);
+    loadNextScenario();
   }
+}
+
+/**
+ * The next session: the library's feature after its bug, then the next library's bug. The
+ * replay moving on is not a pick: it never writes `pickedLibraryId`.
+ */
+function loadNextScenario(): void {
+  const nextScenario = scenarioIndex.value + 1;
+  if (nextScenario < scenarios.value.length) {
+    loadScenario(nextScenario);
+    return;
+  }
+  loadScenario(0, (libraryIndex.value + 1) % playbill.length);
 }
 
 watch(isRunning, (shouldRun) => {
@@ -199,12 +242,33 @@ watch(isRunning, (shouldRun) => {
   }
 });
 
-function selectScenario(index: number): void {
-  loadScenario(index);
+function selectScenario(index: number, library: number = libraryIndex.value): void {
+  loadScenario(index, library);
   if (isPausedByUser.value) {
     showFinishedSession();
   }
 }
+
+/** A click on a library: its bug goes on stage, and the rest of the page follows the pick. */
+function selectLibrary(id: string): void {
+  pickLibrary(id);
+  showLibrary(id);
+}
+
+function showLibrary(id: string): void {
+  const index = playbill.findIndex((entry) => entry.library.id === id);
+  if (index === -1 || (index === libraryIndex.value && scenarioIndex.value === 0 && nextCueIndex === 0)) {
+    return;
+  }
+  selectScenario(0, index);
+}
+
+// A library picked elsewhere on the page (its code section) is put on stage here too
+watch(pickedLibraryId, (id) => {
+  if (hasPicker && id !== undefined && id !== libraryOnStage.value.id) {
+    showLibrary(id);
+  }
+});
 
 function togglePause(): void {
   if (isPausedByUser.value && nextCueIndex >= scenario.value.cues.length) {
@@ -357,8 +421,8 @@ onBeforeUnmount(() => {
     <p class="visually-hidden">
       An animation of two windows. In one, a coding agent is asked to find a bug or to build a
       feature. It clicks through an app in the other window, a browser, then reads from the
-      Rocket State MCP server which state each click changed, where the change came from and
-      what it triggered, and answers from that.
+      Rocket State MCP server which state each click changed and where the change came from,
+      and answers from that. The app keeps its state in {{ libraryOnStage.name }}.
     </p>
 
     <div ref="stageElement" class="rs-scene-stage" aria-hidden="true">
@@ -380,6 +444,7 @@ onBeforeUnmount(() => {
           :assistant-name="scenario.assistantName"
           :app="app"
           :actions="actions"
+          :panel-title="scenario.panelTitle"
           :pointer="pointer"
         />
       </div>
@@ -436,10 +501,17 @@ onBeforeUnmount(() => {
       </template>
     </div>
 
-    <div ref="controls" class="rs-scene-controls">
+    <div ref="controls" class="rs-scene-controls" :class="{ 'has-picker': hasPicker }">
+      <LibraryPicker
+        v-if="hasPicker"
+        class="rs-scene-picker"
+        :libraries="LIBRARIES"
+        :selected-id="libraryOnStage.id"
+        @select="selectLibrary"
+      />
       <div class="rs-scene-tabs" role="group" aria-label="Session to replay">
         <button
-          v-for="(option, index) in SCENARIOS"
+          v-for="(option, index) in scenarios"
           :key="option.id"
           type="button"
           class="rs-scene-tab"
@@ -467,9 +539,9 @@ onBeforeUnmount(() => {
     </div>
 
     <p class="rs-scene-note">
-      A replay, not a recording. The tools and the fields are the ones
+      A replay of a real run: every result is what
       <a :href="withBase('/learn/practice/mcp')"><code>npx rocket-state mcp</code></a>
-      returns.
+      returned for this shop, built with {{ libraryOnStage.name }}.
     </p>
   </div>
 </template>
@@ -675,6 +747,22 @@ onBeforeUnmount(() => {
   gap: 10px;
   margin-top: 22px;
   animation: rs-scene-appear 0.6s ease 0.9s both;
+}
+
+/* With the row of libraries: the row above, the two sessions and the pause button under it */
+.rs-scene-controls.has-picker {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+
+.rs-scene-picker {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+/* (The row may run past the column's edges on a phone: the sessions start a line of their own) */
+.rs-scene-controls.has-picker .rs-scene-tabs {
+  flex-basis: calc(100% - 48px);
 }
 
 .rs-scene-tabs {

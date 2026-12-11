@@ -28,7 +28,10 @@ const cartMachine = setup({
   context: { items: [], coupon: null, total: 0 },
   on: {
     ADD_ITEM: {
-      actions: [assign({ items: ({ context, event }) => [...context.items, event.line] }), 'updateTotal'],
+      actions: [
+        assign({ items: ({ context, event }) => [...context.items, event.line] }),
+        'updateTotal',
+      ],
     },
     APPLY_COUPON: {
       actions: [assign({ coupon: ({ event }) => event.code }), 'updateTotal'],
@@ -113,8 +116,6 @@ it('captures what the server shows of the shop in XState', () =>
     readPaths: { triage: 'Cart.context.items', feature: 'Cart.context.coupon' },
     eventToRead: (events) =>
       events.find((event) =>
-        (event.changes as Array<{ path: string }> | undefined)?.some(
-          (change) => change.path === 'Cart.context.total',
-        ),
+        (event.changed as string[] | undefined)?.some((path) => path === 'Cart.context.total'),
       ) ?? events[0],
   }));

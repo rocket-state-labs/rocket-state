@@ -51,7 +51,9 @@ function createShop() {
     return <b data-shop="badge">{cart.items.length}</b>;
   }
 
-  const CartBadge = observer(CartBadgeReadOnce);
+  const CartBadge = observer(function CartBadge() {
+    return <b data-shop="badge">{cart.items.length}</b>;
+  });
 
   const CouponForm = observer(function CouponForm() {
     return <CouponFields onApply={(code) => cart.applyCoupon(code)} />;
@@ -82,7 +84,10 @@ it('captures what the server shows of the shop in MobX', () =>
     start(port) {
       rocketStateMcp.enable({ name: 'Orbit Supply', port });
       const shop = createShop();
-      const stopReporting = reportMobxObservable(shop.cart, { identify: 'Cart', computeds: ['total'] });
+      const stopReporting = reportMobxObservable(shop.cart, {
+        identify: 'Cart',
+        computeds: ['total'],
+      });
       return {
         Shop: shop.Shop,
         stop() {
