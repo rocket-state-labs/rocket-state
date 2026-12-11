@@ -29,7 +29,11 @@ type ReactUseActionState = (
  * the last commit (the request in flight); the commit that is no longer pending lists
  * every payload dispatched since the last commit that was not pending, which React has
  * then applied, in the order they were dispatched: one payload, or `{ batched: [first,
- * second] }` (the first hundred, and `actionsNotListed` counting the rest). The `FormData`
+ * second] }` (the first hundred, and `actionsNotListed` counting the rest). Its origin
+ * names the components that made the calls it lists, as `useState` names them (in
+ * development, on React 19.1 and later: the component that created the element whose
+ * handler called the dispatch function; none for a form's `action`, which React calls
+ * itself, after an `await`, in a timer, or in an effect), each once. The `FormData`
  * a form hands over is written as its entries, `{ email: 'ada@example.com' }`, a name sent
  * more than once with the list of its values, a file as a tag of its `name`, `size` and
  * `type`, a field named like a secret (`password`) redacted, and React's own `$ACTION_`
@@ -99,9 +103,15 @@ export function useActionState(
     return stateDispatchAndPending;
   }
   const [state, dispatch, isPending] = stateDispatchAndPending;
-  const [dispatchThatNotes, [, describe, , endCommit]] = useSetterCalls(dispatch);
+  const [dispatchThatNotes, [, describe, , endCommit, nameCallers]] = useSetterCalls(dispatch);
   const reported = React.useMemo(() => ({ state, isPending }), [state, isPending]);
-  useCommittedReport('useActionState', options.identify, reported, () => describe(isPending));
+  useCommittedReport(
+    'useActionState',
+    options.identify,
+    reported,
+    () => describe(isPending),
+    () => nameCallers(isPending),
+  );
   // (After the report: a commit that is no longer pending has applied every payload)
   React.useEffect(() => endCommit(isPending));
   return [state, dispatchThatNotes, isPending];

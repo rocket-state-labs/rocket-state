@@ -1,7 +1,9 @@
 import React from 'react';
 import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { HydrationOptions, RootOptions } from 'react-dom/client';
 import {
   Report,
+  reportRootErrors,
   useActionState,
   useMemo,
   useOptimistic,
@@ -150,5 +152,26 @@ describe('the types of the hooks', () => {
     expectTypeOf(useState<number>).toBeCallableWith(0, { identify: 'Count' });
     expectTypeOf<{ label: string }>().not.toExtend<ReportedHookOptions>();
     expectTypeOf<typeof initForm>().not.toExtend<ReportedHookOptions>();
+  });
+});
+
+describe('the types of reportRootErrors', () => {
+  it('give callbacks that createRoot and hydrateRoot take, spread into their options', () => {
+    const rootOptions: RootOptions = { ...reportRootErrors() };
+    const hydrationOptions: HydrationOptions = { ...reportRootErrors(), identifierPrefix: 'app' };
+    expect(typeof rootOptions.onCaughtError).toBe('function');
+    expect(typeof hydrationOptions.onRecoverableError).toBe('function');
+  });
+
+  it('take the app’s own handlers, typed as React types them', () => {
+    const options: RootOptions = {
+      onCaughtError: (error, errorInfo) => void [error, errorInfo.componentStack],
+      onRecoverableError: () => {},
+    };
+    expectTypeOf(reportRootErrors).toBeCallableWith({
+      onCaughtError: options.onCaughtError,
+      onRecoverableError: options.onRecoverableError,
+      onUncaughtError: undefined,
+    });
   });
 });

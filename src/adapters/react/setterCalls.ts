@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { readCallerName } from './callerName';
 import { describeActions, MOST_ACTIONS_LISTED } from './reducerSteps';
 
 /** A function a hook of React returns to be called with one value: a dispatch, a setter. */
@@ -7,8 +8,9 @@ export type Setter = (argument?: unknown) => void;
 /** What one hook's dispatch or setter was called with, from commit to commit. */
 export type SetterCalls = [
   /**
-   * `setter`, noting what each call is given before it calls `setter` once. A call that
-   * throws (React throws for a dispatch made during render) is not noted.
+   * `setter`, noting what each call is given, and the component that made it
+   * (`readCallerName`), before it calls `setter` once. A call that throws (React throws for
+   * a dispatch made during render) is not noted.
    */
   noteCallsOf: (setter: Setter) => Setter,
   /**
@@ -24,11 +26,19 @@ export type SetterCalls = [
    * report (`true`), or forgotten, also when the commit changed nothing (`false`).
    */
   endCommit: (keepsCalls: boolean) => void,
+  /**
+   * The origin of a report: the components that made the calls `describe` lists, each once,
+   * in the order of their first call (`'AddButton'`, `'AddButton, Sidebar'`), or `undefined`
+   * when none was named. A call whose component cannot be read adds no name.
+   */
+  nameCallers: (sinceLastCommit: boolean) => string | undefined,
 ];
 
 export function createSetterCalls(): SetterCalls {
   // The first hundred arguments, oldest first, and how many calls there were in all
   const calls: unknown[] = [];
+  // The component that made each of them, where one was named
+  const callerNames: Array<string | undefined> = [];
   let callCount = 0;
   // How many calls there were at the last commit
   let callCountAtCommit = 0;
@@ -38,6 +48,7 @@ export function createSetterCalls(): SetterCalls {
     (argument) => {
       if (calls.length < MOST_ACTIONS_LISTED) {
         calls.push(argument);
+        callerNames.push(readCallerName());
       }
       callCount += 1;
       try {
@@ -45,7 +56,7 @@ export function createSetterCalls(): SetterCalls {
       } catch (error) {
         callCount -= 1;
         // (The argument goes too, if it was kept)
-        calls.length = Math.min(calls.length, callCount);
+        calls.length = callerNames.length = Math.min(calls.length, callCount);
         throw error;
       }
     };
@@ -58,17 +69,22 @@ export function createSetterCalls(): SetterCalls {
 
   const wasCalledSinceCommit = () => callCount > callCountAtCommit;
 
+  const nameCallers = (sinceLastCommit: boolean): string | undefined => {
+    const names = callerNames.slice(sinceLastCommit ? callCountAtCommit : 0).filter(Boolean);
+    return [...new Set(names)].join(', ') || undefined;
+  };
+
   const endCommit = (keepsCalls: boolean): void => {
     if (keepsCalls) {
       callCountAtCommit = callCount;
       return;
     }
-    calls.length = 0;
+    calls.length = callerNames.length = 0;
     callCount = 0;
     callCountAtCommit = 0;
   };
 
-  return [noteCallsOf, describe, wasCalledSinceCommit, endCommit];
+  return [noteCallsOf, describe, wasCalledSinceCommit, endCommit, nameCallers];
 }
 
 /**

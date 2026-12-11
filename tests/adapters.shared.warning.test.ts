@@ -1,14 +1,16 @@
 import { describe, it, expect, vi, afterEach, beforeEach, type MockInstance } from 'vitest';
-import { reportState, type StateReport } from '../src/adapters/reportedState';
+import type { StateReport } from '../src/adapters/reportedState';
 import type { AdapterSource } from '../src/types';
 
 /**
- * The warning a developer gets when a report takes a label another holds. Each test uses labels
- * of its own: a label is warned about once in a program, and the tests share one.
+ * The warning a developer gets when a report takes a label another holds. A label is warned
+ * about once in a program, and three labels at most: each test loads the module anew, as a
+ * program of its own.
  */
 
 const connected: StateReport[] = [];
 let warn: MockInstance<(...data: unknown[]) => void>;
+let reportState: typeof import('../src/adapters/reportedState').reportState;
 
 function connect(identify: string, source: AdapterSource = 'zustand'): StateReport {
   const stateReport = reportState(source, identify, () => 1);
@@ -16,8 +18,10 @@ function connect(identify: string, source: AdapterSource = 'zustand'): StateRepo
   return stateReport;
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  vi.resetModules();
+  ({ reportState } = await import('../src/adapters/reportedState'));
 });
 
 afterEach(() => {
@@ -64,6 +68,36 @@ describe('the warning of a label that changes hands', () => {
     connect('Orders');
 
     expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it('names three labels in a program, then says once that more are not listed, then nothing', () => {
+    for (const label of ['First', 'Second', 'Third', 'Fourth', 'Fifth']) {
+      connect(label);
+      connect(label, 'useState');
+    }
+
+    expect(warn).toHaveBeenCalledTimes(4);
+    expect(warn.mock.calls.slice(0, 3).map(([text]) => text)).toEqual([
+      expect.stringMatching(/as "First" \(zustand, then useState\)/),
+      expect.stringMatching(/as "Second"/),
+      expect.stringMatching(/as "Third"/),
+    ]);
+    expect(warn).toHaveBeenLastCalledWith(
+      'Rocket State: "Fourth" is reported by two stores as well (zustand, then useState); ' +
+        'further labels reported twice are no longer listed.',
+    );
+  });
+
+  it('says nothing more once it has said that more labels are not listed', () => {
+    for (const label of ['First', 'Second', 'Third', 'Fourth']) {
+      connect(label);
+      connect(label);
+    }
+    connect('First');
+    connect('Fifth');
+    connect('Fifth');
+
+    expect(warn).toHaveBeenCalledTimes(4);
   });
 
   it('is not given when the earlier report was stopped first', () => {

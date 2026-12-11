@@ -23,7 +23,10 @@ const reportsEnding = new Set<HookReport>();
  */
 export type DescribeChange = () => unknown;
 
-/** Names where the change just committed came from (`settled`), or `undefined`. Called after `DescribeChange`. */
+/**
+ * Names where the change just committed came from (the component that made the call,
+ * `settled`), or `undefined`. Called after `DescribeChange`.
+ */
 export type NameOrigin = () => string | undefined;
 
 /**
@@ -43,6 +46,8 @@ export function useCommittedReport(
   describeChange?: DescribeChange,
   nameOrigin?: NameOrigin,
 ): void {
+  // (React DevTools shows the hook under its label; it does nothing outside DevTools)
+  React.useDebugValue(identify);
   const hookReportHolder = React.useRef<HookReport | undefined>(undefined);
 
   // (Only the label connects again: the value of the commit that connects is read here,

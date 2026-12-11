@@ -34,6 +34,12 @@ type ReactUseOptimistic = (passthrough: unknown, reducer?: unknown) => [unknown,
  * still pending (set after an `await` outside a transition) is reported with the update
  * on top of it, as React shows it, with no action.
  *
+ * Every other commit that follows a call has as its origin the component that made the
+ * call, as `useState` names it (in development, on React 19.1 and later: the component
+ * that created the element whose handler called the setter, inside its transition before
+ * any `await`; none after an `await`, in a timer, in a form action, or in an effect),
+ * each component once when there were several.
+ *
  * It returns React's optimistic state, and in place of React's setter a stable function
  * of the adapter's, which notes what it is given and calls React's. The reducer is handed
  * to React as it is: React calls it again for every update still pending at every render,
@@ -79,7 +85,8 @@ export function useOptimistic(
     return stateAndSetter;
   }
   const [state, setter] = stateAndSetter;
-  const [setterThatNotes, [, describe, wasCalledSinceCommit, endCommit]] = useSetterCalls(setter);
+  const [setterThatNotes, [, describe, wasCalledSinceCommit, endCommit, nameCallers]] =
+    useSetterCalls(setter);
   // Whether the last commit showed an optimistic state
   const wasOptimistic = React.useRef(false);
   const isOptimistic = !Object.is(state, passthrough);
@@ -91,7 +98,9 @@ export function useOptimistic(
     // (Without a reducer, what the setter was given is the state itself, or a function)
     () => (hasReducer ? describe(false) : undefined),
     () =>
-      wasOptimistic.current && !isOptimistic && !wasCalledSinceCommit() ? 'settled' : undefined,
+      wasOptimistic.current && !isOptimistic && !wasCalledSinceCommit()
+        ? 'settled'
+        : nameCallers(false),
   );
   // (After the report: every commit forgets the calls, also one that changed nothing)
   React.useEffect(() => {

@@ -2,14 +2,17 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { rocketStateMcp } from '../src/adapters';
 import {
+  reportRootErrors,
   useActionState,
   useMemo,
   useOptimistic,
   useReducer,
   useReport,
+  useState,
+  type RootErrorHandlers,
 } from '../src/adapters/react';
 import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
-import { act, cleanup, render } from './helpers/reactHarness';
+import { act, cleanup, ErrorBoundary, render } from './helpers/reactHarness';
 
 /**
  * The whole way for an app that keeps its state in React's own hooks: a click dispatches,
@@ -217,6 +220,102 @@ describe('what a client sees of the hooks that report other values', () => {
         state: ['hi'],
         isOptimistic: false,
       });
+    },
+  );
+});
+
+/** React 19.1 and later, in development: the owner stack that names who made a call. */
+const hasOwnerStack =
+  typeof (React as { captureOwnerStack?: unknown }).captureOwnerStack === 'function';
+
+interface ClientModule {
+  createRoot(
+    container: Element,
+    options?: RootErrorHandlers,
+  ): { render(element: React.ReactElement): void; unmount(): void };
+}
+
+describe('what a client sees of who made a change, and of what React caught', () => {
+  it.skipIf(!hasOwnerStack)(
+    'reads the component whose button called a setter handed down to it, as the origin',
+    async () => {
+      function AddButton(props: { onAdd: () => void }) {
+        return (
+          <button type="button" onClick={props.onAdd}>
+            Add
+          </button>
+        );
+      }
+      function Basket() {
+        const [count, setCount] = useState(0, { identify: 'Basket count' });
+        return (
+          <>
+            <b>{count}</b>
+            <AddButton onAdd={() => setCount((previous) => previous + 1)} />
+          </>
+        );
+      }
+      rocketStateMcp.enable({ name: 'Shop', port: server.port });
+      const { container } = render(<Basket />);
+      await server.callTool('wait_for_event', { since: '0-0', match: 'useState/Basket count' });
+      const { cursor } = await server.callTool('get_state');
+      act(() => container.querySelector('button')?.click());
+      await server.callTool('wait_for_event', { since: cursor, match: 'useState/Basket count' });
+      const listed = await server.callTool('list_events', { since: cursor });
+      const byOrigin = await server.callTool('list_events', { since: cursor, match: 'addbutton' });
+
+      expect(listed.events).toEqual([
+        expect.objectContaining({
+          type: 'useState/Basket count',
+          origin: 'AddButton',
+          changed: ['Basket count'],
+        }),
+      ]);
+      expect(byOrigin.events).toEqual(listed.events);
+    },
+  );
+
+  it.skipIf(!hasActions)(
+    'reads an error an error boundary caught, with the components around it, and counts it',
+    async () => {
+      function Profile(): React.ReactElement {
+        throw new TypeError('user is undefined');
+      }
+      const specifier = 'react-dom/client';
+      const client = (await import(/* @vite-ignore */ specifier)) as ClientModule;
+      const container = document.createElement('div');
+      rocketStateMcp.enable({ name: 'Shop', port: server.port });
+      const root = client.createRoot(container, reportRootErrors({ onCaughtError: () => {} }));
+      act(() =>
+        root.render(
+          <ErrorBoundary>
+            <Profile />
+          </ErrorBoundary>,
+        ),
+      );
+      const waited = await server.callTool('wait_for_event', { since: '0-0', error: true });
+      const listed = await server.callTool('list_events', { since: '0-0', error: true });
+      const status = await server.callTool('status');
+      act(() => root.unmount());
+
+      expect(waited.events).toEqual(listed.events);
+      expect(listed.events).toEqual([
+        expect.objectContaining({
+          type: 'error/react caught',
+          error: 'TypeError: user is undefined',
+          action: {
+            message: 'user is undefined',
+            name: 'TypeError',
+            components: ['Profile', 'ErrorBoundary'],
+          },
+        }),
+      ]);
+      expect(status).toEqual(
+        expect.objectContaining({
+          errorEvents: 1,
+          latestError: expect.objectContaining({ type: 'error/react caught' }),
+        }),
+      );
     },
   );
 });

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import type { ReducerActionArguments, ReportedHookOptions } from './hookOptions';
 import { createHookSteps, type ReducerHookSteps } from './reducerSteps';
+import { useSetterCalls } from './setterCalls';
 import { useCommittedReport } from './useCommittedReport';
 
 type Reducer<State> = (previousState: State, action: unknown) => State;
@@ -19,10 +20,11 @@ type ReactUseReducer = <State>(
  * With an `init` function the label comes after it, as the fourth argument, and so it may
  * after an `init` of `undefined`.
  *
- * It returns what React's hook returns: the state, and the same stable `dispatch`. The
- * state is reported when the component mounts, then once for every commit that changed
- * it, with the actions React applied in the render it committed, as a Redux event
- * carries an action: the one action, or `{ batched: [first, second, third] }` in the
+ * It returns React's state and, in place of React's `dispatch`, a stable function of the
+ * adapter's (the same for the life of the component, as React's is), which calls React's
+ * once, at once. The state is reported when the component mounts, then once for every
+ * commit that changed it, with the actions React applied in the render it committed, as a
+ * Redux event carries an action: the one action, or `{ batched: [first, second, third] }` in the
  * order React applied them when it applied several (three clicks' worth batched into one
  * render). A hundred are listed at most: `{ batched, actionsNotListed: 50 }` counts those
  * after them. An action that changed nothing is left out, as is one that changed the
@@ -36,9 +38,21 @@ type ReactUseReducer = <State>(
  * `dispatch(like)` on a counter reports 1 with `like`, then 2 with `{ batched: [view, like] }`.
  * An action is listed with every commit that applied it.
  *
+ * The report has an origin where React can say who dispatched: the component that created
+ * the element whose handler made the call, as React's owner stack names it; in
+ * development, on React 19.1 and later, while a session is on. None after an `await`, in
+ * a timer, in a form action, during a render, or in an effect (where the owner stack names
+ * the component that rendered the effect's component). When dispatches from several
+ * components land in one commit it names each once, in the order of their first call
+ * (`AddButton, Sidebar`). The dispatches named are those since the component's last
+ * commit, which are not always the actions it lists: a dispatch a transition holds back
+ * is named by the first commit after it, which does not apply it, and not by the later
+ * commit that does. A dispatch after which React leaves the state as it was, and commits
+ * nothing of the component, is named with its next commit.
+ *
  * The reducer is called exactly as often as React calls it, never more. Without the
- * label it is React's hook and reports nothing; give the label on every render of a
- * component or on none.
+ * label it is React's hook, returns React's very `dispatch` and reports nothing; give the
+ * label on every render of a component or on none.
  *
  * Inside a hidden `<Activity>` (React 19.2 and later), which cleans effects up, it reports
  * as if unmounted: the label ends while hidden and is live again when shown, with the
@@ -99,11 +113,14 @@ export function useReducer<State>(
     // throws the render away)
     finish(stateAndDispatch?.[0], false);
   }
-  const state = stateAndDispatch[0];
+  const [state, dispatch] = stateAndDispatch;
+  const [dispatchThatNotes, [, , , endCommit, nameCallers]] = useSetterCalls(dispatch);
   // (Every commit that runs effects: the render after it gets steps of its own)
   React.useEffect(() => finish(state, true));
-  useCommittedReport('useReducer', options.identify, state, describe);
-  return stateAndDispatch;
+  useCommittedReport('useReducer', options.identify, state, describe, () => nameCallers(true));
+  // (After the report: every commit forgets the calls, also one that changed nothing)
+  React.useEffect(() => endCommit(false));
+  return [state, dispatchThatNotes];
 }
 
 /** React's `useReducer`, with one signature for `init` given or not (React's types have two). */
