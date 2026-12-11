@@ -2033,13 +2033,15 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   (`source: 'xstate'` was refused until it did).
 
 ## Adapters: the state of another library (`src/adapters/`)
-- **What they are** (2026-12-10). An app may keep its state in Redux, Zustand, MobX, Valtio,
-  Jotai, Recoil, Legend-State or React's own hooks and still have the MCP server show it. Each
-  library has an entry of its own (`rocket-state/adapters/<library>`), and
-  `rocket-state/adapters` is the switch of an app that has no pods, `rocketStateMcp`. Nothing
-  here reaches the engine: `tests/dist/adaptersStripped.mjs` bundles every adapter and finds no
-  pod, no satellite, no tracking and none of the bridge, and nothing at all of the package in a
-  production build that turns the session on behind `process.env.NODE_ENV`.
+- **What they are** (2026-12-10; eleven libraries since 2026-12-11). An app may keep its state
+  in Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query or
+  React's own hooks and still have the MCP server show it. Each library has an entry of its own
+  (`rocket-state/adapters/<library>`); `rocket-state/adapters` is the switch of an app that has
+  no pods (`rocketStateMcp`), its `broadcast()`, `reportStore()` for any store with a
+  `subscribe` and a `getSnapshot`, and `reportErrors()`. Nothing here reaches the engine:
+  `tests/dist/adaptersStripped.mjs` bundles every adapter and finds no pod, no satellite, no
+  tracking and none of the bridge, and nothing at all of the package in a production build that
+  turns the session on behind `process.env.NODE_ENV`.
 - **One session per program**, whoever starts it. The server shows one session at a time (a
   batch with another session id empties its store), so the bridge and the adapters must never
   run two. `src/devtools/mcpSender.ts` therefore holds the report function of the session that
@@ -2054,7 +2056,8 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   `src/adapters/sessions.ts` as the first store is connected or the switch is turned on).
   `createMcpSender` calls it with the new session's report and stop functions before that
   session is the one that is on. The listener ends the session the new one replaces, if the
-  switch started that one, and tells the new one what every connected store holds: the server
+  switch started that one, and tells the new one what every live report holds (`liveReports`,
+  the map itself, so that a store connected while another is read is told too): the server
   of a new session knows nothing, and a store may not change for a long time. As first written
   there was no announcement (it was thought to be bytes of the bridge), and a session the
   bridge started heard of the stores only when one of them next reported: a MobX observable,
@@ -2086,40 +2089,106 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   and a module two sets of entries share is split out by the build: the engine's entries
   import one chunk more, and the adapters load `values.ts` (helpers only, no state of the
   engine) and nothing else of the core.
-- **`reportState(source, identify, readValue)`** (`reportedState.ts`) is what every adapter is
-  built on: it reports what the state holds as it is connected, when a session is on, and
-  `reportChange(action?, originName?)` reports what it holds then. The session writes the value
-  down as JSON at once (`toWireJson`), so an adapter may hand over a value its library goes on
-  changing in place. A `readValue` that throws is one report that is not made; nothing is
-  thrown into the library.
+- **`reportState(source, identify, readValue, whenLabelIsLive?)`** (`reportedState.ts`) is what
+  every adapter is built on. It reports what the state holds as it is connected, when a session
+  is on; `reportChange(action?, originName?, sameObject?)` reports what it holds then;
+  `reportFailure(error, action?)` says that something the store was asked to do threw; and
+  `stopReporting()` ends it. The session writes the value down as JSON at once (`toWireJson`), so
+  an adapter may hand over a value its library goes on changing in place. A `readValue` that
+  throws is one report that is not made; nothing is thrown into the library.
 - **A store is reported as it is connected; a pod at its first write.** That difference is
   kept: a store connected to a session that is on is state the server can show at once.
 - **On the wire an adapter's report is an event like any other**, with `source` one of
-  `AdapterSource` (`redux`, `zustand`, `mobx`, `valtio`, `jotai`, `recoil`, `legend`, `useState`,
-  `useReducer`, `useMemo`): the server shows it as `redux/Shop`. The server keeps its value as
-  state (`isAdapterSource` in `src/mcp/wire.ts`, asked by `eventStore.ts` alone and kept apart
-  from `carriesState`, which the bridge asks for every report of a pod and would otherwise
-  carry ten more names). What changed is worked out by the server, as for a pod: an adapter
-  never says. The Redux DevTools extension is not told of a store.
-- **An adapter imports its library only when it must.** Zustand, Redux, Jotai and Legend-State
-  are handed the store and are typed structurally: their published types need no library
-  installed. MobX, Valtio and Recoil are watched with functions of their own, so those three
-  are optional peer dependencies and `external` in `tsup.config.ts`.
-
-- **`isSessionOn()`** is for the one adapter whose library makes watching cost something. MobX
-  tells a watcher of a change only if the watcher read the observable, all of it, so the
-  adapter reads it (`toJS` inside `Reaction.track`) when a session asks what it holds, and at
-  the first change after a session ended it does not read again: MobX then tells it nothing
-  more. (As first written it copied the whole observable after every change, session or not.)
+  `AdapterSource` (`redux`, `zustand`, `mobx`, `valtio`, `jotai`, `recoil`, `legend`, `xstate`,
+  `xstateStore`, `tanstackQuery`, `useState`, `useReducer`, `useMemo`, `useActionState`,
+  `useOptimistic`, `useReport`, `store`): the server shows it as `redux/Shop`. The server keeps
+  its value as state (`isAdapterSource` in `src/mcp/wire.ts`, asked by `eventStore.ts` alone and
+  kept apart from `carriesState`, which the bridge asks for every report of a pod and would
+  otherwise carry more names). What changed is worked out by the server, as for a pod: an
+  adapter never says. The Redux DevTools extension is not told of a store. `EVENT_SOURCES` of the
+  server's filters must hold every source (`tests/mcp.filters.test.ts`).
+- **A label ends** (2026-12-11). `stopReporting()` of the report that holds its label sends, while
+  a session is on, one event with `ended: true` and no value, once; the server takes the label out
+  of the state ("The MCP server", "A label ends"). Every adapter's stop goes through it: the
+  function a `report...()` returned, `stopReporting()` of a reporter, a component that unmounts,
+  a TanStack query the cache removed, a Jotai family member the family removed, a Recoil selector
+  nothing computes any more. Before, a stopped report only went quiet, and the state of an
+  unmounted component stayed on show as current. A report that does not hold its label sends
+  nothing as it stops: the label is another report's.
+- **One label shows one thing: the report that connected or changed last** (2026-12-11). The server
+  keeps one value per label, whichever library reports it, so two live reports under one label
+  overwrite each other. `reportState` keeps one live report per label (`liveReports`): a report
+  connected under a label that is live takes it (`'replace'`), and the other goes quiet, neither
+  reported nor told to a later session; a quiet report that changes takes the label back
+  (`reportChange`), also while no session is on, so that a later session is told of the one in
+  use, and moves to the end of the order sessions are told in. As first written the newer report
+  took the label for good. React's StrictMode broke that: a store made in a `useState`
+  initializer is made twice, and React 19 keeps the first (React 18 the second), so the label
+  showed a store nobody used (`tests/helpers/strictModeStores.tsx`). The store in use is the one
+  that changes, whichever React kept. In development a warning names the label, once per label,
+  for three labels a program, then once that more are not listed (`warnOfTakeOver`): two TanStack
+  Query clients under one name share hundreds of labels.
+- **What the shared layer holds is bounded by labels** (2026-12-11). `liveReports` holds one
+  report per label; a quiet report is held only by its library's subscription. A store made per
+  request, per render or per test, under one label, goes with its subscription when it is thrown
+  away, however many are made. For the same reason `reduxReporter()` and `zustandReporter()` hold a
+  stopped flag that every store they were given reads, and the one store shown, not a list of the
+  stores: `stopReporting()` sets the flag and makes a new one for stores given after, ends the
+  label through the store shown, and the others go inert at their next change (Zustand then puts
+  back `setState`). A list held every store of a server that made one per request.
+- **Numbered labels** (`'number'` of `WhenLabelIsLive`, 2026-12-11) are for what lives several
+  times at once by design: the instances of one component (React's hooks), the nodes of two
+  `<RecoilRoot>`s, two members of a Jotai family with one name. The first takes the label, the next
+  `Row#2`, then the lowest number free; the bare label is free again once its holder stops. No
+  warning: nothing is overwritten.
+- **`reportStore()` subscribes only once a session is on, and stays subscribed** (2026-12-11). A
+  listener can cost the app or change what it does: it mounts a Nanostores store, starts a cold
+  observable, makes a computed atom compute. So `subscribe` is called as a session first reads the
+  store (at the call, or as one starts), and `getSnapshot` only while one is on. It stays
+  subscribed through the end of that session, because no adapter hears a session end: a
+  subscription ended with the session could not be made again at the right moment. A library that
+  calls its listener as it is added reports nothing for that call (`isListening` is set when
+  `subscribe` returns). The two functions are arguments, as `useSyncExternalStore` takes them, and
+  not fields of an object: `getSnapshot` is on `INTERNAL_PROPERTY_NAMES`.
+- **`isSessionOn()`** is asked wherever reading costs something: MobX (a watcher must read all of
+  an observable to hear of its changes), the app's own functions (Redux's sanitizers and
+  selectors, Valtio's `select`, `serializeData`, `describeChange`), a TanStack query, Jotai's
+  `store.set` wrapper. Every other path only calls `reportChange()`, which costs a lookup while no
+  session is on. No adapter is told a session ended: one that watches finds out at the next
+  change.
+- **Errors travel as events that change no state** (2026-12-11). `reportFailure` sends the label's
+  event with `error` (`"<name>: <message>"`, `errorEvents.ts`) and the action, and no value: the
+  action that failed left the state as it was, and a missing value taken as the state would have
+  emptied the label. An error that belongs to no label is the source `error` (`reportErrorEvent`):
+  `reportErrors()` (`error/uncaught`, `error/unhandled rejection`), a MobX reaction,
+  `reportRootErrors()` (`error/react caught` and the others). Never the stack nor the error object:
+  an HTTP client's error holds the request's headers. An agent learns that something threw only if
+  something tells it: it cannot read a phone's console. `reportErrors()` observes and never
+  handles: in Node `uncaughtExceptionMonitor`, not `unhandledRejection`, whose listener would keep
+  the process alive; in React Native it hands each error on to the handler that was there.
+- **`sameObject` / `changedInPlace`** (2026-12-11). A library whose state is replaced, never changed
+  in place (Redux), says `sameObject` when the state after an action is the very object it was, or
+  holds the same top-level values (`isSameState`: the `combineReducers` of Redux 1 and 2 makes a new
+  object for every action). Only the server knows what the state held before, so it decides: content
+  that changed all the same is `changedInPlace`, the most common Redux bug, which the store's
+  subscribers never saw. `reportReduxStore()` sends such a dispatch while a session is on, even
+  when the object is the same, because only the server can tell.
+- **An adapter imports its library only when it must.** Redux, Zustand, Jotai, Legend-State,
+  XState and TanStack Query are handed the store and are typed structurally: their published types
+  need no library installed. MobX, Valtio and Recoil are watched with functions of their own, so
+  those three are optional peer dependencies and `external` in `tsup.config.ts`.
 - **`broadcast()` of `rocket-state/adapters`** is the one of an app without pods. The one of
   `rocket-state/devtools` goes through the core's instrumentation hook, which lives in the
-  engine's chunk; this one hands the event to the session that is on. Its origin is a name, not an `Origin`: that class is in the
-  engine's chunk too. A module of its own, as the other is, so an app that calls it and
-  turns the session on in development only ships the function and none of the sender.
+  engine's chunk; this one hands the event to the session that is on. Its origin is a name, not an
+  `Origin`: that class is in the engine's chunk too. A module of its own, as the other is, so an
+  app that calls it and turns the session on in development only ships the function and none of
+  the sender. `reportErrors()` is a module of its own too, so that an app that does not call it
+  ships none of it.
 - **The adapters, one by one** (what each reports is in its doc comment; here is why):
   - `redux`: a middleware, `reduxReporter()`, because only a middleware sees the action of
     each change; it goes last in the chain, so that what reaches it is what reaches the
-    reducers. Its `next` is generic: Redux 5 hands a middleware a `next` that takes anything and
+    reducers, and after RTK Query's middleware, which hands some of its actions straight to the
+    next one. Its `next` is generic: Redux 5 hands a middleware a `next` that takes anything and
     Redux 4 one that takes actions, and a middleware typed for either is refused by the other.
     `reportReduxStore()` is for a store the app cannot add a middleware to, and has no action.
     The reports are in the order the reducers ran, each with the state its action left
@@ -2129,28 +2198,43 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
     reporter has only `getState`, so it places an action by what the state did (a change found
     as another action arrives belongs to the innermost dispatch under way; one found as a
     dispatch returns belongs to that action) and sends the reports as the outermost dispatch
-    returns. `replaceReducer()` runs past the middleware: its change is reported, with no
-    action, as the next action arrives.
-  - `zustand`, `legend-state`, `jotai`: structural, one subscription. Zustand's listener
-    skips a state it has already reported (`Object.is`, as Zustand compares): an app listener
-    that sets state again made the adapter hear of the later state twice. Jotai's labels are
-    the keys of the object of atoms; a subscription mounts the atom; a pending promise is read
-    as `undefined`, as Jotai's `unwrap()` reads it, because the store does not announce when a
-    promise settles. What mounting an atom wrote is found by comparing what it holds before
-    and after `store.sub`: Jotai tells the listener being added of it from 2.10.3 on, and not
-    before. An atom whose `onMount` throws is unmounted again by subscribing the same
-    listener and unsubscribing at once. Legend-State's `LegendChange` declares `value`, which the adapter does not
-    read: without a property both versions have, TypeScript's weak-type check refuses every
-    observable of version 2, whose listener is handed neither flag.
+    returns. A dispatch that throws is placed as a failure, once for the innermost dispatch an
+    error goes out of, and the very error is rethrown. `replaceReducer()` runs past the
+    middleware: its change is reported, with no action, as the next action arrives. The
+    quieting options take the Redux DevTools' names (2026-12-11), so one object serves both; an
+    action they leave out still moves the reported state forward, without an action, so that the
+    server is never stale and no change is put down to an action that did not make it.
+    `selectors` are a second label, `<identify> selectors`, run only on a new state object and
+    reported when a result changed (`Object.is`): one label would have made every result a path of
+    the state, and a selector that throws (Toolkit 2's selector of a slice not injected) is its
+    error beside the others.
+  - `zustand`: `zustandReporter()` (2026-12-11) is a middleware because only the `set` a write goes
+    through carries its name (the third argument, as `devtools` takes it); it goes inside every
+    other middleware, where it sees the app's `set` and `store.setState`, and listens before
+    `persist` hydrates, so that a change no `set` of its own made while `hasHydrated()` is false is
+    the hydration. `reportZustandStore()` is structural, one subscription, and can only time a
+    hydration from `onHydrate` to `onFinishHydration`. Both skip a state already reported
+    (`Object.is`, as Zustand compares): an app listener that sets state again made the adapter
+    hear of the later state twice. `reset` is the very object `getInitialState()` returns: a reset
+    that builds a new object is not told from any write.
   - `mobx`: a `Reaction`, not `reaction()`, whose effect MobX runs as an action of its own
     that every spy would show beside the app's. The observable is read (`toJS` inside
-    `Reaction.track`) when a session asks what it holds, and not while none is on. The action
-    of a report is the outermost one open in MobX's `spy`, which is a no-op in a production
-    build of MobX. An action is open from its start until any spy event at its own batch depth
-    or shallower (`_getGlobalState().inBatch`, there since 6.0.0: no public API gives the
-    depth): matching each end to the last start went out of step for good when a throw made
-    MobX skip a write's end, and every later write carried a stale action. The spy is listened
-    to only while an observable is watched for a session.
+    `Reaction.track`) when a session asks what it holds, and not while none is on; at the first
+    change after a session ended it lets go of all it read. (As first written it copied the whole
+    observable after every change, session or not.) The action of a report is the outermost one
+    open in MobX's `spy`, which is a no-op in a production build of MobX. An action is open from
+    its start until any spy event at its own batch depth or shallower
+    (`_getGlobalState().inBatch`, there since 6.0.0: no public API gives the depth): matching each
+    end to the last start went out of step for good when a throw made MobX skip a write's end, and
+    every later write carried a stale action. The spy is listened to only while an observable is
+    watched for a session. A step of a `flow` is named by its flow, read from the name MobX gives
+    it (`load - runid: 3 - yield 1`), with the arguments of its call kept from `init` for the
+    latest hundred calls: MobX never says that a call ended. `via` names the app's reactions that
+    wrote as the outermost action ended, from the reaction runs open in the spy. MobX catches
+    what a reaction throws and only prints it, so `onReactionError` reports it, for as long as the
+    spy is listened to. A store that lost its label stays watched while the session is on, so
+    that its next change can take the label back. `computeds` is off by default: a reported
+    computed value is observed, so MobX keeps it and computes it again after every change.
   - `valtio`: `subscribe` and `snapshot` of `valtio/vanilla`. Valtio is published as ES modules
     and as CommonJS, and Node gives an `import` one and a `require` the other, while an
     `import` of this package is handed its CommonJS build: the adapter watched proxies with a
@@ -2162,24 +2246,110 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
     `node` condition and Recoil has no `exports`: Node gives each one build either way.
     `snapshot()` is handed a second argument that returns a fulfilled promise's value: Valtio
     1.7.3 to 1.13.2 call it, and without it one pending or rejected promise made the whole
-    state unreadable; Valtio 2 ignores it.
-  - `recoil`: a component inside the `<RecoilRoot>`, on Recoil's transaction observer.
-    Selectors are not reported: no observer is told which of them changed, and running one
-    would run the app's code where the app did not. Its tests run on React 18 whatever `react`
-    is installed (Recoil cannot render on React 19): the test file has Node resolve `react`
-    for Recoil and React DOM 18 to `react-18`, for the length of loading them.
-  - `react`: `useState`, `useReducer` and `useMemo` with one more, last argument. They report
-    from effects, never from a render, which React may throw away. React says nowhere which
-    actions a commit applied, and calls a reducer more than once for one, so every call of the
-    reducer is noted in the steps of the render that made it (a `useMemo` whose dependency
-    changes after every commit, and after a render that ends at the committed state), and a
-    commit lists its own render's steps: one action, or `{ batched }` in order, a hundred at
+    state unreadable; Valtio 2 ignores it, and keeps a promise as it is, so the adapter attaches a
+    handler to each promise it reports and reports again as it settles. The ops a subscriber is
+    handed are not read (2026-12-11): the server works out what changed from the values, as for
+    every adapter, and Valtio 3 calls a subscriber at each write, in the middle of a `splice`, so
+    the report waits for the end of the turn and is made once: one event per click, as Valtio
+    tells a component. The snapshot is copied member by member inside the report's protection
+    (`stateCopy.ts`): a getter Valtio 3 keeps that throws as the session writes the value made
+    the whole value unreadable.
+  - `jotai`: structural; the labels are the keys of the object of atoms; a subscription mounts
+    the atom. What mounting an atom wrote is found by comparing what it holds before and after
+    `store.sub`: Jotai tells the listener being added of it from 2.10.3 on, and not before. An
+    atom whose `onMount` throws is unmounted again by subscribing the same listener and
+    unsubscribing at once. The store's `set` is wrapped (2026-12-11), once per store however many
+    calls report it, because a store tells a listener that an atom changed, never which write
+    changed it; `useSetAtom` and `useAtom` look `store.set` up at every call, so a component that
+    rendered before the wrapper reaches it too. The action is attached only while that call runs
+    (`currentWrite`, cleared as it returns), so an `onMount` write, a promise that settles or an
+    effect that writes inside the store is never blamed on a write. The wrapper is taken off when
+    the last call that reports the store ends, and only if it is still the store's `set`: a
+    wrapper another library put on top stays, and this one under it only passes writes on. A
+    pending promise is reported as the promise, then as what it settled to
+    (`{ promiseRejectedWith }` for a rejection, which would otherwise be told from an `Error`
+    value by nothing): the store does not announce that a promise settled. An atom held in a value
+    (`splitAtom`) is read through one level deep and subscribed to, because writing it does not
+    change the value that holds it. `reportJotaiFamily()` needs a family that lists its members;
+    a member made during a render is reported in a microtask, so that it is not mounted while
+    React renders.
+  - `recoil`: a component inside the `<RecoilRoot>`, on Recoil's transaction observer, which
+    copies the root's state at every transaction: development only. Atoms are read with
+    `getInfo_UNSTABLE`, which peeks and runs nothing. A selector is never run by the reporter,
+    which would run the app's code and start its requests where the app did not; with
+    `selectors` (2026-12-11) its value is the one Recoil's cache already has, read after the
+    render that follows a transaction, because Recoil computes a selector as a component reads it:
+    before that render there is no value for the new state, and none found would read as one
+    nothing uses. A selector nothing reads and that has no value now ends its label: what was
+    reported would be stale. A loading selector is known from 0.5.0 by the components subscribed
+    to what reads it (`useGetRecoilValueInfo_UNSTABLE`; 0.2.0 to 0.4 keep the subscriptions of
+    unmounted components). The reports of a reporter whose effect was cleaned up end after the
+    turn unless the effect is set up again (`rootReportsLifetime.ts`), so StrictMode's remount is
+    no ending. Its tests run on React 18 whatever `react` is installed (Recoil cannot render on
+    React 19): the test file has Node resolve `react` for Recoil and React DOM 18 to `react-18`,
+    for the length of loading them.
+  - `legend-state`: structural, one `onChange` listener, which Legend-State calls once per
+    `set()` or `batch()` for a change anywhere inside; `peek()` reads, because a tracked `get()`
+    inside a component or an `observe()` would make it depend on everything. `LegendChange`
+    declares `value`, which the adapter does not read: without a property both versions have,
+    TypeScript's weak-type check refuses every observable of version 2, whose listener is handed
+    neither flag. The pending list of `syncState` (2026-12-11) is read a task after each change
+    and reported if its text is another: Legend-State fills it after the listeners ran and tells
+    nobody. In versions 1 and 2 an observable placed inside another stays the observable itself,
+    and the adapter keeps reporting `peek()`: unwrapping it would walk every report and still miss
+    every change of the inner one, which the outer one never hears of.
+  - `xstate` (2026-12-11): an inspection observer, because only inspection names the event of a
+    change and the actor that sent it, and it sees the children too; `subscribe()` would show the
+    root's snapshot alone. The tree is built from the snapshots seen in inspection events
+    (`snapshotsSeen`), not read from the actors: XState processes a parent's reaction to its child
+    inside the child's update, and reading the children then put the child's change under the
+    parent's event. A microstep carries an event and a snapshot too, the step of an event under
+    way whose final snapshot follows: reporting it showed one event as several. `handles` is read
+    from the snapshot's internal list of active state nodes, because `can()` would run the app's
+    guards; with an event that changed nothing it tells a guard that refused from no state that
+    handles it. An error an action of the root threw puts it in `error` with no snapshot for an
+    inspector, so the root's status is read once more a promise after an event it was sent. The
+    report never ends when an actor stops: `@xstate/react` stops an actor at unmount and may start
+    the same one again. An inspector never throws: XState 5 calls it inside `send()`, unguarded.
+    XState Store has `inspect` from 2.2.0; before, and for an atom, the adapter subscribes when a
+    session first reads it, since a subscription makes a computed atom compute.
+  - `tanstack-query` (2026-12-11): one label per query, `<identify> <queryHash>`, made as a session
+    first sees the query and ended as the cache removes it. A query has a life of its own (added,
+    observed, garbage-collected), and with one label for the cache every event would send every
+    query's data again and every path would begin with a hash; per query, an agent reads and
+    filters one query by its label, and its removal is the label's end. The mutations are one
+    label, the latest twenty by `mutationId`, without `onMutate`'s context. The cache
+    says what happened, never which call of the app made it happen, and says nothing at all of an
+    `invalidateQueries` that matched no query: `trackCalls` replaces seven methods of the client,
+    as properties of the instance, for as long as the report lasts, and counts what the filters
+    match before the call runs, unless counting would run the app's `predicate` or `enabled`. No
+    origin is guessed for a fetch: a mount, a focus, an interval and an invalidation look alike
+    to the cache. A listener runs inside the library's dispatch, at times inside a render, so
+    nothing is thrown into it.
+  - `react`: React's hooks with one more, last argument, and `useReport()` for any committed
+    value. They report from effects, never from a render, which React may throw away. React says
+    nowhere which actions a commit applied, and calls a reducer more than once for one, so every
+    call of the reducer is noted in the steps of the render that made it (a `useMemo` whose
+    dependency changes after every commit, and after a render that ends at the committed state),
+    and a commit lists its own render's steps: one action, or `{ batched }` in order, a hundred at
     most with `actionsNotListed` counting the rest. React 19's StrictMode calls the reducer
     twice in a row, and the second call replaces the first; React 16 and 17 run it once as an
     action is dispatched, and that call opens the steps of the renders that use it. As first
     written the steps were followed back from the committed state by value, which a counter
     or a toggle repeats: a batch was cut short, and a rebased transition named the wrong
-    action.
+    action. The instances of one component are numbered (2026-12-11), and a report whose effect
+    is cleaned up ends after the turn unless React sets it up again, so StrictMode's remount
+    sends no ending; a hook that unmounted in the commit another connects under its label ends at
+    once, so the new one takes the bare label. The origin of a change (2026-12-11) is the
+    component React's owner stack (`captureOwnerStack()`, 19.1 and later, development builds)
+    names for the element whose handler made the call, read at the call while a session is on:
+    React says nowhere who called a setter, and the stack starts at an element only for a call
+    from a handler. `useActionState` never wraps the action function: a Server Function passed
+    as the action must reach React as it is, for a form a server renders to post before the
+    JavaScript loads, and React runs the action of the last commit; the payloads are noted at the
+    dispatch function instead, with React's own fields copied onto it. `reportRootErrors()`
+    replaces React's default for each kind of error it is given a callback for, so it does what
+    React 19.0 to 19.3 do by default (`rootErrorDefaults.ts`), and the console reads as without it.
 - **The Recoil and React adapters import React in files of their own**, which
   `tests/dist/packaging.mjs` allows for `adapters/` only: the bindings take React's namespace
   from one module so that an app's bundler makes one namespace object, and that module is in
