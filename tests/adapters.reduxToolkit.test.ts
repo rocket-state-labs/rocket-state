@@ -63,6 +63,31 @@ describe('reduxReporter in a Redux Toolkit store', () => {
     });
   });
 
+  it('reports an action a store listener dispatches after the action that woke the listener, each with the state it left', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShopStore();
+    store.subscribe(() => {
+      if (store.getState().user.name === 'Ada' && store.getState().cart.items.length === 1) {
+        store.dispatch(userSlice.actions.renamed('Grace'));
+      }
+    });
+    store.dispatch(cartSlice.actions.added(7));
+    await untilSent();
+
+    expect(sentEvents(requests).map((event) => [event.action, event.value])).toEqual([
+      [undefined, { cart: { items: [] }, user: { name: 'Ada' } }],
+      [
+        { type: 'cart/added', payload: 7 },
+        { cart: { items: [{ id: 7, qty: 1 }] }, user: { name: 'Ada' } },
+      ],
+      [
+        { type: 'user/renamed', payload: 'Grace' },
+        { cart: { items: [{ id: 7, qty: 1 }] }, user: { name: 'Grace' } },
+      ],
+    ]);
+  });
+
   it("reports a slice's action with its payload, and the state it left", async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { createStore, type UnknownAction } from 'redux';
+import { combineReducers, createStore, type Reducer, type UnknownAction } from 'redux';
 import { rocketStateMcp } from '../src/adapters';
 import { reportReduxStore } from '../src/adapters/redux';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
@@ -121,5 +121,55 @@ describe('reportReduxStore, for a store that takes no middleware', () => {
 
     expect(listenersLeft).toBe(0);
     expect(sentEvents(requests)).toHaveLength(1);
+  });
+
+  it('reports what `replaceReducer()` changed, as it happens', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const reducerOf = (names: string[]) =>
+      combineReducers(
+        Object.fromEntries(names.map((name) => [name, counterReducer])),
+      ) as unknown as Reducer<Record<string, number>, UnknownAction>;
+    const store = createStore(reducerOf(['first']));
+    stops.push(reportReduxStore(store, { identify: 'Counter' }));
+    store.replaceReducer(reducerOf(['first', 'second']));
+    await untilSent();
+
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([
+      { first: 0 },
+      { first: 0, second: 0 },
+    ]);
+  });
+
+  it('reports the change a listener subscribed before it makes by dispatching, with the change that woke that listener', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore(counterReducer);
+    store.subscribe(() => {
+      if (store.getState() === 1) {
+        store.dispatch({ type: 'counter/increased' });
+      }
+    });
+    stops.push(reportReduxStore(store, { identify: 'Counter' }));
+    store.dispatch({ type: 'counter/increased' });
+    await untilSent();
+
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([0, 2]);
+  });
+
+  it('reports each change, in order, when it was connected before the listener that dispatches', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore(counterReducer);
+    stops.push(reportReduxStore(store, { identify: 'Counter' }));
+    store.subscribe(() => {
+      if (store.getState() === 1) {
+        store.dispatch({ type: 'counter/increased' });
+      }
+    });
+    store.dispatch({ type: 'counter/increased' });
+    await untilSent();
+
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([0, 1, 2]);
   });
 });

@@ -245,3 +245,397 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
     expect(store.getState()).toEqual({ items: ['tea'] });
   });
 });
+
+function counterReducer(count = 0, action: UnknownAction): number {
+  if (action.type === 'counter/added') {
+    return count + 1;
+  }
+  if (action.type === 'counter/doubled') {
+    return count * 2;
+  }
+  if (action.type === 'counter/broken') {
+    throw new Error('The counter cannot take that');
+  }
+  return count;
+}
+
+/** Every event's action type (`undefined` for none) with the state it reported. */
+function typesAndStates(requests: Parameters<typeof sentEvents>[0]): unknown[][] {
+  return sentEvents(requests).map((event) => [
+    (event.action as { type?: unknown } | undefined)?.type,
+    event.value,
+  ]);
+}
+
+describe('reduxReporter, when an action is dispatched while another is being dispatched', () => {
+  it('reports an action a store listener dispatches after the action that woke the listener, each with the state it left', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, shopReporter());
+    store.subscribe(() => {
+      if (store.getState() === 1) {
+        store.dispatch({ type: 'counter/doubled' });
+      }
+    });
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+      ['counter/doubled', 2],
+    ]);
+  });
+
+  it('reports an action that changed nothing before the action a listener dispatched as it ran', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, shopReporter());
+    store.subscribe(() => {
+      if (store.getState() === 0) {
+        store.dispatch({ type: 'counter/added' });
+      }
+    });
+    store.dispatch({ type: 'counter/unknown' });
+    await untilSent();
+
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/unknown', 0],
+      ['counter/added', 1],
+    ]);
+  });
+
+  it('reports what listeners dispatch, one inside another, in the order the reducers ran', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, shopReporter());
+    store.subscribe(() => {
+      if (store.getState() === 1 || store.getState() === 2) {
+        store.dispatch({ type: 'counter/doubled' });
+      }
+    });
+    store.dispatch({ type: 'counter/added' });
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+      ['counter/doubled', 2],
+      ['counter/doubled', 4],
+      ['counter/added', 5],
+    ]);
+  });
+
+  it('reports what a middleware placed after it dispatches once the action is through, after that action', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const doublingAfter: Middleware = (api) => (next) => (action) => {
+      const result = next(action);
+      if ((action as UnknownAction).type === 'counter/added') {
+        api.dispatch({ type: 'counter/doubled' });
+      }
+      return result;
+    };
+    const store = createStoreWith(counterReducer, shopReporter(), doublingAfter);
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+      ['counter/doubled', 2],
+    ]);
+  });
+
+  it('reports what a middleware placed after it dispatches before passing the action on, before that action', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const addingFirst: Middleware = (api) => (next) => (action) => {
+      if ((action as UnknownAction).type === 'counter/doubled') {
+        api.dispatch({ type: 'counter/added' });
+        api.dispatch({ type: 'counter/added' });
+      }
+      return next(action);
+    };
+    const store = createStoreWith(counterReducer, shopReporter(), addingFirst);
+    store.dispatch({ type: 'counter/doubled' });
+    await untilSent();
+
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+      ['counter/added', 2],
+      ['counter/doubled', 4],
+    ]);
+  });
+
+  it('reports the actions of a thunk a listener dispatches after the action that woke the listener', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, thunk, shopReporter());
+    store.subscribe(() => {
+      if (store.getState() === 1) {
+        store.dispatch(((dispatch: (action: UnknownAction) => void) => {
+          dispatch({ type: 'counter/doubled' });
+          dispatch({ type: 'counter/doubled' });
+        }) as unknown as UnknownAction);
+      }
+    });
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+      ['counter/doubled', 2],
+      ['counter/doubled', 4],
+    ]);
+  });
+
+  it('reports nothing for an action a listener dispatches whose reducer throws, and the actions after it as before', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, shopReporter());
+    const errors: unknown[] = [];
+    store.subscribe(() => {
+      if (store.getState() === 1) {
+        try {
+          store.dispatch({ type: 'counter/broken' });
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+    });
+    store.dispatch({ type: 'counter/added' });
+    store.dispatch({ type: 'counter/doubled' });
+    await untilSent();
+
+    expect(errors).toHaveLength(1);
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+      ['counter/doubled', 2],
+    ]);
+  });
+
+  it('reports what a middleware placed after it dispatched for an action whose reducer then throws, and not that action', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const addingFirst: Middleware = (api) => (next) => (action) => {
+      if ((action as UnknownAction).type === 'counter/broken') {
+        api.dispatch({ type: 'counter/added' });
+      }
+      return next(action);
+    };
+    const store = createStoreWith(counterReducer, shopReporter(), addingFirst);
+
+    expect(() => store.dispatch({ type: 'counter/broken' })).toThrow(
+      'The counter cannot take that',
+    );
+    store.dispatch({ type: 'counter/doubled' });
+    await untilSent();
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+      ['counter/doubled', 2],
+    ]);
+  });
+
+  it('reports an action whose listener throws, with the state it left, and lets the error reach the app', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, shopReporter());
+    const unsubscribe = store.subscribe(() => {
+      throw new Error('The listener failed');
+    });
+
+    expect(() => store.dispatch({ type: 'counter/added' })).toThrow('The listener failed');
+    unsubscribe();
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+      ['counter/added', 2],
+    ]);
+  });
+
+  it("lets Redux's own refusal of a reducer that dispatches reach the app, and reports nothing for it", async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    let dispatchFromReducer: (action: UnknownAction) => unknown = () => undefined;
+    const dispatchingReducer = (count = 0, action: UnknownAction) => {
+      if (action.type === 'counter/dispatching') {
+        dispatchFromReducer({ type: 'counter/added' });
+      }
+      return counterReducer(count, action);
+    };
+    const store = createStoreWith(dispatchingReducer, shopReporter());
+    dispatchFromReducer = store.dispatch;
+
+    expect(() => store.dispatch({ type: 'counter/dispatching' })).toThrow(
+      /Reducers may not dispatch actions/,
+    );
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+    ]);
+  });
+});
+
+describe('reduxReporter, and what does not pass through a middleware', () => {
+  function reducerOf(names: string[]): Reducer<Record<string, number>, UnknownAction> {
+    return combineReducers(
+      Object.fromEntries(names.map((name) => [name, counterReducer])),
+    ) as unknown as Reducer<Record<string, number>, UnknownAction>;
+  }
+
+  it('reports what `replaceReducer()` changed, without an action, as the next action arrives and before it', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(reducerOf(['first']), shopReporter());
+    store.replaceReducer(reducerOf(['first', 'second']));
+    await untilSent();
+    expect(sentEvents(requests)).toHaveLength(1);
+
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, { first: 0 }],
+      [undefined, { first: 0, second: 0 }],
+      ['counter/added', { first: 1, second: 1 }],
+    ]);
+  });
+
+  it('reports nothing more for a `replaceReducer()` that changed nothing', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, shopReporter());
+    store.replaceReducer((count = 0, action: UnknownAction) => counterReducer(count, action));
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+    ]);
+  });
+});
+
+describe('reduxReporter, given to more than one store, stopped, and given unusual actions', () => {
+  it('reports each store it is given with the state of that store', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const reporter = shopReporter();
+    const firstStore = createStoreWith(counterReducer, reporter);
+    const secondStore = createStoreWith(cartReducer, reporter);
+    firstStore.subscribe(() => {
+      secondStore.dispatch({ type: 'cart/added', item: `tea ${String(firstStore.getState())}` });
+    });
+    firstStore.dispatch({ type: 'counter/added' });
+    firstStore.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      [undefined, { items: [] }],
+      ['cart/added', { items: ['tea 1'] }],
+      ['counter/added', 1],
+      ['cart/added', { items: ['tea 1', 'tea 2'] }],
+      ['counter/added', 2],
+    ]);
+  });
+
+  it('ends the reports of every store it was given when it is stopped', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const reporter = shopReporter();
+    const firstStore = createStoreWith(counterReducer, reporter);
+    const secondStore = createStoreWith(counterReducer, reporter);
+    reporter.stopReporting();
+    firstStore.dispatch({ type: 'counter/added' });
+    secondStore.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(sentEvents(requests)).toHaveLength(2);
+  });
+
+  it('keeps the store working, reports nothing and throws nothing once stopped, also when listeners dispatch', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const reporter = shopReporter();
+    const store = createStoreWith(counterReducer, reporter);
+    store.subscribe(() => {
+      if (store.getState() === 1) {
+        store.dispatch({ type: 'counter/doubled' });
+      }
+    });
+    reporter.stopReporting();
+    store.dispatch({ type: 'counter/added' });
+    expect(() => store.dispatch({ type: 'counter/broken' })).toThrow(
+      'The counter cannot take that',
+    );
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(store.getState()).toBe(3);
+    expect(sentEvents(requests)).toHaveLength(1);
+  });
+
+  it("lets Redux's refusal of an action that is an instance of a class through, and reports nothing for it", async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    class AddAction {
+      type = 'counter/added';
+    }
+    const store = createStoreWith(counterReducer, shopReporter());
+
+    expect(() => store.dispatch(new AddAction() as unknown as UnknownAction)).toThrow(
+      /plain objects/,
+    );
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+    ]);
+  });
+
+  it('reports an action that is an instance of a class, which a middleware after it makes plain, with its fields', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    class AddAction {
+      type = 'counter/added';
+      by = 'button';
+    }
+    const makingPlain: Middleware = () => (next) => (action) => next({ ...(action as object) });
+    const store = createStoreWith(counterReducer, shopReporter(), makingPlain);
+    store.dispatch(new AddAction() as unknown as UnknownAction);
+    await untilSent();
+
+    const [, added] = sentEvents(requests);
+    expect(added.action).toEqual({ type: 'counter/added', by: 'button' });
+    expect(added.value).toBe(1);
+  });
+
+  it('reports an action whose type is a symbol, with the symbol written as the tag of the wire', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const added = Symbol('counter/added');
+    // (Redux 5 takes string types only: this one gives the reducers the symbol's name)
+    const namingSymbols: Middleware = () => (next) => (action) =>
+      next({ type: ((action as { type: symbol }).type as symbol).description });
+    const store = createStoreWith(counterReducer, shopReporter(), namingSymbols);
+    store.dispatch({ type: added } as unknown as UnknownAction);
+    await untilSent();
+
+    expect(sentEvents(requests)[1].action).toEqual({
+      type: { __type: 'Symbol', value: 'counter/added' },
+    });
+    expect(sentEvents(requests)[1].value).toBe(1);
+  });
+});

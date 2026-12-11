@@ -23,8 +23,11 @@ export interface ReportReduxStoreOptions {
  * Prefer `reduxReporter()`, the middleware, wherever the app creates the store: a
  * store tells its listeners that something was dispatched, never what, so the server
  * shows what changed and not which action changed it. A dispatch that changed nothing
- * is not reported, and with Redux Toolkit's `autoBatchEnhancer` several actions may be
- * one report. Give a store one of the two, not both: both would report every change.
+ * is not reported, and several actions may be one report: with Redux Toolkit's
+ * `autoBatchEnhancer`, and an action with those a listener subscribed before this
+ * function dispatches as it hears of it. What `replaceReducer()` changed is reported as
+ * it happens (the middleware hears of it only at the next action). Give a store one of
+ * the two, not both: both would report every change.
  *
  * It does nothing until a session is on (`rocketStateMcp.enable()`), and it never
  * throws into the store.

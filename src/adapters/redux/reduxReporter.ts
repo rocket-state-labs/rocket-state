@@ -1,4 +1,5 @@
-import { reportState, type StateReport } from '../reportedState';
+import type { StateReport } from '../reportedState';
+import { reportActionsInOrder } from './actionOrder';
 
 /**
  * The part of the middleware API Redux hands every middleware that the reporter uses:
@@ -66,6 +67,18 @@ function isReduxAction(dispatched: unknown): boolean {
  * reported, and whatever the rest of the chain returns is returned untouched. An
  * action a reducer throws for is not reported, and the error is the app's as before.
  *
+ * Actions are reported in the order the reducers ran them, each with the state it
+ * left, also when one is dispatched while another is still being dispatched (by a
+ * store listener, or by a middleware placed after the reporter). An action that changed
+ * nothing is placed before the actions dispatched during its own dispatch: whether its
+ * reducers ran before them cannot be seen when it changed nothing.
+ *
+ * `store.replaceReducer()` does not reach a middleware: Redux runs the new reducers
+ * past the middleware chain. What they changed is reported, without an action, as the
+ * next action reaches the reporter. To have it reported at once, dispatch an action of
+ * the app's own right after `replaceReducer()`; or connect the store with
+ * `reportReduxStore()` instead, which hears of every change, but of no action.
+ *
  * It does nothing until a session is on (`rocketStateMcp.enable()`), never changes a
  * state or an action, and never throws into the store. Prefer it to
  * `reportReduxStore()`: only a middleware sees the action of each change.
@@ -79,19 +92,13 @@ export function reduxReporter(options: ReduxReporterOptions): ReduxReporter {
   // Redux gives a middleware its API as the store is created, with the state the
   // reducers began with: the store is connected then
   function middleware(api: ReduxMiddlewareApi) {
-    const stateReport = reportState('redux', options.identify, () => api.getState());
-    storeReports.add(stateReport);
+    const reportDispatch = reportActionsInOrder(api, options.identify, storeReports);
     return <Dispatched>(next: (action: Dispatched) => unknown) =>
       (action: Dispatched): unknown => {
         if (!isReduxAction(action)) {
           return next(action);
         }
-        // (A reducer that throws stops here, and nothing is reported)
-        const result = next(action);
-        // An action that changed nothing is reported too: it was dispatched, and the
-        // server showing that it changed nothing is often the answer to a question
-        stateReport.reportChange(action);
-        return result;
+        return reportDispatch(next, action);
       };
   }
 
