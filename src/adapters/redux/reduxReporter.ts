@@ -1,0 +1,99 @@
+import { reportState, type StateReport } from '../reportedState';
+
+/**
+ * The part of the middleware API Redux hands every middleware that the reporter uses:
+ * Redux 4 and 5 and Redux Toolkit 1 and 2 all have it.
+ */
+export interface ReduxMiddlewareApi {
+  getState(): unknown;
+}
+
+export interface ReduxReporterOptions {
+  /** The name the MCP server shows the store's state under, as a pod's `identify` is. */
+  identify: string;
+}
+
+/**
+ * A Redux middleware that reports the store's state, and every action with the state it
+ * left, to the MCP session that is on. Made by `reduxReporter()`.
+ *
+ * (The dispatch it wraps is generic, not `(action: unknown) => unknown`: Redux 5 passes
+ * a middleware a `next` that takes anything, Redux 4 one that takes actions only, and
+ * a middleware typed for either one is refused by the other)
+ */
+export interface ReduxReporter {
+  (
+    api: ReduxMiddlewareApi,
+  ): <Dispatched>(next: (action: Dispatched) => unknown) => (action: Dispatched) => unknown;
+  /**
+   * Ends the reports of every store the reporter was given to; the store goes on
+   * working, and the reporter passes every action on as before. Call it when a store is
+   * thrown away while the program goes on: a store made per request on a server, or
+   * the store of one test.
+   */
+  stopReporting(): void;
+}
+
+/**
+ * `true` for what Redux's reducers take: an object with a `type`. A function (a thunk)
+ * or a promise is turned into actions by a middleware further on, and those actions
+ * are dispatched again, through the reporter.
+ */
+function isReduxAction(dispatched: unknown): boolean {
+  return (
+    typeof dispatched === 'object' &&
+    dispatched !== null &&
+    (dispatched as { type?: unknown }).type !== undefined
+  );
+}
+
+/**
+ * Reports a Redux store to the MCP session that is on: its state as the store is
+ * created, and after every action, the new state with that action. The server shows
+ * each action as `redux/<identify>`, with what it changed. A store made with Redux
+ * Toolkit's `configureStore` is a Redux store, and is reported the same way:
+ *
+ * ```ts
+ * configureStore({ reducer, middleware: (getDefault) => getDefault().concat(reduxReporter({ identify: 'Shop' })) })
+ * createStore(reducer, applyMiddleware(thunk, reduxReporter({ identify: 'Shop' })))
+ * ```
+ *
+ * Put it last, after the thunk middleware and every other one: then what reaches it is
+ * what reaches the reducers, however the middleware before it dispatched it. A thunk,
+ * a promise, anything that is not an object with a `type`, is passed on and not
+ * reported, and whatever the rest of the chain returns is returned untouched. An
+ * action a reducer throws for is not reported, and the error is the app's as before.
+ *
+ * It does nothing until a session is on (`rocketStateMcp.enable()`), never changes a
+ * state or an action, and never throws into the store. Prefer it to
+ * `reportReduxStore()`: only a middleware sees the action of each change.
+ */
+export function reduxReporter(options: ReduxReporterOptions): ReduxReporter {
+  const storeReports = new Set<StateReport>();
+
+  // Redux gives a middleware its API as the store is created, with the state the
+  // reducers began with: the store is connected then
+  function middleware(api: ReduxMiddlewareApi) {
+    const stateReport = reportState('redux', options.identify, () => api.getState());
+    storeReports.add(stateReport);
+    return <Dispatched>(next: (action: Dispatched) => unknown) =>
+      (action: Dispatched): unknown => {
+        if (!isReduxAction(action)) {
+          return next(action);
+        }
+        // (A reducer that throws stops here, and nothing is reported)
+        const result = next(action);
+        // An action that changed nothing is reported too: it was dispatched, and the
+        // server showing that it changed nothing is often the answer to a question
+        stateReport.reportChange(action);
+        return result;
+      };
+  }
+
+  function stopReporting(): void {
+    storeReports.forEach((stateReport) => stateReport.stopReporting());
+    storeReports.clear();
+  }
+
+  return Object.assign(middleware, { stopReporting });
+}
