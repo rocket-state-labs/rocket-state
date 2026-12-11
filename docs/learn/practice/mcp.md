@@ -63,6 +63,8 @@ It now knows three things the screen cannot tell it:
 
 Nothing here needs the Redux DevTools browser extension, so it also works in a browser an agent controls, in React Native and in a Node process. Other clients (Cursor, Codex, any MCP client) are [below](#the-server), and `npx rocket-state skills` adds two skills that teach an agent the library and this loop.
 
+**State in Redux, Zustand, MobX or React's own hooks?** Keep it there. One line per store reports it to the same server, and the agent reads it with the same tools: [Keep your state library, get the MCP server](/learn/practice/adapters).
+
 ## `enable({ mcp })` {#mcp-option}
 
 ```ts
@@ -272,4 +274,4 @@ orders$.open.set(3, origin('POST /orders'));
 
 **Apps with the server wired in:** [React, Node, Next.js and React Native recipes](/recipes/apps).
 
-<p class="next">Next <a href="/learn/practice/devtools">Debug with Redux DevTools</a></p>
+<p class="next">Next <a href="/learn/practice/adapters">Keep your state library, get the MCP server</a></p>

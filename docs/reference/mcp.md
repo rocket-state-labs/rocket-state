@@ -5,7 +5,7 @@ description: Reference for enable({ mcp }) and the rocket-state mcp command - it
 
 # The MCP server
 
-The package ships a server that shows a coding agent what your running app's state is doing: every labelled change, who made it and what it woke, and every event the app [broadcasts](/reference/devtools#broadcast). The app reports to it with `enable({ mcp })`; an MCP client reads it through seven tools. Learn: [Let a coding agent see your state](/learn/practice/mcp).
+The package ships a server that shows a coding agent what your running app's state is doing: every labelled change, who made it and what it woke, and every event the app [broadcasts](/reference/devtools#broadcast). The app reports to it with `enable({ mcp })`, or, for state kept in another library, with [`rocketStateMcp.enable()` and an adapter per store](/reference/adapters); an MCP client reads it through seven tools. Learn: [Let a coding agent see your state](/learn/practice/mcp).
 
 <div class="rs-visual vp-raw rs-bay">
 <AgentScene />
@@ -121,8 +121,11 @@ One rule for both directions: a program on your machine, and a page you are deve
 - The `<source>` of a type is one of `pod`, `computedPod`, `usePod`, `refPod`, `useRefPod`,
   `useSyncedPod`, `reducerPod`, `useReducerPod`, `asyncPod`, `useAsyncPod`, `satellite`,
   `useSatellite`, `liftoff`, `onChange`, `usePodValue`, `Satellite` (the
-  [action types](/reference/devtools#action-types-and-payloads)), or `broadcast` for an event the
-  app sent with [`broadcast()`](/reference/devtools#broadcast).
+  [action types](/reference/devtools#action-types-and-payloads)), `broadcast` for an event the
+  app sent with [`broadcast()`](/reference/devtools#broadcast), or, for a store of another library,
+  `redux`, `zustand`, `mobx`, `valtio`, `jotai`, `recoil`, `legend`, `useState`, `useReducer` or
+  `useMemo` ([the adapters](/reference/adapters#every-adapter)). A store's value is state, as a
+  pod's is: `get_state` returns it, and `status` lists its label among `labelledPods`.
 - A broadcast has `origin` and `action` (its payload) where it was given them, and never
   `triggeredBy` or `changed`; `get_event` returns its whole `action`, and no `changes` or `value`.
   It changes nothing `get_state` returns. `status` counts it in `eventsHeld` and never lists it
@@ -160,4 +163,4 @@ One rule for both directions: a program on your machine, and a page you are deve
 - `--host` and the `host` option take an IPv6 address with or without its brackets (`::1`,
   `[::1]`).
 
-<p class="next">Next <a href="/reference/types">Types</a></p>
+<p class="next">Next <a href="/reference/adapters">rocket-state/adapters</a></p>

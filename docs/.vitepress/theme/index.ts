@@ -1,6 +1,8 @@
 import type { Theme } from 'vitepress';
 import { h } from 'vue';
 import DefaultTheme from 'vitepress/theme';
+import AdapterEntries from './components/AdapterEntries.vue';
+import AdapterScene from './components/AdapterScene.vue';
 import AddedSize from './components/AddedSize.vue';
 import BenchChart from './components/BenchChart.vue';
 import BenchGap from './components/BenchGap.vue';
@@ -100,6 +102,8 @@ const theme: Theme = {
         return false;
       };
     }
+    app.component('AdapterEntries', AdapterEntries);
+    app.component('AdapterScene', AdapterScene);
     app.component('AddedSize', AddedSize);
     app.component('BenchChart', BenchChart);
     app.component('BenchHeadline', BenchHeadline);

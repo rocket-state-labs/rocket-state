@@ -129,11 +129,23 @@ type InstrumentationSource =
   | 'onChange'
   | 'usePodValue'
   | 'Satellite'
-  | 'broadcast';
+  | 'broadcast'
+  // A store of another library, reported by an adapter
+  | 'redux'
+  | 'zustand'
+  | 'mobx'
+  | 'valtio'
+  | 'jotai'
+  | 'recoil'
+  | 'legend'
+  | 'useState'
+  | 'useReducer'
+  | 'useMemo';
 ```
 
 A `broadcast` event has `identify` (its name), `action` (its payload, absent when none was given)
-and `origin`; never `value` or `triggeredBy`.
+and `origin`; never `value` or `triggeredBy`. The sources from `redux` on are those of
+[the adapters](/reference/adapters#every-adapter), which report to the MCP server only.
 
 Learn: [Debug with Redux DevTools](/learn/practice/devtools#rocketstatereduxdevtools),
 [`identify`](/learn/practice/devtools#identify), [What triggered it](/learn/practice/devtools#what-triggered-it).

@@ -11,6 +11,10 @@ description: Short, honest answers to what developers ask before adopting Rocket
 
 Yes, and this is what it was built for. Add `enable({ mcp: {} })` to your app in development and run `npx rocket-state mcp`. Claude, Codex, Cursor or any other MCP client can then read your app's current state, every change since its last look, who made each one and what it woke up. No tool it is given can write your state. See [Let a coding agent see your state](/learn/practice/mcp).
 
+## Our state is in Redux or Zustand. Can the agent still see it? {#other-libraries}
+
+Yes, without moving anything. Keep your store where it is, give it a label, and turn the session on with `rocketStateMcp.enable()`. Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State and React's own `useState`, `useReducer` and `useMemo` each have an adapter of one call, and the agent reads that state and every change with the same tools as a pod's: a Redux store's events carry the action that made them. Your app loads none of Rocket State's engine. See [Keep your state library, get the MCP server](/learn/practice/adapters).
+
 ## Do I need a provider or any setup? {#setup}
 
 No. Install the package, create a pod in a module, read it in a component. There is no provider to wrap your app in, no store to configure and no code generation.

@@ -113,6 +113,36 @@ import { rocketStateReduxDevTools, broadcast } from 'rocket-state/devtools';
 
 Reference: [`rocket-state/devtools`](/reference/devtools), [the MCP server](/reference/mcp).
 
+## `rocket-state/adapters`
+
+```ts
+import { rocketStateMcp, broadcast } from 'rocket-state/adapters';
+import { reduxReporter, reportReduxStore } from 'rocket-state/adapters/redux';
+import { reportZustandStore } from 'rocket-state/adapters/zustand';
+import { reportMobxObservable } from 'rocket-state/adapters/mobx';
+import { reportValtioProxy } from 'rocket-state/adapters/valtio';
+import { reportJotaiAtoms } from 'rocket-state/adapters/jotai';
+import { ReportRecoilState, useReportRecoilState } from 'rocket-state/adapters/recoil';
+import { reportLegendObservable } from 'rocket-state/adapters/legend-state';
+import { useState, useReducer, useMemo } from 'rocket-state/adapters/react';
+```
+
+| Export | What it is for | Learn |
+| :-- | :-- | :-- |
+| `rocketStateMcp` | Turn on the MCP session of an app that keeps its state in other libraries: `.enable()`, `.disable()`, `.isEnabled()` | [Keep your state library](/learn/practice/adapters#rocketstatemcp) |
+| `broadcast(name, payload?, originName?)` | Report an event that changes no state, in an app without pods | [Keep your state library](/learn/practice/adapters#broadcast) |
+| `reduxReporter({ identify })` | A Redux middleware that reports the store and every action. Put it last | [Connect a store](/learn/practice/adapters#connect) |
+| `reportReduxStore(store, { identify })` | Report a Redux store you cannot add a middleware to | [Reference](/reference/adapters#reportreduxstore) |
+| `reportZustandStore(store, { identify })` | Report a Zustand store | [Connect a store](/learn/practice/adapters#connect) |
+| `reportMobxObservable(observable, { identify })` | Report a MobX observable or store, with the name of each action | [Connect a store](/learn/practice/adapters#connect) |
+| `reportValtioProxy(proxy, { identify })` | Report a Valtio `proxy()` | [Connect a store](/learn/practice/adapters#connect) |
+| `reportJotaiAtoms(store, { Label: atom })` | Report Jotai atoms, each under its key | [Connect a store](/learn/practice/adapters#connect) |
+| `<ReportRecoilState />`, `useReportRecoilState()` | Report the atoms of a `<RecoilRoot>`, from inside it | [Connect a store](/learn/practice/adapters#connect) |
+| `reportLegendObservable(observable, { identify })` | Report a Legend-State 2 or 3 observable | [Connect a store](/learn/practice/adapters#connect) |
+| `useState`, `useReducer`, `useMemo` | React's hooks, which report their value given `{ identify }` as one more, last argument | [Connect a store](/learn/practice/adapters#connect) |
+
+Reference: [`rocket-state/adapters`](/reference/adapters).
+
 ## Pod methods
 
 | Method | On | What it is for | Learn |

@@ -5,7 +5,7 @@ description: Add Rocket State to a project and pick the import paths you need.
 
 # Install
 
-<p class="lede">One package, seven import paths. Import only what you use; everything else stays out of your bundle.</p>
+<p class="lede">One package, sixteen import paths: seven for the library, and nine that report the state of another library to your coding agent. Import only what you use; everything else stays out of your bundle.</p>
 
 ::: code-group
 
@@ -30,11 +30,12 @@ import { asyncPod } from 'rocket-state/async';
 import { reducerPod } from 'rocket-state/reducer';
 import { rocketStateReduxDevTools, broadcast } from 'rocket-state/devtools';
 import { enableMapsAndSets } from 'rocket-state/collections'; // or 'rocket-state/collections/react'
+import { rocketStateMcp } from 'rocket-state/adapters'; // and 'rocket-state/adapters/redux', '/zustand', ...
 ```
 
 - **It is in alpha.** The version is `0.1.0-alpha`, and the commands above install the newest release.
 - **No dependencies.** Installing it installs nothing else.
-- **React is optional.** It is a peer dependency (16.8.0 or later, including 18 and 19) that only `rocket-state/react` needs.
+- **React is optional.** It is a peer dependency (16.8.0 or later, including 18 and 19) that only the paths made for React need.
 - **Types are in the package.** There is no `@types` package to add.
 
 ## What you ship {#what-you-ship}
@@ -54,6 +55,24 @@ Each import path is built and measured on its own. The bar is the size its build
 | `rocket-state/collections/react` | `enableMapsAndSets`, which also lists a `Map` or a `Set` in `<Satellite.Each>` | Yes |
 
 The paths share one copy of the core, so the figures do not add up. What the library adds to a real app, next to nine others, is measured on [Bundle size](/why/bundle-size).
+
+The adapters are drawn on the same scale. None of them holds any of the engine:
+
+<AdapterEntries />
+
+| Import path | What it gives you | Needs |
+| :-- | :-- | :-- |
+| `rocket-state/adapters` | `rocketStateMcp`, the switch of an app that keeps its state in other libraries, and its `broadcast` | Nothing |
+| `rocket-state/adapters/redux` | `reduxReporter`, `reportReduxStore`: Redux and Redux Toolkit | Nothing |
+| `rocket-state/adapters/zustand` | `reportZustandStore` | Nothing |
+| `rocket-state/adapters/mobx` | `reportMobxObservable` | `mobx` 6 or later |
+| `rocket-state/adapters/valtio` | `reportValtioProxy` | `valtio` 1 or later |
+| `rocket-state/adapters/jotai` | `reportJotaiAtoms` | Nothing |
+| `rocket-state/adapters/recoil` | `ReportRecoilState`, `useReportRecoilState` | `recoil` 0.7 or later, React |
+| `rocket-state/adapters/legend-state` | `reportLegendObservable`: Legend-State 2 and 3 | Nothing |
+| `rocket-state/adapters/react` | `useState`, `useReducer`, `useMemo` that also report | React |
+
+`mobx`, `valtio` and `recoil` are optional peer dependencies, as React is: your app already has the one it uses. The other adapters are handed your store and import nothing of its library.
 
 ## `rocket-state` {#rocket-state}
 
@@ -131,6 +150,23 @@ if (process.env.NODE_ENV !== 'production') {
 
 Behind that check, a production build carries none of it. See [Let a coding agent see your state](/learn/practice/mcp) and [Debug with Redux DevTools](/learn/practice/devtools).
 
+## `rocket-state/adapters` {#adapters}
+
+Your state stays in Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State or React's own hooks, and your coding agent reads it through the same MCP server. One switch, and one line per store:
+
+```ts
+import { rocketStateMcp } from 'rocket-state/adapters';
+import { reportZustandStore } from 'rocket-state/adapters/zustand';
+import { useCart } from './cart';
+
+if (process.env.NODE_ENV !== 'production') {
+  rocketStateMcp.enable();
+  reportZustandStore(useCart, { identify: 'Cart' });
+}
+```
+
+An app that imports only the adapters loads none of the engine, and behind that check a production build carries nothing of the package. See [Keep your state library, get the MCP server](/learn/practice/adapters).
+
 ## `rocket-state/collections` {#collections}
 
 One switch that makes a pod of a `Map` or a `Set` a pod of its entries: `users$.get(id)` is the pod of one record, and `selected$.add(id)` writes a `Set`. Call it once, when the app starts.
@@ -152,7 +188,7 @@ npx rocket-state mcp     # the server your coding agent reads your running app t
 npx rocket-state skills  # two skills that teach an agent the library, added to your project
 ```
 
-- **`mcp`** is what `enable({ mcp })` reports to. An MCP client (Claude, Cursor, Codex) usually starts it itself: [Let a coding agent see your state](/learn/practice/mcp#the-server).
+- **`mcp`** is what `enable({ mcp })` and the adapters report to. An MCP client (Claude, Cursor, Codex) usually starts it itself: [Let a coding agent see your state](/learn/practice/mcp#the-server).
 - **`skills`** writes the skills into `.claude/skills/` (or `--dir <folder>` for another agent) and offers a section for your `AGENTS.md`; it adds nothing there without asking. If the file ends inside a code block or an HTML comment, that block is closed first, so the section stays a section. Once you said yes, a later run keeps that one section up to date in place, and leaves the rest of the file as you wrote it.
 
 ## Good to know

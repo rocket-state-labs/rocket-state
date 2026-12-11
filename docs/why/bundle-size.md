@@ -9,7 +9,7 @@ description: What Rocket State adds to an app in bytes, what those bytes are, an
 
 ## You ship what you import {#entry-points}
 
-Seven entry points, each built separately. An app that never fetches does not ship `asyncPod`; an app with no React ships the core alone. Inside the core, persistence comes with the [`persist()`](/learn/state/persist#persist) you import: an app that keeps nothing in storage does not ship it. So it is with [ref pods](/learn/react/ref-pod#refpod): an app that never calls `refPod()` or `useRefPod()` ships none of their code. And a pod per entry of a `Map` or a `Set` comes with [`enableMapsAndSets()`](/learn/state/maps-and-sets#enablemapsandsets), an entry of its own: an app that never imports it ships none of that code.
+Seven entry points for the library, each built separately. An app that never fetches does not ship `asyncPod`; an app with no React ships the core alone. Inside the core, persistence comes with the [`persist()`](/learn/state/persist#persist) you import: an app that keeps nothing in storage does not ship it. So it is with [ref pods](/learn/react/ref-pod#refpod): an app that never calls `refPod()` or `useRefPod()` ships none of their code. And a pod per entry of a `Map` or a `Set` comes with [`enableMapsAndSets()`](/learn/state/maps-and-sets#enablemapsandsets), an entry of its own: an app that never imports it ships none of that code.
 
 <EntryPoints />
 
@@ -19,6 +19,15 @@ Seven entry points, each built separately. An app that never fetches does not sh
 - **The limits cannot creep.** A change that pushes an entry over its limit fails CI.
 
 See [Install](/learn/install) for what each entry point exports.
+
+### The adapters {#adapters}
+
+An app that keeps its state in Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State or React's own hooks reaches the MCP server through nine more entry points, one per library, and one switch. They ship none of the engine: an app of the switch and one adapter carries the sender and that adapter, and no pod, no satellite, no tracking.
+
+<AdapterEntries />
+
+- **None of it in production.** Turn the session on and connect your stores behind a build-time check, and a production build carries nothing of the package. See [Out of your production build](/learn/practice/adapters#production).
+- **The same limits.** Each adapter is held to its own limit, which fails the build if it is passed.
 
 ## What the bytes are {#whats-inside}
 

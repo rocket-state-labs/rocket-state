@@ -33,6 +33,7 @@ import type { Pod, ReadonlyPod, ComputedPod, PodOptions, StorageAdapter } from '
 | [Reducer](#reducer) | `Reducer`, `ReducerMiddleware`, `ReducerPodOptions`, `ReducerPod`, `StrictReducerPod`, `DispatchMethod` |
 | [Async](#async) | `AsyncFetcher`, `AsyncPodOptions`, `AsyncPodState`, `AsyncPod`, `CancelReason`, `CancelRequest` |
 | [DevTools](#devtools) | `InstrumentationSource`, `InstrumentationEvent`, `ReduxDevToolsOptions`, `McpOptions`, `McpConnectionOptions`, `RocketStateReduxDevTools` |
+| [Adapters](#adapters) | `RocketStateMcp`, `McpSessionOptions`, and the options and store shapes of each adapter, exported by its own import path |
 
 ## Values {#values}
 
@@ -596,6 +597,21 @@ type CancelRequest = (reason: CancelReason) => void;
 | :-- | :-- | :-- |
 | `RocketStateReduxDevTools`, `ReduxDevToolsOptions` | The type of `rocketStateReduxDevTools`, and the options of `enable()`: `name`, `mcp` | [`rocketStateReduxDevTools`](/reference/devtools#rocketstatereduxdevtools) |
 | `McpOptions`, `McpConnectionOptions` | The `mcp` option; the part of it that says where the server is and how much it keeps | [`rocketStateReduxDevTools`](/reference/devtools#rocketstatereduxdevtools), [`enable({ mcp })`](/reference/mcp#mcp) |
-| `InstrumentationEvent`, `InstrumentationSource` | One report before it becomes an action (`source`, `identify`, `value`, `action`, `triggeredBy`, `origin`), and the API that made the thing reported, `'broadcast'` for an event sent with `broadcast()`, whose payload is `action` | [`InstrumentationEvent`](/reference/devtools#instrumentationevent) |
+| `InstrumentationEvent`, `InstrumentationSource` | One report before it becomes an action (`source`, `identify`, `value`, `action`, `triggeredBy`, `origin`), and the API that made the thing reported, `'broadcast'` for an event sent with `broadcast()`, whose payload is `action`, and the library or React hook of a store an adapter reports (`'redux'`, `'useState'`) | [`InstrumentationEvent`](/reference/devtools#instrumentationevent) |
+
+## Adapters {#adapters}
+
+Exported by the import path of each adapter, not by `rocket-state`.
+
+| Type | What it is | Defined on |
+| :-- | :-- | :-- |
+| `RocketStateMcp`, `McpSessionOptions` | The type of `rocketStateMcp`, and the options of its `enable()`: the `mcp` options and `name` | [`rocketStateMcp`](/reference/adapters#rocketstatemcp) |
+| `ReduxReporter`, `ReduxReporterOptions`, `ReduxMiddlewareApi`, `ReduxStore`, `ReportReduxStoreOptions` | The middleware `reduxReporter()` makes, its options, and the parts of a Redux store each function uses | [`rocket-state/adapters/redux`](/reference/adapters#redux) |
+| `ZustandStore`, `ReportZustandStoreOptions` | The part of a Zustand store the adapter uses, and its options | [`rocket-state/adapters/zustand`](/reference/adapters#zustand) |
+| `ReportMobxObservableOptions`, `ReportValtioProxyOptions` | The options of the MobX and Valtio adapters | [MobX](/reference/adapters#mobx), [Valtio](/reference/adapters#valtio) |
+| `JotaiAtom`, `JotaiStore`, `ReportedJotaiAtoms` | An atom and a store as the Jotai adapter uses them, and the object of atoms by label | [`rocket-state/adapters/jotai`](/reference/adapters#jotai) |
+| `ReportRecoilStateOptions` | The options of `<ReportRecoilState />` and `useReportRecoilState()` | [`rocket-state/adapters/recoil`](/reference/adapters#recoil) |
+| `LegendObservable`, `LegendChange`, `ReportLegendObservableOptions` | The part of a Legend-State observable the adapter uses, what a change hands it, and its options | [`rocket-state/adapters/legend-state`](/reference/adapters#legend-state) |
+| `ReportedHookOptions`, `ReducerActionArguments` | The last argument of the hooks of `rocket-state/adapters/react`, and what their `dispatch` takes | [`rocket-state/adapters/react`](/reference/adapters#react) |
 
 <p class="next">Next <a href="/reference/caveats">Caveats</a></p>
