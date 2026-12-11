@@ -11,8 +11,12 @@ import type { EventRow, RichText, ToolItem } from '../../landing/scene/scenarios
 
 /** What the replay's stage holds, and what a step may change of it. */
 export interface ReplayCard {
-  /** What the app on screen shows, one line: `Cart badge`, `0`. */
-  screen: { name: string; value: string };
+  /**
+   * What the app on screen shows, one line: `Cart badge`, `0`. A short value is drawn as a
+   * badge; a longer one (more than a few characters: a sentence, a list) as text that wraps,
+   * and `form` says which when the length does not.
+   */
+  screen: { name: string; value: string; form?: 'badge' | 'text' };
   /** The store's label and the path the card shows (`Shop.cart.count`), with its value. */
   store: { path: string; value: string };
 }
@@ -41,6 +45,13 @@ export type ReplayStep =
       origin?: string;
       flag?: string;
       screen?: string;
+      /**
+       * The label the report is of, when it is another than the script's (`Quantity:fuel-cell#2`,
+       * a second member of a Jotai family), and the path the card shows for it: the card then
+       * shows that label, until a report names another.
+       */
+      label?: string;
+      path?: string;
     }
   /** The dev server swaps the edited code in: the store starts again from its first state. */
   | { kind: 'reload' }
@@ -83,6 +94,8 @@ export interface ReplayStage {
     origin?: string;
     flag?: string;
     screen?: string;
+    label?: string;
+    path?: string;
   }): void;
   holdEvent(): void;
   reload(): void;

@@ -7,11 +7,11 @@ description: Rocket State's own state engine beside TanStack Query in one app - 
 
 <p class="lede">Everything on these pages works with the TanStack Query you have, and keeps working. Rocket State also has a state engine of its own, built around the same session from the start. TanStack Query keeps your server's data; the engine keeps the state your app owns, beside it, and both report to one agent.</p>
 
-<TanStackQueryDoor title="Your app's own state, read one field at a time">
+<HubDoor library="tanstack-query" title="Your app's own state, read one field at a time" link="/learn/async/fetch-data" link-text="Fetch data with async pods">
 
 The state that is not server data (a filter, a selection, a draft, what a form holds) lives in pods: each field a pod of its own, so a component hears of the field it reads and nothing runs for it otherwise. Every write of a pod says where it came from, and the agent reads it beside your queries.
 
-</TanStackQueryDoor>
+</HubDoor>
 
 ```tsx
 import React from 'react';

@@ -22,7 +22,10 @@ import { useHubReveal } from './useHubReveal';
 const props = defineProps<{ script: AgentReplayScript }>();
 
 const site = libraryOf(props.script.library);
-const eventType = `${props.script.source}/${props.script.label}`;
+/** The label and path the card shows: the script's, or those the last report named. */
+const shownLabel = ref(props.script.label);
+const shownPath = ref(props.script.card.store.path);
+const eventType = computed(() => `${props.script.source}/${shownLabel.value}`);
 const { cues, duration } = createReplayCues(props.script.steps);
 
 // ------------------------------------------------------------------ the stage
@@ -35,6 +38,13 @@ const card = reactive({
   flag: '',
   reportCount: 0,
 });
+/** A badge holds a number or a word; what is longer reads as text, and wraps. */
+const LONGEST_BADGE = 10;
+const isScreenText = computed(() => {
+  const form = props.script.card.screen.form;
+  return form === undefined ? card.screenValue.length > LONGEST_BADGE : form === 'text';
+});
+
 /** Each store is reported as it is connected: the session holds those events (as many as the script says) before anything happens. */
 const FIRST_REPORT_COUNT = props.script.reportsHeldAtStart ?? 1;
 const session = reactive({ heldCount: FIRST_REPORT_COUNT, isConnected: false });
@@ -79,6 +89,10 @@ const stage: ReplayStage = {
   },
   report(change) {
     card.storeValue = change.value;
+    if (change.label !== undefined) {
+      shownLabel.value = change.label;
+      shownPath.value = change.path ?? change.label;
+    }
     card.action = change.action ?? '';
     card.origin = change.origin ?? '';
     card.flag = change.flag ?? '';
@@ -99,6 +113,8 @@ const stage: ReplayStage = {
     card.action = '';
     card.origin = '';
     card.flag = '';
+    shownLabel.value = props.script.label;
+    shownPath.value = props.script.card.store.path;
   },
   finishTurn() {
     isWorking.value = false;
@@ -145,6 +161,8 @@ function loadReplay(): void {
   card.origin = '';
   card.flag = '';
   card.reportCount = 0;
+  shownLabel.value = props.script.label;
+  shownPath.value = props.script.card.store.path;
   session.heldCount = FIRST_REPORT_COUNT;
   session.isConnected = true;
   transcript.value = [];
@@ -239,7 +257,11 @@ onBeforeUnmount(() => {
           <span class="rs-hub-replay-card-head"><i class="rs-hub-replay-screen-dot" />{{ script.appName }}, on screen</span>
           <span class="rs-hub-replay-screen">
             <span>{{ script.card.screen.name }}</span>
-            <b :key="`screen-${screenPulse}`" :class="{ 'is-new': screenPulse > 0 }">{{ card.screenValue }}</b>
+            <b
+              :key="`screen-${screenPulse}`"
+              :class="{ 'is-new': screenPulse > 0, 'is-text': isScreenText }"
+              >{{ card.screenValue }}</b
+            >
           </span>
         </div>
         <div class="rs-hub-replay-card is-store" :class="{ 'is-changed': card.action !== '' || card.origin !== '' }">
@@ -250,7 +272,7 @@ onBeforeUnmount(() => {
             <code>{{ eventType }}</code>
           </span>
           <span class="rs-hub-replay-value">
-            <span>{{ script.card.store.path }}</span>
+            <span>{{ shownPath }}</span>
             <b :key="card.storeValue">{{ card.storeValue }}</b>
           </span>
           <Transition name="rs-hub-replay-pop">
@@ -449,6 +471,38 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: 600;
   color: var(--rs-paper);
+}
+
+.rs-hub-replay-screen b.is-text {
+  display: block;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--rs-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--rs-text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* A long value takes the room it needs, and wraps */
+.rs-hub-replay-value b {
+  min-width: 0;
+  max-width: 70%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* A pill that does not fit beside the others goes under them */
+.rs-hub-replay-pills {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100% - 20px);
 }
 
 .rs-hub-replay-screen b.is-new {

@@ -18,6 +18,7 @@ import LibraryLogo from '../components/LibraryLogo.vue';
 import AssistantMark from '../landing/scene/AssistantMark.vue';
 import { libraryOf } from '../libraries/libraries';
 import { countReleases, linesOf } from './libraryFacts';
+import { reportedThingOf } from './libraryWords';
 import { useHubReveal } from './useHubReveal';
 
 const props = defineProps<{
@@ -29,9 +30,12 @@ const props = defineProps<{
   /** The library's own third fact: a title, and a sentence under it. */
   fact: string;
   factText: string;
+  /** What the library calls what is reported, under its name: by default, `libraryWords.ts`'s. */
+  thing?: string;
 }>();
 
 const site = libraryOf(props.library);
+const reportedThing = computed(() => props.thing ?? reportedThingOf(props.library));
 const shownLines = linesOf(props.lines);
 const releaseCount = countReleases(shownLines);
 const ranges = shownLines.map((line) => `${line.name} ${line.range ?? ''}`.trim());
@@ -67,7 +71,7 @@ async function copyImport(): Promise<void> {
       <div class="rs-hub-hero-node rs-rise">
         <span class="rs-hub-hero-tile is-library"><LibraryLogo :id="site.logo" /></span>
         <b>{{ site.name }}</b>
-        <span>your store, as it is</span>
+        <span>{{ reportedThing }}</span>
       </div>
       <div class="rs-hub-hero-wire rs-rise" style="--rs-rise-order: 0.5">
         <i class="rs-hub-hero-comet" />

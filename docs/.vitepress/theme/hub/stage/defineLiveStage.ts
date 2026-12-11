@@ -8,7 +8,9 @@ export interface LiveStageSetup {
   /** What runs on the stage, in a few words: `a Redux Toolkit store`. */
   storeKind: string;
   /** The label its store is reported under. */
-  label: string;
+  label?: string;
+  /** For a stage that reports under several labels (an atom each): all of them, for its header. */
+  labels?: readonly string[];
   /**
    * Starts its worker. Written in the library's own folder as
    * `new Worker(new URL('./<id>Stage.worker.ts', import.meta.url), { type: 'module' })`:

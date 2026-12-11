@@ -2831,8 +2831,18 @@ of the library's own beside the hero's (`<AgentScene library="...">` on its firs
 `<HubResult>` (a tool's result drawn field by field, a note beside each field a page explains), `<HubRows>` and `<HubRow>` (events as a list shows them; an event's `origin` is drawn before its
 action there, on the live stage and on a replay's card alike, as `eventText.ts` writes it), `<HubCompare>` (an
 option's before and after), `<HubSession>` and `<HubStep>` (a worked session, tool by tool),
-`<HubDoor>` (what the engine adds, and the library's "Coming from" guide) and `<HubSize>` (an entry's
-size limit in a sentence). Each arrives through `useHubReveal()`, the home page's `useReveal`. What
+`<HubDoor>` (what the engine adds, and the library's "Coming from" guide, or links of the page's
+own where the library has none) and `<HubSize>` (an entry's size limit in a sentence). Each arrives
+through `useHubReveal()`, the home page's `useReveal`. A row leaves an absent action out for a
+library whose adapter names none or few (Valtio, Jotai, Legend-State, Recoil, `useState`), and says
+"none" for one that names them, where a change no action made is information (`drawsAbsentAction`
+in `eventText.ts`). A stage may name several labels (`labels`, an atom each), and a replay's
+`report` the label it is of. A library that draws something of its own from its stage's session
+(XState's machine) puts it in `<HubLiveStage>`'s `drawing` slot and hears every message with
+`@message`, rather than wrapping the worker. What a library calls what it reports ("your atoms,
+as they are") is said once, in `hub/libraryWords.ts`. The root type check does not take in the
+theme, so `tests/docs.themeTypes.test.ts` type-checks every `.ts` and `.tsx` file of `hub/` and
+`libraries/`, workers and frames included (a `.vue` file is checked by nothing but the build). What
 belongs to one library (its stage's worker or frame and app, its replay's script, a drawing only it needs) is
 in `theme/libraries/<id>/`, registered under the library's name (`<ReduxLiveStage />`). A new
 library's pages do what Redux's do: every result, event and row they show is copied from a real call

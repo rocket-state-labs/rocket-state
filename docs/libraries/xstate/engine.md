@@ -7,11 +7,11 @@ description: Rocket State's own state engine, for someone who uses XState - pods
 
 <p class="lede">Everything on these pages works with the XState you have, and keeps working. Rocket State also has a state engine of its own, built around the same session from the start. It is not a state machine library: your machines keep the flow. Beside them, it holds the data your screens read, and both report to one agent.</p>
 
-<XStateDoor title="Machines for the flow, pods for the data">
+<HubDoor library="xstate" title="Machines for the flow, pods for the data" link="/learn/quickstart" link-text="Build something in 5 minutes" second-link="/agent/session#alongside-pods" second-link-text="Pods and actors in one session">
 
 A **pod** is a reactive value: a cart, a user, a list of results. A component reads the field it shows, `cart$.items.length`, and hears of that field, and of nothing else. Keep the machine for what can happen next, and put the data many screens read in pods, side by side in one app.
 
-</XStateDoor>
+</HubDoor>
 
 ```tsx
 import React from 'react';

@@ -106,3 +106,28 @@ export function describeEventInWords(event: Record<string, unknown>): string {
     .filter((part) => typeof part === 'string')
     .join(', ');
 }
+
+/**
+ * The sources whose adapter names the cause of a change, an action (a Redux action, a name
+ * given to Zustand's `set`, a MobX action, an XState event, the cache's action of TanStack
+ * Query, a reducer hook's action). For these an event without one is worth saying so: it is a
+ * change no action made. The others (Valtio, Jotai, Legend-State, Recoil, `useState`, a
+ * store of `reportStore()`) name none, or name one only now and then, and a row of theirs
+ * leaves an absent action out rather than repeat "none".
+ */
+const SOURCES_THAT_NAME_ACTIONS = new Set([
+  'redux',
+  'zustand',
+  'mobx',
+  'xstate',
+  'xstateStore',
+  'tanstackQuery',
+  'useReducer',
+  'useActionState',
+  'useOptimistic',
+]);
+
+/** Whether a row of this type says that its event has no action. */
+export function drawsAbsentAction(type: string): boolean {
+  return SOURCES_THAT_NAME_ACTIONS.has(splitType(type).source);
+}

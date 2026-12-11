@@ -19,7 +19,6 @@ import { ValtioLiveStage } from '../libraries/valtio/valtioStage';
 import { LegendStateAgentReplay } from '../libraries/legend-state/legendStateReplay';
 import { LegendStateLiveStage } from '../libraries/legend-state/legendStateStage';
 // TanStack Query
-import TanStackQueryDoor from '../libraries/tanstack-query/TanStackQueryDoor.vue';
 import TanStackQueryLife from '../libraries/tanstack-query/TanStackQueryLife.vue';
 import { TanStackQueryAgentReplay } from '../libraries/tanstack-query/tanstackQueryReplay';
 import { TanStackQueryLiveStage } from '../libraries/tanstack-query/tanstackQueryStage';
@@ -27,7 +26,6 @@ import { TanStackQueryLiveStage } from '../libraries/tanstack-query/tanstackQuer
 import { JotaiAgentReplay } from '../libraries/jotai/jotaiReplay';
 import { JotaiLiveStage } from '../libraries/jotai/jotaiStage';
 // XState and XState Store
-import XStateDoor from '../libraries/xstate/XStateDoor.vue';
 import XStateHandles from '../libraries/xstate/XStateHandles.vue';
 import { XStateAgentReplay } from '../libraries/xstate/xstateReplay';
 import XStateStage from '../libraries/xstate/XStateStage.vue';
@@ -92,7 +90,6 @@ export function registerHubComponents(app: App): void {
   app.component('TanStackQueryAgentReplay', TanStackQueryAgentReplay);
   app.component('TanStackQueryLiveStage', TanStackQueryLiveStage);
   app.component('TanStackQueryLife', TanStackQueryLife);
-  app.component('TanStackQueryDoor', TanStackQueryDoor);
 
   // Jotai
   app.component('JotaiAgentReplay', JotaiAgentReplay);
@@ -100,7 +97,6 @@ export function registerHubComponents(app: App): void {
 
   // XState and XState Store
   app.component('XStateAgentReplay', XStateAgentReplay);
-  app.component('XStateDoor', XStateDoor);
   app.component('XStateHandles', XStateHandles);
   app.component('XStateLiveStage', XStateStage);
 }

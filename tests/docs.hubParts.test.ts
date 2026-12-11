@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import {
   describeChange,
   describeEventInWords,
+  drawsAbsentAction,
   inlineValue,
   originOf,
   splitType,
 } from '../docs/.vitepress/theme/hub/eventText';
 import { countReleases, linesOf, sizeLimitOf } from '../docs/.vitepress/theme/hub/libraryFacts';
+import { reportedThingOf } from '../docs/.vitepress/theme/hub/libraryWords';
 import {
   createReplayCues,
   type ReplayStage,
@@ -72,11 +74,29 @@ describe("the hub's text of an event", () => {
     ).toBe('redux/Shop, cart/added, TypeError: x');
   });
 
+  it('says an event has no action only for a library whose adapter names actions', () => {
+    expect(drawsAbsentAction('redux/Shop')).toBe(true);
+    expect(drawsAbsentAction('zustand/Cart')).toBe(true);
+    expect(drawsAbsentAction('tanstackQuery/Queries ["orders"]')).toBe(true);
+    expect(drawsAbsentAction('valtio/Shop')).toBe(false);
+    expect(drawsAbsentAction('jotai/Cart')).toBe(false);
+    expect(drawsAbsentAction('legend/Todos')).toBe(false);
+  });
+
   it('splits a type into its source and its label, which may hold a slash of its own', () => {
     expect(splitType('tanstackQuery/Queries ["a/b"]')).toEqual({
       source: 'tanstackQuery',
       label: 'Queries ["a/b"]',
     });
+  });
+});
+
+describe("the words of a library's pages", () => {
+  it('names what every library reports, as that library calls it', () => {
+    for (const library of LIBRARIES) {
+      expect(reportedThingOf(library.id)).not.toBe('your state, as it is');
+    }
+    expect(reportedThingOf('jotai')).toBe('your atoms, as they are');
   });
 });
 

@@ -9,7 +9,7 @@
  *
  *     <HubRow type="redux/Shop" action="api/executeQuery/pending" changes="Shop.api.queries" muted />
  */
-import { splitType } from './eventText';
+import { drawsAbsentAction, splitType } from './eventText';
 
 const props = defineProps<{
   type: string;
@@ -26,9 +26,20 @@ const props = defineProps<{
   muted?: boolean;
   /** A word on the right: `left out`, `no action`, `new`. */
   note?: string;
+  /**
+   * Whether an absent action is drawn, as `action none`. By default it is for a library whose
+   * adapter names actions (Redux, Zustand, MobX, XState, TanStack Query, a reducer hook), where a
+   * change no action made is worth seeing, and not for one that names none or few (Valtio,
+   * Jotai, Legend-State, Recoil, `useState`): `drawsAbsentAction()` in `eventText.ts`. Give it to
+   * say otherwise for one row: `empty-action="shown"` or `"hidden"`. (A word, not a boolean:
+   * an absent boolean prop is `false` to Vue, never "not said".)
+   */
+  emptyAction?: 'shown' | 'hidden';
 }>();
 
 const parts = splitType(props.type);
+const showsAbsentAction =
+  props.emptyAction === undefined ? drawsAbsentAction(props.type) : props.emptyAction === 'shown';
 </script>
 
 <template>
@@ -38,7 +49,7 @@ const parts = splitType(props.type);
     <span v-if="note" class="rs-hub-row-note">{{ note }}</span>
     <span v-if="origin !== undefined" class="rs-hub-row-field is-origin"><i>origin</i>{{ origin }}</span>
     <span v-if="action !== undefined" class="rs-hub-row-field"><i>action</i>{{ action }}</span>
-    <span v-else class="rs-hub-row-field is-none"><i>action</i>none</span>
+    <span v-else-if="showsAbsentAction" class="rs-hub-row-field is-none"><i>action</i>none</span>
     <span v-if="error" class="rs-hub-row-field is-error"><i>error</i>{{ error }}</span>
     <span v-if="changes" class="rs-hub-row-field"><i>changes</i>{{ changes }}</span>
   </li>

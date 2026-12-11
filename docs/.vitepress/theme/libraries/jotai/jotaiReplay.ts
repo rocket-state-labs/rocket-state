@@ -42,7 +42,8 @@ export const JotaiAgentReplay = defineAgentReplay({
     },
     { kind: 'tool', server: 'browser', call: 'click', detail: '"+" beside Fuel cell' },
     { kind: 'report', value: '1', action: 'Quantity:fuel-cell', screen: '0' },
-    { kind: 'report', value: '1' },
+    // The family's second member for the same product, which the stepper reads
+    { kind: 'report', value: '0', label: 'Quantity:fuel-cell#2' },
     {
       kind: 'tool',
       server: 'rocket-state',

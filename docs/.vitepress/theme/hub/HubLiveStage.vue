@@ -7,7 +7,10 @@
  * the app sent it. Between them, each request travels down the wire as it leaves.
  *
  * Nothing on it is scripted: a button runs the library's own code, and the page draws what
- * came back. A library's stage is made with `defineLiveStage()` and registered by name.
+ * came back. A library's stage is made with `defineLiveStage()` and registered by name. A
+ * library that draws something of its own from the session (XState's machine) puts
+ * `<HubLiveStage>` in a component of its own, its drawing in the `drawing` slot, which stands
+ * at the top of the stage's frame, and hears every message with `@message`.
  *
  * A library that needs a page to run in (React's own hooks, Recoil) runs in a frame instead
  * (`stage/runFrameStage.ts`, `defineFrameStage()`): the same messages, the same reader, and the
@@ -45,7 +48,9 @@ const props = defineProps<{
   /** What runs on the stage, in a few words: `a Redux Toolkit store`. */
   storeKind: string;
   /** The label the store is reported under. */
-  label: string;
+  label?: string;
+  /** For a stage that reports under several labels (an atom each, a hook each): all of them. */
+  labels?: readonly string[];
   /** Starts the library's worker (a `new Worker(new URL(...))` of its own module). */
   createWorker?: () => Worker;
   /**
@@ -58,7 +63,25 @@ const props = defineProps<{
   frameModule?: string;
 }>();
 
+const emit = defineEmits<{
+  /**
+   * Every message of the stage, as the page receives it: a library's own drawing above the stage
+   * (the `drawing` slot) is made from what the reader holds, as the stage is (`@message`).
+   */
+  message: [message: StageMessage];
+}>();
+
 const site = libraryOf(props.library);
+/** The labels the header names: the one, or the several. */
+const headerLabels = computed(() => props.labels ?? (props.label === undefined ? [] : [props.label]));
+
+/** What comes before the label at `index` in the header's list: nothing, a comma, or `and`. */
+function separatorBefore(index: number): string {
+  if (index === 0) {
+    return '';
+  }
+  return index === headerLabels.value.length - 1 ? ' and ' : ', ';
+}
 
 /** How many events of the session the list shows, the newest last. */
 const SHOWN_EVENT_COUNT = 6;
@@ -110,6 +133,7 @@ interface StageConnection {
 let connection: StageConnection | undefined;
 
 function receive(message: StageMessage): void {
+  emit('message', message);
   if (message.kind === 'ready') {
     isReady.value = true;
     controls.value = message.controls;
@@ -290,6 +314,9 @@ function labelOf(control: StageControl): string {
   >
     <span class="visually-hidden" aria-live="polite">{{ announcement }}</span>
 
+    <!-- A drawing of the library's own, made from the same messages (`@message`) -->
+    <div v-if="$slots.drawing" class="rs-hub-stage-drawing"><slot name="drawing" /></div>
+
     <!-- The app, running the library in this page -->
     <section class="rs-hub-stage-app rs-rise" aria-label="The app on the stage">
       <header class="rs-hub-stage-bar">
@@ -297,7 +324,12 @@ function labelOf(control: StageControl): string {
         <span class="rs-hub-stage-who">
           <LibraryLogo :id="site.logo" />
           <b>{{ sessionName || 'Starting' }}</b>
-          <span>{{ storeKind }}, labelled <code>{{ label }}</code></span>
+          <span>
+            {{ storeKind }}{{ headerLabels.length > 0 ? ', labelled ' : '' }}
+            <template v-for="(name, index) in headerLabels" :key="name"
+              >{{ separatorBefore(index) }}<code>{{ name }}</code></template
+            >
+          </span>
         </span>
         <span class="rs-hub-stage-live" :class="{ 'is-on': isReady }"><i />{{ isReady ? 'live' : 'loading' }}</span>
       </header>

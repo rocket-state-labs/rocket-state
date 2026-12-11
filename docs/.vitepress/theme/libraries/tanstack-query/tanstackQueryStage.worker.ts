@@ -75,7 +75,7 @@ runStage({
     const stopHearingMutations = queryClient.getMutationCache().subscribe(showView);
 
     // What `useQuery({ queryKey: ['orders'], ... })` makes as the list mounts
-    let ordersObserver: QueryObserver<Order[]> | undefined;
+    let ordersObserver: QueryObserver<Order[], Error, Order[], Order[], string[]> | undefined;
     let unmountOrders: (() => void) | undefined;
     const ordersQuery = {
       queryKey: ['orders'],
@@ -130,8 +130,9 @@ runStage({
         if (unmountOrders !== undefined) {
           return undefined;
         }
-        ordersObserver = new QueryObserver(queryClient, ordersQuery);
-        unmountOrders = ordersObserver.subscribe(showView);
+        const observer = new QueryObserver(queryClient, ordersQuery);
+        ordersObserver = observer;
+        unmountOrders = observer.subscribe(showView);
         return undefined;
       },
       close() {
