@@ -1,14 +1,6 @@
-import {
-  createMcpSender,
-  readActiveSession,
-  stopActiveSession,
-  type ReportToSession,
-} from '../devtools/mcpSender';
+import { createMcpSender, readActiveSession } from '../devtools/mcpSender';
 import type { RocketStateMcp } from '../types';
-import { reportEverythingConnected } from './reportedState';
-
-/** The session this switch started, from `enable()` to `disable()`. */
-let sessionOfThisSwitch: ReportToSession | undefined;
+import { endSessionOfSwitch, startSessionOfSwitch } from './sessions';
 
 /**
  * Starts and ends the MCP session of an app that has no pods: it loads the sender and
@@ -23,19 +15,13 @@ export const rocketStateMcp: RocketStateMcp = {
     if (readActiveSession() !== undefined) {
       return;
     }
-    createMcpSender(options ?? {}, options?.name ?? 'Rocket State');
-    sessionOfThisSwitch = readActiveSession();
-    // What was connected before the switch was turned on is state the server must show
-    reportEverythingConnected();
+    // (What was connected before the switch was turned on is told to the session as it
+    // starts: `sessions.ts`)
+    startSessionOfSwitch(() => createMcpSender(options ?? {}, options?.name ?? 'Rocket State'));
   },
 
   disable() {
-    // (A session the bridge started, or one that replaced this switch's, is not this
-    // switch's to end)
-    if (sessionOfThisSwitch !== undefined && readActiveSession() === sessionOfThisSwitch) {
-      stopActiveSession();
-    }
-    sessionOfThisSwitch = undefined;
+    endSessionOfSwitch();
   },
 
   isEnabled() {

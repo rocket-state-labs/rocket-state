@@ -1092,7 +1092,8 @@ export type McpSessionOptions = McpOptions & {
 export interface RocketStateMcp {
   /**
    * Starts reporting to the MCP server (`npx rocket-state mcp`). Does nothing when a
-   * session is already on, the one the DevTools bridge started included.
+   * session is already on: one the DevTools bridge started is joined, and ends when the
+   * bridge is disabled, not when this switch is.
    */
   enable(options?: McpSessionOptions): void;
   /** Ends the session this switch started. One the DevTools bridge started is left on. */

@@ -11,6 +11,7 @@ import {
   type IObservableValue,
 } from 'mobx';
 import { rocketStateMcp } from '../src/adapters';
+import { rocketStateReduxDevTools } from '../src/devtools';
 import { reportMobxObservable } from '../src/adapters/mobx';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 
@@ -204,6 +205,44 @@ describe('reportMobxObservable', () => {
     await untilSent();
 
     expect(sentValues(requests)).toEqual([{ items: 1 }]);
+  });
+
+  it('reports to a session the bridge starts after the observable was connected', async () => {
+    const requests = captureRequests();
+    const cart = observable({ items: [] as string[] });
+    connect(cart, 'Cart');
+    rocketStateReduxDevTools.enable({ mcp: {} });
+    runInAction(() => {
+      cart.items.push('tea');
+    });
+    await untilSent();
+    rocketStateReduxDevTools.disable();
+
+    expect(sentValues(requests)).toEqual([{ items: [] }, { items: ['tea'] }]);
+  });
+
+  it('reports to the next session after it changed while none was on', async () => {
+    const requests = captureRequests();
+    rocketStateReduxDevTools.enable({ mcp: {} });
+    const cart = observable({ items: [] as string[] });
+    connect(cart, 'Cart');
+    await untilSent();
+    rocketStateReduxDevTools.disable();
+    runInAction(() => {
+      cart.items.push('while off');
+    });
+    rocketStateReduxDevTools.enable({ mcp: {} });
+    runInAction(() => {
+      cart.items.push('tea');
+    });
+    await untilSent();
+    rocketStateReduxDevTools.disable();
+
+    expect(sentValues(requests)).toEqual([
+      { items: [] },
+      { items: ['while off'] },
+      { items: ['while off', 'tea'] },
+    ]);
   });
 
   it('does not watch the observable while no session is on', () => {

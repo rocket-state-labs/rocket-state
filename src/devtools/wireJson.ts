@@ -59,8 +59,9 @@ export function toWireJson(message: unknown): string {
     if (kind === 'Map' || kind === 'Set') {
       tagged = tagValue(kind, Array.from(value as Iterable<unknown>));
     } else if (kind === 'Promise') {
-      // What it will settle to is not known yet, and it has no fields of its own:
-      // written as an object it would be `{}`, which reads as an empty value
+      // Written as an object it would be `{}`, which reads as an empty value. (Fields
+      // something wrote on the promise, as React's `use()` does, are not shown: telling
+      // such a promise from a bare one is bytes of the bridge that it does not have)
       tagged = tagValue(kind);
     } else if (!Array.isArray(value) && '__type' in value) {
       // The app's own object, which would be taken for a tag: written as `persist`

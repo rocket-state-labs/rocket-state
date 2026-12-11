@@ -285,19 +285,84 @@ describe('one session for pods and adapters', () => {
     expect(eventTypes(requests)).toEqual(['pod/Cart']);
   });
 
-  it("tells the bridge's session what every connected store holds as soon as one of them reports", async () => {
+  it("tells the bridge's session what every connected store holds as it starts", async () => {
     const requests = captureRequests();
     const { box, stateReport } = connectBox('Cart', { items: 0 });
     connectBox('User', { name: 'Ada' });
     rocketStateReduxDevTools.enable({ mcp: {} });
+    await untilSent();
+
+    expect(requests[0].batch.state).toEqual({ Cart: { items: 0 }, User: { name: 'Ada' } });
     box.value = { items: 1 };
     stateReport.reportChange({ type: 'cart/added' });
     await untilSent();
-
-    // (The store that reports is told once, with its action; the other with what it holds)
     expect(sentEvents(requests)).toMatchObject([
+      { identify: 'Cart', value: { items: 0 } },
       { identify: 'User', value: { name: 'Ada' } },
       { identify: 'Cart', value: { items: 1 }, action: { type: 'cart/added' } },
+    ]);
+  });
+
+  it('keeps showing the stores when the bridge replaces the session the switch started', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    connectBox('Cart', { items: 1 });
+    await untilSent();
+    rocketStateReduxDevTools.enable({ mcp: {} });
+    pod({ count: 0 }, { identify: 'Counter' }).count.set(1);
+    await untilSent();
+
+    expect(sessionIds(requests)).toHaveLength(2);
+    expect(requests[requests.length - 1].batch.state).toEqual({
+      Cart: { items: 1 },
+      Counter: { count: 1 },
+    });
+  });
+
+  it('tells a session of a store that is connected while another is being read, once', async () => {
+    const requests = captureRequests();
+    let hasConnectedLate = false;
+    connected.push(
+      reportState('zustand', 'First', () => {
+        if (!hasConnectedLate) {
+          hasConnectedLate = true;
+          connectBox('Late', 2);
+        }
+        return 1;
+      }),
+    );
+    rocketStateMcp.enable();
+    await untilSent();
+
+    expect(eventTypes(requests)).toEqual(['zustand/First', 'zustand/Late']);
+  });
+
+  it('ends with the bridge a session the switch only joined', () => {
+    captureRequests();
+    rocketStateReduxDevTools.enable({ mcp: {} });
+    rocketStateMcp.enable();
+    rocketStateReduxDevTools.disable();
+
+    expect(rocketStateMcp.isEnabled()).toBe(false);
+  });
+
+  it('starts a new session for a pods-only app each time the bridge is enabled, as before', async () => {
+    const requests = captureRequests();
+    const counter$ = pod({ count: 0 }, { identify: 'Counter' });
+    for (let round = 1; round <= 3; round += 1) {
+      rocketStateReduxDevTools.enable({ mcp: {} });
+      counter$.count.set(round);
+      await untilSent();
+      rocketStateReduxDevTools.disable();
+      counter$.count.set(round * 10);
+      await untilSent();
+    }
+
+    expect(sessionIds(requests)).toHaveLength(3);
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([
+      { count: 1 },
+      { count: 2 },
+      { count: 3 },
     ]);
   });
 

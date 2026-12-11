@@ -1,4 +1,5 @@
 import { readActiveSession, type ReportToSession } from '../devtools/mcpSender';
+import { connectedReports, watchSessions, type ReportCurrentValue } from './sessions';
 import type { AdapterSource, InstrumentationEvent } from '../types';
 
 /**
@@ -21,41 +22,6 @@ export interface StateReport {
   stopReporting(): void;
 }
 
-/** Reports what one connected piece of state holds now, to the session it is given. */
-type ReportCurrentValue = (reportToSession: ReportToSession) => void;
-
-/** Everything connected and not stopped yet, in the order it was connected. */
-const connectedReports = new Set<ReportCurrentValue>();
-
-/**
- * The session that has been told what every connected piece of state holds. A session
- * may start after the stores were connected (the switch is turned on later, or off and
- * on again), and the server of a new session knows nothing: whoever reports first tells
- * it everything.
- */
-let sessionThatKnowsEverything: ReportToSession | undefined;
-
-/**
- * Tells a session that does not have it yet what every connected piece of state holds,
- * but for the one that is about to report itself. `rocketStateMcp.enable()` calls it
- * as the session starts; for a session the DevTools bridge started, the first report
- * of any adapter does.
- */
-export function reportEverythingConnected(
-  reportToSession: ReportToSession | undefined = readActiveSession(),
-  reportAboutToBeMade?: ReportCurrentValue,
-): void {
-  if (reportToSession === undefined || reportToSession === sessionThatKnowsEverything) {
-    return;
-  }
-  sessionThatKnowsEverything = reportToSession;
-  for (const reportCurrentValue of connectedReports) {
-    if (reportCurrentValue !== reportAboutToBeMade) {
-      reportCurrentValue(reportToSession);
-    }
-  }
-}
-
 /**
  * `true` while a session is on. For an adapter whose library makes it pay to watch a
  * store at all (MobX: a watcher must read all of an observable to hear of its changes):
@@ -70,7 +36,8 @@ export function isSessionOn(): boolean {
  * Connects one piece of state. `readValue` returns what it holds now, as something
  * JSON can be made of (the session writes it down at once, so a value the library goes
  * on changing in place is safe to return). What it holds as it is connected is
- * reported at once when a session is on, and otherwise as the next session starts.
+ * reported at once when a session is on, and every session that starts while it is
+ * connected is told what it holds then.
  */
 export function reportState(
   source: AdapterSource,
@@ -94,11 +61,11 @@ export function reportState(
   }
 
   const reportCurrentValue: ReportCurrentValue = (reportToSession) => report(reportToSession);
+  // A session that starts later is told what this holds then (`sessions.ts`)
+  watchSessions();
   connectedReports.add(reportCurrentValue);
   const sessionNow = readActiveSession();
   if (sessionNow !== undefined) {
-    // (A session that began after the others were connected hears of them first)
-    reportEverythingConnected(sessionNow, reportCurrentValue);
     report(sessionNow);
   }
 
@@ -108,7 +75,6 @@ export function reportState(
       if (reportToSession === undefined || !connectedReports.has(reportCurrentValue)) {
         return;
       }
-      reportEverythingConnected(reportToSession, reportCurrentValue);
       report(reportToSession, action, originName);
     },
     stopReporting() {

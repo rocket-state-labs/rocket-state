@@ -1,6 +1,5 @@
 import { readActiveSession } from '../devtools/mcpSender';
 import type { InstrumentationEvent } from '../types';
-import { reportEverythingConnected } from './reportedState';
 
 /**
  * Tells the MCP server that something happened which is no change of state:
@@ -24,8 +23,6 @@ export function broadcast(name: string, payload?: unknown, originName?: string):
   if (reportToSession === undefined || typeof name !== 'string') {
     return;
   }
-  // The server of a session the bridge started may not have heard of the stores yet
-  reportEverythingConnected(reportToSession);
   const event: InstrumentationEvent = { source: 'broadcast', identify: name, action: payload };
   if (originName !== undefined) {
     event.origin = originName;

@@ -24,28 +24,38 @@ export interface McpSender {
  * (`src/adapters/`); the adapters report to whichever it is. This module reaches nothing
  * of the engine, so that an adapter can load it alone.
  *
- * Kept as the sender's two functions and not as the sender: `reportToServer` and
+ * Kept as the sender's report function and not as the sender: `reportToServer` and
  * `stopSending` are among the names the build shortens, by how often each is used, and
  * a use of either here or in an adapter would shorten every other name differently
  * (the React entry grew by eleven bytes that way).
  */
 let reportToActiveSession: ReportToSession | undefined;
-let stopActiveSessionNow: (() => void) | undefined;
 
 /** Takes one report, as `McpSender.reportToServer` does. */
 export type ReportToSession = (event: InstrumentationEvent, updatesState: boolean) => void;
 
 /**
- * What the adapters report with: `undefined` while no session is on. Every session has
- * a function of its own, so it also tells one session from the next.
+ * Told of every session as it starts, before it is the one that is on: the function that
+ * reports to it, and the one that ends it. The adapters listen (`src/adapters/sessions.ts`):
+ * they end the session it replaces, if they started that one, and tell the new one what
+ * every connected store holds. An app that has no adapter sets no listener, and nothing
+ * then holds on to a sender after it is stopped.
  */
-export function readActiveSession(): ReportToSession | undefined {
-  return reportToActiveSession;
+export type SessionStartListener = (
+  reportToSession: ReportToSession,
+  stopSession: () => void,
+) => void;
+
+let sessionStartListener: SessionStartListener | undefined;
+
+/** One listener, the adapters': set again, it replaces itself. */
+export function listenForSessionStart(listener: SessionStartListener): void {
+  sessionStartListener = listener;
 }
 
-/** Ends the session that is on, whoever started it. Nothing that waited is sent. */
-export function stopActiveSession(): void {
-  stopActiveSessionNow?.();
+/** What the adapters report with: `undefined` while no session is on. */
+export function readActiveSession(): ReportToSession | undefined {
+  return reportToActiveSession;
 }
 
 /**
@@ -120,10 +130,6 @@ export function createMcpSender(mcpOptions: McpOptions, name: string): McpSender
   if (only !== undefined && except !== undefined) {
     throw new Error('Rocket State: mcp takes "only" or "except", not both');
   }
-  // One session per program: a newer one ends the one before it, whose reports that
-  // still wait must not arrive after this one has greeted the server.
-  // (Not `stopActiveSession()`: the bridge would carry that function for this one call)
-  stopActiveSessionNow?.();
   const url = `http://${hostInUrl(mcpOptions.host ?? DEFAULT_MCP_HOST)}:${mcpOptions.port ?? DEFAULT_MCP_PORT}/events`;
   const session: WireSession = {
     id: createSessionId(),
@@ -320,14 +326,16 @@ export function createMcpSender(mcpOptions: McpOptions, name: string): McpSender
     isStopped = true;
     queuedEvents = [];
     clearTimeout(retryTimer);
-    // (Only the sender of the session that is on is ever stopped: a newer one stops the
-    // one before it as it begins. `stopActiveSessionNow` is left as it is: stopping a
-    // sender twice does nothing, and clearing it here is bytes of the bridge)
+    // (Only the sender of the session that is on is ever stopped: the one a newer
+    // session replaces is stopped by the listener below, before the newer one is on)
     reportToActiveSession = undefined;
   }
 
+  // One session per program. The listener ends the session this one replaces and hands
+  // this one the state of every store an adapter has connected; only then is it the
+  // session that is on
+  sessionStartListener?.(reportToServer, stopSending);
   reportToActiveSession = reportToServer;
-  stopActiveSessionNow = stopSending;
   return { reportToServer, stopSending };
 }
 

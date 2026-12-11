@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { pod, restorePods } from '../src';
 import { rocketStateMcp } from '../src/adapters';
@@ -36,6 +37,18 @@ describe('a promise on the wire', () => {
       { __type: 'Promise' },
     ]);
     await expect(rejected).rejects.toThrow('offline');
+  });
+
+  it('is a tag whatever was written on it, and of whatever realm or subclass it is', () => {
+    class Request extends Promise<number> {}
+    const annotated = Object.assign(Promise.resolve(42), { status: 'fulfilled', value: 42 });
+    const ofAnotherRealm = runInNewContext('Promise.resolve(1)') as Promise<number>;
+
+    expect(JSON.parse(toWireJson([annotated, Request.resolve(1), ofAnotherRealm]))).toEqual([
+      { __type: 'Promise' },
+      { __type: 'Promise' },
+      { __type: 'Promise' },
+    ]);
   });
 
   it('leaves an object that only has a `then` as the object it is', () => {
