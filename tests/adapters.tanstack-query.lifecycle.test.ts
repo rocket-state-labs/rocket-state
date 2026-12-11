@@ -27,15 +27,15 @@ function reportedClient() {
   return client;
 }
 
-/** A query whose fetch takes long enough to be cancelled while it runs. */
+/**
+ * A query whose fetch is still running whenever it is cancelled: it never answers. (One that
+ * answered after 30 ms answered before the test's next line ran, on a busy machine.)
+ */
 function observeSlowQuery(client: InstanceType<typeof core.QueryClient>): void {
   stops.push(
     observeQuery(client, {
       queryKey: ['todos'],
-      queryFn: async () => {
-        await sleep(30);
-        return ['new'];
-      },
+      queryFn: () => new Promise<string[]>(() => {}),
     }),
   );
 }

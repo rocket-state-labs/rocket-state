@@ -61,8 +61,18 @@ const itOnReact18 = it.skipIf(client === undefined);
 
 const mountedRoots: Root[] = [];
 
-/** Lets React render, commit and hand its errors over, outside `act()`. */
-const untilRendered = () => new Promise((resolve) => setTimeout(resolve, 10));
+/**
+ * Lets React render, commit and hand its errors over, outside `act()`. React works in tasks
+ * of its scheduler (`setImmediate` in Node), so this waits whole turns of the event loop, a
+ * timer and then an immediate, and not an amount of time: on a busy machine a timer of
+ * 10 ms alone was due before React's first task had run.
+ */
+async function untilRendered(): Promise<void> {
+  for (let turn = 0; turn < 6; turn += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 2));
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+}
 
 async function mount(element: ReactElement, options?: RootErrorHandlers): Promise<void> {
   const container = document.createElement('div');
