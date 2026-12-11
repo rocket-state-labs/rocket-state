@@ -5,9 +5,5 @@ export const JotaiLiveStage = defineLiveStage({
   library: 'jotai',
   storeKind: "a Jotai store's atoms",
   label: 'Cart, Total, …',
-  createWorker: () =>
-    new Worker(new URL('./jotaiStage.worker.ts', import.meta.url), {
-      type: 'module',
-      name: 'Jotai live stage',
-    }),
+  workerModule: () => import('./jotaiStage.worker.ts?stage'),
 });

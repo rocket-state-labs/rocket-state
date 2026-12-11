@@ -83,6 +83,7 @@ export function registerHubComponents(app: App): void {
   app.component('TanStackQueryLiveStage', TanStackQueryLiveStage);
   app.component('TanStackQueryLife', TanStackQueryLife);
   app.component('TanStackQueryDoor', TanStackQueryDoor);
+
   // Jotai
   app.component('JotaiAgentReplay', JotaiAgentReplay);
   app.component('JotaiLiveStage', JotaiLiveStage);

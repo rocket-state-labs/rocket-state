@@ -163,6 +163,37 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 
 - [What the engine adds](https://rocket-state.com/libraries/valtio/engine): Rocket State's own state engine, for someone who uses Valtio - the same nested state, derived values worked out once, writes that say where they came from, the same MCP session - and where to start.
 
+## Libraries: Jotai
+
+- [Your atoms, read by your agent](https://rocket-state.com/libraries/jotai/): Report Jotai atoms to the Rocket State MCP server, so a coding agent reads what each atom holds, every change with the write that made it, async atoms as they settle, and the members of a family.
+- [Connect your atoms](https://rocket-state.com/libraries/jotai/setup): Report Jotai atoms with reportJotaiAtoms() from the default store, a store given to a Provider, or a Provider with no store, turn the session on, connect your coding agent, and try it on a live store in the page.
+
+## Libraries: What the agent reads
+
+- [Atoms, labels and changes](https://rocket-state.com/libraries/jotai/what-the-agent-reads): One label per atom, what each holds, every change as an event, derived atoms, a write that changed nothing, a read that throws and the order of events, as the MCP server returns them.
+- [The write that made a change](https://rocket-state.com/libraries/jotai/actions): How the adapter names the write behind each change of an atom - the store's set, the actions option, labels and debugLabel - what it keeps of the arguments, writes inside writes, and the changes that carry no action.
+- [Async atoms](https://rocket-state.com/libraries/jotai/async): How an async atom is reported - a promise while it is pending, then the value it resolved to or the reason it was rejected - a request that replaces another, unwrap(), and what each looks like to a coding agent.
+- [Atoms in atoms](https://rocket-state.com/libraries/jotai/held-atoms): How the adapter reads through atoms held in the value of a reported atom - splitAtom, a list of atoms, an atom of an atom, an object of atoms - and reports their changes under the label of the atom that holds them.
+- [Families](https://rocket-state.com/libraries/jotai/families): Report every member of an atomFamily with reportJotaiFamily() - members named by the family and their param, members made later and removed, identifyParam, numbered names - and an agent finding a family keyed by an object.
+- [Mounting, stores and labels](https://rocket-state.com/libraries/jotai/mounting): Reporting a Jotai atom mounts it - what onMount does then, what it writes, an onMount that throws - one subscription per atom, several stores and Providers under labels, and the end of a report.
+
+## Libraries: What is sent
+
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/jotai/privacy-and-cost): How secrets in atoms and in the arguments of a write are redacted before they leave the app, what else keeps a value in, and what reporting atoms costs with no session, with a session, and in a production build.
+
+## Libraries: In practice
+
+- [A race, found step by step](https://rocket-state.com/libraries/jotai/worked-session): A worked session in which a coding agent finds a search whose late answer overwrites the newest one, with status, wait_for_event and get_state, turns the write into an async derived atom and checks the fix.
+
+## Libraries: Reference
+
+- [rocket-state/adapters/jotai](https://rocket-state.com/libraries/jotai/reference): Every export of rocket-state/adapters/jotai - reportJotaiAtoms(), reportJotaiFamily() and their types - with signatures, every option, and what each reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/jotai/releases): Every release of Jotai from 2.0.0, Jotai 3 included, is run against the adapter's tests, and each new one the day it is published; what differs between versions.
+
+## Libraries: Beyond the adapter
+
+- [What the engine adds](https://rocket-state.com/libraries/jotai/engine): Rocket State's own state engine, for someone who uses Jotai - one pod for an object whose every key is subscribable, writes from anywhere, async state you can drive, and the same MCP session - and where to start.
+
 ## Libraries: Legend-State 1, 2 and 3
 
 - [Your observables, read by your agent](https://rocket-state.com/libraries/legend-state/): Report a Legend-State observable of version 1, 2 or 3 to the Rocket State MCP server, so a coding agent reads its value, every change with what it changed, where loaded data came from, and the sync state of a local-first app.
