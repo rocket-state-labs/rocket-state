@@ -11,7 +11,8 @@
  * `result` is the tool's result as JSON text, copied from a real call: the page never makes a
  * field up. `open` is the path (`events.0`, `state`) of the object whose fields are drawn one
  * by one; without it, the result's own fields are. A field with a slot of its name gets the
- * slot as its note; the others are drawn with no note. On a narrow page the note sits under
+ * slot as its note (a character a slot's name cannot hold, a space or a dot, is written `-`:
+ * the label `Shop selectors` is `#Shop-selectors`); the others are drawn with no note. On a narrow page the note sits under
  * its field.
  */
 import { computed, ref, useSlots } from 'vue';
@@ -45,8 +46,14 @@ function readPath(value: unknown, path: string | undefined): unknown {
 
 const parsed = computed<unknown>(() => JSON.parse(props.result));
 
+/** The slot of a field: its name, with what a slot's name cannot hold written `-`. */
+function slotNameOf(name: string): string {
+  return name.replace(/[^\w$-]/g, '-');
+}
+
 interface FieldRow {
   name: string;
+  slotName: string;
   /** The field written as JSON, indented as a field of its object. */
   text: string;
   hasNote: boolean;
@@ -65,7 +72,8 @@ const rows = computed<FieldRow[]>(() => {
   return entries.map(([name, value], index) => ({
     name,
     text: writeField(name, value, index === entries.length - 1),
-    hasNote: slots[name] !== undefined,
+    slotName: slotNameOf(name),
+    hasNote: slots[slotNameOf(name)] !== undefined,
   }));
 });
 
@@ -132,7 +140,7 @@ const frame = computed(() => {
         >
           <template v-if="row.hasNote">
             <code>{{ row.name }}</code>
-            <slot :name="row.name" />
+            <slot :name="row.slotName" />
           </template>
         </div>
       </template>

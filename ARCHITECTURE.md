@@ -2768,6 +2768,38 @@ Numbers on the site and in the README are never typed by hand. `pnpm bench:repor
 `BENCHMARKS.md`, `benchmarks/comparison.json` (read by the charts), two marked blocks in
 `README.md`, and the README's images in `docs/public/readme/`.
 
+**Every state library an adapter serves has pages of its own** (2026-12-11), under
+`docs/libraries/<id>/` with a sidebar file `sidebar/libraries/<id>.ts`, for a developer who uses
+that library and may never have heard of the engine. The rule for their depth: every export, every
+option, every kind of event the agent can read, every label and every limit of the adapter is
+explained, each with a drawing or a live example where one helps, and the chapters follow from what
+the adapter does, not from a template (Redux's: a first page that sells and shows the agent at work,
+setup with a live store, what the agent reads, async work, stores and labels, the options, what
+never leaves and what it costs, a worked session, the reference, the tested releases, and a door to
+the engine). They are built from shared parts in `theme/hub/`, registered in `hub/register.ts`:
+`<HubHero>` (the band under the first page's title: the library's logo and entry point from
+`LIBRARIES`, the session, the agent, the one import, and the count of releases read from
+`compatibility/verified.json`); a live stage made with `defineLiveStage()`, which runs the real
+library and its real adapter in a Web Worker of its own (`hub/stage/runStage.ts`: the worker's own
+`fetch` takes the session's requests, so nothing of the page's is replaced and the session is the
+stage's alone) and shows what the app sent and what an agent reads of it, worked out by
+`StageReader`, which follows the server's `EventStore` with the server's own functions because that
+cannot load in a browser (`node:crypto`), and which `tests/docs.hubStage.test.ts` holds equal to the
+real server event for event; a replay of an agent at work made with `defineAgentReplay()` from steps
+(`hub/replay/replayScript.ts`), which stands where `<AgentScene library="...">` will go once the
+hero's scene takes a library; `<HubResult>` (a tool's result drawn field by field, a note beside each
+field a page explains), `<HubRows>` and `<HubRow>` (events as a list shows them), `<HubCompare>` (an
+option's before and after), `<HubSession>` and `<HubStep>` (a worked session, tool by tool),
+`<HubDoor>` (what the engine adds, and the library's "Coming from" guide) and `<HubSize>` (an entry's
+size limit in a sentence). Each arrives through `useHubReveal()`, the home page's `useReveal`. What
+belongs to one library (its stage's worker and app, its replay's script, a drawing only it needs) is
+in `theme/libraries/<id>/`, registered under the library's name (`<ReduxLiveStage />`). A new
+library's pages do what Redux's do: every result, event and row they show is copied from a real call
+of the server (a scratch test against `tests/helpers/mcpServer.ts` records one), never written from
+memory; every sample is whole and type-checks on its own against the library as the project installs
+it (`tests/docs.librarySamples.test.ts`); no figure is typed; and each page is looked at at 1280 and
+375 px, dark and light, and with reduced motion.
+
 ## Release compatibility checks (`.github/scripts/compatibility/`)
 
 - **One engine, ten lines** (2026-12-10). A line is one library and series: React, Redux, Redux

@@ -997,6 +997,20 @@ function labelOf(control: StageControl): string {
     display: none;
   }
 
+  /* What the app shows, two to a row */
+  .rs-hub-stage-view {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rs-hub-stage-view > div:nth-child(2) {
+    border-top: 0;
+  }
+
+  .rs-hub-stage-view > div:nth-child(even) {
+    border-left: 1px solid var(--rs-border);
+  }
+
   .rs-hub-stage-foot {
     flex-direction: column;
     align-items: stretch;
