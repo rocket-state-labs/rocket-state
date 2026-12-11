@@ -48,11 +48,13 @@ export const store = configureStore({
 npx rocket-state mcp   # your agent's client starts it
 ```
 
-Nothing to migrate, and none of Rocket State's engine in your app. Every release of every one of those libraries is run against its adapter, and each new one the day it is published:
+Nothing to migrate, and none of Rocket State's engine in your app. Here four libraries report into one session, and one click reads as what it did to each:
 
-<VerifiedReleases compact />
+<div class="rs-visual vp-raw rs-bay">
+<AdapterScene />
+</div>
 
-[Find your library](/libraries/), and [every release, tested](/why/adapter-compatibility).
+Every release of every one of those libraries is run against its adapter, and each new one the day it is published: [every release, tested](/why/adapter-compatibility). [Find your library](/libraries/).
 
 ## The engine built around it {#engine}
 

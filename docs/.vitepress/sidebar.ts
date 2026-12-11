@@ -8,11 +8,7 @@ const why: SidebarItem[] = [
     // What every app gets, whatever holds its state
     text: 'For every app',
     items: [
-      page('The case for it', '/why/', [
-        ['Your agent', 'agents'],
-        ['Any library', 'any-library'],
-        ['The engine', 'engine'],
-      ]),
+      page('The case for it', '/why/'),
       page('Every release of every library, tested', '/why/adapter-compatibility'),
       page('Questions people ask', '/why/faq'),
     ],
