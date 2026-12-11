@@ -261,7 +261,7 @@ Reports a `proxy()` state. Returns the function that ends it. Valtio 1.0.0 or la
   and `items.push(item)` is one event too.
 - **A `ref()` value** is written as it is when a change is reported: Valtio announces no change
   made inside it.
-- **A promise** is written as `{}` by Valtio 2, which keeps it in the snapshot as it is. Valtio 1
+- **A promise** is written as a promise (`{ __type: 'Promise' }`) with Valtio 2, which keeps it in the snapshot as it is. Valtio 1
   puts the value it settled with there, and reports a change as it settles.
 - Valtio names no action for a change: the server shows what changed.
 

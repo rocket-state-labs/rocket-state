@@ -76,7 +76,7 @@ function originOfChange(change: LegendChange): string | undefined {
  * `assign()` store its value, and version 3 links it: both are reported by their
  * value.) Before 1.9.0 the same is true of a `computed()` placed inside an observable.
  * In version 1 a promise placed inside an observable stays a promise, and is reported
- * as `{}`.
+ * as one (`{ __type: 'Promise' }`).
  *
  * It does nothing until a session is on (`rocketStateMcp.enable()`, or
  * `rocketStateReduxDevTools.enable({ mcp })` in an app that has pods as well), and it

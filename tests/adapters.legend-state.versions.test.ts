@@ -222,7 +222,9 @@ describe(`reportLegendObservable with Legend-State 1 or 2 only (${legendStateV2V
       await wait(10);
 
       // (A promise has no fields of its own to write)
-      expect(sentEvents(requests).map((event) => event.value)).toEqual([{ user: {} }]);
+      expect(sentEvents(requests).map((event) => event.value)).toEqual([
+        { user: { __type: 'Promise' } },
+      ]);
     },
   );
 
