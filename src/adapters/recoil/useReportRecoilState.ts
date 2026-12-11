@@ -33,9 +33,14 @@ export interface ReportRecoilStateOptions {
  * - Recoil names no action for a change, so the server shows what changed and not who
  *   asked for it.
  *
- * It does nothing until a session is on (`rocketStateMcp.enable()`). It is built
- * on Recoil's transaction observer, which copies the root's state at every transaction
- * whether a session is on or not: render it in development only.
+ * It reports nothing until a session is on (`rocketStateMcp.enable()`, or
+ * `rocketStateReduxDevTools.enable({ mcp })` in an app that has pods as well), but it
+ * watches the root from the start, so that a session that starts later is told at once
+ * what every atom holds: at every transaction it looks at the value of each atom the
+ * transaction modified (Recoil's `getInfo_UNSTABLE`, which runs no selector), asks
+ * `identify` for the label of one it has not seen before, and keeps the latest value
+ * of each. And it is built on Recoil's transaction observer, which copies the root's
+ * state at every transaction, session or not: render it in development only.
  */
 export function useReportRecoilState(options: ReportRecoilStateOptions = {}): void {
   const identifyOption = React.useRef(options.identify);

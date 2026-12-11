@@ -1,10 +1,5 @@
 import type { JotaiAtom, JotaiStore } from './reportJotaiAtoms';
 
-/** Something to wait for, told apart as Jotai tells it apart: it has a `then` method. */
-function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
-  return typeof (value as { then?: unknown } | null | undefined)?.then === 'function';
-}
-
 /** What the store holds for an atom, or what its read threw, as it is: no promise is waited for. */
 export function readStoredValue(store: JotaiStore, atom: JotaiAtom<unknown>): unknown {
   try {
@@ -33,28 +28,26 @@ export function createAtomValueReader(
   let promiseRead: PromiseLike<unknown> | undefined;
   let outcome: unknown;
 
-  function waitFor(promise: PromiseLike<unknown>): void {
-    promiseRead = promise;
-    outcome = undefined;
-    const settle = (settledTo: unknown) => {
-      // A promise the atom no longer holds is not its state
-      if (promise === promiseRead) {
-        outcome = settledTo;
-        onSettled();
-      }
-    };
-    // A rejection is handled here as a resolution is, so none is left unhandled
-    promise.then(settle, settle);
-  }
-
   return () => {
-    const value = readStoredValue(store, atom);
-    if (!isPromiseLike(value)) {
+    const value = readStoredValue(store, atom) as PromiseLike<unknown> | null | undefined;
+    // Something to wait for is told apart as Jotai tells it apart: it has a `then` method.
+    // (Typed as a promise for that question alone, which can be asked of any value)
+    if (typeof value?.then !== 'function') {
       promiseRead = undefined;
       return value;
     }
     if (value !== promiseRead) {
-      waitFor(value);
+      promiseRead = value;
+      outcome = undefined;
+      const settle = (settledTo: unknown) => {
+        // A promise the atom no longer holds is not its state
+        if (value === promiseRead) {
+          outcome = settledTo;
+          onSettled();
+        }
+      };
+      // A rejection is handled here as a resolution is, so none is left unhandled
+      value.then(settle, settle);
     }
     return outcome;
   };

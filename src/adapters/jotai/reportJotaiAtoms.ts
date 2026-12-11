@@ -30,24 +30,35 @@ type AtomWithState<Atom> = [ValueOfAtom<Atom>] extends [null] ? never : Atom;
 /** The atoms to report, under their labels: `{ Cart: cartAtom, User: userAtom }`. */
 export type ReportedJotaiAtoms<Atoms> = { [Label in keyof Atoms]: AtomWithState<Atoms[Label]> };
 
-/** Reports one atom under its label, and returns the function that ends it. */
-function reportJotaiAtom(store: JotaiStore, atom: JotaiAtom<unknown>, identify: string) {
-  // (A promise settles after this function has returned, so `stateReport` is there by then)
-  const readValue = createAtomValueReader(store, atom, () => stateReport.reportChange());
-  // (Reported before it is subscribed to: a value its `onMount` sets is then a change)
-  const stateReport = reportState('jotai', identify, readValue);
-  const valueBeforeMount = readStoredValue(store, atom);
+/**
+ * Reports one atom under its label, and adds the function that ends it to `stops`
+ * before it mounts the atom, so that one whose `onMount` throws is ended too.
+ */
+function reportJotaiAtom(
+  store: JotaiStore,
+  atom: JotaiAtom<unknown>,
+  identify: string,
+  stops: Array<() => void>,
+): void {
   let mounted = false;
-  let unsubscribe: () => void;
-  try {
-    // (What the store announces while it mounts the atom is left to the comparison below)
-    unsubscribe = store.sub(atom, () => mounted && stateReport.reportChange());
-  } catch (error) {
-    // The atom's own `onMount` threw, out of the store: the app hears of it as it would
-    // from a component, and this atom is not left connected to a store it is not in
+  // (What the store announces while it mounts the atom is left to the comparison below.
+  // A promise the atom holds settles after this function has returned, when the atom is
+  // mounted and `stateReport` is there)
+  const listener = () => mounted && stateReport.reportChange();
+  // (Reported before it is subscribed to: a value its `onMount` sets is then a change)
+  const stateReport = reportState('jotai', identify, createAtomValueReader(store, atom, listener));
+  const valueBeforeMount = readStoredValue(store, atom);
+  // An `onMount` that throws, throws out of `store.sub`, which hands back no function to
+  // undo what it did: it had mounted the atom (and what it reads) before calling
+  // `onMount`, and from Jotai 2.10.3 on had added the listener. Subscribing the same
+  // listener again hands one: the atom is mounted, so no `onMount` runs again, and that
+  // function removes the listener and unmounts all of it
+  let unsubscribe = () => store.sub(atom, listener)();
+  stops.push(() => {
     stateReport.stopReporting();
-    throw error;
-  }
+    unsubscribe();
+  });
+  unsubscribe = store.sub(atom, listener);
   // What mounting wrote (an `onMount` that sets its atom, or one of an atom it reads) is
   // announced to the listener being added by Jotai 2.10.3 and later, and not by the
   // versions before: so it is found the same way on all of them, by comparing what the
@@ -56,10 +67,6 @@ function reportJotaiAtom(store: JotaiStore, atom: JotaiAtom<unknown>, identify: 
   if (!Object.is(readStoredValue(store, atom), valueBeforeMount)) {
     stateReport.reportChange();
   }
-  return () => {
-    unsubscribe();
-    stateReport.stopReporting();
-  };
 }
 
 /**
@@ -84,7 +91,8 @@ function reportJotaiAtom(store: JotaiStore, atom: JotaiAtom<unknown>, identify: 
  * until a session is on (`rocketStateMcp.enable()`, or `rocketStateReduxDevTools.enable({ mcp })`
  * in an app that has pods as well), and never throws into the store. An atom whose
  * `onMount` throws makes this call throw that error, as mounting it in a component
- * would, and leaves no atom of the call connected.
+ * would, and ends every atom of the call, that one included: none of them reports
+ * anything more, and each is unmounted as it is when a component that uses it unmounts.
  */
 export function reportJotaiAtoms<Atoms extends Record<string, JotaiAtom<unknown>>>(
   store: JotaiStore,
@@ -93,12 +101,20 @@ export function reportJotaiAtoms<Atoms extends Record<string, JotaiAtom<unknown>
   const stops: Array<() => void> = [];
   try {
     for (const label of Object.keys(atoms)) {
-      stops.push(reportJotaiAtom(store, atoms[label], label));
+      reportJotaiAtom(store, atoms[label], label, stops);
     }
   } catch (error) {
-    // One atom could not be mounted: the ones before it are ended, since no function
-    // that could end them is returned
-    stops.forEach((stop) => stop());
+    // One atom could not be mounted: it and the ones before it are ended, since no
+    // function that could end them is returned. An `onUnmount` of the app that throws as
+    // they are unmounted stops none of the others, and the error the app hears of is
+    // the one that ended the call
+    for (const stop of stops) {
+      try {
+        stop();
+      } catch {
+        // (What Jotai left mounted of that atom then is what a component would leave)
+      }
+    }
     throw error;
   }
   return () => stops.forEach((stop) => stop());

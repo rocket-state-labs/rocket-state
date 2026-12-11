@@ -15,8 +15,9 @@ export interface RecoilAtomReports {
 }
 
 export function createRecoilAtomReports(identifyAtom: IdentifyRecoilAtom): RecoilAtomReports {
-  // What each atom held when it was last seen with a value. A session that starts later
-  // reads it here: the snapshot it was seen in is Recoil's to release
+  // What each atom reported held when it was last seen with a value, kept whether or not
+  // a session is on: a session that starts later reads it here (the snapshot it was seen
+  // in is Recoil's to release), and an atom first set while none was on is in it too
   const latestValues = new Map<string, unknown>();
   // (`undefined` for an atom `identify` left out, so that it is asked once per key)
   const atomReports = new Map<string, StateReport | undefined>();
@@ -40,16 +41,22 @@ export function createRecoilAtomReports(identifyAtom: IdentifyRecoilAtom): Recoi
     if (loadable.contents instanceof DefaultValue) {
       return;
     }
-    // (An atom that failed holds its error, which the wire writes as one)
-    latestValues.set(key, loadable.contents);
     if (atomReport !== undefined) {
+      // (An atom that failed holds its error, which the wire writes as one)
+      latestValues.set(key, loadable.contents);
       atomReport.reportChange();
       return;
     }
     const label = identifyAtom(key);
+    if (label === undefined) {
+      // (Left out from now on, and its value is not kept)
+      atomReports.set(key, undefined);
+      return;
+    }
+    latestValues.set(key, loadable.contents);
     atomReports.set(
       key,
-      label === undefined ? undefined : reportState('recoil', label, () => latestValues.get(key)),
+      reportState('recoil', label, () => latestValues.get(key)),
     );
   }
 

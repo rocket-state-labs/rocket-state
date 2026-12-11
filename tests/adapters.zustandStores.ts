@@ -11,6 +11,7 @@ import type { ZustandStore } from '../src/adapters/zustand';
 
 export type SetState<State> = (
   partial: Partial<State> | ((state: State) => Partial<State>),
+  replace?: boolean,
 ) => void;
 export type StoreCreator = <State>(createState: (set: SetState<State>) => State) => unknown;
 
@@ -67,3 +68,8 @@ export function createTestStore<State>(
 
 /** From Zustand 3 on, the hook `create()` returns is a store as well. */
 export const hookIsAStore = createHook !== undefined && !Array.isArray(createHook(() => ({})));
+
+/** From Zustand 3 on, `setState(state, true)` replaces the state instead of merging into it. */
+export function canReplace<State>(store: TestStore<State>): boolean {
+  return (store.setState?.length ?? 0) >= 2;
+}

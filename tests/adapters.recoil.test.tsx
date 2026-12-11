@@ -499,6 +499,29 @@ describe('<ReportRecoilState />', () => {
     expect(requests[requests.length - 1].batch.state).toEqual({ count: 3, name: 'Ada' });
   });
 
+  it('reports to a session that starts later an atom first set while no session was on', async () => {
+    const requests = captureRequests();
+    const write = renderRoot([countAtom]);
+    write(({ set }) => set(unreadAtom, 6));
+    write(({ set }) => set(unreadAtom, 7));
+    rocketStateMcp.enable();
+    await untilSent();
+
+    expect(requests[requests.length - 1].batch.state).toEqual({ count: 0, unread: 7 });
+  });
+
+  it('tells a session that starts later nothing of an atom `identify` left out', async () => {
+    const requests = captureRequests();
+    const write = renderRoot([countAtom, nameAtom], {
+      identify: (key) => (key === 'name' ? undefined : key),
+    });
+    write(({ set }) => set(nameAtom, 'Grace'));
+    rocketStateMcp.enable();
+    await untilSent();
+
+    expect(requests[requests.length - 1].batch.state).toEqual({ count: 0 });
+  });
+
   it('leaves Recoil working as before while no session is on', async () => {
     const requests = captureRequests();
     const { container } = render(

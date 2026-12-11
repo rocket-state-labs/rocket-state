@@ -121,3 +121,126 @@ describe('reportJotaiAtoms and mounting', () => {
     expect(unmounted).toHaveBeenCalledTimes(1);
   });
 });
+
+/** What a call threw, as the errors it holds: Jotai hands one on as it is, or in an `AggregateError`. */
+function errorsThrownBy(call: () => unknown): unknown[] {
+  try {
+    call();
+  } catch (error) {
+    return error instanceof AggregateError ? error.errors : [error];
+  }
+  return [];
+}
+
+/** An atom whose `onMount` throws the first time it runs, and counts every time it runs. */
+function createAtomThatFailsToMountOnce() {
+  const failingAtom = atom(0);
+  const onMount = vi.fn(() => {
+    if (onMount.mock.calls.length === 1) {
+      throw new Error('the socket is closed');
+    }
+  });
+  failingAtom.onMount = onMount;
+  return { failingAtom, onMount };
+}
+
+describe('reportJotaiAtoms and an `onMount` that throws', () => {
+  it('unmounts the atom whose `onMount` threw, which mounts again when it is next used', () => {
+    captureRequests();
+    const store = createStore();
+    const { failingAtom, onMount } = createAtomThatFailsToMountOnce();
+
+    expect(errorsThrownBy(() => reportJotaiAtoms(store, { Socket: failingAtom }))).toHaveLength(1);
+    expect(onMount).toHaveBeenCalledTimes(1);
+    store.sub(failingAtom, () => {})();
+    expect(onMount).toHaveBeenCalledTimes(2);
+  });
+
+  it('unmounts what a derived atom reads when the `onMount` of one of them threw', () => {
+    captureRequests();
+    const store = createStore();
+    const { failingAtom, onMount } = createAtomThatFailsToMountOnce();
+    const unmounted = vi.fn();
+    const priceAtom = atom(2);
+    priceAtom.onMount = () => unmounted;
+    const totalAtom = atom((get) => get(priceAtom) + get(failingAtom));
+
+    expect(errorsThrownBy(() => reportJotaiAtoms(store, { Total: totalAtom }))).toHaveLength(1);
+    expect(unmounted).toHaveBeenCalledTimes(1);
+    store.sub(totalAtom, () => {})();
+    expect(onMount).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports nothing more of the atom whose `onMount` threw', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const { failingAtom } = createAtomThatFailsToMountOnce();
+    errorsThrownBy(() => reportJotaiAtoms(store, { Socket: failingAtom }));
+    store.set(failingAtom, 1);
+    store.sub(failingAtom, () => {})();
+    store.set(failingAtom, 2);
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([0]);
+  });
+
+  it('hands on the error of the `onMount`, not one an `onUnmount` throws as it is undone', () => {
+    captureRequests();
+    const store = createStore();
+    const { failingAtom } = createAtomThatFailsToMountOnce();
+    const priceAtom = atom(2);
+    priceAtom.onMount = () => () => {
+      throw new Error('the price feed is gone');
+    };
+    const totalAtom = atom((get) => get(priceAtom) + get(failingAtom));
+
+    const errors = errorsThrownBy(() => reportJotaiAtoms(store, { Total: totalAtom }));
+    expect(errors.map((error) => (error as Error).message)).toEqual(['the socket is closed']);
+  });
+
+  it('ends every atom of the call when the `onUnmount` of one of them throws as it is ended', () => {
+    captureRequests();
+    const store = createStore();
+    const { failingAtom, onMount } = createAtomThatFailsToMountOnce();
+    const priceAtom = atom(2);
+    priceAtom.onMount = () => () => {
+      throw new Error('the price feed is gone');
+    };
+
+    const errors = errorsThrownBy(() =>
+      reportJotaiAtoms(store, { Price: priceAtom, Socket: failingAtom }),
+    );
+    expect(errors.map((error) => (error as Error).message)).toEqual(['the socket is closed']);
+    store.sub(failingAtom, () => {})();
+    expect(onMount).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('reportJotaiAtoms and a derived atom that makes a new object at every read', () => {
+  it('reports no change as it is connected', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const priceAtom = atom(2);
+    const quoteAtom = atom((get) => ({ price: get(priceAtom) }));
+    const offerAtom = atom((get) => ({ quote: get(quoteAtom) }));
+    stops.push(reportJotaiAtoms(store, { Quote: quoteAtom, Offer: offerAtom }));
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([{ price: 2 }, { quote: { price: 2 } }]);
+  });
+
+  it('reports one change when what it reads changes', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const priceAtom = atom(2);
+    const quoteAtom = atom((get) => ({ price: get(priceAtom) }));
+    stops.push(reportJotaiAtoms(store, { Quote: quoteAtom }));
+    store.set(priceAtom, 3);
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([{ price: 2 }, { price: 3 }]);
+  });
+});

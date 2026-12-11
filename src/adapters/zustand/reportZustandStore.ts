@@ -28,18 +28,33 @@ export interface ReportZustandStoreOptions {
  * is on: `reportZustandStore(useCart, { identify: 'Cart' })`. Returns the function that
  * ends it.
  *
- * It does nothing until a session is on (`rocketStateMcp.enable()`, or
+ * It reports nothing until a session is on (`rocketStateMcp.enable()`, or
  * `rocketStateReduxDevTools.enable({ mcp })` in an app that has pods as well), and it
  * never throws into the store. A function the store holds beside its data (an action)
  * is written as its name, and never called. Zustand names no action for a change, so
- * the server shows what changed and not who asked for it.
+ * the server shows what changed and not who asked for it. Each state is reported once,
+ * as the adapter hears of it: a state a listener of the app replaced before the adapter
+ * was told of it is not reported.
  */
 export function reportZustandStore(
   store: ZustandStore,
   options: ReportZustandStoreOptions,
 ): () => void {
   const stateReport = reportState('zustand', options.identify, () => store.getState());
-  const unsubscribe = store.subscribe(() => stateReport.reportChange());
+  // A listener of the app called before this one that writes to the store has this one
+  // told of that write first, and of the change it reacted to after, when the store
+  // holds the later state, already reported. Zustand announces a change only with
+  // a new state (a new object, or another primitive by `Object.is`, as Zustand 4 and
+  // later compare), so the state reported last, again, is no change
+  let stateReported = store.getState();
+  const unsubscribe = store.subscribe(() => {
+    const stateNow = store.getState();
+    if (Object.is(stateNow, stateReported)) {
+      return;
+    }
+    stateReported = stateNow;
+    stateReport.reportChange();
+  });
   return () => {
     unsubscribe();
     stateReport.stopReporting();

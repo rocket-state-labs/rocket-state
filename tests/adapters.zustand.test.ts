@@ -3,6 +3,7 @@ import { rocketStateMcp } from '../src/adapters';
 import { reportZustandStore } from '../src/adapters/zustand';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 import {
+  canReplace,
   createHook,
   createTestStore,
   hookIsAStore,
@@ -22,6 +23,24 @@ function createCartStore() {
     add: (item) => set((state) => ({ items: [...state.items, item] })),
     empty: () => set({ items: [] }),
   }));
+}
+
+interface CounterState {
+  count: number;
+  setCount: (count: number) => void;
+}
+
+/** A store that writes with a function of its own, which every release of Zustand has. */
+function createCounterStore() {
+  return createTestStore<CounterState>((set) => ({
+    count: 0,
+    setCount: (count) => set({ count }),
+  }));
+}
+
+/** The counts the events carried, in the order they were reported. */
+function sentCounts(requests: Parameters<typeof sentEvents>[0]): unknown[] {
+  return sentEvents(requests).map((event) => (event.value as { count: number }).count);
 }
 
 /** The functions a store holds beside its data, as the wire writes them: named, never called. */
@@ -128,4 +147,95 @@ describe('reportZustandStore', () => {
     expect(cartStore.getState().items).toEqual(['tea']);
     expect(requests).toHaveLength(0);
   });
+});
+
+describe('reportZustandStore, when a listener of the app writes to the store', () => {
+  it('reports the state that write left once, when the listener is called before the adapter', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const counterStore = createCounterStore();
+    counterStore.subscribe(() => {
+      if (counterStore.getState().count === 1) {
+        counterStore.getState().setCount(2);
+      }
+    });
+    stops.push(reportZustandStore(counterStore, { identify: 'Counter' }));
+    counterStore.getState().setCount(1);
+    await untilSent();
+
+    expect(sentCounts(requests)).toEqual([0, 2]);
+  });
+
+  it('reports both states, in order, when the listener is called after the adapter', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const counterStore = createCounterStore();
+    stops.push(reportZustandStore(counterStore, { identify: 'Counter' }));
+    counterStore.subscribe(() => {
+      if (counterStore.getState().count === 1) {
+        counterStore.getState().setCount(2);
+      }
+    });
+    counterStore.getState().setCount(1);
+    await untilSent();
+
+    expect(sentCounts(requests)).toEqual([0, 1, 2]);
+  });
+});
+
+describe('reportZustandStore, for every state the store announces', () => {
+  it('reports a change made while no session was on to the session that starts, and the next one', async () => {
+    const requests = captureRequests();
+    const counterStore = createCounterStore();
+    stops.push(reportZustandStore(counterStore, { identify: 'Counter' }));
+    counterStore.getState().setCount(1);
+    rocketStateMcp.enable();
+    counterStore.getState().setCount(2);
+    await untilSent();
+
+    expect(sentCounts(requests)).toEqual([1, 2]);
+  });
+
+  it('reports a write that leaves every value as it was, which is a new state', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const counterStore = createCounterStore();
+    stops.push(reportZustandStore(counterStore, { identify: 'Counter' }));
+    counterStore.getState().setCount(0);
+    await untilSent();
+
+    expect(sentCounts(requests)).toEqual([0, 0]);
+  });
+
+  // (`setState(state, true)` replaces the state from Zustand 3 on)
+  it.skipIf(!canReplace(createCounterStore()))(
+    'reports the store going back to a state object it held before',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const counterStore = createCounterStore();
+      const firstState = counterStore.getState();
+      stops.push(reportZustandStore(counterStore, { identify: 'Counter' }));
+      counterStore.getState().setCount(1);
+      counterStore.setState?.(firstState, true);
+      await untilSent();
+
+      expect(sentCounts(requests)).toEqual([0, 1, 0]);
+    },
+  );
+
+  it.skipIf(!canReplace(createCounterStore()))(
+    'reports every change of a store whose state is a primitive',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const scoreStore = createTestStore<number>(() => 0);
+      stops.push(reportZustandStore(scoreStore, { identify: 'Score' }));
+      scoreStore.setState?.(1, true);
+      scoreStore.setState?.(0, true);
+      await untilSent();
+
+      expect(sentEvents(requests).map((event) => event.value)).toEqual([0, 1, 0]);
+    },
+  );
 });
