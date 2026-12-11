@@ -2,17 +2,20 @@
 // app in a browser, and reads through Rocket State's MCP server what each click did to the
 // state.
 //
-// It replays one of the two sessions the home page replays, from the same script
-// (docs/.vitepress/theme/landing/scene/scenarios.ts): this file runs that scenario's cues
-// against a stage that only writes down what each cue asked for and when, and draws that.
+// It replays one of the two sessions the home page replays, Rocket State's bug, from the same
+// script (docs/.vitepress/theme/landing/scene/scenarios.ts): this file runs that scenario's
+// cues against a stage that only writes down what each cue asked for and when, and draws that.
 // So every tool, argument, event field and value in the picture is the one the home page
-// shows, which are the ones `npx rocket-state mcp` returns. It is an illustration of the
+// shows, which are the ones `npx rocket-state mcp` returned in a real run (the scene's
+// fixtures, docs/scripts/capture-hero-scenes.mjs). It is an illustration of the
 // home page's scene, not a copy of its pixels: one animated SVG per colour scheme, driven
 // by CSS keyframes on one loop, which shows the end of the session as a still to a reader
 // who asked for less motion and wherever nothing animates.
 //
 //   node docs/scripts/build-readme-agent.mjs -> docs/public/readme/agent-{light,dark}.svg
-import { mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { drawBrowser } from './readme-agent-browser.mjs';
@@ -40,8 +43,21 @@ const BROWSER_BOX = { x: 16, y: 300, width: 520, height: 296 };
 
 /** Runs every cue against a stage that writes down each call: `{ at, method, args }`, `at` in seconds. */
 async function recordScenario() {
-  // Node takes the types out of a .ts file it imports (22.18 or later)
-  const { SCENARIOS } = await import(pathToFileURL(join(sceneDir, 'scenarios.ts')).href);
+  // The script reads each library's capture (JSON) through modules of its own: it is bundled
+  // into one module first, with the esbuild that tsup installs
+  const rootRequire = createRequire(join(repoRoot, 'package.json'));
+  const tsupRequire = createRequire(rootRequire.resolve('tsup/package.json'));
+  const { build } = await import(pathToFileURL(tsupRequire.resolve('esbuild')).href);
+  const bundle = join(mkdtempSync(join(tmpdir(), 'rocket-readme-agent-')), 'scenarios.mjs');
+  await build({
+    entryPoints: [join(sceneDir, 'scenarios.ts')],
+    outfile: bundle,
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    logLevel: 'silent',
+  });
+  const { SCENARIOS } = await import(pathToFileURL(bundle).href);
   const scenario = SCENARIOS.find((candidate) => candidate.id === SCENARIO_ID);
   if (scenario === undefined) {
     throw new Error(`scenarios.ts has no scenario "${SCENARIO_ID}"`);
@@ -74,8 +90,11 @@ function readScene({ scenario, calls }) {
     if (call.method === 'showResult') {
       items.push({ kind: 'result', at: call.at, rows: call.args[1] });
     }
+    if (call.method === 'showDiff') {
+      items.push({ kind: 'diff', at: call.at, edit: call.args[1] });
+    }
     if (call.method === 'say') {
-      items.push({ kind: 'say', at: call.at, parts: call.args[1] });
+      items.push({ kind: 'say', at: call.at, parts: call.args[1], isFromEngine: call.args[2] });
     }
   }
   const knownPatches = new Set(['hasCartLine', 'badgeCount', 'badgeStatus', 'pressedTarget']);
@@ -89,6 +108,7 @@ function readScene({ scenario, calls }) {
   return {
     assistantName: scenario.assistantName,
     taskName: scenario.taskName,
+    panelTitle: scenario.panelTitle,
     duration: scenario.duration / 1000,
     initialApp: scenario.initialApp,
     initialActions: scenario.initialActions,
@@ -268,7 +288,7 @@ function drawScene(scene, themeName) {
     width: WIDTH,
     height: HEIGHT,
     title:
-      'A replay of the Rocket State home page: Claude is told the cart badge stays at 0. It clicks Add to cart in the running app, reads through the Rocket State MCP server that the click changed Cart.items and that no badge component read it, fixes the component, and the badge shows 1.',
+      'A replay of the Rocket State home page: Claude is told the cart badge stays at 0. Through the Rocket State MCP server it reads the cart and keeps a cursor, clicks Add to cart in the running app, and waits for the events after the cursor: the click changed Cart.items and woke SaveCart and Total, so the state is right and the fault is in the badge. It changes the badge to read with usePodValue, and the badge shows 1.',
     style,
     body,
   });

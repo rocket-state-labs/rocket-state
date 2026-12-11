@@ -18,7 +18,7 @@ what read it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/public/readme/agent-dark.svg">
-  <img src="./docs/public/readme/agent-light.svg" alt="A coding agent is told the cart badge stays at 0. It clicks Add to cart in the running app, then asks the Rocket State MCP server what the click did: list_events shows pod/Cart changed Cart.items[0] from AddButton and satellite/SaveCart ran, but no badge component read it. It changes CartBadge.tsx from .peek() to usePodValue, and the badge shows 1." width="880">
+  <img src="./docs/public/readme/agent-light.svg" alt="A coding agent is told the cart badge stays at 0. It reads Cart.items from the Rocket State MCP server with get_state and keeps the cursor, clicks Add to cart in the running app, then calls wait_for_event with that cursor: pod/Cart changed Cart.items[0] from AddButton, and the write woke satellite/SaveCart and computedPod/Total. The state is right and the screen is not, so it changes CartBadge.tsx from .peek() to usePodValue, and the badge shows 1." width="880">
 </picture>
 
 _The replay from [rocket-state.com](https://rocket-state.com): the agent reads what each click did to

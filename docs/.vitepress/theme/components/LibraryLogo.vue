@@ -4,8 +4,11 @@
  * and React's atom is drawn here too: it is a few strokes, and no race table needs a file of it.
  *
  * The libraries of the race tables have their logos in `LOGOS`; the libraries only an adapter
- * serves have theirs here. XState's and TanStack Query's are neutral marks drawn for this site
- * (a state and its transition; a refetch around a query), not those projects' own logos.
+ * serves have theirs here. Every file in `docs/public/libraries/` is the project's own logo,
+ * from its own repository or site: XState's logomark from Stately's `statelyai/public-assets`
+ * (`logos/svg-optimised-for-web/xstate-logomark-black-nobg.svg`, its padding trimmed for a
+ * line of text), drawn white in the dark as Stately's white logomark is; TanStack Query's
+ * emblem from `TanStack/query` (`media/emblem-light.svg`, rounded to two decimals).
  */
 import { withBase } from 'vitepress';
 import { computed } from 'vue';
@@ -33,6 +36,20 @@ const source = computed(() => LOGOS[props.id] ?? ADAPTER_LOGOS[props.id]);
         <ellipse rx="11" ry="4.2" transform="rotate(120)" />
       </g>
     </svg>
-    <img v-else-if="source" :src="withBase(source)" alt="" loading="lazy" decoding="async" />
+    <img
+      v-else-if="source"
+      :class="{ 'is-ink': id === 'xstate' }"
+      :src="withBase(source)"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
   </span>
 </template>
+
+<style>
+/* XState's logomark is black ink: on a dark page it is the white one Stately publishes beside it */
+.dark .rs-library-logo.is-xstate img.is-ink {
+  filter: invert(1);
+}
+</style>

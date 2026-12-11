@@ -164,8 +164,8 @@ function onKeydown(event: KeyboardEvent): void {
   height: 18px;
   margin: 0;
   vertical-align: 0;
-  opacity: 0.62;
-  filter: grayscale(0.35);
+  opacity: 0.72;
+  filter: grayscale(0.3);
   transition:
     opacity 0.2s ease,
     filter 0.2s ease;
@@ -178,6 +178,11 @@ function onKeydown(event: KeyboardEvent): void {
 
 .rs-scene-library :deep(.rs-library-logo .rs-mark) {
   width: 21px;
+}
+
+.dark .rs-scene-library :deep(.rs-library-logo) {
+  opacity: 0.88;
+  filter: grayscale(0.15);
 }
 
 .rs-scene-library:hover :deep(.rs-library-logo),

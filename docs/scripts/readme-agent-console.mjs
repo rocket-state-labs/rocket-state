@@ -20,6 +20,9 @@ const CHIP_SIZE = 11.5;
 const RESULT_SIZE = 12.5;
 const RESULT_LINE = 18;
 const BUBBLE_SIZE = 14;
+const DIFF_SIZE = 12;
+const DIFF_LINE = 19;
+const ENGINE_SIZE = 10;
 const THINKING_HEIGHT = 12;
 
 /** A thinking pause shorter than this is not drawn: the dots would only flicker. */
@@ -64,6 +67,9 @@ function measureItem(item, textWidth) {
   if (item.kind === 'result') {
     return 18 + item.rows.length * 2 * RESULT_LINE + (item.rows.length - 1) * 6;
   }
+  if (item.kind === 'diff') {
+    return 12 + (item.edit.removed.length + item.edit.added.length) * DIFF_LINE;
+  }
   item.lines = wrapRichText(item.parts, { maxWidth: textWidth, fontSize: SAY_SIZE, codeFontSize: CODE_SIZE });
   return item.lines.length * SAY_LINE - 4;
 }
@@ -101,7 +107,11 @@ function drawItem(item, x, y, width, palette) {
   if (item.kind === 'result') {
     return drawResult(item, x, y, width, palette);
   }
-  return item.lines
+  if (item.kind === 'diff') {
+    return drawDiff(item, x, y, width, palette);
+  }
+  const engineMark = item.isFromEngine ? drawEngineMarkAfterSaying(item, x, y, palette) : '';
+  return engineMark + item.lines
     .map((line, index) => {
       const runs = line
         .map((run) => {
@@ -136,6 +146,47 @@ function drawTool(item, x, y, palette) {
   );
 }
 
+/** The quiet mark of what only the engine reports, as AgentConsole.vue draws it, its left at `x`. */
+function drawEngineMark(x, middle, palette) {
+  const width = monoWidth('engine', ENGINE_SIZE) + 19;
+  return (
+    `<rect x="${x}" y="${middle - 8}" width="${width}" height="16" rx="4" fill="none" stroke="rgba(246,130,31,0.4)"/>` +
+    `<circle cx="${x + 7}" cy="${middle}" r="2.2" fill="${palette.orange}"/>` +
+    `<text x="${x + 12.5}" y="${middle + 3.5}" font-family="${MONO}" font-size="${ENGINE_SIZE}" fill="${palette.orangeLight}">engine</text>`
+  );
+}
+
+/** The engine's mark at the end of a sentence's last line. */
+function drawEngineMarkAfterSaying(item, x, y, palette) {
+  const lastIndex = item.lines.length - 1;
+  const lastLineWidth = item.lines[lastIndex].reduce(
+    (sum, run) => sum + (run.isCode ? monoWidth(run.text, CODE_SIZE) + 4 : sansWidth(run.text, SAY_SIZE)),
+    0,
+  );
+  return drawEngineMark(x + lastLineWidth + 8, y + 10 + lastIndex * SAY_LINE, palette);
+}
+
+/** The lines an edit took out and put in, under its line. */
+function drawDiff(item, x, y, width, palette) {
+  const left = x + 20;
+  const lines = [
+    ...item.edit.removed.map((text) => ({ text, sign: '−', fill: '#f0a59d', band: 'rgba(229,83,75,0.14)' })),
+    ...item.edit.added.map((text) => ({ text, sign: '+', fill: '#9fdcb4', band: 'rgba(63,185,110,0.14)' })),
+  ];
+  const height = measureItem(item);
+  let body =
+    `<clipPath id="diff-clip-${y}"><rect x="${left}" y="${y}" width="${width - 20}" height="${height}" rx="8"/></clipPath>` +
+    `<rect x="${left}" y="${y}" width="${width - 20}" height="${height}" rx="8" fill="${palette['k-sunk']}" stroke="${palette['k-line']}"/>` +
+    `<g clip-path="url(#diff-clip-${y})">`;
+  lines.forEach((line, index) => {
+    const top = y + 6 + index * DIFF_LINE;
+    body +=
+      `<rect x="${left}" y="${top}" width="${width - 20}" height="${DIFF_LINE}" fill="${line.band}"/>` +
+      `<text x="${left + 10}" y="${top + 13.5}" font-family="${MONO}" font-size="${DIFF_SIZE}" fill="${line.fill}" xml:space="preserve">${line.sign}  ${escapeXml(line.text)}</text>`;
+  });
+  return `${body}</g>`;
+}
+
 function drawResult(item, x, y, width, palette) {
   const left = x + 20;
   const height = measureItem(item);
@@ -150,10 +201,16 @@ function drawResult(item, x, y, width, palette) {
           `<tspan fill="${palette['k-faint']}">${fieldIndex > 0 ? '  ' : ''}${escapeXml(field.key)} </tspan><tspan fill="${palette['k-muted']}">${escapeXml(field.value)}</tspan>`,
       )
       .join('');
+    // A value read with get_state has no id: its path takes the id's place
+    const textX = row.tag === '' ? left + 12 : left + 62;
+    const engineMark = row.isEngine
+      ? drawEngineMark(textX + monoWidth(row.type, RESULT_SIZE) + 10, top + 9, palette)
+      : '';
     body +=
-      `<text x="${left + 12}" y="${top + 13}" font-family="${MONO}" font-size="${RESULT_SIZE}" fill="${palette['k-faint']}">#${row.id}</text>` +
-      `<text x="${left + 42}" y="${top + 13}" font-family="${MONO}" font-size="${RESULT_SIZE}" font-weight="600" fill="${palette['k-text']}">${escapeXml(row.type)}</text>` +
-      `<text x="${left + 42}" y="${top + 13 + RESULT_LINE}" font-family="${MONO}" font-size="${RESULT_SIZE}" xml:space="preserve">${fields}</text>`;
+      `<text x="${left + 12}" y="${top + 13}" font-family="${MONO}" font-size="${RESULT_SIZE}" fill="${palette['k-faint']}">${escapeXml(row.tag)}</text>` +
+      `<text x="${textX}" y="${top + 13}" font-family="${MONO}" font-size="${RESULT_SIZE}" font-weight="600" fill="${palette['k-text']}">${escapeXml(row.type)}</text>` +
+      engineMark +
+      `<text x="${textX}" y="${top + 13 + RESULT_LINE}" font-family="${MONO}" font-size="${RESULT_SIZE}" xml:space="preserve">${fields}</text>`;
   });
   return body;
 }
