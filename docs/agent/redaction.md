@@ -63,6 +63,15 @@ Passwords, secrets, credentials, `authorization`, API and private keys, JWTs, ke
 
 It works by the name of a key. A secret kept under another name, or inside a string such as a URL, is sent as it is: leave such a store out with `except`, or name its key in `redact`.
 
+### A secret with no key of its own {#no-key}
+
+A value passed on its own has no key to match, so it is sent as it is: a bare argument of a MobX action or of a Jotai write, a Redux action's `payload`, a `broadcast()` payload that is a string. Pass a secret in an object, under a key the list names. The same MobX action, called two ways:
+
+| Called as | The action the agent reads |
+| :-- | :-- |
+| `logIn('ada', 'hunter2')` | `{ "type": "logIn", "args": ["ada", "hunter2"] }` |
+| `logIn({ user: 'ada', password: 'hunter2' })` | `{ "type": "logIn", "args": [{ "user": "ada", "password": { "__type": "Redacted" } }] }` |
+
 ## What leaves your app, and who can read it {#security}
 
 | | |
