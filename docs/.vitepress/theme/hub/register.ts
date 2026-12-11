@@ -65,6 +65,7 @@ export function registerHubComponents(app: App): void {
   // Valtio
   app.component('ValtioAgentReplay', ValtioAgentReplay);
   app.component('ValtioLiveStage', ValtioLiveStage);
+
   // Legend-State
   app.component('LegendStateAgentReplay', LegendStateAgentReplay);
   app.component('LegendStateLiveStage', LegendStateLiveStage);

@@ -163,6 +163,35 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 
 - [What the engine adds](https://rocket-state.com/libraries/valtio/engine): Rocket State's own state engine, for someone who uses Valtio - the same nested state, derived values worked out once, writes that say where they came from, the same MCP session - and where to start.
 
+## Libraries: Legend-State 1, 2 and 3
+
+- [Your observables, read by your agent](https://rocket-state.com/libraries/legend-state/): Report a Legend-State observable of version 1, 2 or 3 to the Rocket State MCP server, so a coding agent reads its value, every change with what it changed, where loaded data came from, and the sync state of a local-first app.
+- [Connect your observables](https://rocket-state.com/libraries/legend-state/setup): Hand an observable to reportLegendObservable(), with its sync state for a synced one, turn the session on with rocketStateMcp, connect your coding agent, and try it on a live observable in the page.
+
+## Libraries: What the agent reads
+
+- [Changes, values and labels](https://rocket-state.com/libraries/legend-state/what-the-agent-reads): The value under its label, every change with the paths it changed, one event per set or per batch, computeds, lazy observables, functions, promises and nested observables, as the MCP server returns them.
+- [Where a change came from](https://rocket-state.com/libraries/legend-state/origins): How the agent tells a change the app made from data loaded from the device (persist) or from the server (sync), in Legend-State 3 by itself and in 1.10.0 to 2.x with loadingState.
+- [The sync state](https://rocket-state.com/libraries/legend-state/sync-state): Report syncState() of Legend-State 3, or the persist state of versions 1 and 2, beside the observable - its flags, the error of a failed save, and pendingChanges, the changes still queued for the server.
+- [Observables, labels and history](https://rocket-state.com/libraries/legend-state/observables): How the MCP server shows several observables, one reported twice under a label, a report that ends, and the observables of Legend-State's history helpers, trackHistory() and undoRedo().
+
+## Libraries: What is sent
+
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/legend-state/privacy-and-cost): How secrets in an observable are redacted before they leave the app, how to keep a part of it out, and what the adapter costs with no session, with a session, and in a production build.
+
+## Libraries: In practice
+
+- [A lost write, found step by step](https://rocket-state.com/libraries/legend-state/worked-session): A worked session in which a coding agent finds an app write overwritten by data a persistence plugin loaded from the device, with status, wait_for_event and get_event, fixes it with when() and checks the fix.
+
+## Libraries: Reference
+
+- [rocket-state/adapters/legend-state](https://rocket-state.com/libraries/legend-state/reference): Every export of rocket-state/adapters/legend-state - reportLegendObservable() and its types - with its signature, every option, and what it reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/legend-state/releases): Every release of Legend-State from 1.2.0, and every alpha, beta and next release of version 3 from 3.0.0-alpha.35, is run against the adapter's tests, and each new one the day it is published; what differs between versions.
+
+## Libraries: Beyond the adapter
+
+- [What the engine adds](https://rocket-state.com/libraries/legend-state/engine): Rocket State's own state engine, for someone who uses Legend-State - the same get, peek and set, an origin on every write and a cause on every reaction, reporting to the same MCP session - and where to start.
+
 ## Engine: Start
 
 - [Install](https://rocket-state.com/learn/install): Add Rocket State to a project and pick the import paths you need.
