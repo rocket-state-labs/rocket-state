@@ -96,10 +96,23 @@ function routeOf(file) {
   return route.replace(/\/index$/, '/').replace(/^\/index$/, '/');
 }
 
+/**
+ * A heading's text without its tags. Taken out again until nothing is left to take: one pass
+ * over `<<b>i>` leaves `<i>`, a tag made of what was around the one removed.
+ */
+function withoutTags(text) {
+  let remaining = text;
+  let before;
+  do {
+    before = remaining;
+    remaining = remaining.replace(/<[^>]+>/g, '');
+  } while (remaining !== before);
+  return remaining;
+}
+
 /** The id VitePress gives a heading that has no explicit `{#id}`. */
 function slugify(heading) {
-  return heading
-    .replace(/<[^>]+>/g, '')
+  return withoutTags(heading)
     .replace(/`/g, '')
     .trim()
     .toLowerCase()
