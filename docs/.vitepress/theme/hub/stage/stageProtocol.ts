@@ -44,7 +44,9 @@ export type StageMessage =
   /** Every event the server holds, newest last, as `list_events` with `detail: "changes"` shows them. */
   | { kind: 'read'; events: Array<Record<string, unknown>> }
   /** A control's action threw into the app: the message, as the app would see it. */
-  | { kind: 'threw'; controlId: string; message: string };
+  | { kind: 'threw'; controlId: string; message: string }
+  /** A stage run in a frame: the height of what its app renders, so the page can give it room. */
+  | { kind: 'size'; height: number };
 
 /** What the page asks of the worker. */
 export type StageCommand = { kind: 'act'; controlId: string } | { kind: 'restart' };

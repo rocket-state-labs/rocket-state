@@ -1,5 +1,6 @@
 import type { App } from 'vue';
 import { ReduxAgentReplay } from '../libraries/redux/reduxReplay';
+import { ReactLiveStage } from '../libraries/react/reactStage';
 import { ReduxLiveStage } from '../libraries/redux/reduxStage';
 import HubCompare from './HubCompare.vue';
 import HubDoor from './HubDoor.vue';
@@ -33,4 +34,7 @@ export function registerHubComponents(app: App): void {
   // Redux and Redux Toolkit
   app.component('ReduxAgentReplay', ReduxAgentReplay);
   app.component('ReduxLiveStage', ReduxLiveStage);
+
+  // React's own hooks (a stage run in a frame: React needs a page)
+  app.component('ReactLiveStage', ReactLiveStage);
 }

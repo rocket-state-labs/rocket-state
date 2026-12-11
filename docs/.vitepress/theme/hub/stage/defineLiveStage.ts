@@ -27,3 +27,25 @@ export function defineLiveStage(setup: LiveStageSetup) {
     setup: () => () => h(HubLiveStage, { ...setup }),
   });
 }
+
+/** What a library hands a stage that runs in a frame: as for a worker, with its frame's module. */
+export interface FrameStageSetup extends Omit<LiveStageSetup, 'createWorker'> {
+  /**
+   * The address of its frame's module, as the bundler builds it, written in the library's own
+   * folder as `import frameModule from './<id>Stage.frame.tsx?worker&url'`: the bundler builds a
+   * module imported so into one file of its own, with everything it imports, and the frame loads it.
+   */
+  frameModule: string;
+}
+
+/**
+ * A library's live stage run in a frame of the page (`runFrameStage()`), for a library that
+ * needs a page to run in: React's own hooks, Recoil. The same component as `defineLiveStage()`
+ * makes, and registered the same way.
+ */
+export function defineFrameStage(setup: FrameStageSetup) {
+  return defineComponent({
+    name: 'FrameStageOfLibrary',
+    setup: () => () => h(HubLiveStage, { ...setup }),
+  });
+}

@@ -2807,14 +2807,22 @@ library and its real adapter in a Web Worker of its own (`hub/stage/runStage.ts`
 stage's alone) and shows what the app sent and what an agent reads of it, worked out by
 `StageReader`, which follows the server's `EventStore` with the server's own functions because that
 cannot load in a browser (`node:crypto`), and which `tests/docs.hubStage.test.ts` holds equal to the
-real server event for event; a replay of an agent at work made with `defineAgentReplay()` from steps
-(`hub/replay/replayScript.ts`), which stands where `<AgentScene library="...">` will go once the
-hero's scene takes a library; `<HubResult>` (a tool's result drawn field by field, a note beside each
+real server event for event. A library whose app needs a page (React's own hooks, Recoil) makes
+the same stage with `defineFrameStage()` and runs it with `runFrameStage()` in a same-origin frame
+(`hub/stage/runFrameStage.ts`): the same messages, the same reader and the same look, the frame
+standing where the buttons do and its app rendering into the element it is given. A frame, because
+it is a window of its own: its `fetch`, its `error` events (`reportErrors()`), its React and its
+DevTools hook are not the page's, so neither a replaced global nor a thrown error reaches the page;
+same-origin, because its module is one file of the site's, built by Vite's worker pipeline
+(`import url from './x.frame.tsx?worker&url'`), which a frame of no origin could not load. Every
+other library uses the worker. The other parts are a replay of an agent at work made with
+`defineAgentReplay()` from steps (`hub/replay/replayScript.ts`), which stands where
+`<AgentScene library="...">` will go once the hero's scene takes a library; `<HubResult>` (a tool's result drawn field by field, a note beside each
 field a page explains), `<HubRows>` and `<HubRow>` (events as a list shows them), `<HubCompare>` (an
 option's before and after), `<HubSession>` and `<HubStep>` (a worked session, tool by tool),
 `<HubDoor>` (what the engine adds, and the library's "Coming from" guide) and `<HubSize>` (an entry's
 size limit in a sentence). Each arrives through `useHubReveal()`, the home page's `useReveal`. What
-belongs to one library (its stage's worker and app, its replay's script, a drawing only it needs) is
+belongs to one library (its stage's worker or frame and app, its replay's script, a drawing only it needs) is
 in `theme/libraries/<id>/`, registered under the library's name (`<ReduxLiveStage />`). A new
 library's pages do what Redux's do: every result, event and row they show is copied from a real call
 of the server (a scratch test against `tests/helpers/mcpServer.ts` records one), never written from

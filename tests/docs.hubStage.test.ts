@@ -16,6 +16,12 @@ import type { WireBatch } from '../src/mcp/wire';
 import { runStage, type StageApp } from '../docs/.vitepress/theme/hub/stage/runStage';
 import type { StageCommand, StageMessage } from '../docs/.vitepress/theme/hub/stage/stageProtocol';
 import { StageReader } from '../docs/.vitepress/theme/hub/stage/stageReader';
+import { runFrameStage } from '../docs/.vitepress/theme/hub/stage/runFrameStage';
+import {
+  FRAME_APP_ELEMENT_ID,
+  FRAME_STYLES,
+  writeFramePage,
+} from '../docs/.vitepress/theme/hub/stage/frameStyles';
 import { untilSent } from './helpers/mcpRequests';
 
 /**
@@ -292,6 +298,8 @@ describe('a live stage, run as its worker runs it', () => {
     await untilSent();
     messages.length = 0;
     send({ kind: 'restart' });
+    // (The new session starts a turn after the app stopped, and its greeting leaves a turn later)
+    await untilSent();
     await untilSent();
 
     expect(stopped).toEqual(['stopped']);
@@ -299,5 +307,208 @@ describe('a live stage, run as its worker runs it', () => {
     expect(messages).toContainEqual(
       expect.objectContaining({ kind: 'request', request: expect.objectContaining({ number: 1 }) }),
     );
+  });
+});
+
+describe('a live stage, run as a frame runs it (a library that needs a page)', () => {
+  /**
+   * The frame's window, as far as the stage uses it, with the page that hosts it as its
+   * `parent`. In Node the frame's window is the global scope, so that the session's sender
+   * (which calls the global `fetch`) reaches the `fetch` the frame's stage puts there.
+   */
+  function createFrameWindow() {
+    const toHost: StageMessage[] = [];
+    const host = {
+      postMessage: (message: StageMessage, targetOrigin: string) => {
+        expect(targetOrigin).toBe('https://rocket-state.test');
+        toHost.push(message);
+      },
+    };
+    const listeners: Array<(event: MessageEvent<StageCommand>) => void> = [];
+    const appElement = { id: FRAME_APP_ELEMENT_ID };
+    const heights = [120, 120, 180];
+    let resized: (() => void) | undefined;
+    vi.stubGlobal('window', globalThis);
+    vi.stubGlobal('origin', 'https://rocket-state.test');
+    vi.stubGlobal('parent', host);
+    vi.stubGlobal(
+      'addEventListener',
+      (_type: string, listener: (event: MessageEvent<StageCommand>) => void) => {
+        listeners.push(listener);
+      },
+    );
+    vi.stubGlobal('document', {
+      getElementById: (id: string) => (id === FRAME_APP_ELEMENT_ID ? appElement : null),
+      body: {},
+      documentElement: { getBoundingClientRect: () => ({ height: heights.shift() ?? 180 }) },
+    });
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(onResize: () => void) {
+          resized = onResize;
+        }
+        observe() {}
+      },
+    );
+    const send = (
+      command: StageCommand,
+      source: unknown = host,
+      origin = 'https://rocket-state.test',
+    ) =>
+      listeners.forEach((listener) =>
+        listener({ data: command, source, origin } as MessageEvent<StageCommand>),
+      );
+    return { toHost, appElement, send, resize: () => resized?.() };
+  }
+
+  function runCartFrame() {
+    const cart = createSlice({
+      name: 'cart',
+      initialState: { items: [] as string[] },
+      reducers: {
+        added(state) {
+          state.items.push('fuel-cell');
+        },
+      },
+    });
+    const renderedInto: unknown[] = [];
+    runFrameStage({
+      sessionName: 'Frame',
+      createApp(showView, appElement): StageApp {
+        renderedInto.push(appElement);
+        const reporter = reduxReporter({ identify: 'Cart' });
+        const store = configureStore({
+          reducer: { cart: cart.reducer },
+          middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(reporter),
+        });
+        const unsubscribe = store.subscribe(showView);
+        const stop = () => {
+          unsubscribe();
+          reporter.stopReporting();
+        };
+        stops.push(stop);
+        return {
+          controls: [],
+          readView: () => [{ name: 'Cart', value: store.getState().cart.items.join(', ') }],
+          act: () => store.dispatch(cart.actions.added()),
+          stop,
+        };
+      },
+    });
+    return { renderedInto };
+  }
+
+  it('hands the app the element of the frame it renders into', () => {
+    const { appElement } = createFrameWindow();
+    const { renderedInto } = runCartFrame();
+
+    expect(renderedInto).toEqual([appElement]);
+  });
+
+  it("takes the session's requests with the frame's own fetch, and tells the page that hosts it", async () => {
+    const realFetch = globalThis.fetch;
+    const { toHost } = createFrameWindow();
+    runCartFrame();
+    await untilSent();
+
+    expect(globalThis.fetch).not.toBe(realFetch);
+    expect(toHost[0]).toMatchObject({ kind: 'ready', sessionName: 'Frame', controls: [] });
+    expect(toHost).toContainEqual(
+      expect.objectContaining({ kind: 'request', request: expect.objectContaining({ number: 1 }) }),
+    );
+    expect(toHost).toContainEqual(
+      expect.objectContaining({
+        kind: 'read',
+        events: [expect.objectContaining({ type: 'redux/Cart' })],
+      }),
+    );
+  });
+
+  it('obeys the page that hosts it, and no other window or origin', async () => {
+    const { toHost, send } = createFrameWindow();
+    runCartFrame();
+    await untilSent();
+    send({ kind: 'act', controlId: 'add' }, { postMessage() {} });
+    send({ kind: 'act', controlId: 'add' }, undefined, 'https://elsewhere.test');
+    await untilSent();
+    expect(toHost.filter((message) => message.kind === 'view')).toEqual([]);
+
+    send({ kind: 'act', controlId: 'add' });
+    await untilSent();
+    expect(toHost).toContainEqual({ kind: 'view', view: [{ name: 'Cart', value: 'fuel-cell' }] });
+  });
+
+  it('tells the page the height of what the app renders, each time it changes', () => {
+    const { toHost, resize } = createFrameWindow();
+    runCartFrame();
+    resize();
+    resize();
+
+    expect(toHost.filter((message) => message.kind === 'size')).toEqual([
+      { kind: 'size', height: 120 },
+      { kind: 'size', height: 180 },
+    ]);
+  });
+});
+
+describe("a stage's frame page", () => {
+  it('loads the module as the bundler built it: a module, or one classic script', () => {
+    expect(writeFramePage('/stage.tsx?worker_file&type=module', true)).toContain(
+      '<script type="module" src="/stage.tsx?worker_file&type=module"></script>',
+    );
+    expect(writeFramePage('/assets/stage-1a2b.js', false)).toContain(
+      '<script src="/assets/stage-1a2b.js"></script>',
+    );
+  });
+
+  it("carries the host's styles before its own, the host's dark or light, and the app's element", () => {
+    const page = writeFramePage(
+      '/stage.js',
+      false,
+      '<link rel="stylesheet" href="/style.css">',
+      'dark',
+    );
+
+    expect(page).toContain('<html lang="en" class="dark">');
+    expect(page.indexOf('/style.css')).toBeLessThan(page.indexOf(FRAME_STYLES));
+    expect(page).toContain(`<div id="${FRAME_APP_ELEMENT_ID}"></div>`);
+  });
+});
+
+describe('a stage, given a message that is no command of its own', () => {
+  it('leaves it alone', async () => {
+    const messages: StageMessage[] = [];
+    let listener: ((event: MessageEvent<StageCommand>) => void) | undefined;
+    const acted: string[] = [];
+    runStage(
+      {
+        sessionName: 'Quiet',
+        createApp: () => ({
+          controls: [],
+          readView: () => [],
+          act: (controlId) => acted.push(controlId),
+          stop() {},
+        }),
+      },
+      {
+        // (The session's requests go to the stage, never to the network)
+        set fetch(fetchOfStage: unknown) {
+          vi.stubGlobal('fetch', fetchOfStage);
+        },
+        get fetch(): unknown {
+          return globalThis.fetch;
+        },
+        postMessage: (message) => messages.push(message),
+        addEventListener: (_type, added) => {
+          listener = added;
+        },
+      },
+    );
+    listener?.({ data: { kind: 'theme' } } as unknown as MessageEvent<StageCommand>);
+    await untilSent();
+
+    expect(acted).toEqual([]);
+    expect(messages.filter((message) => message.kind === 'threw')).toEqual([]);
   });
 });

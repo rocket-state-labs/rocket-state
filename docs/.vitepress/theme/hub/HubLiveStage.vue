@@ -9,15 +9,27 @@
  * Nothing on it is scripted: a button runs the library's own code, and the page draws what
  * came back. A library's stage is made with `defineLiveStage()` and registered by name.
  *
- * The worker starts when the stage first comes near the screen, and ends with the page. A
- * reader who asked for less motion gets the same stage without its lights.
+ * A library that needs a page to run in (React's own hooks, Recoil) runs in a frame instead
+ * (`stage/runFrameStage.ts`, `defineFrameStage()`): the same messages, the same reader, and the
+ * frame, which shows what its app renders, stands where the buttons do. The page copies its own
+ * styles into the frame, and its dark or light, so that the app looks part of the stage.
+ *
+ * The worker or the frame starts when the stage first comes near the screen, and ends with the
+ * page. A reader who asked for less motion gets the same stage without its lights.
  */
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import LibraryLogo from '../components/LibraryLogo.vue';
 import { libraryOf } from '../libraries/libraries';
 import { describeChange, inlineValue, splitType, type EventChange } from './eventText';
 import type { WireEvent } from '../../../../src/mcp/wire';
-import type { StageControl, StageMessage, StageRequest, StageViewRow } from './stage/stageProtocol';
+import { writeFramePage } from './stage/frameStyles';
+import type {
+  StageCommand,
+  StageControl,
+  StageMessage,
+  StageRequest,
+  StageViewRow,
+} from './stage/stageProtocol';
 import { useHubReveal } from './useHubReveal';
 
 const props = defineProps<{
@@ -28,7 +40,9 @@ const props = defineProps<{
   /** The label the store is reported under. */
   label: string;
   /** Starts the library's worker (a `new Worker(new URL(...))` of its own module). */
-  createWorker: () => Worker;
+  createWorker?: () => Worker;
+  /** For a stage run in a frame: the address of the frame's module, as the bundler built it. */
+  frameModule?: string;
 }>();
 
 const site = libraryOf(props.library);
@@ -40,6 +54,10 @@ const KEPT_SENT_EVENTS = 100;
 
 const root = ref<HTMLElement>();
 const list = ref<HTMLElement>();
+const frameHost = ref<HTMLElement>();
+/** The height of what the frame's app renders, as the frame tells it. */
+const frameHeight = ref(0);
+const isMounted = ref(false);
 const { isRevealed, wasSeenBefore } = useHubReveal('live-stage', root);
 
 const isReady = ref(false);
@@ -74,7 +92,13 @@ const announcement = computed(() => {
   return [newest.type, action, newest.error].filter((part) => typeof part === 'string').join(', ');
 });
 
-let worker: Worker | undefined;
+/** How the page talks to the stage, wherever it runs. */
+interface StageConnection {
+  post(command: StageCommand): void;
+  end(): void;
+}
+
+let connection: StageConnection | undefined;
 
 function receive(message: StageMessage): void {
   if (message.kind === 'ready') {
@@ -103,6 +127,10 @@ function receive(message: StageMessage): void {
     }
     return;
   }
+  if (message.kind === 'size') {
+    frameHeight.value = message.height;
+    return;
+  }
   if (message.kind === 'read') {
     events.value = message.events;
     void nextTick(() => {
@@ -113,13 +141,67 @@ function receive(message: StageMessage): void {
   threw.value = { controlId: message.controlId, message: message.message };
 }
 
+function connectToWorker(createWorker: () => Worker): StageConnection {
+  const worker = createWorker();
+  worker.addEventListener('message', (event: MessageEvent<StageMessage>) => receive(event.data));
+  worker.addEventListener('error', () => {
+    hasFailed.value = true;
+  });
+  return {
+    post: (command) => worker.postMessage(command),
+    end: () => worker.terminate(),
+  };
+}
+
+/** The markup of the page's stylesheets: the frame gets the site's fonts and colours. */
+function readPageStyles(): string {
+  return Array.from(document.head.querySelectorAll('link[rel~="stylesheet"], style'))
+    .map((element) => element.outerHTML)
+    .join('');
+}
+
+function connectToFrame(moduleAddress: string, host: HTMLElement): StageConnection {
+  const frame = document.createElement('iframe');
+  frame.className = 'rs-hub-stage-frame';
+  frame.title = `The ${site.name} app of this stage`;
+  // The bundler serves the module as a module in development, and says so in its address
+  // (`?worker_file&type=module`); a build makes it one classic script (Vite's `worker.format`,
+  // `iife` unless the site's configuration says otherwise)
+  const isModule = new URL(moduleAddress, window.location.href).searchParams.get('type') === 'module';
+  const isDark = (): boolean => document.documentElement.classList.contains('dark');
+  frame.srcdoc = writeFramePage(moduleAddress, isModule, readPageStyles(), isDark() ? 'dark' : '');
+  host.append(frame);
+
+  const onMessage = (event: MessageEvent<StageMessage>): void => {
+    // (Only the frame's own window speaks for the stage)
+    if (event.source === frame.contentWindow && event.origin === window.origin) {
+      receive(event.data);
+    }
+  };
+  window.addEventListener('message', onMessage);
+  // The site's dark or light, as the visitor switches it
+  const themeWatcher = new MutationObserver(() => {
+    frame.contentDocument?.documentElement.classList.toggle('dark', isDark());
+  });
+  themeWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+  return {
+    post: (command) => frame.contentWindow?.postMessage(command, window.origin),
+    end() {
+      window.removeEventListener('message', onMessage);
+      themeWatcher.disconnect();
+      frame.remove();
+    },
+  };
+}
+
 function start(): void {
   try {
-    worker = props.createWorker();
-    worker.addEventListener('message', (event: MessageEvent<StageMessage>) => receive(event.data));
-    worker.addEventListener('error', () => {
-      hasFailed.value = true;
-    });
+    if (props.frameModule !== undefined && frameHost.value !== undefined) {
+      connection = connectToFrame(props.frameModule, frameHost.value);
+    } else if (props.createWorker !== undefined && typeof Worker !== 'undefined') {
+      connection = connectToWorker(props.createWorker);
+    }
   } catch {
     hasFailed.value = true;
   }
@@ -128,7 +210,7 @@ function start(): void {
 function act(control: StageControl): void {
   threw.value = undefined;
   pickedId.value = undefined;
-  worker?.postMessage({ kind: 'act', controlId: control.id });
+  connection?.post({ kind: 'act', controlId: control.id });
 }
 
 function restart(): void {
@@ -140,7 +222,7 @@ function restart(): void {
   sentEventCount.value = 0;
   sentCharacters.value = 0;
   sentById.clear();
-  worker?.postMessage({ kind: 'restart' });
+  connection?.post({ kind: 'restart' });
 }
 
 function pick(id: unknown): void {
@@ -151,17 +233,17 @@ function pick(id: unknown): void {
 }
 
 // The library loads, and the session starts, once the stage is on its way onto the screen
-watch(
-  isRevealed,
-  (revealed) => {
-    if (revealed && worker === undefined && typeof Worker !== 'undefined') {
-      start();
-    }
-  },
-  { immediate: true },
-);
+watch([isRevealed, isMounted], ([revealed, mounted]) => {
+  if (revealed && mounted && connection === undefined) {
+    start();
+  }
+});
 
-onBeforeUnmount(() => worker?.terminate());
+onMounted(() => {
+  isMounted.value = true;
+});
+
+onBeforeUnmount(() => connection?.end());
 
 function changesOf(event: Record<string, unknown>) {
   return ((event.changes as EventChange[] | undefined) ?? []).map(describeChange);
@@ -204,6 +286,13 @@ function labelOf(control: StageControl): string {
           </div>
         </dl>
         <div class="rs-hub-stage-controls">
+          <div
+            v-if="frameModule !== undefined"
+            ref="frameHost"
+            class="rs-hub-stage-frame-host"
+            :class="{ 'is-shown': frameHeight > 0 }"
+            :style="{ height: `${frameHeight}px` }"
+          />
           <button
             v-for="control in controls"
             :key="control.id"
@@ -500,6 +589,27 @@ function labelOf(control: StageControl): string {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   align-content: start;
+}
+
+.rs-hub-stage-frame-host {
+  grid-column: 1 / -1;
+  min-height: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* (Shown once its app has rendered: before that it has no height, and the page's styles) */
+.rs-hub-stage-frame-host.is-shown {
+  opacity: 1;
+}
+
+.rs-hub-stage-frame-host :deep(.rs-hub-stage-frame) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color-scheme: normal;
 }
 
 .rs-hub-stage-control {
