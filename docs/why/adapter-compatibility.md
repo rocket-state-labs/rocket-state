@@ -19,15 +19,15 @@ Every release from the oldest each adapter supports, and every release after it 
 
 | Library | Import path | From |
 | :-- | :-- | :-- |
-| [Redux, Redux Toolkit](/reference/adapters#redux) | `rocket-state/adapters/redux` | Redux 1.0.0, Redux Toolkit 1.0.3 |
-| [Zustand](/reference/adapters#zustand) | `rocket-state/adapters/zustand` | 0.0.1 |
-| [MobX](/reference/adapters#mobx) | `rocket-state/adapters/mobx` | 6.0.0 |
-| [Valtio](/reference/adapters#valtio) | `rocket-state/adapters/valtio` | 1.0.0 |
-| [Jotai](/reference/adapters#jotai) | `rocket-state/adapters/jotai` | 2.0.0 |
+| [Redux, Redux Toolkit](/libraries/redux/releases) | `rocket-state/adapters/redux` | Redux 1.0.0, Redux Toolkit 1.0.3 |
+| [Zustand](/libraries/zustand/releases) | `rocket-state/adapters/zustand` | 0.0.1 |
+| [MobX](/libraries/mobx/releases) | `rocket-state/adapters/mobx` | 6.0.0 |
+| [Valtio](/libraries/valtio/releases) | `rocket-state/adapters/valtio` | 1.0.0 |
+| [Jotai](/libraries/jotai/releases) | `rocket-state/adapters/jotai` | 2.0.0 |
 | [Recoil](/reference/adapters#recoil) | `rocket-state/adapters/recoil` | 0.0.11 |
-| [Legend-State](/reference/adapters#legend-state) | `rocket-state/adapters/legend-state` | 1.2.0, and 3.0.0-alpha.35 |
-| [XState, XState Store](/reference/adapters#xstate) | `rocket-state/adapters/xstate` | XState 5.0.0, XState Store 1.0.0 |
-| [TanStack Query](/reference/adapters#tanstack-query) | `rocket-state/adapters/tanstack-query` | 4.0.0 (`@tanstack/query-core`, which every binding re-exports) |
+| [Legend-State](/libraries/legend-state/releases) | `rocket-state/adapters/legend-state` | 1.2.0, and 3.0.0-alpha.35 |
+| [XState, XState Store](/libraries/xstate/releases) | `rocket-state/adapters/xstate` | XState 5.0.0, XState Store 1.0.0 |
+| [TanStack Query](/libraries/tanstack-query/releases) | `rocket-state/adapters/tanstack-query` | 4.0.0 (`@tanstack/query-core`, which every binding re-exports) |
 | [React's own hooks](/reference/adapters#react) | `rocket-state/adapters/react` | React 16.8.0 |
 | [Any other store](/reference/adapters#reportstore) | `rocket-state/adapters` | Anything with a `subscribe` and a `getSnapshot` |
 
@@ -57,7 +57,7 @@ The same policy covers React: the whole test suite runs against every new React 
 
 The adapters behave the same on every release. Where a library itself changed between versions, this is what you will notice:
 
-- **Zustand before 3.** `create()` returns `[useStore, api]`: hand the `api` to [`reportZustandStore()`](/reference/adapters#zustand). From Zustand 3 on, hand it the hook, or a store made with `createStore()`. The hook of Zustand 3.0.0 to 3.5.3 needs `@babel/runtime` installed beside it, in any app.
+- **Zustand before 3.** `create()` returns `[useStore, api]`: hand the `api` to [`reportZustandStore()`](/libraries/zustand/reference#reportzustandstore). From Zustand 3 on, hand it the hook, or a store made with `createStore()`. The hook of Zustand 3.0.0 to 3.5.3 needs `@babel/runtime` installed beside it, in any app.
 - **MobX action names need a development build of MobX.** They come from MobX's `spy`, which a production build leaves out. A field declared with `@observable accessor` is reported from MobX 7.1.0 on, as MobX's `toJS` copies it from then.
 - **Valtio 1 and 2 report a promise differently.** Valtio 2 keeps the promise in its snapshot, written as a promise (`{ __type: 'Promise' }`) until it settles. Valtio 1 puts the value it settled with there, and reports a change as it settles.
 - **Recoil is run on React 18.** Recoil does not run on React 19, so its adapter's tests load React 18 for it. Before Recoil 0.3.0, an atom of an `atomFamily` whose default is a function is reported only while it holds a value of its own, as Recoil made that default a selector.

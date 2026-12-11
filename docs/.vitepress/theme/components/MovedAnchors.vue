@@ -3,16 +3,38 @@
  * Two pages of Learn were split across the Agent arm and the Libraries pages, and the server
  * sends their old addresses to the new first page of each (`docs/public/_redirects`). The
  * browser keeps the fragment of the old link (`#mcp-option`), which named a heading that is now
- * on another page: this sends the reader on to it. A page that holds the heading itself is
+ * on another page: this sends the reader on to it. `/reference/adapters` stayed where it was,
+ * but each library's own sections moved to that library's reference: a link to one of their
+ * headings arrives there and is sent on the same way. A page that holds the heading itself is
  * never left. It draws nothing.
  */
 import { useRouter, withBase } from 'vitepress';
 import { onMounted } from 'vue';
 
-const props = defineProps<{ from: 'mcp' | 'adapters' }>();
+type OldPage = 'mcp' | 'adapters' | 'reference-adapters';
+
+const props = defineProps<{ from: OldPage }>();
+
+/** The headings a library's section of `/reference/adapters` had, and where each is now. */
+function librarySection(
+  id: string,
+  functions: string[],
+  agent: string,
+  notShown: string,
+): Record<string, string> {
+  const pages = `/libraries/${id}/`;
+  return {
+    [id]: `${pages}reference`,
+    ...Object.fromEntries(functions.map((name) => [name, `${pages}reference#${name}`])),
+    [`${id}-agent`]: `${pages}${agent}`,
+    [`${id}-not-shown`]: `${pages}${notShown}`,
+    [`${id}-in-an-app`]: `${pages}setup#where`,
+    [`${id}-versions`]: `${pages}releases#by-version`,
+  };
+}
 
 /** Each heading of the old page, and where that part is now. */
-const MOVED: Record<'mcp' | 'adapters', Record<string, string>> = {
+const MOVED: Record<OldPage, Record<string, string>> = {
   // `/learn/practice/mcp`, now `/agent/`
   mcp: {
     'first-two-minutes': '/agent/#what-it-gets',
@@ -51,6 +73,57 @@ const MOVED: Record<'mcp' | 'adapters', Record<string, string>> = {
     production: '/agent/production#production',
     'what-the-agent-sees': '/agent/loop#the-loop',
     'good-to-know': '/agent/events#changes',
+  },
+  // The library sections of `/reference/adapters` (Recoil's and React's are still there)
+  'reference-adapters': {
+    ...librarySection(
+      'redux',
+      ['reduxreporter', 'reportreduxstore'],
+      'what-the-agent-reads#state',
+      'privacy-and-cost#limits',
+    ),
+    ...librarySection(
+      'zustand',
+      ['zustandreporter', 'reportzustandstore'],
+      'what-the-agent-reads#state',
+      'privacy-and-cost#limits',
+    ),
+    ...librarySection(
+      'mobx',
+      ['reportmobxobservable'],
+      'what-the-agent-reads#actions',
+      'privacy-and-cost#limits',
+    ),
+    ...librarySection(
+      'valtio',
+      ['reportvaltioproxy'],
+      'what-the-agent-reads#turns',
+      'privacy-and-cost#limits',
+    ),
+    ...librarySection(
+      'jotai',
+      ['reportjotaiatoms', 'reportjotaifamily'],
+      '#what-it-reads',
+      'actions#no-action',
+    ),
+    ...librarySection(
+      'legend-state',
+      ['reportlegendobservable'],
+      'what-the-agent-reads#changes',
+      'privacy-and-cost#limits',
+    ),
+    ...librarySection(
+      'xstate',
+      ['xstateinspector', 'reportxstateactor', 'reportxstatestore'],
+      'reference#actor-report',
+      'events#not-shown',
+    ),
+    ...librarySection(
+      'tanstack-query',
+      ['reportqueryclient'],
+      'reference#labels',
+      'privacy-and-cost#limits',
+    ),
   },
 };
 

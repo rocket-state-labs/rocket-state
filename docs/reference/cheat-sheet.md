@@ -136,7 +136,7 @@ import { useState, useReducer, useMemo, useReport, reportRootErrors } from 'rock
 | `reportStore(subscribe, getSnapshot, { identify })` | Report any other store, with the cause of a change where `describeChange` says | [Any other store](/agent/any-store#reportstore) |
 | `reportErrors()` | Report what the app throws and nothing catches | [Tell the agent what threw](/agent/errors#reporterrors) |
 | `reduxReporter({ identify })` | A Redux middleware that reports the store and every action. Put it last | [Redux](/libraries/redux/) |
-| `reportReduxStore(store, { identify })` | Report a Redux store you cannot add a middleware to | [Reference](/reference/adapters#reportreduxstore) |
+| `reportReduxStore(store, { identify })` | Report a Redux store you cannot add a middleware to | [Reference](/libraries/redux/reference#reportreduxstore) |
 | `zustandReporter({ identify })` | A Zustand middleware that reports the store and the action of each change | [Zustand](/libraries/zustand/) |
 | `reportZustandStore(store, { identify })` | Report a Zustand store you cannot add a middleware to | [Zustand](/libraries/zustand/) |
 | `reportMobxObservable(observable, { identify })` | Report a MobX observable or store, with the name of each action | [MobX](/libraries/mobx/) |
