@@ -77,7 +77,7 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
     name: 'get_state',
     title: 'Current state',
     description:
-      'Returns the current value of every label the app reports (the stores of Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State and React hooks an adapter reports, and labelled Rocket State pods), and a cursor. Give "path" (for example "Cart.items[0]") or "paths" to read parts, and "depth" to see deeper. Long lists and strings are cut and say by how much, and the whole result fits "maxChars": a state too large for it comes back as an outline (each label\'s source, kind, size and first keys), and a part too deep for it is shown less deep, with the depth used.',
+      'Returns the current value of every label the app reports (the stores of Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React hooks an adapter reports, and labelled Rocket State pods), and a cursor. Give "path" (for example "Cart.items[0]") or "paths" to read parts, and "depth" to see deeper. Long lists and strings are cut and say by how much, and the whole result fits "maxChars": a state too large for it comes back as an outline (each label\'s source, kind, size and first keys), and a part too deep for it is shown less deep, with the depth used.',
     inputSchema: objectSchema({
       path: {
         type: 'string',
@@ -197,13 +197,14 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
 /** What a client is told about the server as a whole. Clients cut long ones: keep it short. */
 export const SERVER_INSTRUCTIONS =
   'This server shows the state of a running app and what changed it: the stores of Redux, ' +
-  'Zustand, MobX, Valtio, Jotai, Recoil, Legend-State and React hooks that a rocket-state ' +
-  'adapter reports, Rocket State pods created with { identify }, each under its label, and ' +
+  'Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React ' +
+  'hooks that a rocket-state adapter reports, Rocket State pods created with { identify }, ' +
+  'each under its label, and ' +
   'what the app sends with broadcast(). Use it while you drive the app in a browser or a ' +
   'simulator, to know what an action did instead of judging from the screen. The loop: status ' +
   '(its cursor marks now), act in the app, then wait_for_event with that cursor; it returns ' +
   'the events, and with detail: "changes" each value before and after. get_event only for more ' +
-  'of one event. Filters (source, label, path, action, except) and settleMs say what to wait ' +
+  'of one event. Filters (source, label, path, action, error, except) and settleMs say what to wait ' +
   'for. get_state reads values, find_in_state finds where a key or value is. An event names ' +
   "its action where the library has one and its origin where the app gave one; a pod's " +
   'reaction names what triggered it. An event with "error" is something that threw (a ' +
