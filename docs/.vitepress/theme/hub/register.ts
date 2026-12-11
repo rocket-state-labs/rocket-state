@@ -1,6 +1,9 @@
 import type { App } from 'vue';
 import { ReduxAgentReplay } from '../libraries/redux/reduxReplay';
 import { ReactLiveStage } from '../libraries/react/reactStage';
+// Recoil
+import RecoilGraphDiagram from '../libraries/recoil/RecoilGraphDiagram.vue';
+import { RecoilAgentReplay } from '../libraries/recoil/recoilReplay';
 import { RecoilLiveStage } from '../libraries/recoil/recoilStage';
 import { ReduxLiveStage } from '../libraries/redux/reduxStage';
 // Zustand
@@ -66,6 +69,8 @@ export function registerHubComponents(app: App): void {
 
   // Recoil (a stage run in a frame, on React 18: Recoil does not run on React 19)
   app.component('RecoilLiveStage', RecoilLiveStage);
+  app.component('RecoilAgentReplay', RecoilAgentReplay);
+  app.component('RecoilGraphDiagram', RecoilGraphDiagram);
 
   // Zustand
   app.component('ZustandAgentReplay', ZustandAgentReplay);

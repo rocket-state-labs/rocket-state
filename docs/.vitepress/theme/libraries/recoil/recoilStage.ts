@@ -3,12 +3,13 @@ import { defineFrameStage } from '../../hub/stage/defineLiveStage';
 import recoilStageModule from './recoilStage.frame.tsx?frame&react=18';
 
 /**
- * The live stage of Recoil: a `<RecoilRoot>` with one atom and `<ReportRecoilState />`, in a
- * frame of its own, on React 18 (`recoilStage.frame.tsx`).
+ * The live stage of Recoil: a `<RecoilRoot>` with three atoms, two selectors and
+ * `<ReportRecoilState selectors />`, in a frame of its own, on React 18
+ * (`recoilStage.frame.tsx`). Each atom and selector is a label of its own, by its key.
  */
 export const RecoilLiveStage = defineFrameStage({
   library: 'recoil',
-  storeKind: 'a RecoilRoot',
-  label: 'fuelCells',
+  storeKind: 'a RecoilRoot, each atom and selector',
+  label: 'by its key',
   frameModule: recoilStageModule,
 });
