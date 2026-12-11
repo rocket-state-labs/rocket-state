@@ -1,7 +1,9 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { atom, createStore } from 'jotai/vanilla';
+import { splitAtom } from 'jotai/vanilla/utils';
 import { rocketStateMcp } from '../src/adapters';
-import { reportJotaiAtoms } from '../src/adapters/jotai';
+import { reportJotaiAtoms, reportJotaiFamily } from '../src/adapters/jotai';
+import { listingFamilyMakers } from './adapters.jotai.familyMakers';
 import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
 
 /**
@@ -101,4 +103,62 @@ describe('an app reporting Jotai atoms to the MCP server', () => {
       Nothing: { __type: 'Undefined' },
     });
   });
+
+  it('lets a client see the change of an item of `splitAtom`, under the label of the list', async () => {
+    rocketStateMcp.enable({ name: 'Todos', port: server.port });
+    const store = createStore();
+    const todosAtom = atom([
+      { title: 'tea', done: false },
+      { title: 'milk', done: false },
+    ]);
+    const todoAtomsAtom = splitAtom(todosAtom);
+    stops.push(reportJotaiAtoms(store, { Todos: todoAtomsAtom }));
+    await server.callTool('wait_for_event', { since: '0-0', match: 'jotai/Todos' });
+    const { cursor, state } = await server.callTool('get_state');
+    expect(state).toEqual({
+      Todos: [
+        { title: 'tea', done: false },
+        { title: 'milk', done: false },
+      ],
+    });
+
+    store.set(store.get(todoAtomsAtom)[1], { title: 'milk', done: true });
+
+    await server.callTool('wait_for_event', { since: cursor, timeoutMs: 10_000 });
+    const listed = await server.callTool('list_events', { since: cursor });
+    const events = listed.events as Array<Record<string, unknown>>;
+    expect(events.map((event) => [event.type, event.changed])).toEqual([
+      ['jotai/Todos', ['Todos[1].done']],
+    ]);
+  });
+
+  it.skipIf(listingFamilyMakers.length === 0)(
+    'lets a client see each member of a family, and which write changed one',
+    async () => {
+      const [[, atomFamily]] = listingFamilyMakers;
+      rocketStateMcp.enable({ name: 'Todos', port: server.port });
+      const store = createStore();
+      const todoFamily = atomFamily((id: number) => atom({ title: `todo ${id}`, done: false }));
+      todoFamily(1);
+      stops.push(reportJotaiFamily(store, todoFamily, { identify: 'Todo' }));
+      todoFamily(2);
+      await server.callTool('wait_for_event', { since: '0-0', match: 'jotai/Todo:2' });
+      const { cursor, state } = await server.callTool('get_state');
+      expect(state).toEqual({
+        'Todo:1': { title: 'todo 1', done: false },
+        'Todo:2': { title: 'todo 2', done: false },
+      });
+
+      store.set(todoFamily(2), { title: 'todo 2', done: true });
+
+      await server.callTool('wait_for_event', { since: cursor, timeoutMs: 10_000 });
+      const listed = await server.callTool('list_events', { since: cursor });
+      const events = listed.events as Array<Record<string, unknown>>;
+      expect(events.map((event) => [event.type, event.changed])).toEqual([
+        ['jotai/Todo:2', ['Todo:2.done']],
+      ]);
+      const detail = await server.callTool('get_event', { id: events[0].id });
+      expect(detail.action).toEqual({ type: 'Todo:2' });
+    },
+  );
 });

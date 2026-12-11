@@ -2,12 +2,12 @@ import { isSessionOn } from '../reportedState';
 import { readStoredValue } from './atomValueReader';
 import type { JotaiAtom, JotaiStore } from './jotaiTypes';
 
-/** What one call of `reportJotaiAtoms` tells the watch of its store. */
+/** What one call of `reportJotaiAtoms` or `reportJotaiFamily` tells the watch of its store. */
 export interface WritesWatcher {
   /** The names the call gives atoms: the labels of the atoms it reports, and its `actions`. */
   namedAtoms: Map<JotaiAtom<unknown>, string>;
   /** The atoms the call reports as state. */
-  reportedAtoms: Set<JotaiAtom<unknown>>;
+  reportedAtoms: Pick<ReadonlySet<JotaiAtom<unknown>>, 'has'>;
   /** Reports each atom of the call that no longer holds what was last reported of it. */
   reportChangedAtoms: () => void;
 }

@@ -50,3 +50,33 @@ export interface ReportJotaiAtomsOptions {
    */
   actions?: Record<string, JotaiWritableAtom> | undefined;
 }
+
+/** What a family tells its listeners: a member it made, or one it removed. */
+export interface JotaiFamilyEvent<Param> {
+  type: 'CREATE' | 'REMOVE';
+  param: Param;
+  atom: JotaiAtom<unknown>;
+}
+
+/**
+ * A family of atoms that can list its members: what `atomFamily()` of `jotai/utils` makes
+ * from Jotai 2.9.2 to 2.20.x, and `atomFamily()` of the `jotai-family` package (which
+ * Jotai 3 points to). The `atomFamily()` of Jotai 2.0.0 to 2.9.1 has neither method.
+ */
+export interface JotaiFamily<Param> {
+  (param: Param): JotaiAtom<unknown>;
+  getParams(): Iterable<Param>;
+  /** Marked by Jotai as able to change without notice. */
+  unstable_listen(listener: (event: JotaiFamilyEvent<Param>) => void): () => void;
+}
+
+export interface ReportJotaiFamilyOptions<Param> {
+  /** The name of the family: its member `3` is reported as `Todo:3` with `identify: 'Todo'`. */
+  identify: string;
+  /**
+   * The text that names a member whose param is not a string or a number (those name it
+   * as they are). By default it is the JSON of the param, with the properties of each
+   * object in the order of their names.
+   */
+  identifyParam?: ((param: Param) => string) | undefined;
+}

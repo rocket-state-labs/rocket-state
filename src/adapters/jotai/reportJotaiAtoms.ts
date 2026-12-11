@@ -1,55 +1,11 @@
-import { isSessionOn, reportState } from '../reportedState';
-import { createAtomValueReader } from './atomValueReader';
 import type {
   JotaiAtom,
   JotaiStore,
   ReportedJotaiAtoms,
   ReportJotaiAtomsOptions,
 } from './jotaiTypes';
+import { reportJotaiAtom, stopEvery } from './reportJotaiAtom';
 import { watchStoreWrites } from './storeWrites';
-
-/**
- * Reports one atom under its label, and adds the function that ends it to `stops`
- * before it mounts the atom, so that one whose `onMount` throws is ended too. Returns
- * the function that reports the atom if it no longer holds what was last reported of it.
- */
-function reportJotaiAtom(
-  store: JotaiStore,
-  atom: JotaiAtom<unknown>,
-  identify: string,
-  describeWrite: () => unknown,
-  stops: Array<() => void>,
-): () => void {
-  // (A promise the atom holds settles after this function has returned, when
-  // `stateReport` is there)
-  const reader = createAtomValueReader(store, atom, () => stateReport.reportChange());
-  // The listener, which the store may call with nothing changed for the atom (or for a
-  // change that an earlier call already reported): only a change is reported, with the
-  // write that made it. (Reading the atom only while a session is on costs no app anything)
-  const reportIfChanged = () => {
-    if (isSessionOn() && reader.hasChanged()) {
-      stateReport.reportChange(describeWrite());
-    }
-  };
-  // (Reported before it is subscribed to: a value its `onMount` sets is then a change)
-  const stateReport = reportState('jotai', identify, reader.readValue);
-  // An `onMount` that throws, throws out of `store.sub`, which hands back no function to
-  // undo what it did: it had mounted the atom (and what it reads) before calling
-  // `onMount`, and from Jotai 2.10.3 on had added the listener. Subscribing the same
-  // listener again hands one: the atom is mounted, so no `onMount` runs again, and that
-  // function removes the listener and unmounts all of it
-  let unsubscribe = () => store.sub(atom, reportIfChanged)();
-  stops.push(() => {
-    stateReport.stopReporting();
-    unsubscribe();
-  });
-  unsubscribe = store.sub(atom, reportIfChanged);
-  // What mounting wrote (an `onMount` that sets its atom, or one of an atom it reads) is
-  // announced to the listener being added by Jotai 2.10.3 and later, and not by the
-  // versions before: so it is looked for here as well
-  reportIfChanged();
-  return reportIfChanged;
-}
 
 /**
  * Reports what Jotai atoms hold, and every change of them, to the MCP session that is
@@ -61,8 +17,22 @@ function reportJotaiAtom(
  * Each atom is subscribed to in the store, which mounts it: its `onMount` runs now, not
  * when a component first uses it, and it stays mounted (a derived atom keeps its
  * dependencies mounted too) until the function this returns is called, which unmounts
- * what it mounted. This holds whether or not a session is on, so connect it only where
- * the session is turned on (in development).
+ * what it mounted. So an atom that fetches when it is mounted (a query atom) starts
+ * fetching as reporting starts, and one that starts a machine or a subscription starts
+ * it then. This holds whether or not a session is on, so connect it only where the
+ * session is turned on (in development). Call it in the browser, from an effect or from
+ * code that runs only on the client, not at the top of a module that also runs while a
+ * server renders: there the default store is shared by every request, and the atoms
+ * would stay mounted on it. With a `<Provider>` that is given no store, the store is
+ * reached with Jotai's `useStore()` in a component inside it:
+ *
+ * ```tsx
+ * function ReportAtoms() {
+ *   const store = useStore();
+ *   useEffect(() => reportJotaiAtoms(store, { Cart: cartAtom }), [store]);
+ *   return null;
+ * }
+ * ```
  *
  * **It names the action for a write the app makes through the store**: `store.set`, which
  * `useSetAtom` and `useAtom` call too. Each reported atom that write changed (itself, or
@@ -94,10 +64,37 @@ function reportJotaiAtom(
  * `{ promiseRejectedWith: reason }` when it was rejected (no rejection is left unhandled);
  * an atom whose read throws is reported as what it threw. Reporting does nothing
  * until a session is on (`rocketStateMcp.enable()`, or `rocketStateReduxDevTools.enable({ mcp })`
- * in an app that has pods as well), and never throws into the store. An atom whose
- * `onMount` throws makes this call throw that error, as mounting it in a component
- * would, and ends every atom of the call, that one included: none of them reports
- * anything more, and each is unmounted as it is when a component that uses it unmounts.
+ * in an app that has pods as well), and never throws into the store.
+ *
+ * **An atom held in the value of a reported atom is read through**, as Jotai's guides
+ * teach to hold them ("atoms in atom", `splitAtom`): where the value is an atom
+ * (`atom(nameAtom)`), and where an item of a list (`atom([atom(1), atom(2)])`, the value
+ * of `splitAtom(todosAtom)`) or a property of a plain object is an atom, that atom is
+ * replaced by what the store holds for it now, shown as a reported atom is (its promise,
+ * then what it settled to; what its read threw; `null` for a write-only atom). So an
+ * agent reads `Todos[1].done` as it is, not Jotai's own object for the atom, whose
+ * `init` is the value it started with. Only the value and the first level inside it are
+ * looked at: an atom deeper in, or one in the value of a held atom, is shown as Jotai's
+ * object. An atom is told apart by a `read` function and a `toString` function of its
+ * own, whose text is `atom` and a number (`atom12`): what every atom `atom()` makes has.
+ * Writing a held atom does not change the value that holds it, so each held atom a
+ * report finds is subscribed to, which mounts it (its `onMount` runs), and its changes are
+ * reported under the label of the atom that holds it, with the write that made them as
+ * above; it is unsubscribed (and unmounted, unless the app uses it) when a report no
+ * longer finds it, and when the function this returns is called. Reports are made only
+ * while a session is on: no held atom is mounted before the first, and one that leaves
+ * the value while none is on stays mounted until the next. What the `onMount` or
+ * `onUnmount` of a held atom throws is handed on to no one, as it runs when a report
+ * finds the atom, not when the app chose. While held atoms are found, each change heard
+ * of reads every one of them again, from the store, to compare.
+ *
+ * An atom whose `onMount` throws makes this call throw, as mounting it in a component
+ * would: up to Jotai 2.12.1 the error itself (the first, if several threw), and from
+ * 2.12.2 an `AggregateError` whose `errors` hold it (in Jotai 3, where the runtime has
+ * no `AggregateError`, an `Error` with those `errors`). The call then ends every atom of
+ * the call, that one included: none of them reports anything more, and each is unmounted
+ * as it is when a component that uses it unmounts. The function this returns hands on,
+ * the same way, the first error an `onUnmount` threw, after it has ended every atom.
  */
 export function reportJotaiAtoms<Atoms extends Record<string, JotaiAtom<unknown>>>(
   store: JotaiStore,
@@ -135,21 +132,4 @@ export function reportJotaiAtoms<Atoms extends Record<string, JotaiAtom<unknown>
       throw thrown[0];
     }
   };
-}
-
-/**
- * Ends every atom, whatever an `onUnmount` of the app throws as one is unmounted: the
- * atoms after it are ended all the same. Returns what was thrown, first to last. (What
- * Jotai left mounted of an atom that threw is what a component would leave.)
- */
-function stopEvery(stops: ReadonlyArray<() => void>): unknown[] {
-  const thrown: unknown[] = [];
-  for (const stop of stops) {
-    try {
-      stop();
-    } catch (error) {
-      thrown.push(error);
-    }
-  }
-  return thrown;
 }

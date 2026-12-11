@@ -4,6 +4,7 @@ import { atomWithReducer, atomWithReset } from 'jotai/vanilla/utils';
 import {
   reportJotaiAtoms,
   type JotaiAtom,
+  type JotaiFamily,
   type JotaiStore,
   type ReportJotaiAtomsOptions,
 } from '../src/adapters/jotai';
@@ -63,5 +64,25 @@ describe('the types of reportJotaiAtoms', () => {
     expectTypeOf({
       actions: { Doubled: doubledAtom },
     }).not.toMatchTypeOf<ReportJotaiAtomsOptions>();
+  });
+
+  it('takes a family that can list its members, as `atomFamily()` of jotai-family types it', () => {
+    type CountFamily = {
+      (id: number): typeof countAtom;
+      getParams(): Iterable<number>;
+      unstable_listen(
+        callback: (event: {
+          type: 'CREATE' | 'REMOVE';
+          param: number;
+          atom: typeof countAtom;
+        }) => void,
+      ): () => void;
+      remove(id: number): void;
+    };
+    expectTypeOf<CountFamily>().toMatchTypeOf<JotaiFamily<number>>();
+  });
+
+  it('refuses a function that cannot list the atoms it makes', () => {
+    expectTypeOf<(id: number) => typeof countAtom>().not.toMatchTypeOf<JotaiFamily<number>>();
   });
 });
