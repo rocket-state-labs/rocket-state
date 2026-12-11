@@ -1,6 +1,7 @@
 /**
- * MobX's replay on its first page: the cart's total stays at $0, and the agent finds a reaction
- * of the app's that threw, which MobX caught and only printed. Every result row is what
+ * MobX's replay, on the page of what the agent reads (`what-the-agent-reads.md`): the cart's
+ * total stays at $0, and the agent finds a reaction of the app's that threw, which MobX caught
+ * and only printed. Every result row is what
  * `npx rocket-state mcp` returned for this store in one recorded run: the ids are that run's,
  * and the second session's event is numbered on from the first, as the server numbers it after
  * a reload. The store, as the run made it (the button hands `addItem` its `data-id`, a string):

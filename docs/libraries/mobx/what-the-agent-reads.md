@@ -107,6 +107,10 @@ The event has no `error`: MobX lets the error go on to whoever called the action
 
 ## What a reaction threw {#reaction-errors}
 
+<MobxAgentReplay />
+
+The total says $0, and the screen cannot say why. The session can: the click reached the store, `addItem` put the product in the cart, and the reaction that keeps the total threw. MobX caught it and printed it to a console the agent never sees, so the app went on as if nothing happened. Here it is one event, with the reaction's name.
+
 MobX catches what a `reaction`, an `autorun` or a `when` throws, prints it, and goes on, so the app looks fine while something it should have done never happened. The adapter reports each as an event of its own, `error/mobx reaction`, with the reaction's name:
 
 <HubResult tool="list_events" call='since: "…", error: true' open="events.0" result='{"events":[{"id":45985408297004,"msSinceSessionStart":57,"type":"error/mobx reaction","action":{"reaction":"saveCart"},"error":"Error: Quota exceeded"}],"cursor":"45985408298-45985408297005"}'>

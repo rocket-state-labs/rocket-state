@@ -114,6 +114,6 @@ Read together, the two say what the screen says: one click, the label, then the 
 
 ## When a reaction throws {#errors}
 
-MobX catches it and prints it, and the reaction's writes never happen. The adapter reports it as an event of its own, `error/mobx reaction`, with the reaction's name: [What a reaction threw](/libraries/mobx/what-the-agent-reads#reaction-errors). A total that never changed, with the error beside the action that should have changed it, is how the agent on [the first page](/libraries/mobx/#watch) found its bug.
+MobX catches it and prints it, and the reaction's writes never happen. The adapter reports it as an event of its own, `error/mobx reaction`, with the reaction's name: [What a reaction threw](/libraries/mobx/what-the-agent-reads#reaction-errors). A total that never changed, with the error beside the action that should have changed it, is how [an agent found its bug](/libraries/mobx/what-the-agent-reads#reaction-errors).
 
 <p class="next">Next <a href="/libraries/mobx/stores">Root stores, labels and endings</a></p>

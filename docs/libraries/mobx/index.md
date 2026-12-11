@@ -9,20 +9,17 @@ description: Report a MobX store to the Rocket State MCP server, so a coding age
 
 <HubHero library="mobx" lines="mobx" imports="reportMobxObservable" fact="Watches only for a session" fact-text="Until a session asks what your store holds, it reads none of it. It never writes to it, and never throws into it." />
 
-## An agent finds a MobX bug {#watch}
+## An agent at work on a MobX app {#watch}
 
-<!--
-  The home page's agent scene, asked for one library, belongs here once it takes one:
-  <AgentScene library="mobx" />. Until then, MobX's own replay stands in its place.
--->
+<div class="rs-visual vp-raw rs-bay">
+<AgentScene library="mobx" />
+</div>
 
-<MobxAgentReplay />
-
-The total says $0, and the screen cannot say why. The session can: the click reached the store, `addItem` put the product in the cart, and the reaction that keeps the total threw. MobX catches what a reaction throws and prints it to a console the agent never sees, so the app went on as if nothing happened. Here it is one event, with the reaction's name.
+Two sessions on one MobX store. In the first, the cart badge stays at 0: the agent clicks, reads that `addItem` did put the item in `Cart.items`, and so knows the fault is in the badge, a component that read the store without `observer`, so nothing tracked it. In the second, it adds `applyCoupon` to the store and checks it in the running app: the action set `Cart.coupon`, and the computed `Cart.total` went from 40 to 36. Neither answer is on the screen. Both are in the store.
 
 ## What the agent reads {#what-it-reads}
 
-Every action that changed the store is an event. This is the one the agent got back after the fix, as `npx rocket-state mcp` returned it:
+Every action that changed the store is an event. This one comes from a store whose reaction keeps the total, as `npx rocket-state mcp` returned it ([an agent finding why that reaction threw](/libraries/mobx/what-the-agent-reads#reaction-errors)):
 
 <HubResult tool="wait_for_event" call='since: "23740967388-23740967386004", detail: "changes"' open="events.0" result='{"events":[{"id":23740967386005,"msSinceSessionStart":52,"type":"mobx/Shop","action":{"type":"addItem","args":["7"],"via":["updateTotal"]},"changes":[{"path":"Shop.items[0]","after":"7"},{"path":"Shop.total","before":0,"after":40}]}],"cursor":"23740967388-23740967386005","timedOut":false}'>
 <template #type>The library and the label you gave the store: <code>mobx/Shop</code>.</template>
