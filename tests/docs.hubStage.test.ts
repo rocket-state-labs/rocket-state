@@ -547,6 +547,37 @@ describe("a stage frame's script, as the site bundles it", () => {
     expect(inputs.some((input) => input.includes(`${root}/src/adapters/recoil/`))).toBe(true);
   }, 60_000);
 
+  it("bundles a worker's module the same way, with each library's development build", async () => {
+    const mobxWorker = `${theme}/libraries/mobx/mobxStage.worker.ts`;
+    const { code, inputs } = await bundleFrame(mobxWorker, undefined, aliases, root);
+
+    // (MobX's production build is a file of its own, whose spy does nothing)
+    expect(inputs.some((input) => /mobx\.cjs\.production/.test(input))).toBe(false);
+    expect(inputs.some((input) => /node_modules\/.*mobx@/.test(input))).toBe(true);
+    expect(code).not.toContain('process.env.NODE_ENV');
+    expect(code).toMatch(/function createMobxStageApp\(/);
+  }, 60_000);
+
+  it("takes a worker's module as `?stage`, as it takes a frame's as `?frame`", async () => {
+    const context = {
+      resolve: async (source: string) => ({ id: `${theme}/libraries/redux/${source.slice(2)}` }),
+      addWatchFile: () => {},
+      emitFile: () => 'ref2',
+    };
+    const build = stageFrames({ aliases, root });
+    build.configResolved({ command: 'build', base: '/' });
+    const id = (await build.resolveId.call(
+      context as never,
+      './reduxStage.worker.ts?stage',
+      'x',
+    )) as string;
+
+    expect(id).toMatch(/reduxStage\.worker\.ts\?stage$/);
+    expect(await build.load.call(context as never, id)).toBe(
+      'export default import.meta.ROLLUP_FILE_URL_ref2;',
+    );
+  }, 60_000);
+
   it('refuses a React the repository does not install', async () => {
     await expect(bundleFrame(recoilFrame, '17', aliases, root)).rejects.toThrow(
       'A frame asks for React 17, which the repository does not install',

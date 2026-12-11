@@ -35,8 +35,8 @@ const card = reactive({
   flag: '',
   reportCount: 0,
 });
-/** The store is reported as it is connected: a session holds that event before anything happens. */
-const FIRST_REPORT_COUNT = 1;
+/** Each store is reported as it is connected: the session holds those events (as many as the script says) before anything happens. */
+const FIRST_REPORT_COUNT = props.script.reportsHeldAtStart ?? 1;
 const session = reactive({ heldCount: FIRST_REPORT_COUNT, isConnected: false });
 const transcript = ref<TranscriptItem[]>([]);
 const promptText = ref('');

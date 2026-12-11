@@ -12,9 +12,18 @@ export interface LiveStageSetup {
   /**
    * Starts its worker. Written in the library's own folder as
    * `new Worker(new URL('./<id>Stage.worker.ts', import.meta.url), { type: 'module' })`:
-   * the bundler finds a worker only where its address is written out like that.
+   * the bundler finds a worker only where its address is written out like that. The site's
+   * build then makes it as an app ships it (minified, with each library's production build);
+   * `workerModule` makes it as a developer runs it, and is the one to use.
    */
-  createWorker: () => Worker;
+  createWorker?: () => Worker;
+  /**
+   * Loads the address of its worker's script, bundled as a developer runs it, the same on the
+   * dev server and in the build (`NODE_ENV` development, nothing minified, every name kept:
+   * `stageFrames.ts`). Written in the library's own folder, in place of `createWorker`:
+   * `workerModule: () => import('./<id>Stage.worker.ts?stage'),`
+   */
+  workerModule?: () => Promise<{ default: string }>;
 }
 
 /**

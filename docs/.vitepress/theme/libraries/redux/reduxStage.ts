@@ -5,9 +5,5 @@ export const ReduxLiveStage = defineLiveStage({
   library: 'redux',
   storeKind: 'a Redux Toolkit store',
   label: 'Shop',
-  createWorker: () =>
-    new Worker(new URL('./reduxStage.worker.ts', import.meta.url), {
-      type: 'module',
-      name: 'Redux live stage',
-    }),
+  workerModule: () => import('./reduxStage.worker.ts?stage'),
 });

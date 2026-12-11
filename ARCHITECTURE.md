@@ -2821,7 +2821,11 @@ its `origin`; no minifying, so that an error lists the components the source nam
 named after its content, so that the built site reports what the dev server reports, field for
 field; and, for `?frame&react=18`, `react` and `react-dom` taken from the React 18 copies the
 repository installs, for that frame alone (Recoil does not run on React 19). The site's own
-bundles are not touched. Every other library uses the worker. The other parts are a replay of an
+bundles are not touched. Every other library uses the worker, whose script is bundled the same way
+(`workerModule: () => import('./x.worker.ts?stage')` in `defineLiveStage()`), so that a stage on the
+deployed site runs each library's development build, as a developer does: MobX's `spy`, which its
+production build turns off, names every action. (`createWorker` still works, built by Vite's worker
+pipeline as an app ships: minified, with production builds.) The other parts are a replay of an
 agent at work made with `defineAgentReplay()` from steps (`hub/replay/replayScript.ts`), for a story
 of the library's own beside the hero's (`<AgentScene library="...">` on its first page);
 `<HubResult>` (a tool's result drawn field by field, a note beside each field a page explains), `<HubRows>` and `<HubRow>` (events as a list shows them; an event's `origin` is drawn before its

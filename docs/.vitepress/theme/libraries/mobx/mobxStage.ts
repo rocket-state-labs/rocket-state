@@ -5,9 +5,5 @@ export const MobxLiveStage = defineLiveStage({
   library: 'mobx',
   storeKind: 'a MobX store',
   label: 'Shop',
-  createWorker: () =>
-    new Worker(new URL('./mobxStage.worker.ts', import.meta.url), {
-      type: 'module',
-      name: 'MobX live stage',
-    }),
+  workerModule: () => import('./mobxStage.worker.ts?stage'),
 });

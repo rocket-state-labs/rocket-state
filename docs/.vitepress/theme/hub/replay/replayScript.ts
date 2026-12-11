@@ -58,6 +58,11 @@ export interface AgentReplayScript {
   assistant: 'claude' | 'chatgpt';
   assistantName: string;
   card: ReplayCard;
+  /**
+   * How many events the session holds before the first step: every store a session is told of
+   * as it starts reports once, so one per label the app reports (1 when not given).
+   */
+  reportsHeldAtStart?: number;
   steps: ReplayStep[];
   caption: { title: string; text: string };
   /** The whole replay in words, for a screen reader. */

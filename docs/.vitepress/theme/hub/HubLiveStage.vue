@@ -48,6 +48,12 @@ const props = defineProps<{
   label: string;
   /** Starts the library's worker (a `new Worker(new URL(...))` of its own module). */
   createWorker?: () => Worker;
+  /**
+   * Loads the address of the worker's script, bundled as a developer runs it
+   * (`() => import('./<id>Stage.worker.ts?stage')`, `hub/stage/stageFrames.ts`): in place of
+   * `createWorker`.
+   */
+  workerModule?: () => Promise<{ default: string }>;
   /** For a stage run in a frame: the address of the frame's module, as the bundler built it. */
   frameModule?: string;
 }>();
@@ -198,10 +204,26 @@ function connectToFrame(moduleAddress: string, host: HTMLElement): StageConnecti
   };
 }
 
+let isUnmounted = false;
+
+/** A worker whose script is the stage's own bundle: its address is loaded first. */
+async function connectToBundledWorker(workerModule: () => Promise<{ default: string }>): Promise<void> {
+  const { default: address } = await workerModule();
+  if (!isUnmounted) {
+    connection = connectToWorker(() => new Worker(address, { name: `${site.name} live stage` }));
+  }
+}
+
 function start(): void {
   try {
     if (props.frameModule !== undefined && frameHost.value !== undefined) {
       connection = connectToFrame(props.frameModule, frameHost.value);
+    } else if (props.workerModule !== undefined && typeof Worker !== 'undefined') {
+      // (Marked as started at once, so that it is not started twice while the address loads)
+      connection = { post() {}, end() {} };
+      connectToBundledWorker(props.workerModule).catch(() => {
+        hasFailed.value = true;
+      });
     } else if (props.createWorker !== undefined && typeof Worker !== 'undefined') {
       connection = connectToWorker(props.createWorker);
     }
@@ -246,7 +268,10 @@ onMounted(() => {
   isMounted.value = true;
 });
 
-onBeforeUnmount(() => connection?.end());
+onBeforeUnmount(() => {
+  isUnmounted = true;
+  connection?.end();
+});
 
 function changesOf(event: Record<string, unknown>) {
   return ((event.changes as EventChange[] | undefined) ?? []).map(describeChange);

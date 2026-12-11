@@ -1,8 +1,9 @@
 /**
- * The bundler's side of a stage run in a frame: a library's page imports its frame's module as
- * `./<id>Stage.frame.tsx?frame` (or `?frame&react=18`), and is handed the address of one script
- * that holds the module and everything it imports. Used by the site's configuration
- * (`config.ts`), on the dev server and in the build alike.
+ * The bundler's side of a live stage: a library's page imports its frame's module as
+ * `./<id>Stage.frame.tsx?frame` (or `?frame&react=18`), or its worker's as
+ * `./<id>Stage.worker.ts?stage`, and is handed the address of one script that holds the module
+ * and everything it imports. Used by the site's configuration (`config.ts`), on the dev server
+ * and in the build alike.
  *
  * Why its own bundle, and not the site's: a stage must show what a developer sees in
  * development, and the site's build shows what an app ships. So the frame's script is bundled
@@ -34,8 +35,11 @@ export interface FrameAlias {
   replacement: string;
 }
 
-/** What the frame's import asks for: `?frame`, or `?frame&react=18`. */
-const FRAME_QUERY = /\?frame(?:&react=(\d+))?$/;
+/**
+ * What the import asks for: `?frame` (a frame's script), `?stage` (a worker's: the same
+ * bundling, for `new Worker()`), either with `&react=18`.
+ */
+const FRAME_QUERY = /\?(?:frame|stage)(?:&react=(\d+))?$/;
 /** Where the frame's import resolves to, before its script is made. */
 const FRAME_ID_PREFIX = '\0stage-frame:';
 /** Where the scripts are served from, and written to, under the site's base. */
@@ -144,6 +148,8 @@ export async function bundleFrame(
     jsxFactory: 'React.createElement',
     jsxFragment: 'React.Fragment',
     define: { 'process.env.NODE_ENV': '"development"' },
+    // (A package that publishes a development build under its own condition gives that one)
+    conditions: ['development'],
     plugins: [resolveAsTheSite],
   });
   return {

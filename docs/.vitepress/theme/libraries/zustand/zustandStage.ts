@@ -5,9 +5,5 @@ export const ZustandLiveStage = defineLiveStage({
   library: 'zustand',
   storeKind: 'a Zustand store with persist',
   label: 'Shop',
-  createWorker: () =>
-    new Worker(new URL('./zustandStage.worker.ts', import.meta.url), {
-      type: 'module',
-      name: 'Zustand live stage',
-    }),
+  workerModule: () => import('./zustandStage.worker.ts?stage'),
 });
