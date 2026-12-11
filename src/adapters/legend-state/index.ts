@@ -8,5 +8,6 @@ export { reportLegendObservable } from './reportLegendObservable';
 export type {
   LegendObservable,
   LegendChange,
+  LegendLoadingState,
   ReportLegendObservableOptions,
 } from './reportLegendObservable';

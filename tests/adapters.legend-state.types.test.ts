@@ -1,6 +1,10 @@
 import { describe, it, expectTypeOf } from 'vitest';
 import * as legendStateV2 from '@legendapp/state';
 import * as legendStateV3 from '@legendapp/state-v3';
+import { trackHistory as trackHistoryV2 } from '@legendapp/state/history';
+import { persistObservable } from '@legendapp/state/persist';
+import { trackHistory as trackHistoryV3 } from '@legendapp/state-v3/helpers/trackHistory';
+import { undoRedo } from '@legendapp/state-v3/helpers/undoRedo';
 import {
   reportLegendObservable,
   type ReportLegendObservableOptions,
@@ -64,6 +68,25 @@ describe('the observable types reportLegendObservable takes', () => {
     expectTypeOf<IsAccepted<typeof withComputedChild$.double>>().toEqualTypeOf<true>();
   });
 
+  it('accepts the sync states and the history observables of both versions', () => {
+    // (Each fits as an observable, and as the option `syncState`)
+    const todosV2$ = legendStateV2.observable({ items: [] as string[] });
+    // (Its type only: persisting needs a plugin, and this file asserts nothing at run time)
+    type PersistedV2 = ReturnType<typeof persistObservable<{ items: string[] }>>;
+    const todosV3$ = legendStateV3.observable({ items: [] as string[] });
+    const syncStateV3$ = legendStateV3.syncState(todosV3$);
+    const historyV2$ = trackHistoryV2(todosV2$);
+    const historyV3$ = trackHistoryV3(todosV3$);
+    const { undos$, redos$ } = undoRedo(todosV3$);
+
+    expectTypeOf<IsAccepted<PersistedV2['state']>>().toEqualTypeOf<true>();
+    expectTypeOf<IsAccepted<typeof syncStateV3$>>().toEqualTypeOf<true>();
+    expectTypeOf<IsAccepted<typeof historyV2$>>().toEqualTypeOf<true>();
+    expectTypeOf<IsAccepted<typeof historyV3$>>().toEqualTypeOf<true>();
+    expectTypeOf<IsAccepted<typeof undos$>>().toEqualTypeOf<true>();
+    expectTypeOf<IsAccepted<typeof redos$>>().toEqualTypeOf<true>();
+  });
+
   it('refuses what is not an observable', () => {
     // (A store of another library, by its shape: this file runs on every Legend-State
     // release, and must not depend on which Zustand is installed)
@@ -76,6 +99,12 @@ describe('the observable types reportLegendObservable takes', () => {
   });
 
   it('takes the label as `identify`', () => {
-    expectTypeOf<{ identify: string }>().toEqualTypeOf<ReportLegendObservableOptions>();
+    expectTypeOf<ReportLegendObservableOptions['identify']>().toEqualTypeOf<string>();
+  });
+
+  it('takes Legend-State 2’s `internal.globalState` as `loadingState`', () => {
+    expectTypeOf(legendStateV2.internal.globalState).toMatchTypeOf<
+      NonNullable<ReportLegendObservableOptions['loadingState']>
+    >();
   });
 });
