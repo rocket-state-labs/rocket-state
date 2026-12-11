@@ -105,17 +105,32 @@ export function reportJotaiAtoms<Atoms extends Record<string, JotaiAtom<unknown>
     }
   } catch (error) {
     // One atom could not be mounted: it and the ones before it are ended, since no
-    // function that could end them is returned. An `onUnmount` of the app that throws as
-    // they are unmounted stops none of the others, and the error the app hears of is
-    // the one that ended the call
-    for (const stop of stops) {
-      try {
-        stop();
-      } catch {
-        // (What Jotai left mounted of that atom then is what a component would leave)
-      }
-    }
+    // function that could end them is returned, and the error the app hears of is the
+    // one that ended the call
+    stopEvery(stops);
     throw error;
   }
-  return () => stops.forEach((stop) => stop());
+  return () => {
+    const thrown = stopEvery(stops);
+    if (thrown.length > 0) {
+      throw thrown[0];
+    }
+  };
+}
+
+/**
+ * Ends every atom, whatever an `onUnmount` of the app throws as one is unmounted: the
+ * atoms after it are ended all the same. Returns what was thrown, first to last. (What
+ * Jotai left mounted of an atom that threw is what a component would leave.)
+ */
+function stopEvery(stops: ReadonlyArray<() => void>): unknown[] {
+  const thrown: unknown[] = [];
+  for (const stop of stops) {
+    try {
+      stop();
+    } catch (error) {
+      thrown.push(error);
+    }
+  }
+  return thrown;
 }

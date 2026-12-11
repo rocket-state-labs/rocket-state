@@ -217,6 +217,25 @@ describe('reportJotaiAtoms and an `onMount` that throws', () => {
   });
 });
 
+describe('the function reportJotaiAtoms returns, when an `onUnmount` of the app throws', () => {
+  it('ends every atom all the same, and hands on the first error', () => {
+    captureRequests();
+    const store = createStore();
+    const priceAtom = atom(2);
+    priceAtom.onMount = () => () => {
+      throw new Error('the price feed is gone');
+    };
+    const unmountedStock = vi.fn();
+    const stockAtom = atom(5);
+    stockAtom.onMount = () => unmountedStock;
+    const stop = reportJotaiAtoms(store, { Price: priceAtom, Stock: stockAtom });
+
+    // (Jotai hands the error on as it is, or gathered with others in an `AggregateError`)
+    expect(stop).toThrow();
+    expect(unmountedStock).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('reportJotaiAtoms and a derived atom that makes a new object at every read', () => {
   it('reports no change as it is connected', async () => {
     const requests = captureRequests();

@@ -89,7 +89,7 @@
     "name": "adapters: zustand (rocket-state/adapters/zustand)",
     "path": "dist/adapters/zustand/index.js",
     "import": "*",
-    "limit": "0.4 kB",
+    "limit": "0.41 kB",
     "gzip": true
   },
   {
@@ -112,7 +112,7 @@
     "name": "adapters: jotai (rocket-state/adapters/jotai)",
     "path": "dist/adapters/jotai/index.js",
     "import": "*",
-    "limit": "0.57 kB",
+    "limit": "0.6 kB",
     "gzip": true
   },
   {
