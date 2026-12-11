@@ -52,7 +52,7 @@ describe('an app without pods reporting an XState actor to the MCP server', () =
         action: { type: 'SUBMIT' },
       },
     ]);
-    const detail = await server.callTool('get_event', { id: events[0].id });
+    const detail = await server.callTool('get_event', { id: events[0].id, include: 'value' });
     expect(detail).toMatchObject({
       action: { type: 'SUBMIT' },
       value: { value: 'cart', handles: ['ADD', 'SUBMIT', 'FORM_OK'] },
