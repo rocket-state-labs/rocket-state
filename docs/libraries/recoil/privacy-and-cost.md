@@ -69,7 +69,7 @@ What the reporter does not do, so that nothing surprises you:
 
 - **It names no action and no origin.** Recoil records neither: no setter, no component, no stack.
 - **It never runs a selector.** A selector nothing has read is never shown, and one nothing reads any more, whose value is gone, ends its label. [Selectors](/libraries/recoil/selectors#ended).
-- **A selector that is loading** is shown as loading from Recoil 0.5.0; on 0.2.0 to 0.4.1, and for a component that suspends on its first render, once it settles. [Loading](/libraries/recoil/selectors#loading).
+- **A selector that is loading** is shown as loading from Recoil 0.5.0; on 0.2.0 to 0.4.1, and from 0.2.0 for a component that suspends on its first render, once it settles. [Loading](/libraries/recoil/selectors#loading).
 - **An atom first read without a transaction** is reported at the next transaction. [An atom first read later](/libraries/recoil/what-the-agent-reads#first-read).
 - **An atom whose default is a selector** is reported once it is set; when it is reset, the server keeps the value it was last set to. [Defaults](/libraries/recoil/what-the-agent-reads#default-selector).
 - **The nodes Recoil makes for itself** are left out. [Recoil's own nodes](/libraries/recoil/selectors#own-nodes).

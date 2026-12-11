@@ -54,7 +54,7 @@ An async selector a component reads is reported as a promise while it loads, the
 - **Read through another selector**: a loading selector that a component reads only through another one is reported loading too, and both settle together.
 - **Loaded again**: after what it reads changes, it is a promise again, then its new value.
 - **Known from Recoil 0.5.0.** Recoil keeps nothing of a selector that is loading, so the reporter knows one is loading because a mounted component reads it (or reads a selector that reads it), which Recoil tells rightly from 0.5.0. On 0.2.0 to 0.4.1, a selector is reported once it settles; before 0.2.0, Recoil kept it with its promise, and it is reported loading. [Tested releases](/libraries/recoil/releases#by-version).
-- **A component that suspends on its first render** (`useRecoilValue` inside `<Suspense>`) has not subscribed yet: its selector is reported once it settles.
+- **A component that suspends on its first render** (`useRecoilValue` inside `<Suspense>`) has not subscribed yet: from Recoil 0.2.0 its selector is reported once it settles. Before 0.2.0 Recoil kept the selector with its promise, so it is reported loading.
 
 ## Failed {#errors}
 
