@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { packageAliases } from './vitest.aliases.ts';
 import { INTERNAL_PROPERTY_NAMES, PINNED_PROPERTY_NAMES } from './tsup.config.ts';
 
 /**
@@ -63,6 +64,7 @@ function shortenInternalNames() {
 }
 
 export default defineConfig({
+  resolve: { alias: packageAliases },
   plugins: [shortenInternalNames()],
   oxc: { jsx: { runtime: 'classic' } },
   cacheDir: 'node_modules/.vite-short-names',

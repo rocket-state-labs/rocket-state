@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { configDefaults, defineConfig } from 'vitest/config';
+import { packageAliases } from './vitest.aliases.ts';
 
 /**
  * The files that are the drop-in of a hook only React 19 has. The compatibility checks run
@@ -57,6 +58,7 @@ const testsLeftOut = installedReact === reactOfTheSite ? [] : SITE_TESTS;
  * Vite 8 transforms with Oxc (the old `esbuild` option is deprecated).
  */
 export default defineConfig({
+  resolve: { alias: packageAliases },
   oxc: {
     jsx: {
       runtime: 'classic',
