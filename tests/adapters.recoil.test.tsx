@@ -8,7 +8,6 @@ import {
   atom,
   atomFamily,
   selector,
-  RecoilLoadable,
   RecoilRoot,
   useRecoilCallback,
   useRecoilTransaction_UNSTABLE,
@@ -62,6 +61,8 @@ const reactOn18 = await vi.hoisted(async () => {
       createRoot: (requireHere('react-dom-18/client') as typeof import('react-dom/client'))
         .createRoot,
       Recoil: requireHere('recoil') as typeof import('recoil'),
+      // (In brackets: the build's list of names it shortens has `version` on it)
+      recoilVersion: (requireHere('recoil/package.json') as Record<string, string>)['version'],
     };
   } finally {
     nodeModules._resolveFilename = resolveAsNodeDoes;
@@ -104,7 +105,18 @@ const tagsAtom = atom({ key: 'tags', default: new Set(['new']) });
 const unreadAtom = atom({ key: 'unread', default: 3 });
 const todoFamily = atomFamily({ key: 'todo', default: (id: number) => ({ id, done: false }) });
 const doubledSelector = selector({ key: 'doubled', get: ({ get }) => get(countAtom) * 2 });
-const failedAtom = atom({ key: 'failed', default: RecoilLoadable.error(new Error('offline')) });
+
+/**
+ * Whether the Recoil under test is `version` or a later release. The adapter works from
+ * Recoil 0.0.11, and these tests run on every release from there: a few things that
+ * Recoil itself does differently in older releases are asked here.
+ */
+function isRecoilAtLeast(version: string): boolean {
+  const installedParts = reactOn18.recoilVersion.split('.').map(Number);
+  const wantedParts = version.split('.').map(Number);
+  const firstDifference = installedParts.findIndex((part, index) => part !== wantedParts[index]);
+  return firstDifference === -1 || installedParts[firstDifference] > wantedParts[firstDifference];
+}
 
 function Read({ recoilValue }: { recoilValue: RecoilValueReadOnly<unknown> }) {
   return <>{JSON.stringify(useRecoilValue(recoilValue))}</>;
@@ -200,32 +212,37 @@ describe('<ReportRecoilState />', () => {
     ]);
   });
 
-  it('reports one change per atom of a transaction that sets two', async () => {
-    const requests = captureRequests();
-    rocketStateMcp.enable();
-    let setBoth = () => {};
-    function Both() {
-      setBoth = useRecoilTransaction_UNSTABLE(({ set }) => () => {
-        set(countAtom, 5);
-        set(nameAtom, 'Grace');
-      });
-      return null;
-    }
-    render(
-      <RecoilRoot>
-        <ReportRecoilState />
-        <Reads atoms={[countAtom, nameAtom]} />
-        <Both />
-      </RecoilRoot>,
-    );
-    act(() => setBoth());
-    await untilSent();
+  // (`useRecoilTransaction_UNSTABLE` arrived in Recoil 0.4.0)
+  const hasTransactions = 'useRecoilTransaction_UNSTABLE' in reactOn18.Recoil;
+  it.skipIf(!hasTransactions)(
+    'reports one change per atom of a transaction that sets two',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      let setBoth = () => {};
+      function Both() {
+        setBoth = useRecoilTransaction_UNSTABLE(({ set }) => () => {
+          set(countAtom, 5);
+          set(nameAtom, 'Grace');
+        });
+        return null;
+      }
+      render(
+        <RecoilRoot>
+          <ReportRecoilState />
+          <Reads atoms={[countAtom, nameAtom]} />
+          <Both />
+        </RecoilRoot>,
+      );
+      act(() => setBoth());
+      await untilSent();
 
-    expect(sentValues(requests).slice(2)).toEqual([
-      ['count', 5],
-      ['name', 'Grace'],
-    ]);
-  });
+      expect(sentValues(requests).slice(2)).toEqual([
+        ['count', 5],
+        ['name', 'Grace'],
+      ]);
+    },
+  );
 
   it('reports the default of an atom that was reset', async () => {
     const requests = captureRequests();
@@ -249,8 +266,12 @@ describe('<ReportRecoilState />', () => {
     write(({ set }) => set(todoFamily(2), { id: 2, done: true }));
     await untilSent();
 
+    // (Before Recoil 0.3.0 a family's default made by a function is a selector of Recoil's:
+    // `todo__1` then holds `DefaultValue` until it is set, as an atom whose default is a
+    // selector does, and is reported once it is set)
+    const familyDefaultIsASelector = !isRecoilAtLeast('0.3.0');
     expect(sentValues(requests)).toEqual([
-      ['todo__1', { id: 1, done: false }],
+      ...(familyDefaultIsASelector ? [] : [['todo__1', { id: 1, done: false }]]),
       ['todo__2', { id: 2, done: true }],
     ]);
   });
@@ -328,9 +349,15 @@ describe('<ReportRecoilState />', () => {
     await vi.waitFor(() => expect(sentValues(requests)).toEqual([['greeting', 'hello']]));
   });
 
-  it('reports an atom that failed with its error', async () => {
+  // (An atom whose default is a loadable takes the loadable's state from Recoil 0.7.0:
+  // before, it holds the loadable itself as its value)
+  it.skipIf(!isRecoilAtLeast('0.7.0'))('reports an atom that failed with its error', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
+    const failedAtom = atom({
+      key: 'failed',
+      default: reactOn18.Recoil.RecoilLoadable.error(new Error('offline')),
+    });
     function ReadsLoadable() {
       useRecoilValueLoadable(failedAtom);
       return null;
@@ -347,6 +374,42 @@ describe('<ReportRecoilState />', () => {
       ['failed', { __type: 'Error', value: 'Error: offline' }],
     ]);
   });
+
+  // (Before Recoil 0.7.0 an atom fails through a default promise that rejects. From 0.5.0
+  // Recoil itself then leaves a rejection unhandled, with no reporter rendered too, which
+  // fails the run; from 0.7.0 the test above fails an atom with no promise)
+  it.skipIf(isRecoilAtLeast('0.5.0'))(
+    'reports an atom whose default promise rejected with its error',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      let fail: (error: Error) => void = () => {};
+      const failedAtom = atom<string>({
+        key: 'rejected',
+        default: new Promise<string>((_resolve, reject) => (fail = reject)),
+      });
+      function ReadsLoadable() {
+        useRecoilValueLoadable(failedAtom);
+        return null;
+      }
+      render(
+        <RecoilRoot>
+          <ReportRecoilState />
+          <ReadsLoadable />
+        </RecoilRoot>,
+      );
+      await untilSent();
+      expect(sentEvents(requests)).toEqual([]);
+
+      fail(new Error('offline'));
+
+      await vi.waitFor(() =>
+        expect(sentValues(requests)).toEqual([
+          ['rejected', { __type: 'Error', value: 'Error: offline' }],
+        ]),
+      );
+    },
+  );
 
   it('reports an atom whose default is a selector once it is set', async () => {
     const requests = captureRequests();
@@ -451,28 +514,34 @@ describe('<ReportRecoilState />', () => {
     expect(requests).toHaveLength(0);
   });
 
-  it('reports each change once under StrictMode, which mounts it twice', async () => {
-    const requests = captureRequests();
-    rocketStateMcp.enable();
-    let writeToRoot: WriteToRoot = () => {};
-    render(
-      <React.StrictMode>
-        <RecoilRoot>
-          <ReportRecoilState />
-          <Reads atoms={[countAtom]} />
-          <Writer onWrite={(write) => (writeToRoot = write)} />
-        </RecoilRoot>
-      </React.StrictMode>,
-    );
-    act(() => writeToRoot(({ set }) => set(countAtom, 1)));
-    await untilSent();
+  // (Recoil 0.2.0 to 0.5.2 stop updating under React 18's StrictMode, with no reporter too:
+  // a set leaves the screen and every transaction observer as they were)
+  const recoilStopsUnderStrictMode = isRecoilAtLeast('0.2.0') && !isRecoilAtLeast('0.6.0');
+  it.skipIf(recoilStopsUnderStrictMode)(
+    'reports each change once under StrictMode, which mounts it twice',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      let writeToRoot: WriteToRoot = () => {};
+      render(
+        <React.StrictMode>
+          <RecoilRoot>
+            <ReportRecoilState />
+            <Reads atoms={[countAtom]} />
+            <Writer onWrite={(write) => (writeToRoot = write)} />
+          </RecoilRoot>
+        </React.StrictMode>,
+      );
+      act(() => writeToRoot(({ set }) => set(countAtom, 1)));
+      await untilSent();
 
-    expect(sentValues(requests)).toEqual([
-      ['count', 0],
-      ['count', 0],
-      ['count', 1],
-    ]);
-  });
+      expect(sentValues(requests)).toEqual([
+        ['count', 0],
+        ['count', 0],
+        ['count', 1],
+      ]);
+    },
+  );
 
   it("leaves Recoil's own error for a reporter outside a <RecoilRoot> as it is", () => {
     // (React logs the error, and React 18 throws it again in a window event: both kept quiet)

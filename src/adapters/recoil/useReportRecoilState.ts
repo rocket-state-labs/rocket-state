@@ -27,7 +27,9 @@ export interface ReportRecoilStateOptions {
  * - An atom that is loading is reported once it has a value; one that failed is
  *   reported with its error. An atom whose default is another atom or a selector is
  *   reported while it holds a value of its own: once it is set, and not when it is
- *   reset (the server keeps the value it was last set to).
+ *   reset (the server keeps the value it was last set to). Before Recoil 0.3.0, so is
+ *   an atom of an `atomFamily` whose default is a function: Recoil made that default a
+ *   selector.
  * - Recoil names no action for a change, so the server shows what changed and not who
  *   asked for it.
  *
