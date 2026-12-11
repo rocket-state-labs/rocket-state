@@ -17,7 +17,9 @@ export type ReportReduxStoreOptions<State = unknown> = ReduxStateOptions<State>;
 /**
  * Reports what a Redux store holds, and every change of it, to the MCP session that is
  * on, for a store the app cannot add a middleware to (one a library made):
- * `reportReduxStore(store, { identify: 'Shop' })`. Returns the function that ends it.
+ * `reportReduxStore(store, { identify: 'Shop' })`. Returns the function that ends it:
+ * while a session is on, the server is told the label ended (and `<identify> selectors`
+ * with it).
  *
  * Prefer `reduxReporter()`, the middleware, wherever the app creates the store: a
  * store tells its listeners that something was dispatched, never what, so the server

@@ -3,6 +3,11 @@ import * as Recoil from 'recoil';
 import { useRecoilCallback, useRecoilTransactionObserver_UNSTABLE, type Snapshot } from 'recoil';
 import type { RecoilNodeDescription } from './recoilNodeDescription';
 import { createRecoilRootReports, type RecoilRootReports } from './recoilRootReports';
+import {
+  continueRootReports,
+  endRootReportsAfterThisTurn,
+  endRootReportsEndingNow,
+} from './rootReportsLifetime';
 
 /** The options of `useReportRecoilState()`, and of `<ReportRecoilState />`. */
 export interface ReportRecoilStateOptions {
@@ -24,8 +29,10 @@ export interface ReportRecoilStateOptions {
    *
    * reports `todo__{"id":3}` as `todo {"id":3}`. An atom of the app's own whose key ends in
    * `__` and JSON (`retry__2`) is described as a member too. An `identify` that throws
-   * leaves that key out. Two roots hold nodes of the same keys: give each its own labels
-   * (`(key) => \`Editor ${key}\``), or both report under the same.
+   * leaves that key out. Two roots hold nodes of the same keys, and are two stores: the
+   * root that reports a key first has the label, and the other reports it as `key#2`
+   * (then `#3`, the lowest number free), unless `identify` gives each root labels of its
+   * own (`(key) => \`Editor ${key}\``). So are two keys `identify` gives one label.
    */
   identify?: ((key: string, description: RecoilNodeDescription) => string | undefined) | undefined;
 }
@@ -55,6 +62,18 @@ export interface ReportRecoilStateProps extends ReportRecoilStateOptions {
 const useRecoilValueInfo =
   'useRecoilRefresher_UNSTABLE' in Recoil ? Recoil.useGetRecoilValueInfo_UNSTABLE : undefined;
 
+/** New reports of a root, which take their labels from the reports that end in this turn. */
+function makeRootReports(
+  identifyOption: React.MutableRefObject<ReportRecoilStateOptions['identify']>,
+  renderAfterTransaction: ((transaction: number) => void) | undefined,
+): RecoilRootReports {
+  endRootReportsEndingNow();
+  return createRecoilRootReports((key, description) => {
+    const identify = identifyOption.current;
+    return identify === undefined ? key : identify(key, description);
+  }, renderAfterTransaction);
+}
+
 /**
  * The reporter itself. `renderAfterTransaction`, for the selectors, is handed the number of
  * each transaction, to render the reporter again with it.
@@ -64,7 +83,10 @@ function useRecoilReports(
   renderAfterTransaction?: (transaction: number) => void,
 ): React.MutableRefObject<RecoilRootReports | undefined> {
   const identifyOption = React.useRef(options.identify);
+  /** The reports while the effect is set up: nothing is reported through them otherwise. */
   const reportsOfThisRoot = React.useRef<RecoilRootReports | undefined>(undefined);
+  /** The reports the effect last set up, which go on if it is set up again in the same turn. */
+  const reportsLastMade = React.useRef<RecoilRootReports | undefined>(undefined);
 
   // (Recoil hands a snapshot of the root's state to a callback, and to nothing else
   // outside a transaction)
@@ -80,15 +102,16 @@ function useRecoilReports(
   });
 
   React.useEffect(() => {
-    const rootReports = createRecoilRootReports((key, description) => {
-      const identify = identifyOption.current;
-      return identify === undefined ? key : identify(key, description);
-    }, renderAfterTransaction);
+    const rootReports =
+      continueRootReports(reportsLastMade.current) ??
+      makeRootReports(identifyOption, renderAfterTransaction);
+    reportsLastMade.current = rootReports;
     reportsOfThisRoot.current = rootReports;
+    // (Reports nothing again of reports that go on, unless an atom changed meanwhile)
     reportEveryAtomRead(rootReports);
     return () => {
       reportsOfThisRoot.current = undefined;
-      rootReports.stopReportingAll();
+      endRootReportsAfterThisTurn(rootReports);
     };
   }, [reportEveryAtomRead]);
 
@@ -108,7 +131,8 @@ function useRecoilReports(
  *
  * As it mounts, it reports every atom that has been read; after that, at every
  * transaction, every atom the transaction modified and every atom first read since the
- * last one. Unmounting ends it.
+ * last one. Unmounting ends it: the server is told every label it reported ended. (The
+ * unmount and mount that StrictMode makes as it mounts are not one: the reports go on.)
  *
  * - Recoil tells nothing of a first read: an atom first read after the reporter mounted
  *   (a family's member made as the app runs, an atom an effect set up) is reported at the
@@ -175,9 +199,9 @@ export function useReportRecoilState(options: ReportRecoilStateOptions = {}): vo
  *   component that unmounted: a selector it read is then reported as loading, rather
  *   than as holding nothing, once what it read changes)
  * - A selector that has no value for the current state and that nothing reads (its
- *   component unmounted, then what it read changed) has no value to show: if it was
- *   reported, it is reported as holding nothing (the server shows
- *   `{ __type: 'Undefined' }`), and again with its value once something reads it.
+ *   component unmounted, then what it read changed) is not being computed, and has no
+ *   value to show: if it was reported, its label ends (the server is told so), and it is
+ *   reported afresh, with its value, once something reads it again.
  * - A selector nothing has read is never shown. One first read without a transaction (by
  *   a component that mounted) is reported after the next transaction.
  * - With `identify`, a selector is labelled as an atom is, and is told it is a selector.

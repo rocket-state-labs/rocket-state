@@ -25,10 +25,12 @@ export interface ReduxReporter {
     api: ReduxMiddlewareApi,
   ): <Dispatched>(next: (action: Dispatched) => unknown) => (action: Dispatched) => unknown;
   /**
-   * Ends the reports of every store the reporter was given to; the store goes on
-   * working, and the reporter passes every action on as before. Call it when a store is
-   * thrown away while the program goes on: a store made per request on a server, or
-   * the store of one test.
+   * Ends the report of the store the reporter reports (the last it was given to: an
+   * earlier one is reported no more already). While a session is on, the server is told
+   * the label ended, and `<identify> selectors` with it. The store goes on working, and
+   * the reporter passes every action on as before. Call it when a store is thrown away
+   * while the program goes on: a store made per request on a server, or the store of
+   * one test.
    */
   stopReporting(): void;
 }
@@ -98,9 +100,14 @@ function isReduxAction(dispatched: unknown): boolean {
  * quiet the DevTools; `selectors` reports derived values (`ReduxReporterOptions`).
  * The app's functions among them are called only while a session is on.
  *
- * One reporter is for one store. Given to several, it reports each under the same
- * label, so that the server shows whichever reported last, and it holds every store it
- * was given until `stopReporting()`. For a store made per request on a server, make a
+ * One reporter is for one store: to report several, give each a reporter of its own,
+ * with a label of its own. Given to a second store, it reports that one under the label
+ * and the earlier one no more, and lets go of it; in development a warning says so,
+ * once per label. That is what a store made again needs (a module run again by hot
+ * reload, a `makeStore()` per request): the store made last is the one shown. Under
+ * React 19's StrictMode, a store made in a `useState` or `useMemo` initializer is made
+ * twice and React keeps the first, which is then not shown: make it in a `useRef`
+ * instead (React 18 keeps the second). For a store made per request on a server, make a
  * reporter with the store, and call its `stopReporting()` when the store is thrown away.
  *
  * It does nothing until a session is on (`rocketStateMcp.enable()`), never changes a
@@ -113,13 +120,17 @@ function isReduxAction(dispatched: unknown): boolean {
 export function reduxReporter<State = unknown>(
   options: ReduxReporterOptions<State>,
 ): ReduxReporter {
-  const storeReports = new Set<ReduxStateReport>();
+  let storeReport: ReduxStateReport | undefined;
 
   // Redux gives a middleware its API as the store is created, with the state the
   // reducers began with: the store is connected then
   function middleware(api: ReduxMiddlewareApi) {
     const stateReport = reportReduxState(options, () => api.getState());
-    storeReports.add(stateReport);
+    // The new store took the labels over: the earlier one is stopped, so that its actions
+    // call nothing of the app's, and is held no more (its labels are not its own now, and
+    // stopping it tells the server nothing)
+    storeReport?.stopReporting();
+    storeReport = stateReport;
     const reportDispatch = reportActionsInOrder(api, stateReport);
     return <Dispatched>(next: (action: Dispatched) => unknown) =>
       (action: Dispatched): unknown => {
@@ -131,8 +142,8 @@ export function reduxReporter<State = unknown>(
   }
 
   function stopReporting(): void {
-    storeReports.forEach((stateReport) => stateReport.stopReporting());
-    storeReports.clear();
+    storeReport?.stopReporting();
+    storeReport = undefined;
   }
 
   return Object.assign(middleware, { stopReporting });

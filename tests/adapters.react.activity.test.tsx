@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { rocketStateMcp } from '../src/adapters';
 import { useReducer, useState } from '../src/adapters/react';
 import { captureRequests, sentEvents, untilSent, type SentRequest } from './helpers/mcpRequests';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { act, cleanup, render } from './helpers/reactHarness';
 
 /**
@@ -53,7 +54,7 @@ function createPanel() {
 
 describe('a hook inside a hidden <Activity>', () => {
   itWithActivity(
-    'reports nothing while hidden, then the value it shows on reveal, without the actions made meanwhile',
+    'ends the label while hidden, and is live again when shown, with the value it shows then and none of the actions made meanwhile',
     async () => {
       const requests = captureRequests();
       rocketStateMcp.enable();
@@ -63,16 +64,19 @@ describe('a hook inside a hidden <Activity>', () => {
       rerender(element('hidden'));
       act(() => panel.dispatch({ type: 'add', step: 10 }));
       await untilSent();
+      const labelsWhileHidden = labelsAndEndings(requests);
       const reportedWhileHidden = reportsSent(requests);
       rerender(element('visible'));
       await untilSent();
 
       expect(container.textContent).toBe('11');
-      expect(reportedWhileHidden).toEqual([
+      expect(labelsWhileHidden).toEqual(['Count', 'Count', 'Count ended']);
+      expect(reportedWhileHidden.slice(0, 2)).toEqual([
         { value: 0, action: undefined },
         { value: 1, action: { type: 'add', step: 1 } },
       ]);
-      expect(reportsSent(requests).slice(2)).toEqual([{ value: 11, action: undefined }]);
+      expect(labelsAndEndings(requests).slice(3)).toEqual(['Count']);
+      expect(reportsSent(requests).slice(3)).toEqual([{ value: 11, action: undefined }]);
     },
   );
 

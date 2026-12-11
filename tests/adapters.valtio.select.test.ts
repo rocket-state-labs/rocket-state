@@ -7,6 +7,7 @@ import {
   type ValtioSnapshot,
   type ValtioSubscribe,
 } from '../src/adapters/valtio/reportValtioProxyWith';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
 
 /**
@@ -150,7 +151,7 @@ describe('reportValtioProxy, reading the state', () => {
     stop();
     await afterThisTurn();
 
-    expect(sentEvents(requests)).toHaveLength(1);
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart ended']);
   });
 
   it('writes a getter that throws as what it threw, and reports the rest (Valtio 3 keeps getters)', async () => {

@@ -22,10 +22,12 @@ export interface ZustandReporter {
   ): Creator;
   <Creator>(initializer: Creator): Creator;
   /**
-   * Ends the reports of every store the reporter made; each store goes on working as
-   * before. The `set` its functions were handed passes writes on as it did, unread, and
-   * `store.setState` is put back. Call it when a store is thrown away while the program
-   * goes on: a store made per request on a server, or the store of one test.
+   * Ends the report of the store the reporter reports (the last it made: an earlier one
+   * is reported no more already). While a session is on, the server is told the label
+   * ended. The store goes on working as before: the `set` its functions were handed
+   * passes writes on as it did, unread, and `store.setState` is put back. Call it when a
+   * store is thrown away while the program goes on: a store made per request on a
+   * server, or the store of one test.
    */
   stopReporting(): void;
 }
@@ -100,6 +102,15 @@ function describeAction(nameOrAction: unknown): unknown {
  * report the state without `combine`'s part until the first change. `immer` and
  * `subscribeWithSelector` may go on either side.
  *
+ * One reporter is for one store: to report several, give each a reporter of its own,
+ * with a label of its own. Given to a second store, it reports that one under the label
+ * and the earlier one no more, and lets go of it as `stopReporting()` would; in
+ * development a warning says so, once per label. That is what a store made again needs
+ * (a module run again by hot reload, a store made per request): the store made last is
+ * the one shown. Under React 19's StrictMode, a store made in a `useState` or `useMemo`
+ * initializer is made twice and React keeps the first, which is then not shown: make it
+ * in a `useRef` instead (React 18 keeps the second).
+ *
  * It does nothing until a session is on, never changes a write, and never throws into
  * the store. What it costs: one listener of the store, and one more call and one small
  * object in every write. It works with Zustand 0.2.1 and later (before, a middleware is
@@ -108,7 +119,8 @@ function describeAction(nameOrAction: unknown): unknown {
  * the app's writes less well.
  */
 export function zustandReporter(options: ZustandReporterOptions): ZustandReporter {
-  const storeEnds = new Set<() => void>();
+  /** Ends the report of the store the reporter reports: the last one it made. */
+  let endReportsOfStore: (() => void) | undefined;
 
   function reportCreatedStore(
     initializer: ZustandStateCreator,
@@ -177,7 +189,10 @@ export function zustandReporter(options: ZustandReporterOptions): ZustandReporte
         api.setState = setStateBefore;
       }
     }
-    storeEnds.add(endReports);
+    // This store took the label over: the earlier one is let go of, its `setState` put
+    // back (its label is not its own now, and ending it tells the server nothing)
+    endReportsOfStore?.();
+    endReportsOfStore = endReports;
     return stateCreated;
   }
 
@@ -189,8 +204,8 @@ export function zustandReporter(options: ZustandReporterOptions): ZustandReporte
   }
 
   function stopReporting(): void {
-    storeEnds.forEach((endReports) => endReports());
-    storeEnds.clear();
+    endReportsOfStore?.();
+    endReportsOfStore = undefined;
   }
 
   return Object.assign(middleware, { stopReporting }) as ZustandReporter;

@@ -7,6 +7,7 @@ import {
   type ValtioSnapshot,
 } from '../src/adapters/valtio/reportValtioProxyWith';
 import { isValtio1Between, valtioMajor } from './adapters.valtio.release';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
 
 /**
@@ -178,7 +179,7 @@ describe.runIf(valtioMajor === 2)('reportValtioProxy, with a promise in Valtio 2
     fulfil(['boot']);
     await afterSettling();
 
-    expect(sentEvents(requests)).toHaveLength(1);
+    expect(labelsAndEndings(requests)).toEqual(['Search', 'Search ended']);
   });
 });
 

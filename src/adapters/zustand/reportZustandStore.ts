@@ -27,7 +27,8 @@ export interface ReportZustandStoreOptions {
 /**
  * Reports what a Zustand store holds, and every change of it, to the MCP session that
  * is on, for a store the app cannot change where it is created (one a library made):
- * `reportZustandStore(useCart, { identify: 'Cart' })`. Returns the function that ends it.
+ * `reportZustandStore(useCart, { identify: 'Cart' })`. Returns the function that ends it:
+ * while a session is on, the server is told the label ended.
  *
  * Prefer `zustandReporter()`, the middleware, wherever the app creates the store: a
  * store tells its listeners that it changed, never who changed it, so here a change has

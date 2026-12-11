@@ -5,6 +5,7 @@ import { version as legendStateV2Version } from '@legendapp/state/package.json';
 import { version as legendStateV3Version } from '@legendapp/state-v3/package.json';
 import { rocketStateMcp } from '../src/adapters';
 import { reportLegendObservable, type LegendObservable } from '../src/adapters/legend-state';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 
 /**
@@ -33,6 +34,7 @@ afterEach(() => {
   stops.splice(0).forEach((stop) => stop());
   rocketStateMcp.disable();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe.each(legendStateVersions)('reportLegendObservable with $name', ({ legendState }) => {
@@ -290,10 +292,32 @@ describe.each(legendStateVersions)('reportLegendObservable with $name', ({ legen
     const shop$ = legendState.observable(createShop());
     const stop = reportLegendObservable(shop$, { identify: 'Shop' });
     stop();
+    stop();
     shop$.user.set('Grace');
     await untilSent();
 
-    expect(sentEvents(requests)).toHaveLength(1);
+    expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop ended']);
+  });
+
+  it('lets a second observable reported under the label replace the first, whose end then tells the server nothing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const firstShop$ = legendState.observable(createShop());
+    const secondShop$ = legendState.observable(createShop());
+    const stopFirst = reportLegendObservable(firstShop$, { identify: 'Shop' });
+    stops.push(reportLegendObservable(secondShop$, { identify: 'Shop' }));
+    firstShop$.user.set('Grace');
+    stopFirst();
+    secondShop$.user.set('Alan');
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop', 'Shop']);
+    expect(sentEvents(requests).map((event) => (event.value as { user: string }).user)).toEqual([
+      'Ada',
+      'Ada',
+      'Alan',
+    ]);
   });
 
   it('tells a session that starts later what the observable holds by then', async () => {

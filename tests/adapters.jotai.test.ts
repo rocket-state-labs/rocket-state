@@ -3,6 +3,7 @@ import { atom, createStore, getDefaultStore } from 'jotai/vanilla';
 import { atomWithReset, RESET } from 'jotai/vanilla/utils';
 import { rocketStateMcp } from '../src/adapters';
 import { reportJotaiAtoms, type JotaiAtom } from '../src/adapters/jotai';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 
 /** What every test connected, ended in `afterEach`. */
@@ -12,6 +13,7 @@ afterEach(() => {
   stops.splice(0).forEach((stop) => stop());
   rocketStateMcp.disable();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 /** The values the requests carried, in the order the app reported them. */
@@ -190,11 +192,12 @@ describe('reportJotaiAtoms', () => {
     countAtom.onMount = () => unmounted;
     const stop = reportJotaiAtoms(store, { Count: countAtom });
     stop();
+    stop();
     store.set(countAtom, 1);
     await untilSent();
 
     expect(unmounted).toHaveBeenCalledTimes(1);
-    expect(sentValues(requests)).toEqual([0]);
+    expect(labelsAndEndings(requests)).toEqual(['Count', 'Count ended']);
   });
 
   it('hands on what an `onMount` throws, and leaves no atom of the call connected', async () => {
@@ -213,8 +216,39 @@ describe('reportJotaiAtoms', () => {
     store.set(brokenAtom, 1);
     await untilSent();
 
-    // (What each held as it was connected, and nothing after)
-    expect(sentValues(requests)).toEqual([0, 0]);
+    // (What each held as it was connected, then the ending of each, and nothing after)
+    expect(labelsAndEndings(requests)).toEqual(['Count', 'Broken', 'Count ended', 'Broken ended']);
+    expect(sentValues(requests).slice(0, 2)).toEqual([0, 0]);
+  });
+
+  it('ends the label of every atom it reports, once each, when the function it returned is called', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const stop = reportJotaiAtoms(store, { Count: atom(0), Cart: atom({ items: [] }) });
+    stop();
+    stop();
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Count', 'Cart', 'Count ended', 'Cart ended']);
+  });
+
+  it('lets a second atom reported under the label replace the first, whose end then tells the server nothing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStore();
+    const firstAtom = atom(1);
+    const secondAtom = atom(2);
+    const stopFirst = reportJotaiAtoms(store, { Count: firstAtom });
+    stops.push(reportJotaiAtoms(store, { Count: secondAtom }));
+    store.set(firstAtom, 10);
+    stopFirst();
+    store.set(secondAtom, 20);
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Count', 'Count', 'Count']);
+    expect(sentValues(requests)).toEqual([1, 2, 20]);
   });
 
   it('leaves the atoms working as before while no session is on', () => {

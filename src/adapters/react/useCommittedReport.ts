@@ -7,10 +7,15 @@ interface HookReport {
   identify: string;
   /** The value of the last commit that was reported: what a session that starts later is told. */
   reportedValue: unknown;
-  /** Its effect was cleaned up in this turn, and React may set it up again before the turn ends. */
-  isEnding: boolean;
   stateReport: StateReport;
 }
+
+/**
+ * The reports whose effect was cleaned up in this turn and not set up again (React may
+ * still do so before the turn ends): each ends when the turn is over, or as soon as
+ * another hook connects under its label.
+ */
+const reportsEnding = new Set<HookReport>();
 
 /**
  * Says what led to the value just committed: the action of a reducer hook. Called once
@@ -25,8 +30,11 @@ export type NameOrigin = () => string | undefined;
  * Reports the value a hook holds, as React commits it: from effects, never during a
  * render, which React may throw away (a render that suspends, a transition that is
  * overtaken, the second render of StrictMode) or run on a server. It holds no state of
- * its own, so it never makes the component render. Unmounting ends it, and a new label
- * ends the old one and connects the new one.
+ * its own, so it never makes the component render. Unmounting ends it (the server is
+ * told the label ended), and a new label ends the old one and connects the new one.
+ *
+ * Several mounted instances of one component under one label are all live at once, so
+ * they are reported apart (`'number'`): the first under the label, the next as `Row#2`.
  */
 export function useCommittedReport(
   source: AdapterSource,
@@ -65,7 +73,8 @@ export function useCommittedReport(
 /**
  * StrictMode (in development, from React 18 on) cleans every effect up and sets it up
  * again right after a component mounts, with no render in between. The same hook under
- * the same label then goes on as it was, so the server does not hear of the mount twice.
+ * the same label then goes on as it was, so the server hears neither of the mount twice
+ * nor of an ending; nor does the label it was given (`Row#2`) change.
  */
 function continueOrConnect(
   previous: HookReport | undefined,
@@ -73,23 +82,38 @@ function continueOrConnect(
   identify: string,
   committedValue: unknown,
 ): HookReport {
-  if (previous !== undefined && previous.isEnding && previous.identify === identify) {
-    previous.isEnding = false;
+  if (previous !== undefined && previous.identify === identify && reportsEnding.delete(previous)) {
     return previous;
   }
-  const hookReport = { identify, reportedValue: committedValue, isEnding: false } as HookReport;
+  // A hook that unmounted in this commit, or left this label, holds it until the turn is
+  // over: it ends now, so that the hook that took its place takes the label, and not
+  // the label with a number. (From React 17 on, React cleans up every effect of a commit
+  // before it sets any up, so none of them is set up again after this. React 16 cleans
+  // up and sets up one component after another: a label two components swap in one
+  // commit is numbered there)
+  for (const hookReportEnding of reportsEnding) {
+    if (hookReportEnding.identify === identify) {
+      endNow(hookReportEnding);
+    }
+  }
+  const hookReport = { identify, reportedValue: committedValue } as HookReport;
   // (Added once the report exists: `reportState` reads the value at once when a session is on)
-  hookReport.stateReport = reportState(source, identify, () => hookReport.reportedValue);
+  hookReport.stateReport = reportState(source, identify, () => hookReport.reportedValue, 'number');
   return hookReport;
 }
 
 /** Ends a report once this turn is over, unless React has set its effect up again by then. */
 function endAfterThisTurn(hookReport: HookReport): void {
-  hookReport.isEnding = true;
+  reportsEnding.add(hookReport);
   void Promise.resolve().then(() => {
-    if (hookReport.isEnding) {
-      hookReport.isEnding = false;
-      hookReport.stateReport.stopReporting();
+    if (reportsEnding.has(hookReport)) {
+      endNow(hookReport);
     }
   });
+}
+
+/** Ends a report: while a session is on, the server is told its label ended. */
+function endNow(hookReport: HookReport): void {
+  reportsEnding.delete(hookReport);
+  hookReport.stateReport.stopReporting();
 }

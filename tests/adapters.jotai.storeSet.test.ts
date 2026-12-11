@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { atom, createStore, type Atom, type PrimitiveAtom } from 'jotai/vanilla';
 import { rocketStateMcp } from '../src/adapters';
 import { reportJotaiAtoms, type JotaiStore } from '../src/adapters/jotai';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
 
 /** What every test connected, ended in `afterEach`. */
@@ -95,7 +96,9 @@ describe("reportJotaiAtoms and the store's `set`", () => {
     expect(sentReports(requests)).toEqual([
       [0, undefined],
       [3, { type: 'Count' }],
+      [undefined, undefined],
     ]);
+    expect(labelsAndEndings(requests)).toEqual(['Count', 'Count', 'Count ended']);
     expect(Object.prototype.hasOwnProperty.call(store, 'set')).toBe(false);
   });
 

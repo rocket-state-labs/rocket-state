@@ -13,9 +13,9 @@ import { useCommittedReport } from './useCommittedReport';
  * component or on none. `dependencies` may be `undefined`, as React 16.8 to 18 allow:
  * the value is then made again on every render.
  *
- * Inside a hidden `<Activity>` (React 19.2), which cleans effects up, it reports as if
- * unmounted: the server keeps the last value shown, a session that starts meanwhile is not
- * told of it, and on reveal the value shown then is reported, with no action.
+ * Inside a hidden `<Activity>` (React 19.2 and later), which cleans effects up, it reports
+ * as if unmounted: the label ends while hidden and is live again when shown, with the
+ * value shown then and no action.
  */
 export function useMemo<Value>(
   factory: () => Value,

@@ -13,6 +13,7 @@ import {
 } from 'mobx';
 import { rocketStateMcp } from '../src/adapters';
 import { reportMobxObservable } from '../src/adapters/mobx';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
 
 class CartStore {
@@ -374,11 +375,12 @@ describe('reportMobxObservable and the rules MobX enforces', () => {
     expect(requests).toHaveLength(0);
   });
 
-  it('stops reporting when the function it returned is called, and reports a store that replaces it', async () => {
+  it('tells the server the label ended when the function it returned is called, and reports a store connected under it after', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const firstCart = new CartStore();
     const stopFirst = connect(firstCart, 'Cart');
+    stopFirst();
     stopFirst();
     firstCart.addItem('tea', 4);
     const secondCart = new CartStore();
@@ -386,6 +388,29 @@ describe('reportMobxObservable and the rules MobX enforces', () => {
     secondCart.addItem('cake', 6);
     await untilSent();
 
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart ended', 'Cart', 'Cart']);
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([
+      { items: [], total: 0 },
+      undefined,
+      { items: [], total: 0 },
+      { items: ['cake'], total: 6 },
+    ]);
+  });
+
+  it('lets a second store connected under the label replace the first, whose end then tells the server nothing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const firstCart = new CartStore();
+    const secondCart = new CartStore();
+    const stopFirst = connect(firstCart, 'Cart');
+    connect(secondCart, 'Cart');
+    firstCart.addItem('tea', 4);
+    stopFirst();
+    secondCart.addItem('cake', 6);
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart']);
     expect(sentEvents(requests).map((event) => event.value)).toEqual([
       { items: [], total: 0 },
       { items: [], total: 0 },

@@ -100,11 +100,28 @@ export function Writer({ onWrite }: { onWrite: (write: WriteToRoot) => void }) {
   return null;
 }
 
+/** What `sentValues` shows for the event that told the server a label ended. */
+export const ENDED = Symbol('the label ended');
+
+/** Every event as `[label, value]`, or `[label, ENDED]` for the ending of a label. */
 export function sentValues(requests: Parameters<typeof sentEvents>[0]) {
-  return sentEvents(requests).map((event) => [event.identify, event.value]);
+  return sentEvents(requests).map((event) => [
+    event.identify,
+    'ended' in event ? ENDED : event.value,
+  ]);
 }
 
-/** What the events sent so far leave each label holding, the last event of each winning. */
+/**
+ * What the events sent so far leave each label holding, the last event of each winning,
+ * and a label whose last event ended it left out.
+ */
 export function reportedState(requests: Parameters<typeof sentEvents>[0]) {
-  return Object.fromEntries(sentValues(requests));
+  const state: Record<string, unknown> = {};
+  for (const [label, value] of sentValues(requests)) {
+    delete state[label as string];
+    if (value !== ENDED) {
+      state[label as string] = value;
+    }
+  }
+  return state;
 }

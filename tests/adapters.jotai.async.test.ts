@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { atom, createStore } from 'jotai/vanilla';
 import { rocketStateMcp } from '../src/adapters';
 import { reportJotaiAtoms } from '../src/adapters/jotai';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
 
 /** What every test connected, ended in `afterEach`. */
@@ -131,7 +132,8 @@ describe('reportJotaiAtoms and async atoms', () => {
     request.resolve(1);
     await untilSent();
 
-    expect(sentValues(requests)).toEqual([PENDING]);
+    expect(labelsAndEndings(requests)).toEqual(['Count', 'Count ended']);
+    expect(sentValues(requests)[0]).toEqual(PENDING);
   });
 
   it('reports a settled value once, and not again at a later write elsewhere in the store', async () => {

@@ -10,14 +10,14 @@ import { useCommittedReport } from './useCommittedReport';
  * It returns what React's hook returns: the state, and the same stable setter. The state
  * is reported as each commit shows it (when the component mounts, then after every
  * commit that changed it), never from a render React did not commit. Unmounting ends
- * it. React names no cause for a change, so the server shows what changed and not who
- * asked for it. Without the label it is React's hook and reports nothing; give the
- * label on every render of a component or on none, as the hooks it calls must be the
- * same on every render.
+ * it: the server is told the label ended. React names no cause for a change, so the
+ * server shows what changed and not who asked for it. Without the label it is React's
+ * hook and reports nothing; give the label on every render of a component or on none,
+ * as the hooks it calls must be the same on every render.
  *
- * Inside a hidden `<Activity>` (React 19.2), which cleans effects up, it reports as if
- * unmounted: the server keeps the last value shown, a session that starts meanwhile is not
- * told of it, and on reveal the value shown then is reported, with no action.
+ * Inside a hidden `<Activity>` (React 19.2 and later), which cleans effects up, it reports
+ * as if unmounted: the label ends while hidden and is live again when shown, with the
+ * value shown then and no action.
  */
 export function useState<State>(
   initialState: State | (() => State),

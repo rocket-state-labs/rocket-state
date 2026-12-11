@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { rocketStateMcp } from '../src/adapters';
+import { reportStore, rocketStateMcp } from '../src/adapters';
 import { useState } from '../src/adapters/react';
 import {
   captureRequests,
@@ -9,6 +9,7 @@ import {
   untilSent,
   type SentRequest,
 } from './helpers/mcpRequests';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { act, cleanup, render } from './helpers/reactHarness';
 
 /** Hands a test the setter a component rendered with, to call from outside it. */
@@ -26,6 +27,7 @@ afterEach(async () => {
   await untilSent();
   rocketStateMcp.disable();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('useState with a label', () => {
@@ -146,10 +148,50 @@ describe('useState with a label', () => {
     rocketStateMcp.enable();
     await untilSent();
 
-    expect(eventTypes(requests)).toEqual(['useState/Row 1', 'useState/Row 2', 'useState/Row 2']);
+    expect(labelsAndEndings(requests)).toEqual(['Row 1', 'Row 2', 'Row 1 ended', 'Row 2']);
   });
 
-  it('reports the state of every mounted component under one label, the last commit winning', async () => {
+  it('tells the server the label ended when the component unmounts', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    function Name() {
+      const [name] = useState('Ada', { identify: 'Name' });
+      return <b>{name}</b>;
+    }
+    const { unmount } = render(<Name />);
+    unmount();
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Name', 'Name ended']);
+  });
+
+  it('lets a store reported under its label replace it, whose end then tells the server nothing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const controls = createControls<number>();
+    function Counter() {
+      const [count, setCount] = useState(0, { identify: 'Count' });
+      controls.setValue = setCount;
+      return <b>{count}</b>;
+    }
+    const { unmount } = render(<Counter />);
+    const stopStore = reportStore(
+      () => () => {},
+      () => 'from the store',
+      { identify: 'Count' },
+    );
+    act(() => controls.setValue(1));
+    unmount();
+    await untilSent();
+    stopStore();
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Count', 'Count', 'Count ended']);
+    expect(eventTypes(requests)).toEqual(['useState/Count', 'store/Count', 'store/Count']);
+  });
+
+  it('reports two components mounted under one label apart, the second as `Row#2`', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     function Row(props: { title: string }) {
@@ -164,8 +206,38 @@ describe('useState with a label', () => {
     );
     await untilSent();
 
-    expect(sentEvents(requests).map((event) => event.value)).toEqual(['first', 'second']);
-    expect(requests[0].batch.state).toEqual({ Row: 'second' });
+    expect(labelsAndEndings(requests)).toEqual(['Row', 'Row#2']);
+    expect(requests[0].batch.state).toEqual({ Row: 'first', 'Row#2': 'second' });
+  });
+
+  it('frees the label of a component that unmounts, which the next one mounted under it takes', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    function Row(props: { title: string }) {
+      const [title] = useState(props.title, { identify: 'Row' });
+      return <b>{title}</b>;
+    }
+    const { rerender } = render(
+      <>
+        <Row key="first" title="first" />
+        <Row key="second" title="second" />
+      </>,
+    );
+    rerender(<Row key="second" title="second" />);
+    await untilSent();
+    rerender(
+      <>
+        <Row key="second" title="second" />
+        <Row key="third" title="third" />
+      </>,
+    );
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Row', 'Row#2', 'Row ended', 'Row']);
+    expect(await toldToANewSession(requests)).toEqual([
+      ['Row#2', 'second'],
+      ['Row', 'third'],
+    ]);
   });
 
   it('tells a session that starts later what the last commit shows', async () => {
@@ -339,6 +411,51 @@ describe('useState in StrictMode', () => {
 
     expect(sentEvents(requests)).toEqual([]);
   });
+
+  it('sends no ending for the remount StrictMode makes, and one when the component unmounts', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const controls = createControls<number>();
+    function Counter() {
+      const [count, setCount] = useState(0, { identify: 'Count' });
+      controls.setValue = setCount;
+      return <b>{count}</b>;
+    }
+    const { unmount } = render(
+      <React.StrictMode>
+        <Counter />
+      </React.StrictMode>,
+    );
+    await untilSent();
+    act(() => controls.setValue(1));
+    await untilSent();
+    unmount();
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Count', 'Count', 'Count ended']);
+  });
+
+  it('keeps the numbered label of each of two components through the remount StrictMode makes', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    function Row(props: { title: string }) {
+      const [title] = useState(props.title, { identify: 'Row' });
+      return <b>{title}</b>;
+    }
+    render(
+      <React.StrictMode>
+        <Row title="first" />
+        <Row title="second" />
+      </React.StrictMode>,
+    );
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Row', 'Row#2']);
+    expect(await toldToANewSession(requests)).toEqual([
+      ['Row', 'first'],
+      ['Row#2', 'second'],
+    ]);
+  });
 });
 
 /** What a session that starts now is told: the label and value of every connected report. */
@@ -349,6 +466,9 @@ async function toldToANewSession(requests: SentRequest[]): Promise<Array<[string
   await untilSent();
   return sentEvents(requests).map(({ identify, value }) => [identify, value]);
 }
+
+/** React 16 cleans up and sets up the effects of a commit one component after another. */
+const cleansUpOneByOne = React['version'].startsWith('16.');
 
 describe('a report through the effects React cleans up and sets up again', () => {
   it('stays one report through the remount StrictMode makes as a component mounts', async () => {
@@ -373,7 +493,7 @@ describe('a report through the effects React cleans up and sets up again', () =>
     expect(sentEvents(requests).map((event) => event.value)).toEqual([0, 1]);
   });
 
-  it('ends, while one mounted in its place in the same commit goes on under the label', async () => {
+  it('ends, while one mounted in its place in the same commit takes the label itself', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     function Name(props: { initial: string }) {
@@ -385,46 +505,114 @@ describe('a report through the effects React cleans up and sets up again', () =>
     await untilSent();
     const reported = sentEvents(requests).map((event) => event.value);
 
-    expect(reported).toEqual(['Ada', 'Grace']);
+    // (The one that unmounted ends first, so that the one in its place takes the label
+    // itself, not `Name#2`)
+    expect(labelsAndEndings(requests)).toEqual(['Name', 'Name ended', 'Name']);
+    expect(reported).toEqual(['Ada', undefined, 'Grace']);
     expect(await toldToANewSession(requests)).toEqual([['Name', 'Grace']]);
   });
 
-  it('follows each hook when two components swap their labels in one commit', async () => {
-    const requests = captureRequests();
-    rocketStateMcp.enable();
-    const setters: Record<string, (text: string) => void> = {};
-    function Field(props: { label: string; initial: string }) {
-      const [text, setText] = useState(props.initial, { identify: props.label });
-      setters[props.initial] = setText;
-      return <b>{text}</b>;
-    }
-    const { rerender } = render(
-      <>
-        <Field key="x" label="Left" initial="x" />
-        <Field key="y" label="Right" initial="y" />
-      </>,
-    );
-    rerender(
-      <>
-        <Field key="x" label="Right" initial="x" />
-        <Field key="y" label="Left" initial="y" />
-      </>,
-    );
-    await untilSent();
-    act(() => setters.x('x, edited'));
-    await untilSent();
-    const reported = sentEvents(requests).map(({ identify, value }) => [identify, value]);
+  it.skipIf(cleansUpOneByOne)(
+    'follows each hook when two components swap their labels in one commit',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const setters: Record<string, (text: string) => void> = {};
+      function Field(props: { label: string; initial: string }) {
+        const [text, setText] = useState(props.initial, { identify: props.label });
+        setters[props.initial] = setText;
+        return <b>{text}</b>;
+      }
+      const { rerender } = render(
+        <>
+          <Field key="x" label="Left" initial="x" />
+          <Field key="y" label="Right" initial="y" />
+        </>,
+      );
+      rerender(
+        <>
+          <Field key="x" label="Right" initial="x" />
+          <Field key="y" label="Left" initial="y" />
+        </>,
+      );
+      await untilSent();
+      act(() => setters.x('x, edited'));
+      await untilSent();
+      const reported = sentEvents(requests).map(({ identify, value }) => [identify, value]);
 
-    expect(reported).toEqual([
-      ['Left', 'x'],
-      ['Right', 'y'],
-      ['Right', 'x'],
-      ['Left', 'y'],
-      ['Right', 'x, edited'],
-    ]);
-    expect(await toldToANewSession(requests)).toEqual([
-      ['Right', 'x, edited'],
-      ['Left', 'y'],
-    ]);
-  });
+      expect(labelsAndEndings(requests)).toEqual([
+        'Left',
+        'Right',
+        'Right ended',
+        'Right',
+        'Left ended',
+        'Left',
+        'Right',
+      ]);
+      expect(reported.filter(([, value]) => value !== undefined)).toEqual([
+        ['Left', 'x'],
+        ['Right', 'y'],
+        ['Right', 'x'],
+        ['Left', 'y'],
+        ['Right', 'x, edited'],
+      ]);
+      expect(await toldToANewSession(requests)).toEqual([
+        ['Right', 'x, edited'],
+        ['Left', 'y'],
+      ]);
+    },
+  );
+
+  // (React 16 cleans up and sets up the effects of one component after another: the first
+  // to take the other's label finds it live, and is numbered)
+  it.skipIf(!cleansUpOneByOne)(
+    'follows each hook when two components swap their labels in one commit, one of them numbered on React 16',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const setters: Record<string, (text: string) => void> = {};
+      function Field(props: { label: string; initial: string }) {
+        const [text, setText] = useState(props.initial, { identify: props.label });
+        setters[props.initial] = setText;
+        return <b>{text}</b>;
+      }
+      const { rerender } = render(
+        <>
+          <Field key="x" label="Left" initial="x" />
+          <Field key="y" label="Right" initial="y" />
+        </>,
+      );
+      rerender(
+        <>
+          <Field key="x" label="Right" initial="x" />
+          <Field key="y" label="Left" initial="y" />
+        </>,
+      );
+      await untilSent();
+      act(() => setters.x('x, edited'));
+      await untilSent();
+      const reported = sentEvents(requests).map(({ identify, value }) => [identify, value]);
+
+      expect(labelsAndEndings(requests)).toEqual([
+        'Left',
+        'Right',
+        'Right#2',
+        'Left ended',
+        'Left',
+        'Right ended',
+        'Right#2',
+      ]);
+      expect(reported.filter(([, value]) => value !== undefined)).toEqual([
+        ['Left', 'x'],
+        ['Right', 'y'],
+        ['Right#2', 'x'],
+        ['Left', 'y'],
+        ['Right#2', 'x, edited'],
+      ]);
+      expect(await toldToANewSession(requests)).toEqual([
+        ['Right#2', 'x, edited'],
+        ['Left', 'y'],
+      ]);
+    },
+  );
 });

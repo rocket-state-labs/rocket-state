@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { combineReducers, createStore, type Reducer, type UnknownAction } from 'redux';
 import { rocketStateMcp } from '../src/adapters';
 import { reportReduxStore } from '../src/adapters/redux';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 
 function counterReducer(count = 0, action: UnknownAction): number {
@@ -21,6 +22,7 @@ afterEach(() => {
   stops.splice(0).forEach((stop) => stop());
   rocketStateMcp.disable();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('reportReduxStore, for a store that takes no middleware', () => {
@@ -120,7 +122,25 @@ describe('reportReduxStore, for a store that takes no middleware', () => {
     await untilSent();
 
     expect(listenersLeft).toBe(0);
-    expect(sentEvents(requests)).toHaveLength(1);
+    expect(labelsAndEndings(requests)).toEqual(['Counter', 'Counter ended']);
+  });
+
+  it('lets a second store reported under the label replace the first, whose end then tells the server nothing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const firstStore = createStore(counterReducer);
+    const secondStore = createStore(counterReducer);
+    const stopFirst = reportReduxStore(firstStore, { identify: 'Counter' });
+    stops.push(reportReduxStore(secondStore, { identify: 'Counter' }));
+    firstStore.dispatch({ type: 'counter/increased' });
+    stopFirst();
+    secondStore.dispatch({ type: 'counter/increased' });
+    secondStore.dispatch({ type: 'counter/increased' });
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Counter', 'Counter', 'Counter', 'Counter']);
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([0, 0, 1, 2]);
   });
 
   it('reports what `replaceReducer()` changed, as it happens', async () => {

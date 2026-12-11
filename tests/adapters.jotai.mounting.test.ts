@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { atom, createStore } from 'jotai/vanilla';
 import { rocketStateMcp } from '../src/adapters';
 import { reportJotaiAtoms, type JotaiStore } from '../src/adapters/jotai';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
 
 /** What every test connected, ended in `afterEach`. */
@@ -182,7 +183,9 @@ describe('reportJotaiAtoms and an `onMount` that throws', () => {
     store.set(failingAtom, 2);
     await untilSent();
 
-    expect(sentValues(requests)).toEqual([0]);
+    // (Connected before it was mounted, it is ended with the call)
+    expect(labelsAndEndings(requests)).toEqual(['Socket', 'Socket ended']);
+    expect(sentValues(requests)[0]).toBe(0);
   });
 
   it('hands on the error of the `onMount`, not one an `onUnmount` throws as it is undone', () => {

@@ -343,6 +343,7 @@ describe('reportMobxObservable listens to MobX’s spy only while it watches for
     await untilSent();
 
     expect(sentEvents(requests).slice(2)).toMatchObject([
+      { identify: 'Cart', ended: true },
       { identify: 'Wishlist', action: { type: 'rename', args: ['Grace'] } },
     ]);
   });

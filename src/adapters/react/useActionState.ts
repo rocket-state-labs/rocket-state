@@ -45,16 +45,17 @@ type ReactUseActionState = (
  * to a Server Function before the JavaScript loads). The action function is handed to
  * React as it is and called only by React, once per dispatch, in StrictMode too.
  *
- * Inside a hidden `<Activity>` (React 19.2), which cleans effects up, it reports as if
- * unmounted: the server keeps the last value shown, a session that starts meanwhile is not
- * told of it, and on reveal the value shown then is reported, with no action.
+ * Inside a hidden `<Activity>` (React 19.2 and later), which cleans effects up, it reports
+ * as if unmounted: the label ends while hidden and is live again when shown, with the
+ * value shown then and no action.
  *
  * React 19 only: on React 16.8 to 18 the entry still loads, and calling this throws what
  * calling React's missing hook throws (a `TypeError`: it is not a function). Without the
  * label it is React's hook and reports nothing; give the label on every render of a
  * component or on none, and give each mounted component a label of its own
- * (`` `Comment ${id}` ``): two components under one label both report to it, and the one
- * that committed last is what the server holds.
+ * (`` `Comment ${id}` ``): two components mounted under one label are reported apart, the
+ * first to mount under the label and the next as `Comment#2` (then `#3`, the lowest
+ * number free), and the bare label is free again once the first unmounts.
  */
 export function useActionState<State>(
   action: (state: Awaited<State>) => State | Promise<State>,

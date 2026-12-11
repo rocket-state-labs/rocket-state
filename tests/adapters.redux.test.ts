@@ -13,6 +13,7 @@ import {
   type ReduxReporter,
   type ReduxReporterOptions,
 } from '../src/adapters/redux';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 
 interface CartState {
@@ -62,6 +63,7 @@ afterEach(() => {
   reporters.splice(0).forEach((reporter) => reporter.stopReporting());
   rocketStateMcp.disable();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('reduxReporter, the middleware, in a plain Redux store', () => {
@@ -224,7 +226,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
     expect(requests).toHaveLength(0);
   });
 
-  it('reports no more once it is stopped, and still passes every action on', async () => {
+  it('tells the server the label ended once it is stopped, reports no more, and still passes every action on', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const reporter = shopReporter();
@@ -233,7 +235,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
     store.dispatch({ type: 'cart/added', item: 'tea' });
     await untilSent();
 
-    expect(sentEvents(requests)).toHaveLength(1);
+    expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop ended']);
     expect(store.getState()).toEqual({ items: ['tea'] });
   });
 
@@ -531,10 +533,12 @@ describe('reduxReporter, and what does not pass through a middleware', () => {
 });
 
 describe('reduxReporter, given to more than one store, stopped, and given unusual actions', () => {
-  it('reports each store it is given with the state of that store', async () => {
+  it('reports the last store it is given, and the earlier one no more, with a warning', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const requests = captureRequests();
     rocketStateMcp.enable();
-    const reporter = shopReporter();
+    const reporter = reduxReporter({ identify: 'Counters' });
+    reporters.push(reporter);
     const firstStore = createStoreWith(counterReducer, reporter);
     const secondStore = createStoreWith(cartReducer, reporter);
     firstStore.subscribe(() => {
@@ -548,24 +552,27 @@ describe('reduxReporter, given to more than one store, stopped, and given unusua
       [undefined, 0],
       [undefined, { items: [] }],
       ['cart/added', { items: ['tea 1'] }],
-      ['counter/added', 1],
       ['cart/added', { items: ['tea 1', 'tea 2'] }],
-      ['counter/added', 2],
     ]);
+    expect(firstStore.getState()).toBe(2);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).toMatch(/"Counters" was taken over by redux/);
   });
 
-  it('ends the reports of every store it was given when it is stopped', async () => {
+  it('tells the server once that the label ended when it is stopped after several stores', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     const reporter = shopReporter();
     const firstStore = createStoreWith(counterReducer, reporter);
     const secondStore = createStoreWith(counterReducer, reporter);
+    reporter.stopReporting();
     reporter.stopReporting();
     firstStore.dispatch({ type: 'counter/added' });
     secondStore.dispatch({ type: 'counter/added' });
     await untilSent();
 
-    expect(sentEvents(requests)).toHaveLength(2);
+    expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop', 'Shop ended']);
   });
 
   it('keeps the store working, reports nothing and throws nothing once stopped, also when listeners dispatch', async () => {
@@ -587,7 +594,27 @@ describe('reduxReporter, given to more than one store, stopped, and given unusua
     await untilSent();
 
     expect(store.getState()).toBe(3);
-    expect(sentEvents(requests)).toHaveLength(1);
+    expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop ended']);
+  });
+
+  it('leaves a store reported by another reporter under its label quiet, and its stop tells the server nothing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const firstReporter = shopReporter();
+    const firstStore = createStoreWith(counterReducer, firstReporter);
+    const secondStore = createStoreWith(counterReducer, shopReporter());
+    firstStore.dispatch({ type: 'counter/added' });
+    firstReporter.stopReporting();
+    secondStore.dispatch({ type: 'counter/doubled' });
+    await untilSent();
+
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      [undefined, 0],
+      ['counter/doubled', 0],
+    ]);
+    expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop', 'Shop']);
   });
 
   it("lets Redux's refusal of an action that is an instance of a class through, and reports nothing for it", async () => {
@@ -1013,6 +1040,11 @@ describe('reduxReporter, with the options that quiet it and report derived value
 
     expect(predicate).not.toHaveBeenCalled();
     expect(counter).toHaveBeenCalledOnce();
-    expect(sentEvents(requests)).toHaveLength(2);
+    expect(labelsAndEndings(requests)).toEqual([
+      'Shop',
+      'Shop selectors',
+      'Shop ended',
+      'Shop selectors ended',
+    ]);
   });
 });

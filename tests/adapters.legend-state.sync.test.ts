@@ -7,6 +7,7 @@ import { version as legendStateV3Version } from '@legendapp/state-v3/package.jso
 import { synced } from '@legendapp/state-v3/sync';
 import { rocketStateMcp } from '../src/adapters';
 import { reportLegendObservable, type LegendObservable } from '../src/adapters/legend-state';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
 
 /**
@@ -206,12 +207,16 @@ describe(`the sync state of a Legend-State ${legendStateV3Version} observable`, 
       syncState: legendStateV3.syncState(todos$),
     });
     await wait(30);
-    const reportsBefore = syncReports(requests).length;
+    /** What was sent under the label `Todos sync`, endings included. */
+    const syncLabels = () =>
+      labelsAndEndings(requests).filter((label) => label.startsWith('Todos sync'));
+    const labelsBefore = syncLabels();
     todos$.items.push('cake');
+    stop();
     stop();
     await wait(30);
 
-    expect(syncReports(requests)).toHaveLength(reportsBefore);
+    expect(syncLabels()).toEqual([...labelsBefore, 'Todos sync ended']);
   });
 });
 

@@ -6,7 +6,9 @@ export interface ReportedHookOptions {
   /**
    * The name the MCP server shows the value under, as a pod's `identify` is. Give each
    * mounted component a label of its own (`Row ${id}`): two components mounted under one
-   * label both report to it, and the one that committed last is what the server holds.
+   * label are reported apart, the first to mount under the label and the next as `Row#2`
+   * (then `#3`, the lowest number free), and the bare label is free again once the first
+   * unmounts.
    */
   identify: string;
 }

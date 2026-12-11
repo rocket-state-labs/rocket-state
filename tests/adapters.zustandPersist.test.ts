@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { rocketStateMcp } from '../src/adapters';
 import { reportZustandStore, zustandReporter } from '../src/adapters/zustand';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
 import {
   createAsyncStorage,
@@ -276,7 +277,7 @@ describe.skipIf(!isZustandAtLeast('3.6.5'))('reportZustandStore of a store with 
     await store.persist?.rehydrate();
     await untilSent();
 
-    expect(sentEvents(requests)).toHaveLength(1);
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart ended']);
   });
 });
 

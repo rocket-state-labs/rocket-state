@@ -17,7 +17,8 @@ const RECOIL_OWN_NODE = /__withFallback$|\/Default|^__(waitFor|noWait|constant|e
 
 /**
  * The atoms and selectors of one `<RecoilRoot>`, each reported as a piece of state of its
- * own, under the label `identify` gives its key.
+ * own, under the label `identify` gives its key (with a number, `count#2`, while another
+ * root reports a node under that label).
  */
 export interface RecoilNodeReports {
   /**
@@ -26,9 +27,8 @@ export interface RecoilNodeReports {
    */
   reportContents(key: string, type: 'atom' | 'selector', contents: unknown): void;
   /**
-   * For a selector that holds nothing Recoil knows now: if it was reported, the server is
-   * told it holds nothing (`undefined`, which the wire writes as `{ __type: 'Undefined' }`),
-   * and it is reported no more until it holds something again.
+   * For a selector that holds nothing Recoil knows now (nothing computes it): if it was
+   * reported, its label ends, and it is reported afresh once it holds something again.
    */
   forget(key: string): void;
   /** Whether the node is reported now, or was left out. */
@@ -78,9 +78,10 @@ export function createRecoilNodeReports(identify: IdentifyRecoilNode): RecoilNod
         return;
       }
       latestContents.set(key, contents);
+      // (Numbered: two roots are two stores of the same keys, each with a reporter)
       nodeReports.set(
         key,
-        reportState('recoil', label, () => latestContents.get(key)),
+        reportState('recoil', label, () => latestContents.get(key), 'number'),
       );
     },
     forget(key) {
@@ -89,7 +90,6 @@ export function createRecoilNodeReports(identify: IdentifyRecoilNode): RecoilNod
         return;
       }
       latestContents.delete(key);
-      nodeReport.reportChange();
       nodeReport.stopReporting();
       nodeReports.delete(key);
     },

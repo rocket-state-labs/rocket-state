@@ -78,7 +78,8 @@ function originOfChange(
 /**
  * Reports what a Legend-State observable holds, and every change of it, to the MCP
  * session that is on: `reportLegendObservable(state$, { identify: 'Shop' })`. Returns
- * the function that ends it. It works with Legend-State 1.2.0 and later, and with the
+ * the function that ends it: while a session is on, the server is told the label ended
+ * (and `<identify> sync` with it). It works with Legend-State 1.2.0 and later, and with the
  * pre-releases of version 3 from 3.0.0-alpha.35 on (every 3.0.0-beta), and imports
  * nothing of any of them. (1.0.0 and 1.1.0 make no observable of a `Map` or a `Set`.)
  *

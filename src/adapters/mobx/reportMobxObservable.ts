@@ -16,10 +16,10 @@ import { describeRunningAction, listenToActions } from './runningAction';
 /**
  * Reports what a MobX store holds, and every change of it, to the MCP session that is on:
  * `reportMobxObservable(cartStore, { identify: 'Cart' })`. Returns the function that ends
- * it. It takes an observable object, array, `Map`, `Set` or box, a class instance made
- * observable with `makeObservable` / `makeAutoObservable`, or a plain object or class
- * instance that is not observable and holds such stores (a root store:
- * `{ cart: cartStore, user: userStore }`).
+ * it: while a session is on, the server is told the label ended. It takes an observable
+ * object, array, `Map`, `Set` or box, a class instance made observable with
+ * `makeObservable` / `makeAutoObservable`, or a plain object or class instance that is
+ * not observable and holds such stores (a root store: `{ cart: cartStore, user: userStore }`).
  *
  * What is reported is the store's data. An observable is copied with MobX's `toJS`:
  * nested observables included, computed values (getters) left out unless `computeds`

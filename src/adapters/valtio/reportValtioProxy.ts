@@ -5,7 +5,8 @@ import { reportValtioProxyWith, type ReportValtioProxyOptions } from './reportVa
 /**
  * Reports what a Valtio `proxy()` state holds, and every change of it, to the MCP
  * session that is on: `reportValtioProxy(cart, { identify: 'Cart' })`. Returns the
- * function that ends it. Report the proxy made with `proxy()`, not one inside it:
+ * function that ends it: while a session is on, the server is told the label ended.
+ * Report the proxy made with `proxy()`, not one inside it:
  * `reportValtioProxy(state.items)` hears nothing more once `state.items = []` puts
  * another proxy there.
  *

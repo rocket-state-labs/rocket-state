@@ -3,6 +3,7 @@ import { proxy, snapshot, subscribe } from 'valtio/vanilla';
 import type { proxyMap } from 'valtio/utils';
 import { rocketStateMcp } from '../src/adapters';
 import { reportValtioProxy } from '../src/adapters/valtio';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 
 interface CartState {
@@ -24,6 +25,7 @@ afterEach(() => {
   stops.splice(0).forEach((stop) => stop());
   rocketStateMcp.disable();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('reportValtioProxy', () => {
@@ -147,9 +149,30 @@ describe('reportValtioProxy', () => {
     const stop = reportValtioProxy(cart, { identify: 'Cart' });
     cart.total = 4;
     stop();
+    stop();
     await afterThisTurn();
 
-    expect(sentEvents(requests)).toHaveLength(1);
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart ended']);
+  });
+
+  it('lets a second proxy reported under the label replace the first, whose end then tells the server nothing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const firstCart = createCart();
+    const secondCart = createCart();
+    const stopFirst = reportValtioProxy(firstCart, { identify: 'Cart' });
+    stops.push(reportValtioProxy(secondCart, { identify: 'Cart' }));
+    firstCart.total = 4;
+    secondCart.total = 6;
+    await afterThisTurn();
+    stopFirst();
+    await afterThisTurn();
+
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart']);
+    expect(sentEvents(requests).map((event) => (event.value as CartState).total)).toEqual([
+      0, 0, 6,
+    ]);
   });
 
   it('tells a session that starts later what the proxy holds by then', async () => {

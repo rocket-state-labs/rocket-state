@@ -23,6 +23,7 @@ import {
   createRecoilHarness,
   Reads,
   reportedState,
+  ENDED,
   sentValues,
   Writer,
   type WriteToRoot,
@@ -158,7 +159,7 @@ describe('<ReportRecoilState selectors />', () => {
     expect(eventTypes(requests)).not.toContain(`recoil/${neverReadSelector.key}`);
   });
 
-  it('takes a selector out of the state once nothing reads it and what it read changed', async () => {
+  it('ends the label of a selector once nothing reads it and what it read changed', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     let writeToRoot: WriteToRoot = () => {};
@@ -176,15 +177,15 @@ describe('<ReportRecoilState selectors />', () => {
     await untilLookedAt();
 
     const events = sentValues(requests);
-    expect(events[events.length - 1]).toEqual(['total', { __type: 'Undefined' }]);
-    expect(reportedState(requests)).toEqual({
-      price: 5,
-      quantity: 2,
-      total: { __type: 'Undefined' },
-    });
+    expect(events[events.length - 1]).toEqual(['total', ENDED]);
+    expect(events.filter(([label]) => label === 'total')).toEqual([
+      ['total', 20],
+      ['total', ENDED],
+    ]);
+    expect(reportedState(requests)).toEqual({ price: 5, quantity: 2 });
   });
 
-  it('takes out a selector, and those that read it, once nothing reads any of them', async () => {
+  it('ends the labels of a selector, and of those that read it, once nothing reads any of them', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     let writeToRoot: WriteToRoot = () => {};
@@ -201,15 +202,14 @@ describe('<ReportRecoilState selectors />', () => {
     act(() => writeToRoot(({ set }) => set(priceAtom, 6)));
     await untilLookedAt();
 
-    expect(reportedState(requests)).toEqual({
-      price: 6,
-      quantity: 2,
-      total: { __type: 'Undefined' },
-      totalLabel: { __type: 'Undefined' },
-    });
+    expect(reportedState(requests)).toEqual({ price: 6, quantity: 2 });
+    expect(sentValues(requests).filter(([, value]) => value === ENDED)).toEqual([
+      ['total', ENDED],
+      ['totalLabel', ENDED],
+    ]);
   });
 
-  it('reports a selector it took out again once a component reads it', async () => {
+  it('reports afresh a selector whose label it ended once a component reads it again', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     let writeToRoot: WriteToRoot = () => {};
@@ -231,7 +231,7 @@ describe('<ReportRecoilState selectors />', () => {
 
     expect(sentValues(requests).filter(([label]) => label === 'total')).toEqual([
       ['total', 20],
-      ['total', { __type: 'Undefined' }],
+      ['total', ENDED],
       ['total', 20],
     ]);
   });
@@ -324,7 +324,7 @@ describe('<ReportRecoilState selectors />', () => {
             ]
           : [
               ['userName', 'Ada'],
-              ['userName', { __type: 'Undefined' }],
+              ['userName', ENDED],
               ['userName', 'Grace'],
             ],
       ),
@@ -662,11 +662,8 @@ describe('a Recoil app reporting its selectors to the MCP server', () => {
       rerender(app(false));
       act(() => writeToRoot(({ set }) => set(priceAtom, 1)));
       await server.callTool('wait_for_event', { since: cursorBefore, match: 'recoil/total' });
-      expect((await server.callTool('get_state')).state).toEqual({
-        price: 1,
-        quantity: 3,
-        total: { __type: 'Undefined' },
-      });
+      // (The label ended: the server shows the selector no more)
+      expect((await server.callTool('get_state')).state).toEqual({ price: 1, quantity: 3 });
     } finally {
       rocketStateMcp.disable();
       await server.stop();

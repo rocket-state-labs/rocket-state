@@ -13,7 +13,7 @@ import {
   useRecoilValueLoadable,
   useSetRecoilState,
 } from 'recoil';
-import { rocketStateMcp } from '../src/adapters';
+import { reportStore, rocketStateMcp } from '../src/adapters';
 import {
   ReportRecoilState,
   useReportRecoilState,
@@ -25,6 +25,7 @@ import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mc
 import { startMcpServerUnderTest } from './helpers/mcpServer';
 import {
   createRecoilHarness,
+  ENDED,
   Reads,
   sentValues,
   Writer,
@@ -44,6 +45,7 @@ afterEach(() => {
   unmountAll();
   rocketStateMcp.disable();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 // Recoil's atoms are known by their keys in the whole program, so each is made once
@@ -367,7 +369,7 @@ describe('<ReportRecoilState />', () => {
     ]);
   });
 
-  it('reports two roots under the same labels when no `identify` tells them apart', async () => {
+  it('reports the atoms of a second root as `key#2` when no `identify` tells the roots apart', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const writeLeft = renderRoot([countAtom]);
@@ -378,13 +380,92 @@ describe('<ReportRecoilState />', () => {
 
     expect(sentValues(requests)).toEqual([
       ['count', 0],
-      ['count', 0],
+      ['count#2', 0],
       ['count', 1],
-      ['count', 2],
+      ['count#2', 2],
     ]);
   });
 
-  it('stops reporting when it unmounts', async () => {
+  it('gives the label of a root whose reporter unmounted to the next root that reports the key', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const left = render(
+      <RecoilRoot>
+        <ReportRecoilState />
+        <Reads nodes={[countAtom]} />
+      </RecoilRoot>,
+    );
+    renderRoot([countAtom]);
+    left.rerender(
+      <RecoilRoot>
+        <Reads nodes={[countAtom]} />
+      </RecoilRoot>,
+    );
+    await untilSent();
+    renderRoot([countAtom]);
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([
+      ['count', 0],
+      ['count#2', 0],
+      ['count', ENDED],
+      ['count', 0],
+    ]);
+  });
+
+  it('ends the labels of a reporter that unmounted as another mounted in its place in the same commit, which takes them', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const app = (reporterKey: string) => (
+      <RecoilRoot>
+        <ReportRecoilState key={reporterKey} />
+        <Reads nodes={[countAtom]} />
+      </RecoilRoot>
+    );
+    const { rerender } = render(app('first'));
+    rerender(app('second'));
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([
+      ['count', 0],
+      ['count', ENDED],
+      ['count', 0],
+    ]);
+  });
+
+  it('lets a store of another library reported under the label of an atom replace it, whose end then tells the server nothing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    let writeToRoot: WriteToRoot = () => {};
+    const app = (withReporter: boolean) => (
+      <RecoilRoot>
+        {withReporter && <ReportRecoilState />}
+        <Reads nodes={[countAtom]} />
+        <Writer onWrite={(write) => (writeToRoot = write)} />
+      </RecoilRoot>
+    );
+    const { rerender } = render(app(true));
+    const stopStore = reportStore(
+      () => () => {},
+      () => 'from the store',
+      { identify: 'count' },
+    );
+    act(() => writeToRoot(({ set }) => set(countAtom, 1)));
+    rerender(app(false));
+    await untilSent();
+    stopStore();
+    await untilSent();
+
+    expect(sentValues(requests)).toEqual([
+      ['count', 0],
+      ['count', 'from the store'],
+      ['count', ENDED],
+    ]);
+    expect(eventTypes(requests)).toEqual(['recoil/count', 'store/count', 'store/count']);
+  });
+
+  it('ends every label it reported when it unmounts, and reports no more', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     let writeToRoot: WriteToRoot = () => {};
@@ -400,7 +481,10 @@ describe('<ReportRecoilState />', () => {
     act(() => writeToRoot(({ set }) => set(countAtom, 1)));
     await untilSent();
 
-    expect(sentValues(requests)).toEqual([['count', 0]]);
+    expect(sentValues(requests)).toEqual([
+      ['count', 0],
+      ['count', ENDED],
+    ]);
   });
 
   it('reports to a session that starts after it mounted what every atom holds then', async () => {
@@ -472,10 +556,37 @@ describe('<ReportRecoilState />', () => {
       act(() => writeToRoot(({ set }) => set(countAtom, 1)));
       await untilSent();
 
+      // (No ending and no second first report for the unmount and mount StrictMode makes)
       expect(sentValues(requests)).toEqual([
         ['count', 0],
-        ['count', 0],
         ['count', 1],
+      ]);
+    },
+  );
+
+  it.skipIf(recoilStopsUnderStrictMode)(
+    'ends its labels once when it unmounts under StrictMode',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const app = (withReporter: boolean) => (
+        <React.StrictMode>
+          <RecoilRoot>
+            {withReporter && <ReportRecoilState />}
+            <Reads nodes={[countAtom, nameAtom]} />
+          </RecoilRoot>
+        </React.StrictMode>
+      );
+      const { rerender } = render(app(true));
+      await untilSent();
+      rerender(app(false));
+      await untilSent();
+
+      expect(sentValues(requests)).toEqual([
+        ['count', 0],
+        ['name', 'Ada'],
+        ['count', ENDED],
+        ['name', ENDED],
       ]);
     },
   );

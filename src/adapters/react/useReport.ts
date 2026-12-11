@@ -29,14 +29,16 @@ import { useCommittedReport } from './useCommittedReport';
  * anew in every render (an object literal, `{ ...props }`) is therefore reported after
  * every commit: wrap it in `useMemo` to report it only when it changes (the React Compiler
  * does that itself). No cause is named
- * for a change: the server shows what changed. Unmounting ends it, and inside a hidden
- * `<Activity>` (React 19.2), which cleans effects up, it reports as if unmounted: the
- * server keeps the last value shown, a session that starts meanwhile is not told of it,
- * and on reveal the value shown then is reported.
+ * for a change: the server shows what changed. Unmounting ends it: the server is told the
+ * label ended. Inside a hidden `<Activity>` (React 19.2 and later), which cleans effects
+ * up, it reports as if unmounted: the label ends while hidden and is live again when
+ * shown, with the value shown then.
  *
  * The label is required, so this hook is called on every render or on none. Give each
  * mounted component a label of its own (`` `Row ${id}` ``): two components mounted under
- * one label both report to it, and the one that committed last is what the server holds.
+ * one label are reported apart, the first to mount under the label and the next as
+ * `Row#2` (then `#3`, the lowest number free), and the bare label is free again once the
+ * first unmounts.
  * It holds no state, never makes the component render, and calls nothing of the app's.
  * React 16.8 or later.
  */

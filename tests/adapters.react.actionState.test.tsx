@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { rocketStateMcp } from '../src/adapters';
 import { useActionState } from '../src/adapters/react';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
 import { act, cleanup, ErrorBoundary, render, silenceErrorReports } from './helpers/reactHarness';
 
@@ -337,7 +338,7 @@ describe('useActionState with a label', () => {
   );
 
   itWithActions(
-    'reports nothing more once the action rejects, which React shows the boundary',
+    'ends the label once the action rejects, which React shows the boundary, and reports nothing more',
     async () => {
       const requests = captureRequests();
       rocketStateMcp.enable();
@@ -360,7 +361,8 @@ describe('useActionState with a label', () => {
       await untilSent();
 
       expect(container.textContent).toBe('Caught: Offline');
-      expect(reportsSent(requests)).toEqual([
+      expect(labelsAndEndings(requests)).toEqual(['Save', 'Save', 'Save ended']);
+      expect(reportsSent(requests).slice(0, 2)).toEqual([
         { value: { state: 0, isPending: false }, action: undefined },
         { value: { state: 0, isPending: true }, action: undefined },
       ]);

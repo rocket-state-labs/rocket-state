@@ -40,9 +40,9 @@ type ReactUseReducer = <State>(
  * label it is React's hook and reports nothing; give the label on every render of a
  * component or on none.
  *
- * Inside a hidden `<Activity>` (React 19.2), which cleans effects up, it reports as if
- * unmounted: the server keeps the last value shown, a session that starts meanwhile is not
- * told of it, and on reveal the value shown then is reported, with no action.
+ * Inside a hidden `<Activity>` (React 19.2 and later), which cleans effects up, it reports
+ * as if unmounted: the label ends while hidden and is live again when shown, with the
+ * value shown then and no action.
  */
 export function useReducer<State, Arguments extends ReducerActionArguments>(
   reducer: (previousState: State, ...actionArguments: Arguments) => State,

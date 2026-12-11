@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { rocketStateMcp } from '../src/adapters';
 import { reportZustandStore } from '../src/adapters/zustand';
+import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
 import {
   canReplace,
@@ -56,6 +57,7 @@ afterEach(() => {
   stops.splice(0).forEach((stop) => stop());
   rocketStateMcp.disable();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('reportZustandStore', () => {
@@ -132,10 +134,30 @@ describe('reportZustandStore', () => {
     const cartStore = createCartStore();
     const stop = reportZustandStore(cartStore, { identify: 'Cart' });
     stop();
+    stop();
     cartStore.getState().add('tea');
     await untilSent();
 
-    expect(sentEvents(requests)).toHaveLength(1);
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart ended']);
+  });
+
+  it('lets a second store reported under the label replace the first, whose end then tells the server nothing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const firstStore = createCartStore();
+    const secondStore = createCartStore();
+    const stopFirst = reportZustandStore(firstStore, { identify: 'Cart' });
+    stops.push(reportZustandStore(secondStore, { identify: 'Cart' }));
+    firstStore.getState().add('tea');
+    stopFirst();
+    secondStore.getState().add('jam');
+    await untilSent();
+
+    expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart', 'Cart']);
+    expect(sentEvents(requests).map((event) => (event.value as { items: string[] }).items)).toEqual(
+      [[], [], ['jam']],
+    );
   });
 
   it('leaves the store working as before while no session is on', () => {

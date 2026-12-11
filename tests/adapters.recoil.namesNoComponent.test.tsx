@@ -17,6 +17,7 @@ import { captureRequests, untilSent } from './helpers/mcpRequests';
 import {
   createRecoilHarness,
   Reads,
+  ENDED,
   sentValues,
   Writer,
   type WriteToRoot,
@@ -74,7 +75,7 @@ describe('<ReportRecoilState selectors /> on a Recoil that names no component', 
     ]);
   });
 
-  it('takes a selector out once nothing reads it and what it read changed', async () => {
+  it('ends the label of a selector once nothing reads it and what it read changed', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     let writeToRoot: WriteToRoot = () => {};
@@ -93,7 +94,7 @@ describe('<ReportRecoilState selectors /> on a Recoil that names no component', 
 
     expect(sentValues(requests).filter(([label]) => label === 'doubled')).toEqual([
       ['doubled', 20],
-      ['doubled', { __type: 'Undefined' }],
+      ['doubled', ENDED],
     ]);
   });
 
