@@ -4,25 +4,14 @@
 //
 //   node docs/scripts/build-llms.mjs           writes the file
 //   node docs/scripts/build-llms.mjs --check   fails when the file on disk is out of date
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import ts from 'typescript';
+import { fileURLToPath } from 'node:url';
+import { loadSidebar } from './load-sidebar.mjs';
 
 const docsDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outFile = join(docsDir, 'public/llms.txt');
 const SITE = 'https://rocket-state.com';
-
-async function loadSidebar() {
-  const javascript = ts.transpileModule(
-    readFileSync(join(docsDir, '.vitepress/sidebar.ts'), 'utf8'),
-    { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } },
-  ).outputText;
-  const file = join(mkdtempSync(join(tmpdir(), 'rocket-llms-')), 'sidebar.mjs');
-  writeFileSync(file, javascript);
-  return import(pathToFileURL(file).href);
-}
 
 /** The Markdown file a route is written in. */
 function fileOf(route) {

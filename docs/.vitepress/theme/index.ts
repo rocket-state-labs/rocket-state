@@ -2,6 +2,7 @@ import type { Theme } from 'vitepress';
 import { h } from 'vue';
 import DefaultTheme from 'vitepress/theme';
 import AdapterEntries from './components/AdapterEntries.vue';
+import { registerHubComponents } from './hub/register';
 import AdapterScene from './components/AdapterScene.vue';
 import AddedSize from './components/AddedSize.vue';
 import BenchChart from './components/BenchChart.vue';
@@ -103,6 +104,7 @@ const theme: Theme = {
         return false;
       };
     }
+    registerHubComponents(app);
     app.component('AdapterEntries', AdapterEntries);
     app.component('AdapterScene', AdapterScene);
     app.component('AddedSize', AddedSize);

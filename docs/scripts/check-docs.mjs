@@ -7,11 +7,11 @@
 //      heading that exist. (VitePress checks pages; it does not check `#anchors`.)
 //
 //   node docs/scripts/check-docs.mjs        exits 1 and lists every problem it finds
-import { mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { loadSidebar } from './load-sidebar.mjs';
 
 const docsDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(docsDir, '..');
@@ -231,16 +231,6 @@ function checkLink(file, target, headingIdsByRoute, description) {
   if (anchor !== undefined && anchor !== '' && !headingIds.has(anchor)) {
     report(file, `${description} "${target}": the page has no heading with id "${anchor}"`);
   }
-}
-
-async function loadSidebar() {
-  const sidebarPath = join(docsDir, '.vitepress/sidebar.ts');
-  const javascript = ts.transpileModule(readFileSync(sidebarPath, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-  }).outputText;
-  const outFile = join(mkdtempSync(join(tmpdir(), 'rocket-docs-')), 'sidebar.mjs');
-  writeFileSync(outFile, javascript);
-  return { sidebarPath, ...(await import(pathToFileURL(outFile).href)) };
 }
 
 function collectSidebarLinks(items, links = []) {
