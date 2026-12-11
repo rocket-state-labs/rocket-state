@@ -194,6 +194,34 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 
 - [What the engine adds](https://rocket-state.com/libraries/jotai/engine): Rocket State's own state engine, for someone who uses Jotai - one pod for an object whose every key is subscribable, writes from anywhere, async state you can drive, and the same MCP session - and where to start.
 
+## Libraries: Recoil
+
+- [Your atoms, read by your agent](https://rocket-state.com/libraries/recoil/): Report the atoms and selectors of a RecoilRoot to the Rocket State MCP server, so a coding agent reads each one under its key, every change a transaction made, what is loading, and a selector by the value Recoil already computed.
+- [Connect your RecoilRoot](https://rocket-state.com/libraries/recoil/setup): Render ReportRecoilState inside a RecoilRoot, or call useReportRecoilState(), turn the session on with rocketStateMcp, connect your coding agent, and try it on a live RecoilRoot in the page.
+
+## Libraries: What the agent reads
+
+- [Atoms, changes and effects](https://rocket-state.com/libraries/recoil/what-the-agent-reads): Each atom under its key, every change a transaction made, a reset, an atom that is loading or failed, what an atom effect set and a snapshot restored, as the MCP server returns them.
+- [Selectors, read without running them](https://rocket-state.com/libraries/recoil/selectors): With the selectors prop, each selector a component reads is reported by the value Recoil computed for the render, never run by the reporter - loading, failed, refreshed - and its label ends when nothing reads it.
+- [Labels, families and roots](https://rocket-state.com/libraries/recoil/labels): How identify names each atom and selector or leaves it out, how members of an atomFamily and a selectorFamily are described and labelled, and how two RecoilRoots holding the same keys are told apart.
+
+## Libraries: What is sent
+
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/recoil/privacy-and-cost): How secrets in an atom or a selector are redacted before they leave the app, what else keeps a value in, and what the reporter costs with no session, with a session, and in a production build.
+
+## Libraries: In practice
+
+- [A second root, found step by step](https://rocket-state.com/libraries/recoil/worked-session): A worked session in which a coding agent finds a quick-view drawer that writes to a RecoilRoot of its own, from a numbered label, with status, wait_for_event and get_state, fixes it and checks the fix.
+
+## Libraries: Reference
+
+- [rocket-state/adapters/recoil](https://rocket-state.com/libraries/recoil/reference): Every export of rocket-state/adapters/recoil - ReportRecoilState, useReportRecoilState and their types - with each prop and option, what it reports and when.
+- [Tested releases](https://rocket-state.com/libraries/recoil/releases): Every release of Recoil from 0.0.11 to 0.7.7 is run against the adapter's tests, on React 18; what differs between versions.
+
+## Libraries: Beyond the adapter
+
+- [What the engine adds](https://rocket-state.com/libraries/recoil/engine): Rocket State's own state engine, for someone who uses Recoil - atoms and selectors without keys or a root, React 16.8 through 19, and the same MCP session - and where to start.
+
 ## Libraries: Legend-State 1, 2 and 3
 
 - [Your observables, read by your agent](https://rocket-state.com/libraries/legend-state/): Report a Legend-State observable of version 1, 2 or 3 to the Rocket State MCP server, so a coding agent reads its value, every change with what it changed, where loaded data came from, and the sync state of a local-first app.
