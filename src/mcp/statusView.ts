@@ -1,3 +1,4 @@
+import { boundValue } from './bounded';
 import type { EventStore } from './eventStore';
 import { boundNames, latestCursor, NOT_CONNECTED_HINT } from './eventViews';
 import type { LabelRecord } from './labels';
@@ -59,6 +60,22 @@ function describeLabel(
   return description;
 }
 
+/**
+ * How many of the events held carry an error, and the latest of them: an agent that
+ * calls `status` after acting learns that something threw, and which event to read.
+ */
+function describeErrors(store: EventStore): Record<string, unknown> {
+  const errorEvents = store.events.filter((event) => event.error !== undefined);
+  const latest = errorEvents[errorEvents.length - 1];
+  if (latest === undefined) {
+    return { errorEvents: 0 };
+  }
+  return {
+    errorEvents: errorEvents.length,
+    latestError: { id: latest.id, type: latest.type, error: boundValue(latest.error, 0) },
+  };
+}
+
 /** Every label the app reported or holds, the most recently changed first. */
 function describeLabels(store: EventStore, now: number): Record<string, unknown> {
   const names = new Set([...store.labels.keys(), ...store.state.keys()]);
@@ -97,6 +114,7 @@ export function describeStatus(
     eventsDroppedOverLimit: store.droppedCount,
     eventsNeverReceived: store.missedCount,
     unchangedReportsNotStored: store.unchangedReportsLeftOut,
+    ...describeErrors(store),
     ...describeLabels(store, now),
     // (The names of `labels`, under the name this field had before it: kept for now)
     labelledPods: labelNames.shown,

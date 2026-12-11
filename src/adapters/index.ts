@@ -1,7 +1,8 @@
 /**
  * `rocket-state/adapters`: the switch of an app that keeps its state in other libraries,
- * `broadcast()`, an event of the app's own, and `reportStore()`, for any store that has a
- * `subscribe` and a `getSnapshot`.
+ * `broadcast()`, an event of the app's own, `reportStore()`, for any store that has a
+ * `subscribe` and a `getSnapshot`, and `reportErrors()`, for what the app throws and
+ * nothing catches.
  * Each library has an adapter of its own beside it (`rocket-state/adapters/redux`,
  * `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/xstate`,
  * `/react`, `/tanstack-query`), and every adapter reports to the one session that is on.
@@ -16,5 +17,9 @@ export { defaultRedactedKeys } from '../devtools/redaction';
 // `getSnapshot`)
 export { reportStore } from './reportStore';
 export type { ReportStoreOptions, StoreChangeCause, StoreSubscription } from './reportStore';
+// (What the app throws and nothing catches: a module of its own, which an app that does
+// not call it ships none of)
+export { reportErrors } from './reportErrors';
+export type { ReportErrorsOptions } from './reportErrors';
 
 export type { RocketStateMcp, McpSessionOptions, McpOptions, McpConnectionOptions } from '../types';

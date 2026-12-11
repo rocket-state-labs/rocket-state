@@ -137,6 +137,7 @@ describe('status', () => {
       eventsDroppedOverLimit: 0,
       eventsNeverReceived: 0,
       unchangedReportsNotStored: 0,
+      errorEvents: 0,
       labels: [
         { label: 'Cart', source: 'pod', events: 2, msSinceLastChange: 498 },
         { label: 'SaveRequest', source: 'asyncPod', events: 1, msSinceLastChange: 498 },

@@ -144,7 +144,27 @@ describe('reportXStateActor: sessions and the end of a report', () => {
     expect(warn).toHaveBeenCalledOnce();
   });
 
-  it.todo('gives the label back to the first actor when it changes (the shared rule of labels)');
+  it('gives the label back to the first actor when it changes (the shared rule of labels)', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const first = startCheckout();
+    const second = startCheckout();
+    stops.push(reportXStateActor(first, { identify: 'Taken back' }));
+    stops.push(reportXStateActor(second, { identify: 'Taken back' }));
+    second.send({ type: 'ADD' });
+    second.send({ type: 'ADD' });
+    first.send({ type: 'ADD' });
+    // (A session that starts now is told what the label's holder holds)
+    rocketStateMcp.disable();
+    rocketStateMcp.enable();
+    await untilSent();
+
+    const stateOfLastSession = requests[requests.length - 1].batch.state as {
+      'Taken back': { context: { items: number } };
+    };
+    expect(stateOfLastSession['Taken back'].context.items).toBe(2);
+  });
 
   it('keeps reporting an actor that stopped, and an event sent to it as not processed', async () => {
     const requests = captureRequests();

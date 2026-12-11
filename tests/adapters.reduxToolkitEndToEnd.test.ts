@@ -66,4 +66,27 @@ describe('a Redux store reporting to the MCP server', () => {
       total: 12,
     });
   });
+
+  it("never marks an update of Redux Toolkit's createSlice, which Immer writes as a new state", async () => {
+    rocketStateMcp.enable({ port: server.port });
+    const shelfSlice = createSlice({
+      name: 'shelf',
+      initialState: { books: [] as string[] },
+      reducers: {
+        added(shelf, action: { payload: string }) {
+          shelf.books.push(action.payload);
+        },
+      },
+    });
+    const store = configureStoreOnAnyToolkit({
+      reducer: { shelf: shelfSlice.reducer },
+      middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(reporter),
+    });
+    const { cursor } = await server.callTool('wait_for_event', { since: '0-0' });
+    store.dispatch(shelfSlice.actions.added('Emma'));
+    const waited = await server.callTool('wait_for_event', { since: cursor });
+
+    expect(waited.events).toEqual([expect.objectContaining({ changed: ['Shop.shelf.books[0]'] })]);
+    expect(waited.events).toEqual([expect.not.objectContaining({ changedInPlace: true })]);
+  });
 });

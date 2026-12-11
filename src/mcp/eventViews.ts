@@ -52,6 +52,11 @@ export function boundNames(
   };
 }
 
+/** What `get_event` says of an event marked `changedInPlace`. */
+const CHANGED_IN_PLACE_HINT =
+  "The store's state is the same object as before the action, and its content changed: it " +
+  'was mutated in place, so subscribers that compare the object were not told.';
+
 /** `get_event` is asked for one event, and names ten times as many of what woke it. */
 const MOST_NAMES_OF_ONE_EVENT = 200;
 
@@ -93,6 +98,13 @@ export function summarizeEvent(
   if (event.ended === true) {
     summary.ended = true;
   }
+  if (event.error !== undefined) {
+    // (A text, cut as any long text is)
+    summary.error = boundValue(event.error, 0);
+  }
+  if (event.changedInPlace === true) {
+    summary.changedInPlace = true;
+  }
   if (event.changes.length > 0 && detail === 'changes') {
     // (A change is one level: its values before and after are shown `depth` levels deep)
     summary.changes = event.changes.map((change) => boundValue(change, depth + 1));
@@ -117,6 +129,9 @@ export function describeEvent(
   includesValue: boolean,
 ): Record<string, unknown> {
   const description = summarizeEvent(event, store, depth, 'changes');
+  if (event.changedInPlace === true) {
+    description.hint = CHANGED_IN_PLACE_HINT;
+  }
   if (event.triggeredBy !== undefined) {
     const { shown, moreCount } = boundNames(event.triggeredBy, MOST_NAMES_OF_ONE_EVENT);
     description.triggeredBy = shown;

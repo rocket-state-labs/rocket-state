@@ -1,5 +1,5 @@
 import { reportActionsInOrder } from './actionOrder';
-import type { ReduxReporterOptions } from './reduxOptions';
+import { isReduxAction, type ReduxReporterOptions } from './reduxOptions';
 import { reportReduxState, type ReduxStateReport } from './reduxState';
 
 /**
@@ -35,19 +35,6 @@ export interface ReduxReporter {
 }
 
 /**
- * `true` for what Redux's reducers take: an object with a `type`. A function (a thunk)
- * or a promise is turned into actions by a middleware further on, and those actions
- * are dispatched again, through the reporter.
- */
-function isReduxAction(dispatched: unknown): boolean {
-  return (
-    typeof dispatched === 'object' &&
-    dispatched !== null &&
-    (dispatched as { type?: unknown }).type !== undefined
-  );
-}
-
-/**
  * Reports a Redux store to the MCP session that is on: its state as the store is
  * created, and after every action, the new state with that action. The server shows
  * each action as `redux/<identify>`, with what it changed. A store made with Redux
@@ -70,8 +57,22 @@ function isReduxAction(dispatched: unknown): boolean {
  * without one; nor, from Toolkit 2.14, `api/config/middlewareRegistered`, whose change
  * it puts down to the query's action dispatched then. A thunk, a promise, anything
  * that is not an object with a `type`, is passed on and not reported, and whatever the
- * rest of the chain returns is returned untouched. An action a reducer throws for is
- * not reported, and the error is the app's as before.
+ * rest of the chain returns is returned untouched.
+ *
+ * When the rest of the chain throws for something dispatched (a reducer that throws,
+ * Redux refusing what is not a plain object, a middleware after the reporter, a store
+ * listener), that is reported as an event of the label with `error`
+ * (`"TypeError: ..."`) and what was dispatched, as `actionSanitizer` returns it, also
+ * for an action the options leave out; then the very same error is thrown on, and is
+ * the app's as before. An error that goes on out of the dispatches around the one it
+ * was thrown in is reported once, for the innermost.
+ *
+ * An action after which the state is the very object it was before (or holds the same
+ * top-level values, as the `combineReducers` of Redux 1 and 2 leaves it) is reported
+ * with `sameObject`: if its content changed all the same, a reducer changed it in place,
+ * which Redux's documentation calls the most common Redux bug, and the server marks the
+ * event `changedInPlace`. A correct reducer, and Toolkit's `createSlice` (Immer), never
+ * leave that. An action the options leave out is not checked so.
  *
  * Actions are reported in the order the reducers ran them, each with the state it
  * left, also when one is dispatched while another is still being dispatched (by a
@@ -134,23 +135,27 @@ export function reduxReporter<State = unknown>(
     const storeReporting = reporting;
     const stateReport = reportReduxState(options, () => api.getState());
     reportShown = stateReport;
-    const reportDispatch = reportActionsInOrder(api, (action, stateLeft) => {
-      if (storeReporting.isStopped) {
-        return;
-      }
-      // A store that changes while another store of the reporter is shown takes both
-      // labels back: its state and its selectors' results are shown together
-      const isTakingLabels = reportShown !== stateReport;
-      reportShown = stateReport;
-      stateReport.reportAction(action, stateLeft, isTakingLabels);
-    });
-    return <Dispatched>(next: (action: Dispatched) => unknown) =>
-      (action: Dispatched): unknown => {
-        if (!isReduxAction(action)) {
-          return next(action);
+    const reportDispatch = reportActionsInOrder(
+      api,
+      (action, stateLeft, sameObject) => {
+        if (storeReporting.isStopped) {
+          return;
         }
-        return reportDispatch(next, action);
-      };
+        // A store that changes while another store of the reporter is shown takes both
+        // labels back: its state and its selectors' results are shown together
+        const isTakingLabels = reportShown !== stateReport;
+        reportShown = stateReport;
+        stateReport.reportAction(action, stateLeft, sameObject, isTakingLabels);
+      },
+      (dispatched, error) => {
+        if (!storeReporting.isStopped) {
+          stateReport.reportFailure(dispatched, error);
+        }
+      },
+    );
+    return <Dispatched>(next: (action: Dispatched) => unknown) =>
+      (action: Dispatched): unknown =>
+        reportDispatch(next as (dispatched: unknown) => unknown, action, isReduxAction(action));
   }
 
   function stopReporting(): void {

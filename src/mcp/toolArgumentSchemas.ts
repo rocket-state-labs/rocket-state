@@ -60,18 +60,26 @@ const ACTION = oneOrMore(
   'Only events whose action type (or action, when it is a string) contains this, in any case: "fulfilled" waits for a request to finish.',
 );
 
-/** `source`, `label`, `path` and `action`: what an event must be. */
+const ERROR = {
+  type: 'boolean',
+  enum: [true],
+  description:
+    "true: only events that carry an error (a store's action that threw, an uncaught error, a failed reaction).",
+};
+
+/** `source`, `label`, `path`, `action` and `error`: what an event must be. */
 export const FILTERS = {
   source: SOURCE,
   label: LABEL,
   path: PATH,
   action: ACTION,
+  error: ERROR,
   except: {
     type: 'object',
-    properties: { source: SOURCE, label: LABEL, path: PATH, action: ACTION },
+    properties: { source: SOURCE, label: LABEL, path: PATH, action: ACTION, error: ERROR },
     additionalProperties: false,
     description:
-      'Leaves out events that meet any of these, as the filters of the same names read them: { "action": "tick" }, { "label": ["Clock", "Mouse"] }.',
+      'Leaves out events that meet any of these, as the filters of the same names read them: { "action": "tick" }, { "label": ["Clock", "Mouse"] }, { "error": true }.',
   },
 };
 

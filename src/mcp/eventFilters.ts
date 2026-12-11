@@ -19,6 +19,8 @@ export interface EventConditions {
   paths?: string[][];
   /** Part of the action's `type`, or of the action when it is a string, in any case. */
   actions?: string[];
+  /** `true`: an event that carries an error, of a store's action or of the source `error`. */
+  hasError?: true;
 }
 
 /** What an event must meet (every field given), and what it must not (any field given). */
@@ -46,6 +48,7 @@ export const EVENT_SOURCES: ReadonlyArray<string> = [
   'usePodValue',
   'Satellite',
   'broadcast',
+  'error',
   'redux',
   'zustand',
   'mobx',
@@ -115,7 +118,7 @@ function hasAction(event: StoredEvent, parts: string[]): boolean {
 
 /** For each field that is given: whether the event meets it. */
 function checkConditions(event: StoredEvent, conditions: EventConditions): boolean[] {
-  const { sources, labels, paths, actions } = conditions;
+  const { sources, labels, paths, actions, hasError } = conditions;
   const checks: boolean[] = [];
   if (sources !== undefined) {
     checks.push(sources.includes(event.source));
@@ -128,6 +131,9 @@ function checkConditions(event: StoredEvent, conditions: EventConditions): boole
   }
   if (actions !== undefined) {
     checks.push(hasAction(event, actions));
+  }
+  if (hasError !== undefined) {
+    checks.push(event.error !== undefined);
   }
   return checks;
 }

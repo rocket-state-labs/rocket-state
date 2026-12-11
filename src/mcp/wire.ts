@@ -106,6 +106,17 @@ export interface WireEvent {
    * unmounted): it carries no value, and the server stops showing the label's state.
    */
   ended?: true;
+  /**
+   * Something threw, as `"<name>: <message>"`. On an event of a label, which carries no
+   * value, that store's action failed; on one of the source `error`, `identify` is the
+   * kind (`uncaught`, `unhandled rejection`, `mobx reaction`). It never changes state.
+   */
+  error?: string;
+  /**
+   * The store's state after the action is the very object it was before (or holds the
+   * same top-level values): content that changed all the same was changed in place.
+   */
+  sameObject?: true;
 }
 
 /** The body of one `POST /events`. */

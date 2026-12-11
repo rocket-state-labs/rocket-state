@@ -1,4 +1,5 @@
 import { readActiveSession, type ReportToSession } from '../devtools/mcpSender';
+import { describeError } from './errorEvents';
 import { liveReports, watchSessions } from './sessions';
 import type { AdapterSource, InstrumentationEvent } from '../types';
 
@@ -20,8 +21,21 @@ export interface StateReport {
    * later) takes it back here, whether or not a session is on: the thing that changes is
    * the thing in use. Then, while a session is on, the change is reported. It does
    * nothing once the report is stopped.
+   *
+   * `sameObject` is for a library whose state is replaced, never changed in place (Redux):
+   * `true` when the state after the change is the very object it was before. If its
+   * content changed all the same, the server marks the event as a change made in place,
+   * which the library's subscribers miss.
    */
-  reportChange(action?: unknown, originName?: string): void;
+  reportChange(action?: unknown, originName?: string, sameObject?: true): void;
+  /**
+   * Tells the session that is on that something this store was asked to do threw: an
+   * event of its label with `error` (`"TypeError: x is undefined"`, never the stack) and
+   * the `action` that failed, which changes nothing of its state. It does not take the
+   * label from another report, sends nothing once the report is stopped or while no
+   * session is on, and never throws.
+   */
+  reportFailure(error: unknown, action?: unknown): void;
   /**
    * Ends it: the state is read no more, and it never takes its label again. If it holds
    * its label, the label ends: while a session is on, one last event is sent for it,
@@ -93,7 +107,12 @@ export function reportState(
     label = `${identify}#${number}`;
   }
 
-  function report(reportToSession: ReportToSession, action?: unknown, originName?: string): void {
+  function report(
+    reportToSession: ReportToSession,
+    action?: unknown,
+    originName?: string,
+    sameObject?: true,
+  ): void {
     let value: unknown;
     try {
       value = readValue();
@@ -102,7 +121,7 @@ export function reportState(
       // the write it reports, and never the app
       return;
     }
-    const event: InstrumentationEvent = { source, identify: label, value, action };
+    const event: InstrumentationEvent = { source, identify: label, value, action, sameObject };
     if (originName !== undefined) {
       event.origin = originName;
     }
@@ -130,7 +149,7 @@ export function reportState(
   }
 
   return {
-    reportChange(action, originName) {
+    reportChange(action, originName, sameObject) {
       if (isStopped) {
         return;
       }
@@ -139,7 +158,17 @@ export function reportState(
       }
       const reportToSession = readActiveSession();
       if (reportToSession !== undefined) {
-        report(reportToSession, action, originName);
+        report(reportToSession, action, originName, sameObject);
+      }
+    },
+    reportFailure(error, action) {
+      // (No value: the state is as the last report left it. The text is made only
+      // when a session is on: an optional call does not read its arguments otherwise)
+      if (!isStopped) {
+        readActiveSession()?.(
+          { source, identify: label, action, error: describeError(error) },
+          false,
+        );
       }
     },
     stopReporting() {

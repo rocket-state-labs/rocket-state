@@ -82,7 +82,9 @@ function endSubscription(subscription: StoreSubscription): void {
  * thrown into the store: a `getSnapshot` that throws is one report that is not made.
  *
  * A second store reported under the same label replaces the first, as `reportState` says;
- * the first stays subscribed, reporting nothing, until its own function is called. The
+ * the first stays subscribed, reporting nothing, until it changes, which takes the label
+ * back (also while no session is on: nothing of the store is read then), or until its
+ * own function is called. The
  * function returned ends the subscription and, while a session is on, tells the server
  * that the label ended.
  */
@@ -103,12 +105,14 @@ export function reportStore<ListenerArguments extends unknown[] = unknown[]>(
   let subscription: StoreSubscription;
 
   function listener(...listenerArguments: ListenerArguments): void {
-    if (!isListening || !isSessionOn()) {
+    if (!isListening) {
       return;
     }
     let cause: StoreChangeCause | undefined;
     try {
-      cause = options.describeChange?.(...listenerArguments);
+      // (Read only for a session: with none, a change takes the label back, if another
+      // report took it, and reads nothing of the store)
+      cause = isSessionOn() ? options.describeChange?.(...listenerArguments) : undefined;
     } catch {
       // A cause that cannot be told: the change is reported without one
     }

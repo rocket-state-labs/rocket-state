@@ -171,6 +171,58 @@ launchPods(() => cart$.items.set(1));`,
     assert.ok(adapterOnly.code.includes(mark), `an app with the switch has no sender (${mark})`);
   }
 
+  // --- `reportErrors()`: only an app that imports it ships it ---
+  const ERROR_REPORTING_MARKS = ['uncaughtExceptionMonitor', 'unhandledrejection', 'ErrorUtils'];
+  const withErrors = await bundle(
+    `${ADAPTER_ONLY}\nimport { reportErrors } from 'rocket-state/adapters';\nreportErrors();`,
+    'with-errors',
+  );
+  for (const mark of ERROR_REPORTING_MARKS) {
+    assert.ok(withErrors.code.includes(mark), `reportErrors() no longer has the mark ${mark}`);
+    assert.ok(
+      !adapterOnly.code.includes(mark),
+      `an app that never calls reportErrors() carries it (${mark})`,
+    );
+  }
+
+  // --- the built `reportErrors()` in Node: it observes, and the process ends as before ---
+  const UNCAUGHT_APP = (handlesUncaught) => `
+const { rocketStateMcp, reportErrors } = require(${JSON.stringify(join(repositoryFolder, 'dist/adapters/index.cjs'))});
+globalThis.fetch = async (url, init) => {
+  for (const event of JSON.parse(init.body).events) console.log(JSON.stringify(event));
+  return { ok: true, status: 200 };
+};
+rocketStateMcp.enable();
+reportErrors();
+${handlesUncaught ? "process.on('uncaughtException', () => setTimeout(() => process.exit(0), 20));" : ''}
+setTimeout(() => { throw new RangeError('Too far'); }, 0);
+setTimeout(() => {}, 100);
+`;
+  const uncaughtFile = join(workFolder, 'uncaught.cjs');
+  await writeFile(uncaughtFile, UNCAUGHT_APP(false));
+  const ended = await runNode(process.execPath, [uncaughtFile]).then(
+    () => ({ code: 0, stderr: '' }),
+    (failure) => failure,
+  );
+  assert.equal(ended.code, 1, 'reportErrors() changed how Node ends for an uncaught error');
+  assert.match(ended.stderr, /RangeError: Too far/, 'Node no longer prints the uncaught error');
+  const handledFile = join(workFolder, 'handled.cjs');
+  await writeFile(handledFile, UNCAUGHT_APP(true));
+  const { stdout: handledOutput } = await runNode(process.execPath, [handledFile]);
+  assert.deepEqual(
+    handledOutput.trim().split('\n').map((line) => JSON.parse(line)),
+    [
+      {
+        at: JSON.parse(handledOutput.trim().split('\n')[0]).at,
+        source: 'error',
+        identify: 'uncaught',
+        action: { message: 'Too far', name: 'RangeError' },
+        error: 'RangeError: Too far',
+      },
+    ],
+    'the built reportErrors() did not report an uncaught error the app handles',
+  );
+
   // --- every adapter, whole: none of them reaches the engine ---
   for (const adapter of ADAPTERS) {
     const whole = await bundle(

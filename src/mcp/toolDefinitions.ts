@@ -46,7 +46,7 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
     name: 'status',
     title: 'Connection status',
     description:
-      'Says whether this server is running (listening for an app, and at which address), whether an app is reporting to it, and a cursor that marks now: call it before an action and pass that cursor to wait_for_event after. Lists each label the app reports (most recently changed first) with its source, its event count and how long since it changed, and says when one ended, when two stores share a label, and when one keeps being reported with unchanged content (a value made anew on every render). Call it first, and whenever a result is unexpectedly empty: it tells "nothing happened" apart from "the server is stopped", "no app is connected" or "that label is filtered out".',
+      'Says whether this server is running (listening for an app, and at which address), whether an app is reporting to it, and a cursor that marks now: call it before an action and pass that cursor to wait_for_event after. Lists each label the app reports (most recently changed first) with its source, its event count and how long since it changed, and says when one ended, when two stores share a label, and when one keeps being reported with unchanged content (a value made anew on every render). Counts the events held that carry an error, and names the latest: call it after acting to learn whether something threw. Call it first, and whenever a result is unexpectedly empty: it tells "nothing happened" apart from "the server is stopped", "no app is connected" or "that label is filtered out".',
     inputSchema: objectSchema({}),
     annotations: { title: 'Connection status', ...READ_ONLY },
   },
@@ -127,7 +127,7 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
     name: 'list_events',
     title: 'Events since a cursor',
     description:
-      'Returns what happened in the app after a cursor, oldest first: each change of a store ("redux/Shop", "zustand/Cart", "useState/Filter") with the paths it changed and, where the library names one, its action; each write to a pod ("pod/Cart") with its origin; each reaction (a satellite, a computed pod, a rendering hook) with what triggered it; each event the app broadcast ("broadcast/checkout started", payload as "action", no state); and each label whose report ended ("ended": true). A change in a list whose items moved is reported by item: "inserted" and "removed" at their positions, and one "reordered". Filter with source, label, path, action and except. "detail": "changes" adds each change\'s value before and after. The result carries the next cursor, "hasMore" when more events follow, and "notHeld" when events after the cursor were dropped over the limit or never arrived.',
+      'Returns what happened in the app after a cursor, oldest first: each change of a store ("redux/Shop", "zustand/Cart", "useState/Filter") with the paths it changed and, where the library names one, its action; each write to a pod ("pod/Cart") with its origin; each reaction (a satellite, a computed pod, a rendering hook) with what triggered it; each event the app broadcast ("broadcast/checkout started", payload as "action", no state); each label whose report ended ("ended": true); and each thing that threw, with "error": a store\'s action (its label, the action, no change) or an uncaught error, unhandled rejection or failed reaction (source "error"). "changedInPlace": true marks a store\'s state mutated in place, which its subscribers missed. A change in a list whose items moved is reported by item: "inserted" and "removed" at their positions, and one "reordered". Filter with source, label, path, action, error and except. "detail": "changes" adds each change\'s value before and after. The result carries the next cursor, "hasMore" when more events follow, and "notHeld" when events after the cursor were dropped over the limit or never arrived.',
     inputSchema: objectSchema({
       since: SINCE,
       cursor: CURSOR,
@@ -168,7 +168,7 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
     name: 'wait_for_event',
     title: 'Wait for the next event',
     description:
-      'Waits until an event arrives after a cursor (after now, when no cursor is given) and returns the events, shown as list_events shows them, or says that it timed out. Use it right after an action instead of pausing for a fixed time. Filters (source, label, path, action, except) say which event to wait for: action: "fulfilled" waits for a request to finish. "settleMs" keeps collecting until that long passes with no further event, so a click, its request and its answer come back together. On a timeout, "notMatching" counts the events the filters left out. Like list_events, it carries "notHeld" when events were dropped or never arrived.',
+      'Waits until an event arrives after a cursor (after now, when no cursor is given) and returns the events, shown as list_events shows them, or says that it timed out. Use it right after an action instead of pausing for a fixed time. Filters (source, label, path, action, error, except) say which event to wait for: action: "fulfilled" waits for a request to finish. "settleMs" keeps collecting until that long passes with no further event, so a click, its request and its answer come back together. On a timeout, "notMatching" counts the events the filters left out. Like list_events, it carries "notHeld" when events were dropped or never arrived.',
     inputSchema: objectSchema({
       since: SINCE,
       cursor: CURSOR,
@@ -206,8 +206,10 @@ export const SERVER_INSTRUCTIONS =
   'of one event. Filters (source, label, path, action, except) and settleMs say what to wait ' +
   'for. get_state reads values, find_in_state finds where a key or value is. An event names ' +
   "its action where the library has one and its origin where the app gave one; a pod's " +
-  'reaction names what triggered it. If the state is right and the screen is not, the fault is ' +
-  'in rendering. If no event followed an action, the action did not reach the reported state, ' +
+  'reaction names what triggered it. An event with "error" is something that threw (a ' +
+  'store\'s action, a reaction, an uncaught error); status counts them. "changedInPlace" is ' +
+  'state mutated in place, which subscribers miss. If the state is right and the screen is ' +
+  'not, the fault is in rendering. If no event followed an action, the action did not reach the reported state, ' +
   'unless it changed the state in place, the field is not observed, or another instance of ' +
   'the store took it. status lists each label, says whether the server is listening, and ' +
   'counts reports that repeat unchanged content; stop_server and start_server turn listening ' +

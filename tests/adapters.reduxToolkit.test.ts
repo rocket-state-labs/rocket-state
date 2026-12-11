@@ -162,7 +162,32 @@ describe('reduxReporter in a Redux Toolkit store', () => {
     });
   });
 
-  it('lets an error a reducer throws reach the app as without it, and reports nothing for it', async () => {
+  it("never reports sameObject for an update a slice's reducer writes in place: Immer makes a new state", async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShopStore();
+    store.dispatch(cartSlice.actions.added(7));
+    store.dispatch(userSlice.actions.renamed('Grace'));
+    await untilSent();
+
+    expect(sentEvents(requests).map((event) => event.sameObject)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('reports an action no slice handles with sameObject, as one that changed nothing', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShopStore();
+    store.dispatch({ type: 'shop/looked' });
+    await untilSent();
+
+    expect(sentEvents(requests)[1].sameObject).toBe(true);
+  });
+
+  it('lets an error a slice reducer throws reach the app as without it, and reports the action as failed', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const reporter = reduxReporter({ identify: 'Shop' });
@@ -185,7 +210,12 @@ describe('reduxReporter in a Redux Toolkit store', () => {
       'This slice cannot take that',
     );
     await untilSent();
-    expect(sentEvents(requests)).toHaveLength(1);
+    const [, failed] = sentEvents(requests);
+    expect(failed).toMatchObject({
+      action: { type: 'broken/broke' },
+      error: 'Error: This slice cannot take that',
+    });
+    expect(failed).not.toHaveProperty('value');
   });
 });
 

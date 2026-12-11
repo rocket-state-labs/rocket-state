@@ -6,6 +6,7 @@ import {
   type ActionDescription,
   type ActionStart,
 } from './actionDescription';
+import { listenToReactionErrors } from './reactionErrors';
 
 type SpyEvent = Parameters<Parameters<typeof spy>[0]>[0];
 /** What the spy announces as starting: an action, or a reaction tracking what it reads. */
@@ -106,22 +107,26 @@ function hearSpyEvent(spyEvent: SpyEvent): void {
 let reportsListening = 0;
 /** Set while `reportsListening` is above zero. */
 let stopSpying: () => void;
+let stopListeningToReactionErrors: () => void;
 
 /**
  * Listens to MobX's spy, for an observable watched for a session, and returns the
  * function that stops it (call it once). A spy listener makes MobX describe every
  * action and every write, so the last one to stop removes it. In a production build of
  * MobX the spy is a no-op (MobX says so in the console), and reports carry no action.
+ * The errors of the app's reactions are listened to for as long (`reactionErrors.ts`).
  */
 export function listenToActions(): () => void {
   reportsListening += 1;
   if (reportsListening === 1) {
     stopSpying = spy(hearSpyEvent);
+    stopListeningToReactionErrors = listenToReactionErrors();
   }
   return () => {
     reportsListening -= 1;
     if (reportsListening === 0) {
       stopSpying();
+      stopListeningToReactionErrors();
       // (Nothing open now will be announced as ended to this listener, and the
       // arguments of an action are the app's objects, which are not to be kept)
       openRuns = [];

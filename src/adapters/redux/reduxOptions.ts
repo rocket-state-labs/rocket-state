@@ -51,8 +51,9 @@ export interface ReduxStateOptions<State = unknown> {
  * action that did not make it; if it changed nothing of what is reported
  * (`stateSanitizer`), nothing is reported. With both, RTK Query is quiet:
  * `{ actionsDenylist: 'api/', stateSanitizer: (state) => ({ ...state, api: undefined }) }`.
- * Each is called only while a session is on; one that throws keeps the action in, as
- * it is.
+ * Each is called only while a session is on; one that throws keeps the action in. An
+ * action the rest of the chain threw for is reported as failed even when they leave it
+ * out, as `actionSanitizer` returns it: an error is never quieted.
  */
 export interface ReduxReporterOptions<State = unknown> extends ReduxStateOptions<State> {
   /**
@@ -78,6 +79,62 @@ const patternOf = (patterns: string | readonly string[]): string =>
   typeof patterns === 'string' ? patterns : patterns.join('|');
 
 /**
+ * `true` for what Redux's reducers take: an object with a `type`. A function (a thunk)
+ * or a promise is turned into actions by a middleware further on, and those actions
+ * are dispatched again, through the reporter.
+ */
+export function isReduxAction(dispatched: unknown): dispatched is ReduxAction {
+  return (
+    typeof dispatched === 'object' &&
+    dispatched !== null &&
+    (dispatched as { type?: unknown }).type !== undefined
+  );
+}
+
+/** `true` for an action `actionsDenylist`, `actionsAllowlist` or `predicate` leaves out. */
+function isLeftOut<State>(
+  options: ReduxReporterOptions<State>,
+  action: ReduxAction,
+  stateLeft: State,
+): boolean {
+  const { actionsAllowlist, actionsDenylist, predicate } = options;
+  const { type } = action;
+  try {
+    // (A pattern that is not one throws here, and keeps the action in)
+    if (actionsAllowlist !== undefined && typeof type === 'string') {
+      if (!type.match(patternOf(actionsAllowlist))) {
+        return true;
+      }
+    } else if (
+      actionsDenylist !== undefined &&
+      typeof type === 'string' &&
+      type.match(patternOf(actionsDenylist))
+    ) {
+      return true;
+    }
+    return predicate !== undefined && !predicate(stateLeft, action);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What is reported of something dispatched: `actionSanitizer`'s action for a Redux
+ * action (the action as it is, when the sanitizer throws), and anything else as it is.
+ */
+export function sanitizeAction<State>(
+  options: ReduxReporterOptions<State>,
+  dispatched: unknown,
+): unknown {
+  const { actionSanitizer } = options;
+  try {
+    return actionSanitizer && isReduxAction(dispatched) ? actionSanitizer(dispatched) : dispatched;
+  } catch {
+    return dispatched;
+  }
+}
+
+/**
  * The action to report for one that was dispatched (`actionSanitizer`'s), or
  * `undefined` for one the options leave out.
  */
@@ -86,26 +143,5 @@ export function actionToReport<State>(
   action: ReduxAction,
   stateLeft: State,
 ): unknown {
-  const { actionsAllowlist, actionsDenylist, predicate, actionSanitizer } = options;
-  const { type } = action;
-  try {
-    // (A pattern that is not one throws here, and keeps the action in)
-    if (actionsAllowlist !== undefined && typeof type === 'string') {
-      if (!type.match(patternOf(actionsAllowlist))) {
-        return undefined;
-      }
-    } else if (
-      actionsDenylist !== undefined &&
-      typeof type === 'string' &&
-      type.match(patternOf(actionsDenylist))
-    ) {
-      return undefined;
-    }
-    if (predicate && !predicate(stateLeft, action)) {
-      return undefined;
-    }
-    return actionSanitizer ? actionSanitizer(action) : action;
-  } catch {
-    return action;
-  }
+  return isLeftOut(options, action, stateLeft) ? undefined : sanitizeAction(options, action);
 }

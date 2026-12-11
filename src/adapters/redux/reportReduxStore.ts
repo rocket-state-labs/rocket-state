@@ -1,5 +1,6 @@
 import type { ReduxStateOptions } from './reduxOptions';
-import { reportReduxState } from './reduxState';
+import { isSessionOn } from '../reportedState';
+import { isSameState, reportReduxState } from './reduxState';
 
 /**
  * The part of a Redux store this function uses. A store of Redux 1.0.0 and later, made
@@ -37,6 +38,14 @@ export type ReportReduxStoreOptions<State = unknown> = ReduxStateOptions<State>;
  * it happens (the middleware hears of it only at the next action). Give a store one of
  * the two, not both: both would report every change.
  *
+ * Redux calls a store's listeners after every dispatch, whether the state changed or
+ * not. A dispatch after which the state is the very object it was (or holds the same
+ * top-level values) is sent while a session is on, with `sameObject`, and the server,
+ * which knows what the state held, finds whether its content changed all the same: then
+ * a reducer changed it in place, which the app's subscribers did not see, and the event
+ * is marked `changedInPlace`; otherwise nothing is shown. So while a session is on, every
+ * dispatch writes the state down, as `reduxReporter()` does.
+ *
  * `stateSanitizer` chooses what of the state is reported; a change that leaves that
  * the same is not reported. `selectors` reports derived values. Both are called only
  * while a session is on (`ReduxStateOptions`).
@@ -49,16 +58,17 @@ export function reportReduxStore<State>(
   options: ReportReduxStoreOptions<State>,
 ): () => void {
   const stateReport = reportReduxState(options, () => store.getState());
-  // Redux calls its listeners after every dispatch, whether the state changed or not;
-  // its state is never changed in place, so a new state is a new object
   let stateReported = store.getState();
   const unsubscribe = store.subscribe(() => {
     const stateNow = store.getState();
-    if (stateNow === stateReported) {
+    // (Without a session the same object tells nothing: only the server can find
+    // whether its content changed)
+    if (stateNow === stateReported && !isSessionOn()) {
       return;
     }
+    const sameObject = isSameState(stateReported, stateNow) || undefined;
     stateReported = stateNow;
-    stateReport.reportAction(undefined, stateNow);
+    stateReport.reportAction(undefined, stateNow, sameObject);
   });
   return () => {
     unsubscribe();

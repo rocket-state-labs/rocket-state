@@ -1,21 +1,36 @@
 import { isSessionOn, reportState } from '../reportedState';
-import { actionToReport, type ReduxAction, type ReduxReporterOptions } from './reduxOptions';
+import {
+  actionToReport,
+  sanitizeAction,
+  type ReduxAction,
+  type ReduxReporterOptions,
+} from './reduxOptions';
 
 /** The labels of one store: its state, and the results of its selectors. */
 export interface ReduxStateReport {
   /**
    * Reports the state an action left, with that action; for a change no action made
-   * (`undefined`), only if what is reported changed. With `isTakingLabels`, both labels
-   * are reported, changed or not: the store takes them back from another store of its
-   * reporter, and the server is to show its state and its selectors' results alike.
+   * (`undefined`), only if what is reported changed, or if `sameObject` says the state
+   * is the object it was (the server then finds whether its content changed in place).
+   * With `isTakingLabels`, both labels are reported, changed or not: the store takes them
+   * back from another store of its reporter, and the server is to show its state and its
+   * selectors' results alike.
    */
-  reportAction(action: ReduxAction | undefined, stateLeft: unknown, isTakingLabels?: boolean): void;
+  reportAction(
+    action: ReduxAction | undefined,
+    stateLeft: unknown,
+    sameObject?: true,
+    isTakingLabels?: boolean,
+  ): void;
+  /** Reports that the chain threw for something dispatched, as `actionSanitizer` returns it. */
+  reportFailure(dispatched: unknown, error: unknown): void;
   stopReporting(): void;
 }
 
 /** What no value is: what a label shows before anything was reported. */
 const NOTHING_SHOWN: unknown = {};
 
+/** `true` when the two hold the same values under the same keys (`Object.is`), one level deep. */
 function isShallowEqual(first: unknown, second: unknown): boolean {
   if (typeof first !== 'object' || !first || typeof second !== 'object' || !second) {
     return false;
@@ -27,6 +42,18 @@ function isShallowEqual(first: unknown, second: unknown): boolean {
       Object.is((first as Record<string, unknown>)[key], (second as Record<string, unknown>)[key]),
     )
   );
+}
+
+/**
+ * `true` when a state after an action is the very object it was before, or holds the
+ * very same top-level values: no reference a subscriber compares has changed. (The
+ * `combineReducers` of Redux 1 and 2 returns a new object for every action; from Redux 3
+ * on it returns the same one when no slice changed.) Never for a number or a string,
+ * which nothing can change in place.
+ */
+export function isSameState(stateBefore: unknown, stateAfter: unknown): boolean {
+  const isObject = typeof stateAfter === 'object' && stateAfter !== null;
+  return (isObject && stateBefore === stateAfter) || isShallowEqual(stateBefore, stateAfter);
 }
 
 /**
@@ -90,7 +117,7 @@ export function reportReduxState<State>(
     });
 
   return {
-    reportAction(action, stateLeft, isTakingLabels) {
+    reportAction(action, stateLeft, sameObject, isTakingLabels) {
       if (!isReporting) {
         return;
       }
@@ -114,9 +141,12 @@ export function reportReduxState<State>(
           Object.is(value, valueShown) ||
           ((stateSanitizer !== undefined || action !== undefined) &&
             isShallowEqual(value, valueShown));
-        if (actionReported !== undefined || !isUnchanged || isTakingLabels) {
+        // (A state that is the same object with no action is a store's listener told of
+        // a dispatch: reported, so that the server finds whether it was changed in place)
+        const isOfSameObject = sameObject && action === undefined;
+        if (actionReported !== undefined || !isUnchanged || isTakingLabels || isOfSameObject) {
           valueShown = value;
-          stateReport.reportChange(actionReported);
+          stateReport.reportChange(actionReported, undefined, sameObject);
         }
       } catch {
         // A sanitizer that throws: this report is not made, and the selectors' is
@@ -125,6 +155,12 @@ export function reportReduxState<State>(
         selectorsReport.reportChange(actionReported);
       }
       isReportingAction = false;
+    },
+    reportFailure(dispatched, error) {
+      // (The sanitizer is the app's: called only for a session)
+      if (isSessionOn()) {
+        stateReport.reportFailure(error, sanitizeAction(options, dispatched));
+      }
     },
     stopReporting() {
       isReporting = false;

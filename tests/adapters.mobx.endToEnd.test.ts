@@ -1,5 +1,5 @@
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { flow, makeAutoObservable, reaction } from 'mobx';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { autorun, flow, makeAutoObservable, observable, reaction, runInAction } from 'mobx';
 import { rocketStateMcp } from '../src/adapters';
 import { reportMobxObservable } from '../src/adapters/mobx';
 import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
@@ -37,6 +37,7 @@ beforeEach(async () => {
 afterEach(async () => {
   stops.splice(0).forEach((stop) => stop());
   rocketStateMcp.disable();
+  vi.restoreAllMocks();
   await server.stop();
 });
 
@@ -131,5 +132,35 @@ describe('an app that keeps its state in MobX, reporting to the MCP server', () 
       type: 'addLine',
       args: [7, 12],
     });
+  });
+
+  it('lists the error a MobX reaction threw, which MobX only prints', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    rocketStateMcp.enable({ port: server.port });
+    const cart = observable({ items: 0 });
+    stops.push(reportMobxObservable(cart, { identify: 'Cart' }));
+    stops.push(
+      autorun(function saveCart() {
+        if (cart.items > 0) {
+          throw new Error('Saving failed');
+        }
+      }),
+    );
+    const { cursor } = await server.callTool('wait_for_event', { since: '0-0' });
+    runInAction(() => {
+      cart.items = 1;
+    });
+    const waited = await server.callTool('wait_for_event', {
+      since: cursor,
+      source: 'error',
+    });
+
+    expect(waited.events).toEqual([
+      expect.objectContaining({
+        type: 'error/mobx reaction',
+        action: { reaction: 'saveCart' },
+        error: 'Error: Saving failed',
+      }),
+    ]);
   });
 });

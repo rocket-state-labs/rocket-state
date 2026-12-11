@@ -138,6 +138,24 @@ describe('reportStore and the sessions that start and end', () => {
     expect(sentEvents(requests).map((event) => event.value)).toEqual([{ count: 1 }, { count: 2 }]);
   });
 
+  it('takes its label back by changing while no session is on, and reads nothing of the store then', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const first = createStore();
+    const second = createStore();
+    report(first);
+    report(second);
+    rocketStateMcp.disable();
+    const callsBefore = { ...first.calls };
+    first.add();
+    expect(first.calls).toEqual(callsBefore);
+
+    rocketStateMcp.enable();
+    await untilSent();
+    expect(requests[requests.length - 1].batch.state).toEqual({ Counter: { count: 1 } });
+  });
+
   it('removes its listener when it is ended after the session ended', () => {
     captureRequests();
     rocketStateMcp.enable();

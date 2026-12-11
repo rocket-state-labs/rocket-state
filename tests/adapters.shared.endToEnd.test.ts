@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { reportStore, rocketStateMcp } from '../src/adapters';
+import { reportErrors, reportStore, rocketStateMcp } from '../src/adapters';
 import { reportState, type StateReport } from '../src/adapters/reportedState';
 import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
 
@@ -67,5 +67,41 @@ describe('labels as a coding agent reads them', () => {
     });
   });
 
-  it.todo('shows a stopped store no more in the state an agent reads, and says its label ended');
+  it('shows a stopped store no more in the state an agent reads, and says its label ended', async () => {
+    rocketStateMcp.enable({ port: server.port });
+    const stop = reportStore(
+      () => () => {},
+      () => ({ items: 2 }),
+      { identify: 'Cart' },
+    );
+    connected.push(reportState('useState', 'Filter', () => 'all'));
+    const { cursor } = await server.callTool('wait_for_event', {
+      since: '0-0',
+      match: 'useState/Filter',
+    });
+    stop();
+    const waited = await server.callTool('wait_for_event', { since: cursor });
+
+    expect(waited.events).toEqual([expect.objectContaining({ type: 'store/Cart', ended: true })]);
+    expect((await server.callTool('get_state')).state).toEqual({ Filter: 'all' });
+    expect((await server.callTool('status')).labels).toContainEqual(
+      expect.objectContaining({ label: 'Cart', ended: expect.stringMatching(/^at event \d+/) }),
+    );
+  });
+
+  it('wakes an agent waiting for errors when the app throws and nothing catches it', async () => {
+    rocketStateMcp.enable({ port: server.port });
+    stops.push(reportErrors());
+    // (A cursor from before the session: it starts with this test)
+    const waiting = server.callTool('wait_for_event', { since: '0-0', error: true });
+    process.emit('uncaughtExceptionMonitor', new RangeError('Too far'), 'uncaughtException');
+
+    expect((await waiting).events).toEqual([
+      expect.objectContaining({
+        type: 'error/uncaught',
+        action: { message: 'Too far', name: 'RangeError' },
+        error: 'RangeError: Too far',
+      }),
+    ]);
+  });
 });

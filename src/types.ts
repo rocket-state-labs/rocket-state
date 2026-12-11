@@ -1001,6 +1001,11 @@ export type InstrumentationSource =
   | 'usePodValue'
   | 'Satellite'
   | 'broadcast'
+  /**
+   * Something that threw and belongs to no label: `identify` says what kind
+   * (`uncaught`, `unhandled rejection`, `mobx reaction`), and `error` what it was.
+   */
+  | 'error'
   | AdapterSource;
 
 /**
@@ -1058,6 +1063,18 @@ export interface InstrumentationEvent {
    * no `value`, and the server shows the label no more until something reports it again.
    */
   ended?: true;
+  /**
+   * Something threw: `"<name>: <message>"`, never the stack or the error itself. On an
+   * event of a label (no `value`), that store's action failed, with `action` the one it
+   * was given; on an event of the source `error`, `identify` says what kind of error.
+   */
+  error?: string;
+  /**
+   * For a report of a store's state: the state is the very object it was before the
+   * action (or holds the very same top-level values). If its content changed all the
+   * same, it was changed in place, and a subscriber that compares the object missed it.
+   */
+  sameObject?: true;
 }
 
 /** What every form of the `mcp` option may hold. */

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import {
   applyMiddleware,
   combineReducers,
@@ -10,11 +10,13 @@ import {
 import { rocketStateMcp } from '../src/adapters';
 import {
   reduxReporter,
+  type ReduxAction,
   type ReduxReporter,
   type ReduxReporterOptions,
 } from '../src/adapters/redux';
 import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
+import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
 
 interface CartState {
   items: string[];
@@ -185,26 +187,65 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
     ]);
   });
 
-  it('lets an error a reducer throws reach the app as it would without it, and reports nothing for it', async () => {
+  it('reports an action a reducer throws for as failed, with the error, and no state', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const store = createStoreWith(cartReducer, shopReporter());
 
     expect(() => store.dispatch({ type: 'cart/broken' })).toThrow('The cart cannot take that');
     await untilSent();
-    expect(sentEvents(requests)).toHaveLength(1);
+    const [, failed] = sentEvents(requests);
+    expect(failed).toEqual({
+      at: expect.any(Number),
+      source: 'redux',
+      identify: 'Shop',
+      action: { type: 'cart/broken' },
+      error: 'Error: The cart cannot take that',
+    });
+  });
+
+  it('lets the very error a reducer throws reach the app, and leaves the state as it was', () => {
+    captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(cartReducer, shopReporter());
+    let caught: unknown;
+    const thrown = new Error('The cart cannot take that');
+    store.replaceReducer((state = { items: [] }, action) => {
+      if (action.type === 'cart/broken') {
+        throw thrown;
+      }
+      return state;
+    });
+    try {
+      store.dispatch({ type: 'cart/broken' });
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBe(thrown);
     expect(store.getState()).toEqual({ items: [] });
   });
 
-  it("lets Redux's own refusal of something that is not an action through, and reports nothing for it", async () => {
+  it("reports Redux's own refusal of something that is not an action as failed, and lets it through", async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const store = createStoreWith(cartReducer, shopReporter());
-    const notAnAction = (() => undefined) as unknown as UnknownAction;
+    const notAnAction = function loadCart() {} as unknown as UnknownAction;
 
     expect(() => store.dispatch(notAnAction)).toThrow(/plain objects/);
     await untilSent();
-    expect(sentEvents(requests)).toHaveLength(1);
+    const [, failed] = sentEvents(requests);
+    expect(failed.action).toEqual({ __type: 'Function', value: 'loadCart' });
+    // (Redux 1 and 2 name it "Invariant Violation")
+    expect(failed.error).toMatch(/: Actions must be plain objects/);
+  });
+
+  it('reports no failure while no session is on, and lets the error through', () => {
+    const requests = captureRequests();
+    const store = createStoreWith(cartReducer, shopReporter());
+
+    expect(() => store.dispatch({ type: 'cart/broken' })).toThrow('The cart cannot take that');
+    expect(requests).toHaveLength(0);
   });
 
   it('is told to a session that starts after the store was created, with the state then', async () => {
@@ -265,11 +306,14 @@ function counterReducer(count = 0, action: UnknownAction): number {
   return count;
 }
 
-/** Every event's action type (`undefined` for none) with the state it reported. */
+/**
+ * Every event's action type (`undefined` for none) with the state it reported, or, for
+ * an action that failed, `{ error }` with what threw.
+ */
 function typesAndStates(requests: Parameters<typeof sentEvents>[0]): unknown[][] {
   return sentEvents(requests).map((event) => [
     (event.action as { type?: unknown } | undefined)?.type,
-    event.value,
+    event.error === undefined ? event.value : { error: event.error },
   ]);
 }
 
@@ -400,7 +444,7 @@ describe('reduxReporter, when an action is dispatched while another is being dis
     ]);
   });
 
-  it('reports nothing for an action a listener dispatches whose reducer throws, and the actions after it as before', async () => {
+  it('reports an action a listener dispatches whose reducer throws as failed, in order, and the actions after it as before', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const store = createStoreWith(counterReducer, shopReporter());
@@ -422,11 +466,59 @@ describe('reduxReporter, when an action is dispatched while another is being dis
     expect(typesAndStates(requests)).toEqual([
       [undefined, 0],
       ['counter/added', 1],
+      ['counter/broken', { error: 'Error: The counter cannot take that' }],
       ['counter/doubled', 2],
     ]);
   });
 
-  it('reports what a middleware placed after it dispatched for an action whose reducer then throws, and not that action', async () => {
+  it('reports an error a nested dispatch throws once, for the action that threw, when it goes on out of the action that woke the listener', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, shopReporter());
+    store.subscribe(() => {
+      if (store.getState() === 1) {
+        store.dispatch({ type: 'counter/broken' });
+      }
+    });
+
+    expect(() => store.dispatch({ type: 'counter/added' })).toThrow('The counter cannot take that');
+    store.dispatch({ type: 'counter/doubled' });
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+      ['counter/broken', { error: 'Error: The counter cannot take that' }],
+      ['counter/doubled', 2],
+      ['counter/added', 3],
+    ]);
+  });
+
+  it('places the actions after a failed nested dispatch where their reducers ran', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, shopReporter());
+    store.subscribe(() => {
+      if (store.getState() === 1) {
+        try {
+          store.dispatch({ type: 'counter/broken' });
+        } catch {
+          store.dispatch({ type: 'counter/doubled' });
+        }
+      }
+    });
+    store.dispatch({ type: 'counter/added' });
+    await untilSent();
+
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/added', 1],
+      ['counter/broken', { error: 'Error: The counter cannot take that' }],
+      ['counter/doubled', 2],
+    ]);
+  });
+
+  it('reports what a middleware placed after it dispatched for an action whose reducer then throws, then that action as failed', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const addingFirst: Middleware = (api) => (next) => (action) => {
@@ -445,11 +537,12 @@ describe('reduxReporter, when an action is dispatched while another is being dis
     expect(typesAndStates(requests)).toEqual([
       [undefined, 0],
       ['counter/added', 1],
+      ['counter/broken', { error: 'Error: The counter cannot take that' }],
       ['counter/doubled', 2],
     ]);
   });
 
-  it('reports an action whose listener throws, with the state it left, and lets the error reach the app', async () => {
+  it('reports an action whose listener throws, with the state it left, then as failed, and lets the error reach the app', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const store = createStoreWith(counterReducer, shopReporter());
@@ -464,11 +557,12 @@ describe('reduxReporter, when an action is dispatched while another is being dis
     expect(typesAndStates(requests)).toEqual([
       [undefined, 0],
       ['counter/added', 1],
+      ['counter/added', { error: 'Error: The listener failed' }],
       ['counter/added', 2],
     ]);
   });
 
-  it("lets Redux's own refusal of a reducer that dispatches reach the app, and reports nothing for it", async () => {
+  it("lets Redux's own refusal of a reducer that dispatches reach the app, and reports it once, for the action the reducer dispatched", async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     let dispatchFromReducer: (action: UnknownAction) => unknown = () => undefined;
@@ -488,6 +582,7 @@ describe('reduxReporter, when an action is dispatched while another is being dis
     await untilSent();
     expect(typesAndStates(requests)).toEqual([
       [undefined, 0],
+      ['counter/added', { error: expect.stringMatching(/Reducers may not dispatch actions/) }],
       ['counter/added', 1],
     ]);
   });
@@ -620,7 +715,7 @@ describe('reduxReporter, given to more than one store, stopped, and given unusua
     expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop', 'Shop', 'Shop']);
   });
 
-  it("lets Redux's refusal of an action that is an instance of a class through, and reports nothing for it", async () => {
+  it("lets Redux's refusal of an action that is an instance of a class through, and reports it as failed", async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     class AddAction {
@@ -635,6 +730,7 @@ describe('reduxReporter, given to more than one store, stopped, and given unusua
     await untilSent();
     expect(typesAndStates(requests)).toEqual([
       [undefined, 0],
+      ['counter/added', { error: expect.stringMatching(/plain objects/) }],
       ['counter/added', 1],
     ]);
   });
@@ -1176,5 +1272,259 @@ describe('reduxReporter given to more than one store, which stay wired', () => {
       'Shop ended',
     ]);
     expect(sentEvents(requests)[3].value).toEqual({ counter: 0, note: 'tea' });
+  });
+});
+
+interface ShelfState {
+  shelf: { books: string[] };
+}
+
+/**
+ * A slice reducer with Redux's most common bug, `shelf/pushed`, which pushes into the
+ * list it holds and returns the same slice, beside the correct `shelf/added`.
+ */
+function shelfReducer(shelf = { books: [] as string[] }, action: UnknownAction) {
+  if (action.type === 'shelf/pushed') {
+    shelf.books.push(action.book as string);
+    return shelf;
+  }
+  if (action.type === 'shelf/added') {
+    return { books: [...shelf.books, action.book as string] };
+  }
+  if (action.type === 'shelf/broken') {
+    throw new TypeError("Cannot read properties of undefined (reading 'title')");
+  }
+  return shelf;
+}
+
+function createShelfStore(...middlewares: Middleware[]) {
+  const reducer = combineReducers({ shelf: shelfReducer }) as unknown as Reducer<
+    ShelfState,
+    UnknownAction
+  >;
+  return createStoreWith(reducer, ...middlewares);
+}
+
+describe('reduxReporter, and a state changed in place', () => {
+  it('reports an action after which the state holds the same slices with sameObject, and the content then', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShelfStore(shopReporter());
+    store.dispatch({ type: 'shelf/pushed', book: 'Emma' });
+    await untilSent();
+
+    const [, pushed] = sentEvents(requests);
+    expect(pushed).toMatchObject({
+      action: { type: 'shelf/pushed' },
+      value: { shelf: { books: ['Emma'] } },
+      sameObject: true,
+    });
+  });
+
+  it('reports a correct update without sameObject', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShelfStore(shopReporter());
+    store.dispatch({ type: 'shelf/added', book: 'Emma' });
+    await untilSent();
+
+    expect(sentEvents(requests)[1]).not.toHaveProperty('sameObject');
+  });
+
+  it('reports an action that changed nothing with sameObject, and the state as it was', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShelfStore(shopReporter());
+    store.dispatch({ type: 'shelf/looked' });
+    await untilSent();
+
+    expect(sentEvents(requests)[1]).toMatchObject({
+      value: { shelf: { books: [] } },
+      sameObject: true,
+    });
+  });
+
+  it('never reports sameObject for a state that is a number', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, shopReporter());
+    store.dispatch({ type: 'counter/unknown' });
+    await untilSent();
+
+    expect(sentEvents(requests)[1]).not.toHaveProperty('sameObject');
+  });
+});
+
+describe('reduxReporter, and an action that fails', () => {
+  it('reports a failed action the options leave out, through actionSanitizer', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const reporter = reduxReporter({
+      identify: 'Shop',
+      actionsDenylist: 'counter/',
+      actionSanitizer: (action) => ({ type: action.type, sanitized: true }),
+    });
+    reporters.push(reporter);
+    const store = createStoreWith(counterReducer, reporter);
+
+    expect(() => store.dispatch({ type: 'counter/broken' })).toThrow();
+    await untilSent();
+    expect(sentEvents(requests)[1]).toMatchObject({
+      action: { type: 'counter/broken', sanitized: true },
+      error: 'Error: The counter cannot take that',
+    });
+  });
+
+  it('reports a failed action as it is when actionSanitizer throws', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const reporter = reduxReporter({
+      identify: 'Shop',
+      actionSanitizer: () => {
+        throw new Error('This sanitizer is broken');
+      },
+    });
+    reporters.push(reporter);
+    const store = createStoreWith(counterReducer, reporter);
+
+    expect(() => store.dispatch({ type: 'counter/broken', secret: 1 })).toThrow(
+      'The counter cannot take that',
+    );
+    await untilSent();
+    expect(sentEvents(requests)[1].action).toEqual({ type: 'counter/broken', secret: 1 });
+  });
+
+  it('hands something that is not an action to no actionSanitizer', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const actionSanitizer = vi.fn((action: ReduxAction) => action);
+    const reporter = reduxReporter({ identify: 'Shop', actionSanitizer });
+    reporters.push(reporter);
+    const store = createStoreWith(counterReducer, reporter);
+
+    expect(() => store.dispatch(Promise.resolve() as unknown as UnknownAction)).toThrow();
+    await untilSent();
+    expect(actionSanitizer).not.toHaveBeenCalled();
+    expect(sentEvents(requests)[1].action).toEqual({ __type: 'Promise' });
+  });
+
+  it('reports no failure once the reporter is stopped, and lets the error through', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const reporter = shopReporter();
+    const store = createStoreWith(counterReducer, reporter);
+    reporter.stopReporting();
+
+    expect(() => store.dispatch({ type: 'counter/broken' })).toThrow(
+      'The counter cannot take that',
+    );
+    await untilSent();
+    expect(labelsAndEndings(requests)).toEqual(['Shop', 'Shop ended']);
+  });
+
+  it('reports a thunk a middleware after it runs, which throws, as failed once', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, shopReporter(), thunk);
+    const failingThunk = (dispatch: (action: UnknownAction) => unknown) => {
+      dispatch({ type: 'counter/broken' });
+    };
+
+    expect(() => store.dispatch(failingThunk as unknown as UnknownAction)).toThrow(
+      'The counter cannot take that',
+    );
+    await untilSent();
+    expect(typesAndStates(requests)).toEqual([
+      [undefined, 0],
+      ['counter/broken', { error: 'Error: The counter cannot take that' }],
+    ]);
+  });
+
+  it('passes a thunk a middleware after it runs on, and returns what it returns', () => {
+    captureRequests();
+    rocketStateMcp.enable();
+    const store = createStoreWith(counterReducer, shopReporter(), thunk);
+    const returning = () => 'done';
+
+    expect(store.dispatch(returning as unknown as UnknownAction)).toBe('done');
+  });
+});
+
+describe('reduxReporter, as an agent reads a failed action and a state changed in place', () => {
+  let server: McpServerUnderTest;
+
+  beforeEach(async () => {
+    server = await startMcpServerUnderTest();
+  });
+
+  afterEach(async () => {
+    await server.stop();
+  });
+
+  const shelfError = "TypeError: Cannot read properties of undefined (reading 'title')";
+
+  /** The shelf store reporting to the server, and a cursor from after it connected. */
+  async function createReportedShelf() {
+    rocketStateMcp.enable({ port: server.port });
+    const store = createShelfStore(shopReporter());
+    const { cursor } = await server.callTool('wait_for_event', { since: '0-0' });
+    return { store, cursor };
+  }
+
+  it('lists an action whose reducer threw with its error, and changes no state', async () => {
+    const { store, cursor } = await createReportedShelf();
+    expect(() => store.dispatch({ type: 'shelf/broken' })).toThrow(TypeError);
+    const waited = await server.callTool('wait_for_event', { since: cursor });
+
+    expect(waited.events).toEqual([
+      {
+        id: expect.any(Number),
+        msSinceSessionStart: expect.any(Number),
+        type: 'redux/Shop',
+        action: { type: 'shelf/broken' },
+        error: shelfError,
+      },
+    ]);
+    expect((await server.callTool('get_state')).state).toEqual({ Shop: { shelf: { books: [] } } });
+  });
+
+  it('counts the failed action in status, as the latest error', async () => {
+    const { store } = await createReportedShelf();
+    expect(() => store.dispatch({ type: 'shelf/broken' })).toThrow(TypeError);
+    await server.callTool('wait_for_event', { since: '0-0', error: true });
+
+    expect(await server.callTool('status')).toMatchObject({
+      errorEvents: 1,
+      latestError: { type: 'redux/Shop', error: shelfError },
+    });
+  });
+
+  it('reads changedInPlace on the action whose slice reducer mutated its list', async () => {
+    const { store, cursor } = await createReportedShelf();
+    store.dispatch({ type: 'shelf/pushed', book: 'Emma' });
+    const waited = await server.callTool('wait_for_event', { since: cursor });
+    const [pushed] = waited.events as Array<{ id: number }>;
+
+    expect(pushed).toMatchObject({
+      action: { type: 'shelf/pushed', book: 'Emma' },
+      changed: ['Shop.shelf.books[0]'],
+      changedInPlace: true,
+    });
+    expect(await server.callTool('get_event', { id: pushed.id })).toMatchObject({
+      changedInPlace: true,
+      hint: expect.stringContaining('it was mutated in place'),
+    });
+  });
+
+  it('marks neither a correct update nor an action that changed nothing', async () => {
+    const { store, cursor } = await createReportedShelf();
+    store.dispatch({ type: 'shelf/added', book: 'Emma' });
+    store.dispatch({ type: 'shelf/looked' });
+    const listed = await server.callTool('wait_for_event', { since: cursor, settleMs: 50 });
+
+    expect(listed.events).toEqual([
+      expect.not.objectContaining({ changedInPlace: true }),
+      expect.not.objectContaining({ changedInPlace: true }),
+    ]);
   });
 });

@@ -25,6 +25,12 @@ export interface StoredEvent extends WireEvent {
   /** For a report that carries a pod's value: the paths that hold another value than before. */
   changes: ValueChange[];
   moreChanges: number;
+  /**
+   * Set on a report that says its store's state is the same object as before
+   * (`sameObject`) and whose content changed all the same: it was changed in place, and
+   * the store's subscribers, which compare the object, were not told.
+   */
+  changedInPlace?: true;
 }
 
 /** Which events are asked for: those after `afterId` of session `sessionNumber`, oldest first. */
@@ -236,27 +242,38 @@ export class EventStore {
       moreChanges: 0,
     };
     this.lastEventId = id;
+    // (Something that threw is an event to list, and changes no state: the error of a
+    // store's action carries no value)
+    const reportsState =
+      event.error === undefined && (carriesState(event.source) || isAdapterSource(event.source));
     if (event.ended === true) {
       // The report under this label was stopped: what it last held is no state of the app now
       this.state.delete(event.identify);
       noteLabelEvent(this.labels, event, id, receivedAt, true);
-    } else if (carriesState(event.source) || isAdapterSource(event.source)) {
+    } else if (reportsState) {
       // (A pod seen for the first time has no value before: its whole value is the change)
       const { changes, moreChanges } = findChanges(
         event.identify,
         this.state.get(event.identify),
         event.value,
       );
+      const changedValue = changes.length > 0 || moreChanges > 0;
       if (changes.length === 0 && this.saysNothing(event)) {
         this.unchangedReportsLeftOut += 1;
         this.leftOutIds.push(id);
-        noteUnchangedRepeat(this.labels, event.identify, receivedAt);
+        // (A store that says its state is the same object, after a dispatch that changed
+        // nothing, is not a value made anew: no repeat to warn of)
+        if (event.sameObject !== true) {
+          noteUnchangedRepeat(this.labels, event.identify, receivedAt);
+        }
         return;
       }
       stored.changes = changes;
       stored.moreChanges = moreChanges;
+      if (changedValue && event.sameObject === true) {
+        stored.changedInPlace = true;
+      }
       this.state.set(event.identify, event.value);
-      const changedValue = changes.length > 0 || moreChanges > 0;
       noteLabelEvent(this.labels, event, id, receivedAt, changedValue);
     }
     this.events.push(stored);

@@ -76,6 +76,13 @@ import { describeRunningAction, listenToActions } from './runningAction';
  * session asks again, it does not read or watch the store, and once no store is watched,
  * the adapter does not listen to the spy.
  *
+ * For as long, it reports what the app's reactions throw (`reaction`, `autorun`, `when`),
+ * which MobX catches and only prints: an event of its own, `error/mobx reaction`, with
+ * the error (`"TypeError: ..."`) and `{ reaction: <its name> }`, whichever store the
+ * reaction reads. A reaction with an `onError` option of its own is not reported, and
+ * neither is what an `observer` component throws as it renders: `mobx-react-lite`
+ * throws that on to React.
+ *
  * A store watched for a session goes on being watched while that session is on when
  * another report takes its label (a store made twice, as one made in a `useState`
  * initializer under React's StrictMode is), so that its next change takes the label back.

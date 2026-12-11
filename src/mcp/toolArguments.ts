@@ -83,9 +83,18 @@ export function readTextList(toolArguments: ToolArguments, name: string): string
   return list as string[];
 }
 
-const CONDITION_NAMES = ['source', 'label', 'path', 'action'];
+const CONDITION_NAMES = ['source', 'label', 'path', 'action', 'error'];
 
-/** The four conditions an event is filtered by, read from `source`, `label`, `path` and `action`. */
+/** `error: true`, the one value it takes: an event that carries an error. */
+function readHasError(toolArguments: ToolArguments, prefix: string): true | undefined {
+  const hasError = toolArguments.error;
+  if (hasError !== undefined && hasError !== true) {
+    throw new ToolInputError(`"${prefix}error" can only be true: the events that carry an error`);
+  }
+  return hasError;
+}
+
+/** The conditions an event is filtered by, read from `source`, `label`, `path`, `action` and `error`. */
 function readConditions(toolArguments: ToolArguments, prefix: string): EventConditions {
   const sources = readTextList(toolArguments, 'source');
   const unknownSource = sources?.find((source) => !EVENT_SOURCES.includes(source));
@@ -107,6 +116,7 @@ function readConditions(toolArguments: ToolArguments, prefix: string): EventCond
     labels: readTextList(toolArguments, 'label'),
     paths,
     actions: readTextList(toolArguments, 'action'),
+    hasError: readHasError(toolArguments, prefix),
   };
 }
 

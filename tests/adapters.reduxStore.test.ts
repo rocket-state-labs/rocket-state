@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { combineReducers, createStore, type Reducer, type UnknownAction } from 'redux';
 import { rocketStateMcp } from '../src/adapters';
 import { reportReduxStore } from '../src/adapters/redux';
 import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
+import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
 
 function counterReducer(count = 0, action: UnknownAction): number {
   if (action.type === 'counter/increased') {
@@ -274,5 +275,91 @@ describe('reportReduxStore, with `stateSanitizer` and `selectors`', () => {
     store.dispatch({ type: 'counter/increased' });
 
     expect(fruit).toHaveBeenCalledOnce();
+  });
+});
+
+/** A slice reducer whose `shelf/pushed` pushes into its list and returns the same slice. */
+function shelfReducer(shelf = { books: [] as string[] }, action: UnknownAction) {
+  if (action.type === 'shelf/pushed') {
+    shelf.books.push(action.book as string);
+    return shelf;
+  }
+  if (action.type === 'shelf/added') {
+    return { books: [...shelf.books, action.book as string] };
+  }
+  return shelf;
+}
+
+function createShelfStore() {
+  return createStore(
+    combineReducers({ shelf: shelfReducer }) as unknown as Reducer<
+      { shelf: { books: string[] } },
+      UnknownAction
+    >,
+  );
+}
+
+describe('reportReduxStore, and a state changed in place', () => {
+  it('sends a dispatch after which the state is the same object, with sameObject and the content then', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShelfStore();
+    stops.push(reportReduxStore(store, { identify: 'Shelf' }));
+    store.dispatch({ type: 'shelf/pushed', book: 'Emma' });
+    await untilSent();
+
+    expect(sentEvents(requests)[1]).toMatchObject({
+      value: { shelf: { books: ['Emma'] } },
+      sameObject: true,
+    });
+  });
+
+  it('sends a correct update without sameObject', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const store = createShelfStore();
+    stops.push(reportReduxStore(store, { identify: 'Shelf' }));
+    store.dispatch({ type: 'shelf/added', book: 'Emma' });
+    await untilSent();
+
+    expect(sentEvents(requests)[1]).not.toHaveProperty('sameObject');
+  });
+
+  it('reads nothing of the store for such a dispatch while no session is on', () => {
+    const requests = captureRequests();
+    const store = createShelfStore();
+    const stateSanitizer = vi.fn((state: unknown) => state);
+    stops.push(reportReduxStore(store, { identify: 'Shelf', stateSanitizer }));
+    store.dispatch({ type: 'shelf/pushed', book: 'Emma' });
+
+    expect(stateSanitizer).not.toHaveBeenCalled();
+    expect(requests).toHaveLength(0);
+  });
+});
+
+describe('reportReduxStore, as an agent reads a state changed in place', () => {
+  let server: McpServerUnderTest;
+
+  beforeEach(async () => {
+    server = await startMcpServerUnderTest();
+  });
+
+  afterEach(async () => {
+    await server.stop();
+  });
+
+  it('reads changedInPlace on a store reported with reportReduxStore, which names no action', async () => {
+    rocketStateMcp.enable({ port: server.port });
+    const store = createShelfStore();
+    stops.push(reportReduxStore(store, { identify: 'Shelf' }));
+    const { cursor } = await server.callTool('wait_for_event', { since: '0-0' });
+    store.dispatch({ type: 'shelf/looked' });
+    store.dispatch({ type: 'shelf/pushed', book: 'Emma' });
+    const waited = await server.callTool('wait_for_event', { since: cursor });
+
+    expect(waited.events).toEqual([
+      expect.objectContaining({ changed: ['Shelf.shelf.books[0]'], changedInPlace: true }),
+    ]);
+    expect((await server.callTool('status')).unchangedReportsNotStored).toBe(1);
   });
 });
