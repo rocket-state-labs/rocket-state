@@ -1,7 +1,6 @@
 import { describe, it, expectTypeOf } from 'vitest';
 import * as legendStateV2 from '@legendapp/state';
 import * as legendStateV3 from '@legendapp/state-v3';
-import { createStore } from 'zustand/vanilla';
 import {
   reportLegendObservable,
   type ReportLegendObservableOptions,
@@ -66,7 +65,9 @@ describe('the observable types reportLegendObservable takes', () => {
   });
 
   it('refuses what is not an observable', () => {
-    const zustandStore = createStore(() => ({ count: 0 }));
+    // (A store of another library, by its shape: this file runs on every Legend-State
+    // release, and must not depend on which Zustand is installed)
+    const zustandStore = { getState: () => ({ count: 0 }), subscribe: () => () => {} };
     const onlyPeek = { peek: () => 1 };
 
     expectTypeOf<IsAccepted<typeof zustandStore>>().toEqualTypeOf<false>();

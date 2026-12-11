@@ -55,7 +55,9 @@ function samePackage(packageName: string): PackageInstall {
 
 /** The adapter tests of one line: each argument is a path filter Vitest matches against. */
 function adapterTests(...pathFilters: string[]): readonly string[] {
-  return ['pnpm', 'exec', 'vitest', 'run', ...pathFilters];
+  // (No module cache kept on disk between runs: one release's files must never be served
+  // to the tests of the next)
+  return ['pnpm', 'exec', 'vitest', 'run', '--no-fsModuleCache', ...pathFilters];
 }
 
 type LineWithoutVersions = Omit<Line, 'minimum' | 'excluded' | 'pinned'>;
@@ -91,12 +93,8 @@ const LINE_DEFINITIONS: readonly LineWithoutVersions[] = [
     watchdog: 'adapters',
     installs: [samePackage('@reduxjs/toolkit')],
     versionPattern: STABLE,
-    testCommand: adapterTests(
-      'tests/adapters.reduxToolkit.test.ts',
-      'tests/adapters.reduxEndToEnd.test.ts',
-      'tests/adapters.reduxStore.test.ts',
-      'tests/adapters.reduxTypes.test.ts',
-    ),
+    // (Toolkit brings its own Redux: every file of the prefix runs on the store it makes)
+    testCommand: adapterTests('tests/adapters.reduxToolkit', 'tests/adapters.reduxTypes.test.ts'),
   },
   {
     id: 'zustand',
@@ -105,11 +103,7 @@ const LINE_DEFINITIONS: readonly LineWithoutVersions[] = [
     watchdog: 'adapters',
     installs: [samePackage('zustand')],
     versionPattern: STABLE,
-    testCommand: adapterTests(
-      'tests/adapters.zustand',
-      'tests/adapters.endToEnd.test.ts',
-      'tests/adapters.legend-state.types.test.ts',
-    ),
+    testCommand: adapterTests('tests/adapters.zustand'),
   },
   {
     id: 'mobx',

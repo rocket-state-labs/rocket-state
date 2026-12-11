@@ -169,17 +169,55 @@ jobs:
       matrix:
         include:
           - line: redux
+            version: '1.0.0'
+          - line: redux
+            version: '2.0.0'
+          - line: redux
+            version: '3.7.2'
+          - line: redux
+            version: '4.2.1'
+          - line: redux
             version: '5.0.1'
           - line: redux-toolkit
-            version: '2.15.0'
+            version: '1.0.3'
+          - line: redux-toolkit
+            version: '1.9.7'
+          - line: redux-toolkit
+            version: '2.16.0'
+          - line: zustand
+            version: '0.0.1'
+          - line: zustand
+            version: '0.2.2'
+          - line: zustand
+            version: '1.0.7'
+          - line: zustand
+            version: '2.2.4'
+          - line: zustand
+            version: '3.7.2'
+          - line: zustand
+            version: '4.5.7'
           - line: zustand
             version: '5.1.0'
           - line: mobx
-            version: '7.1.7'
+            version: '6.0.0'
+          - line: mobx
+            version: '6.16.1'
+          - line: mobx
+            version: '7.1.8'
+          - line: valtio
+            version: '1.0.0'
+          - line: valtio
+            version: '1.13.2'
           - line: valtio
             version: '2.3.2'
           - line: jotai
-            version: '3.0.2'
+            version: '2.0.0'
+          - line: jotai
+            version: '2.20.3'
+          - line: jotai
+            version: '3.1.0'
+          - line: recoil
+            version: '0.0.11'
           - line: recoil
             version: '0.7.7'
           - line: legend-state-2

@@ -19,6 +19,10 @@ export interface SupportedVersions {
   pinned: readonly string[];
 }
 
+const VALTIO_ES_MODULES_CANNOT_LOAD =
+  'Its ES module build imports names from proxy-compare 2.0.1, which is CommonJS only: ' +
+  'Node cannot import `valtio/vanilla` from it';
+
 export const SUPPORTED_VERSIONS: Readonly<Record<LineId, SupportedVersions>> = {
   react: {
     minimum: '16.8.0',
@@ -26,15 +30,54 @@ export const SUPPORTED_VERSIONS: Readonly<Record<LineId, SupportedVersions>> = {
     pinned: ['16.8.0', '17.0.2', '18.3.1', '19.0.0'],
   },
 
-  // Placeholders, until every release of each library has been run: the version
-  // package.json installs today, as minimum and as the one pinned version.
-  redux: { minimum: '5.0.1', excluded: {}, pinned: ['5.0.1'] },
-  'redux-toolkit': { minimum: '2.15.0', excluded: {}, pinned: ['2.15.0'] },
-  zustand: { minimum: '5.1.0', excluded: {}, pinned: ['5.1.0'] },
-  mobx: { minimum: '7.1.7', excluded: {}, pinned: ['7.1.7'] },
-  valtio: { minimum: '2.3.2', excluded: {}, pinned: ['2.3.2'] },
-  jotai: { minimum: '3.0.2', excluded: {}, pinned: ['3.0.2'] },
-  recoil: { minimum: '0.7.7', excluded: {}, pinned: ['0.7.7'] },
+  // Each minimum is the oldest release from which every later one passes the adapter's
+  // tests: every release from it up was run, one by one.
+  redux: {
+    minimum: '1.0.0',
+    excluded: {},
+    pinned: ['1.0.0', '2.0.0', '3.7.2', '4.2.1', '5.0.1'],
+  },
+  'redux-toolkit': {
+    minimum: '1.0.3',
+    excluded: {},
+    pinned: ['1.0.3', '1.9.7', '2.16.0'],
+  },
+  zustand: {
+    minimum: '0.0.1',
+    excluded: {
+      '1.0.5': 'Published without its files: `main` names a file the package does not hold',
+    },
+    pinned: ['0.0.1', '0.2.2', '1.0.7', '2.2.4', '3.7.2', '4.5.7', '5.1.0'],
+  },
+  mobx: {
+    minimum: '6.0.0',
+    excluded: {},
+    pinned: ['6.0.0', '6.16.1', '7.1.8'],
+  },
+  valtio: {
+    minimum: '1.0.0',
+    excluded: {
+      '1.1.1': VALTIO_ES_MODULES_CANNOT_LOAD,
+      '1.1.2': VALTIO_ES_MODULES_CANNOT_LOAD,
+      '1.1.3': VALTIO_ES_MODULES_CANNOT_LOAD,
+      '1.2.0': VALTIO_ES_MODULES_CANNOT_LOAD,
+    },
+    pinned: ['1.0.0', '1.13.2', '2.3.2'],
+  },
+  jotai: {
+    minimum: '2.0.0',
+    excluded: {},
+    pinned: ['2.0.0', '2.20.3', '3.1.0'],
+  },
+  // (Run on React 18, which the adapter's test file loads for Recoil whatever `react` is)
+  recoil: {
+    minimum: '0.0.11',
+    excluded: {},
+    pinned: ['0.0.11', '0.7.7'],
+  },
+
+  // Placeholders, until every release of Legend-State has been run: the versions
+  // package.json installs today.
   'legend-state-2': { minimum: '2.1.15', excluded: {}, pinned: ['2.1.15'] },
   'legend-state-3': { minimum: '3.0.0-beta.48', excluded: {}, pinned: ['3.0.0-beta.48'] },
 };
