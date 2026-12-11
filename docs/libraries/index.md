@@ -20,7 +20,7 @@ Whichever library holds the state, the agent works the same way: one [session](/
 | **What changed** | Every path, before and after, worked out by the server from what the store holds |
 | **What caused it** | The action, where the library names one: a Redux action, a MobX action, an XState event, a TanStack Query fetch |
 | **What threw** | A store's action that failed, a reaction that threw, and with [`reportErrors()`](/agent/errors) everything nothing caught |
-| **What it costs** | Nothing in production: behind one check the build carries [none of it](/agent/production). Nothing in development until a session is on |
+| **What it costs** | Nothing that sends in production: behind one check the build carries none of the session, and of the adapters [only React's hooks](/agent/production#react-hooks), which your components call. Nothing in development until a session is on |
 | **What stays private** | Passwords, tokens and keys are [kept in the app](/agent/redaction) |
 
 Several libraries in one app report into one session, each store under a label of its own: [Several libraries at once](/agent/session#several-libraries).

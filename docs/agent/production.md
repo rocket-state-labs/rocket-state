@@ -1,11 +1,11 @@
 ---
 title: Out of your production build
-description: Put the session and the stores it reports behind a check the bundler settles at build time, and a production build carries nothing of the package - in Vite, Next.js, webpack, esbuild and React Native.
+description: Put the session and the stores it reports behind a check the bundler settles at build time, and a production build carries nothing that sends - no session, no sender, no adapter but React's drop-in hooks - in Vite, Next.js, webpack, esbuild and React Native.
 ---
 
 # Out of your production build
 
-<p class="lede">The agent tooling is for development. Behind one check your bundler settles as it builds, a production build carries none of it: not the switch, not the adapters, not the sender. The project's own build check proves it on every change.</p>
+<p class="lede">The agent tooling is for development. Behind one check your bundler settles as it builds, a production build carries nothing that sends: not the switch, not the sender, and not the adapter of any library but React's hooks, which are your components' own state. The project's own build check proves it on every change.</p>
 
 <AgentFlow flow="production" />
 
@@ -26,7 +26,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 ```
 
-A production build of that file carries nothing of the package. An app that calls `broadcast()` everywhere keeps that one function, which does nothing there. The project's build check bundles an app this way and fails if anything else is left.
+A production build of that file carries nothing of the package. An app that calls `broadcast()` everywhere keeps that one function, which does nothing there. The project's build check bundles an app of every adapter this way, written as its pages show it, and fails if anything else is left.
 
 | Your build | Write the check as |
 | :-- | :-- |
@@ -55,6 +55,10 @@ export const store = configureStore({
 - **Recoil:** `{process.env.NODE_ENV !== 'production' && <ReportRecoilState />}` inside the `<RecoilRoot>`.
 - **React hooks:** pass the label behind the check, `useState('', process.env.NODE_ENV !== 'production' ? { identify: 'Coupon' } : undefined)`. Without it each hook is React's own.
 - **Pods:** `rocketStateReduxDevTools.enable({ mcp: {} })` behind the same check. The `identify` labels stay: a few bytes each, and nothing reads them.
+
+### React's hooks stay {#react-hooks}
+
+Every other library's adapter leaves nothing in a production build. React's hooks are the exception, because they are not a report added beside your state: they are the hooks your components call, so the build keeps them. What stays is the hooks and the code they report through, at most <HubSize entry="rocket-state/adapters/react" /> gzipped (the limit of the whole entry), and none of the session or its sender. With no label, each hook hands back React's own at once; with no session ever on, a labelled one sends nothing. What each hook does there: [In a production build](/libraries/react/setup#production).
 
 ## Good to know {#good-to-know}
 

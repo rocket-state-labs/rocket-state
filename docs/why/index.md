@@ -19,7 +19,7 @@ If the badge on screen says 0 and the state says 1, the bug is in rendering. If 
 
 - **It reads, and never writes.** Every tool that looks at state only reads; the agent changes state the way a user does, through the app.
 - **Secrets stay in the app.** Passwords, tokens and keys are kept out of every report, as the report is written.
-- **It costs production nothing.** Behind one build-time check a production build carries none of it.
+- **It sends nothing from production.** Behind one build-time check a production build carries none of the session and none of its sender; of the adapters, only React's drop-in hooks stay, as your components' own hooks.
 
 See [Give your agent your state](/agent/).
 

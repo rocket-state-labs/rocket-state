@@ -167,7 +167,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 ```
 
-An app that imports only the adapters loads none of the engine, and behind that check a production build carries nothing of the package. See [Every library your agent can read](/libraries/).
+An app that imports only the adapters loads none of the engine, and behind that check a production build carries nothing of the package but React's hooks, which your components call and which send nothing there. See [Every library your agent can read](/libraries/).
 
 ## `rocket-state/collections` {#collections}
 

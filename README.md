@@ -142,8 +142,9 @@ reports the same way:
   reads them all with the same tools, in the order things happened.
 - **Alongside pods.** Turn the session on with `rocketStateReduxDevTools.enable({ mcp: {} })` from
   `rocket-state/devtools` instead, and your pods and your other stores appear side by side.
-- **Nothing in production.** The adapters load none of Rocket State's engine and do nothing until
-  the session is on; behind a development check, a production build carries none of them.
+- **Nothing that sends in production.** The adapters load none of Rocket State's engine and do
+  nothing until the session is on; behind a development check, a production build carries none
+  of them but React's hooks, which your components call and which send nothing there.
 - **Secrets stay in the app.** A value under a key such as `password` or `accessToken` is sent as
   `{ "__type": "Redacted" }`.
 
