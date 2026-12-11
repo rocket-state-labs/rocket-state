@@ -1,5 +1,11 @@
 /**
- * `rocket-state/adapters/legend-state`: the adapter is written in this folder next.
- * (An entry with nothing in it yet, so that the build and the packaging know of it.)
+ * `rocket-state/adapters/legend-state`: reports a Legend-State observable (version 2 or
+ * 3) to the MCP server (`npx rocket-state mcp`), where a coding agent reads its state and
+ * every change. It imports nothing of Legend-State and nothing of Rocket State's engine.
  */
-export {};
+export { reportLegendObservable } from './reportLegendObservable';
+export type {
+  LegendObservable,
+  LegendChange,
+  ReportLegendObservableOptions,
+} from './reportLegendObservable';
