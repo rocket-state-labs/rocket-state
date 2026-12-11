@@ -173,6 +173,10 @@ export function callDetail(call: FixtureCall): string {
           ? `${key}: "${shortNumber(value)}"`
           : `${key}: ${shortNumber(String(value))}`;
       }
+      // A path that quotes a label is written in single quotes, as the tools' own descriptions write it
+      if (typeof value === 'string' && value.includes('"')) {
+        return `${key}: '${value}'`;
+      }
       return `${key}: ${JSON.stringify(value)}`;
     })
     .join(', ');

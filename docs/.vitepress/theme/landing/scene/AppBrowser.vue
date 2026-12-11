@@ -989,5 +989,10 @@ defineExpose({ locate });
   .rs-pointer {
     transition: none;
   }
+
+  /* A click's ring is a moment, not a mark: a still has none */
+  .rs-pointer-ring {
+    display: none;
+  }
 }
 </style>

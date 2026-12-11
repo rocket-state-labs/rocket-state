@@ -454,9 +454,7 @@ const SERVER_NAMES = { browser: 'browser', 'rocket-state': 'rocket-state', edito
   font-family: var(--rs-font-mono);
   font-size: 11px;
   line-height: 1.45;
-  transition:
-    background-color 0.5s ease,
-    border-color 0.5s ease;
+  /* (No transition of its own: it would take the place of the line's arrival and move) */
 }
 
 .rs-console-event {
@@ -526,9 +524,6 @@ const SERVER_NAMES = { browser: 'browser', 'rocket-state': 'rocket-state', edito
   font-size: 10.5px;
   line-height: 1.5;
   overflow: hidden;
-  transition:
-    background-color 0.5s ease,
-    border-color 0.5s ease;
 }
 
 .rs-console-line.is-diff span {

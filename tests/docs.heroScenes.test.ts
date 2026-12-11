@@ -199,7 +199,7 @@ describe.each(LIBRARY_SCENES.map((scene) => [scene.id, scene] as const))(
       toolsShown.forEach((tool, index) => {
         for (const [key, value] of Object.entries(calls[index].arguments)) {
           const written =
-            key === 'since' || key === 'id' ? shortNumber(String(value)) : JSON.stringify(value);
+            key === 'since' || key === 'id' ? shortNumber(String(value)) : String(value);
           expect(tool.detail).toContain(`${key}: `);
           expect(tool.detail).toContain(written);
         }

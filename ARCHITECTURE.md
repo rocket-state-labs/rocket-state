@@ -2732,6 +2732,28 @@ never typed. A page that sells carries no list of shortcomings: each lives on
 `/why/trade-offs` as a choice with its reason (`<Tradeoff>`), and other pages link there. The writing rules are in
 `CONTRIBUTING.md`.
 
+**The hero's scenes are replays of real runs** (2026-12-11; `landing/scene/`). The two stories,
+the bug in the Claude window and the coupon in the ChatGPT window, are written once
+(`scenarios.ts`) and played for every library in `LIBRARIES`; the row under the replay
+(`LibraryPicker.vue`) puts one on stage and calls `pickLibrary()`, and the replay moving on to the
+next library never does. What differs per library is an entry of `libraryScenes.ts`
+(`scene/libraries/<id>.ts`): the lines of code the agent changes, what it concludes, and a
+fixture, `scene/fixtures/<id>.json`, from which every row of a tool's result and every line of the
+developer panel is read (`fixtureRows.ts` picks and shortens, and writes nothing of its own). A
+fixture is written by `node docs/scripts/capture-hero-scenes.mjs [<id>...]`: each library's shop
+(`docs/scripts/hero-scenes/<id>.capture.tsx`, the installed release with its React binding, in
+jsdom) is reported by its adapter from `src/` to a real server, and both stories are played with
+the server's own loop (`get_state` and its cursor, the click, `wait_for_event`, `get_event`); the
+capture fails unless the page shows what the story says (the badge at 0, then 1; the total from
+$40.00 to $36.00), and a stand-in for the Redux DevTools extension records what a library sends it.
+`tests/docs.heroScenes.test.ts` replays every scene and fails on a row, a panel line, an argument,
+a quoted name or a changed line that the fixture or the captured shop does not hold, on a
+fixture made with another release than the one installed, and on an "engine" mark (what a write
+woke, `triggeredBy`, which only the engine reports) outside Rocket State's scenes. A new release
+of a library, or a change to an adapter's events, is a new capture. `<AgentScene library="<id>" />`
+plays one library's two scenes, with no row; the README's picture (`build-readme-agent.mjs`)
+is Rocket State's bug.
+
 **A race table marks a tie in green** (2026-12-04; `landing/bench/BenchRace.vue`,
 drawn on the home page and, through `<BenchRaces>`, on doc pages). A tie is the report's verdict
 `tied` in `benchmarks/comparison.json` (`Contender.isTied`), never worked out from the figures. A
