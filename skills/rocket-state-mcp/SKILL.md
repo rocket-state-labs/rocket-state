@@ -31,8 +31,8 @@ if (process.env.NODE_ENV !== 'production') {
 ```
 
 An app that has pods as well turns the session on with `rocketStateReduxDevTools.enable({ mcp: {} })`
-from `rocket-state/devtools` instead (it takes the same options under `mcp`, and also feeds Redux
-DevTools); its adapters report into that session. Never both. Vite: `import.meta.env.DEV`. React
+from `rocket-state/devtools` instead (the same options under `mcp`, and `name` beside it; it also
+feeds Redux DevTools); its adapters report into that session. Never both. Vite: `import.meta.env.DEV`. React
 Native: `if (__DEV__) { ... }`, with `host: '<the computer's address>'` on a phone. It works in a
 Node process too.
 
