@@ -20,6 +20,11 @@ const props = defineProps<{
 /** The marks' box: one unit per release, so a mark keeps its share whatever the width. */
 const marks = computed(() => props.line.series.flatMap((series) => series.releases));
 const width = computed(() => Math.max(marks.value.length, 1));
+/**
+ * The line's name as a tile has room for it: without what its label adds in brackets
+ * ("Legend-State 3 (pre-releases)" was cut off mid-word; the range under it shows the same).
+ */
+const tileName = computed(() => props.line.label.replace(/\s*\(.*\)$/, ''));
 </script>
 
 <template>
@@ -30,7 +35,7 @@ const width = computed(() => Math.max(marks.value.length, 1));
   >
     <div class="rs-strip-head">
       <LibraryLogo :id="line.logo" />
-      <span class="rs-strip-name">{{ line.label }}</span>
+      <span class="rs-strip-name" :title="line.label">{{ tileName }}</span>
       <b class="rs-strip-count">{{ line.count }}</b>
     </div>
     <span class="rs-strip-track">
