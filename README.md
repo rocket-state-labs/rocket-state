@@ -305,9 +305,26 @@ practice: **[Trade-offs, and why we made them](https://rocket-state.com/why/trad
 | `19.3.1` | ✅ Verified | 2026-11-22 | <!-- react-verified:19.3.1 -->
 <!-- REACT_COMPAT_END -->
 
-A daily workflow tests every new stable React release. When one passes, it prepares the row for
-this table and a maintainer merges it. See the
+A daily workflow tests every new stable React release with the whole test suite and its coverage
+thresholds. When a release passes, the workflow opens a pull request that adds its row to this
+table, and a maintainer merges it; when one fails, it opens an issue. Every pull request also runs
+the suite against React 16.8.0, 17.0.2, 18.3.1 and 19.0.0. See the
 [compatibility policy](https://rocket-state.com/why/react-compatibility).
+
+## Adapter Compatibility
+
+Each release of a library that an adapter supports is installed on its own and run against that
+adapter's tests. This table counts the releases that passed.
+
+<!-- ADAPTER_COMPAT_START -->
+
+Each library's releases are listed here as they pass the adapter's tests.
+<!-- ADAPTER_COMPAT_END -->
+
+A second daily workflow tests each new release of these libraries the day it appears, and records
+it the same way: a pull request when it passes, an issue when it fails. Every pull request runs the
+adapters against one pinned release of each library. Both tables are generated from
+[`compatibility/verified.json`](./compatibility/verified.json).
 
 ## Contributing
 

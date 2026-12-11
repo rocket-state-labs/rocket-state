@@ -19,6 +19,8 @@ tests/native-app/.expo
 tests/native-app/.export
 tests/native-app/rocket-state.tgz
 tests/native-app/pnpm-lock.yaml
+# What a local run of the compatibility checks tested (.github/scripts/compatibility/)
+/compatibility-results.jsonl
 
 # Working material that is kept outside the repository: never committed
 /output/

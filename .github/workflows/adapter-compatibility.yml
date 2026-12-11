@@ -1,0 +1,136 @@
+name: Adapter Compatibility Watchdog
+
+# Daily: tests every release of each library an adapter supports (Redux, Redux Toolkit,
+# Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 2 and the betas of Legend-State 3) that
+# compatibility/verified.json does not list yet, newest first, with that adapter's tests. The
+# lines, and the versions each supports, are in .github/scripts/compatibility/. A release that
+# passes is recorded in that file and in the README's adapters table, on the branch
+# `automation/adapter-compatibility`, and proposed in a pull request against `main`; one that
+# fails gets a `Compatibility failure with <library> <version>` issue. Nothing is pushed to
+# `main`, and nothing is merged: only a maintainer merges.
+#
+# The same two jobs as react-compatibility.yml, for the same reason: `test` runs the code of
+# the releases with read access alone; `report` holds the write permissions and runs none of it.
+
+on:
+  schedule:
+    # Daily at 07:00 UTC, an hour after React's check.
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      line:
+        description: 'One line to test, or all of them'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - redux
+          - redux-toolkit
+          - zustand
+          - mobx
+          - valtio
+          - jotai
+          - recoil
+          - legend-state-2
+          - legend-state-3
+      cap:
+        description: 'The most releases of each line to test in this run'
+        required: false
+        default: '5'
+        type: string
+
+permissions: {}
+
+concurrency:
+  # One run at a time: two would both replace the review branch.
+  group: adapter-compatibility
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: test new releases of the adapters' libraries
+    # Forks have no business testing releases for this repository. (`github.event.repository`
+    # is absent on `schedule`, hence the negation.)
+    if: ${{ !github.event.repository.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # No token is left in .git/config for the code of a release to find.
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      # No `cache:` here: the pnpm store this job ends with has held every candidate, and a
+      # saved cache would be restored by the jobs of `main`, `release.yml` among them.
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Install baseline dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Stops starting new releases after 180 minutes, so the job ends on its own and the
+      # results of the releases it did test are still uploaded and recorded.
+      - name: Test the releases not verified yet
+        env:
+          LINE: ${{ inputs.line || 'all' }}
+          CAP: ${{ inputs.cap || '5' }}
+        run: >-
+          node .github/scripts/compatibility/test-releases.ts --watchdog adapters --line "$LINE"
+          --cap "$CAP" --results compatibility-results.jsonl --stop-after-minutes 180
+
+      - name: Upload the results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: compatibility-results
+          path: compatibility-results.jsonl
+          if-no-files-found: error
+          retention-days: 14
+
+  report:
+    name: record releases of the adapters' libraries
+    needs: test
+    # Only for a run of `main`: a run started on another branch tests, and records nothing.
+    if: ${{ !cancelled() && needs.test.result != 'skipped' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # push the review branch
+      pull-requests: write # open or update its pull request
+      issues: write # open and close the failure issues
+      actions: write # start ci.yml on the review branch
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      # The engine needs Node alone: nothing is installed in this job.
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Download the results
+        uses: actions/download-artifact@v8
+        with:
+          name: compatibility-results
+          path: ${{ runner.temp }}/compatibility-results
+
+      - name: Record the results, open the pull request and the issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTS: ${{ runner.temp }}/compatibility-results/compatibility-results.jsonl
+        run: >-
+          node .github/scripts/compatibility/report-results.ts --watchdog adapters
+          --results "$RESULTS"

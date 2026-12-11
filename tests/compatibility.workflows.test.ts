@@ -1,0 +1,132 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { LINES, linesOfWatchdog } from '../.github/scripts/compatibility/lines.ts';
+
+function readRepositoryFile(path: string): string {
+  return readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+}
+
+const CI = readRepositoryFile('.github/workflows/ci.yml');
+const REACT_WATCHDOG = readRepositoryFile('.github/workflows/react-compatibility.yml');
+const ADAPTERS_WATCHDOG = readRepositoryFile('.github/workflows/adapter-compatibility.yml');
+const GATES = readRepositoryFile('scripts/run-gates.mjs');
+
+/** The lines of one job of a workflow: from `  <jobId>:` to the next job. */
+function jobBlock(workflow: string, jobId: string): string {
+  const lines = workflow.split('\n');
+  const start = lines.indexOf(`  ${jobId}:`);
+  if (start === -1) {
+    throw new Error(`No job ${jobId}`);
+  }
+  const length = lines
+    .slice(start + 1)
+    .findIndex((line) => /^ {2}\S/.test(line) || /^\S/.test(line));
+  return lines.slice(start, length === -1 ? undefined : start + 1 + length).join('\n');
+}
+
+const reactLine = LINES.find((line) => line.id === 'react');
+const adapterLines = linesOfWatchdog('adapters');
+
+describe('The pinned versions', () => {
+  it("of React are the versions of ci.yml's react matrix", () => {
+    const matrix = /\n {8}react:\n((?: {10}- '[^']+'\n)+)/.exec(jobBlock(CI, 'react'));
+    const versions = Array.from(matrix?.[1].matchAll(/'([^']+)'/g) ?? [], (match) => match[1]);
+    expect(versions).toEqual(reactLine?.pinned);
+  });
+
+  it("of each adapter's library are the versions of ci.yml's adapters matrix", () => {
+    const entries = Array.from(
+      jobBlock(CI, 'adapters').matchAll(/- line: (\S+)\n\s+version: '([^']+)'/g),
+      (match) => `${match[1]} ${match[2]}`,
+    );
+    const pinned = adapterLines.flatMap((line) =>
+      line.pinned.map((version) => `${line.id} ${version}`),
+    );
+    expect(entries).toEqual(pinned);
+  });
+
+  it('of React are the versions `pnpm gates -- --matrix` installs (the docs site reads them there)', () => {
+    const list = /const REACT_VERSIONS = \[([^\]]*)\]/.exec(GATES)?.[1] ?? '';
+    expect(Array.from(list.matchAll(/'([^']+)'/g), (match) => match[1])).toEqual(reactLine?.pinned);
+  });
+});
+
+describe('The adapters watchdog', () => {
+  it('offers every adapter line, and only those, as the line to test', () => {
+    const options = /options:\n((?: {10}- \S+\n)+)/.exec(ADAPTERS_WATCHDOG)?.[1] ?? '';
+    expect(Array.from(options.matchAll(/- (\S+)/g), (match) => match[1])).toEqual([
+      'all',
+      ...adapterLines.map((line) => line.id),
+    ]);
+  });
+});
+
+describe.each([
+  ['react-compatibility.yml', REACT_WATCHDOG],
+  ['adapter-compatibility.yml', ADAPTERS_WATCHDOG],
+])('%s', (_name, workflow) => {
+  it('gives no permission to the whole workflow', () => {
+    expect(workflow).toContain('\npermissions: {}\n');
+  });
+
+  it('runs the releases in a job that can only read, and keeps no token for them', () => {
+    const testJob = jobBlock(workflow, 'test');
+    expect(testJob).toContain('permissions:\n      contents: read\n    steps:');
+    expect(testJob).toContain('persist-credentials: false');
+    expect(testJob).not.toMatch(/GH_TOKEN|GITHUB_TOKEN|secrets\.|github\.token/);
+    // A cache saved here would carry what the releases left in the pnpm store to main's jobs.
+    expect(testJob).not.toMatch(/^ +cache:/m);
+  });
+
+  it('records the results in a job that installs nothing and runs no test', () => {
+    const reportJob = jobBlock(workflow, 'report');
+    expect(reportJob).toContain('ref: main');
+    expect(reportJob).not.toMatch(/pnpm|vitest|test-releases|npm install|npm ci/);
+  });
+
+  it('never merges, approves or turns on auto-merge', () => {
+    expect(workflow).not.toMatch(/gh pr (merge|review)|--auto|enable-auto-merge/);
+  });
+});
+
+describe("Each line's tests", () => {
+  const testFiles = readdirSync(new URL('../tests', import.meta.url)).map(
+    (file) => `tests/${file}`,
+  );
+
+  function filtersOf(line: (typeof LINES)[number]): string[] {
+    return line.testCommand.filter((argument) => argument.startsWith('tests/'));
+  }
+
+  it('name only test files that exist', () => {
+    for (const line of adapterLines) {
+      for (const filter of filtersOf(line)) {
+        expect(
+          testFiles.some((file) => file.includes(filter)),
+          `${line.id}: ${filter}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("include every adapter test that imports the line's library", () => {
+    for (const line of adapterLines) {
+      const names = line.installs.map((install) => install.installAs);
+      const importing = testFiles.filter((file) => {
+        if (!file.startsWith('tests/adapters.')) {
+          return false;
+        }
+        const source = readRepositoryFile(file);
+        return names.some(
+          (name) => source.includes(`from '${name}'`) || source.includes(`from '${name}/`),
+        );
+      });
+      for (const file of importing) {
+        expect(
+          filtersOf(line).some((filter) => file.includes(filter)),
+          `${line.id} does not run ${file}`,
+        ).toBe(true);
+      }
+    }
+  });
+});

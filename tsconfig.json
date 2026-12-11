@@ -16,6 +16,7 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["node"],
     "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "rocket-state": ["./src/index.ts"],
       "rocket-state/react": ["./src/react/index.ts"],
@@ -39,6 +40,7 @@
   },
   "include": [
     "src",
+    ".github/scripts/**/*.ts",
     "tests",
     "benchmarks",
     "*.config.ts",
