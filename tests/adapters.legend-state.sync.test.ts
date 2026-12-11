@@ -27,6 +27,22 @@ afterEach(() => {
 const wait = (milliseconds: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
+/**
+ * Waits until the check passes. A fixed wait loses on a busy machine: a remote's timer starts
+ * only when Legend-State asks the remote, several turns after the test's own timer started.
+ */
+const until = (check: () => void): Promise<void> =>
+  vi.waitFor(check, { interval: 2, timeout: 5000 });
+
+/** Waits until the observable holds what its remote loads, and its flags have flipped. */
+async function untilLoaded(todos$: { items: { peek(): string[] } }, item: string): Promise<void> {
+  await until(() => expect(todos$.items.peek()).toContain(item));
+  await wait(10);
+}
+
+/** A save that is in flight for as long as the test runs. */
+const neverSettles = (): Promise<never> => new Promise(() => {});
+
 /** What was reported under the label `Todos sync`, in order. */
 function syncReports(requests: ReturnType<typeof captureRequests>): Array<Record<string, unknown>> {
   return sentEvents(requests)
@@ -44,8 +60,13 @@ function lastSyncReport(requests: ReturnType<typeof captureRequests>): Record<st
  * (Asking for no retry where a failed save sets `error` only with `retry`, as the
  * 3.0.0-alpha releases and 3.0.0-beta.0 do: `adapters.legend-state.saveErrors.ts`)
  */
-function createTodos(saveOptions: { debounceSet?: number; withoutSave?: boolean } = {}) {
+function createTodos(
+  saveOptions: { debounceSet?: number; withoutSave?: boolean; holdsSaves?: boolean } = {},
+) {
   const save = async (): Promise<void> => {
+    if (saveOptions.holdsSaves === true) {
+      await neverSettles();
+    }
     await wait(5);
     throw new Error('offline');
   };
@@ -86,8 +107,9 @@ describe(`the sync state of a Legend-State ${legendStateV3Version} observable`, 
   it('shows its flags and the pending list, and neither its functions nor its load counters', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
-    reportWithSyncState(createTodos());
-    await wait(30);
+    const todos$ = createTodos();
+    reportWithSyncState(todos$);
+    await untilLoaded(todos$, 'tea');
 
     const report = lastSyncReport(requests);
     expect(report).toMatchObject({
@@ -109,8 +131,9 @@ describe(`the sync state of a Legend-State ${legendStateV3Version} observable`, 
   it('is reported again as each flag flips', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
-    reportWithSyncState(createTodos());
-    await wait(30);
+    const todos$ = createTodos();
+    reportWithSyncState(todos$);
+    await untilLoaded(todos$, 'tea');
 
     const reports = syncReports(requests);
     expect(reports[0]).toMatchObject({ isLoaded: false });
@@ -121,32 +144,34 @@ describe(`the sync state of a Legend-State ${legendStateV3Version} observable`, 
   it('shows a change in the pending list while its save is in flight', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
-    const todos$ = createTodos();
+    const todos$ = createTodos({ holdsSaves: true });
     reportWithSyncState(todos$);
-    await wait(30);
+    await untilLoaded(todos$, 'tea');
     todos$.items.push('cake');
-    await wait(2);
 
-    expect(lastSyncReport(requests)).toMatchObject({
-      isSetting: true,
-      pendingChanges: { 'items/1': { previous: null, value: 'cake' } },
-    });
+    await until(() =>
+      expect(lastSyncReport(requests)).toMatchObject({
+        isSetting: true,
+        pendingChanges: { 'items/1': { previous: null, value: 'cake' } },
+      }),
+    );
   });
 
   it('shows a change in the pending list while its save waits out `debounceSet`, though no flag flipped', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
-    const todos$ = createTodos({ debounceSet: 100 });
+    const todos$ = createTodos({ debounceSet: 1000 });
     reportWithSyncState(todos$);
-    await wait(30);
+    await untilLoaded(todos$, 'tea');
     todos$.items.push('cake');
-    await wait(10);
 
-    expect(lastSyncReport(requests)).toMatchObject({
-      numPendingSets: 0,
-      isSetting: false,
-      pendingChanges: { 'items/1': { previous: null, value: 'cake' } },
-    });
+    await until(() =>
+      expect(lastSyncReport(requests)).toMatchObject({
+        numPendingSets: 0,
+        isSetting: false,
+        pendingChanges: { 'items/1': { previous: null, value: 'cake' } },
+      }),
+    );
   });
 
   it('shows the error of a failed save, as Legend-State gives it', async () => {
@@ -154,13 +179,14 @@ describe(`the sync state of a Legend-State ${legendStateV3Version} observable`, 
     rocketStateMcp.enable();
     const todos$ = createTodos();
     reportWithSyncState(todos$);
-    await wait(30);
+    await untilLoaded(todos$, 'tea');
     todos$.items.push('cake');
-    await wait(30);
 
-    expect(lastSyncReport(requests)).toMatchObject({
-      error: { __type: 'Error', value: 'Error: offline' },
-    });
+    await until(() =>
+      expect(lastSyncReport(requests)).toMatchObject({
+        error: { __type: 'Error', value: 'Error: offline' },
+      }),
+    );
   });
 
   it('is not reported again after a change that left the pending list as it was', async () => {
@@ -168,7 +194,7 @@ describe(`the sync state of a Legend-State ${legendStateV3Version} observable`, 
     rocketStateMcp.enable();
     const todos$ = createTodos({ withoutSave: true });
     reportWithSyncState(todos$);
-    await wait(30);
+    await untilLoaded(todos$, 'tea');
     const reportsBefore = syncReports(requests).length;
     todos$.items.push('cake');
     await wait(10);
@@ -180,7 +206,7 @@ describe(`the sync state of a Legend-State ${legendStateV3Version} observable`, 
     const todos$ = createTodos();
     const syncState$ = legendStateV3.syncState(todos$);
     stops.push(todos$.onChange(() => {}));
-    await wait(30);
+    await untilLoaded(todos$, 'tea');
     todos$.items.push('cake');
     await wait(30);
     const pendingBefore = syncState$.peek().getPendingChanges();
@@ -206,7 +232,7 @@ describe(`the sync state of a Legend-State ${legendStateV3Version} observable`, 
       identify: 'Todos',
       syncState: legendStateV3.syncState(todos$),
     });
-    await wait(30);
+    await untilLoaded(todos$, 'tea');
     /** What was sent under the label `Todos sync`, endings included. */
     const syncLabels = () =>
       labelsAndEndings(requests).filter((label) => label.startsWith('Todos sync'));
@@ -424,14 +450,27 @@ class SlowRemote {
   }
 }
 
-function persistTodos(todos$: ReturnType<typeof legendStateV2.observable<{ items: string[] }>>) {
+/** The same server, whose saves stay in flight for as long as the test runs. */
+class HeldRemote extends SlowRemote {
+  override save(): Promise<object> {
+    return neverSettles();
+  }
+  override set(): Promise<object> {
+    return neverSettles();
+  }
+}
+
+function persistTodos(
+  todos$: ReturnType<typeof legendStateV2.observable<{ items: string[] }>>,
+  Remote: typeof SlowRemote = SlowRemote,
+) {
   const options = {
     local: 'todos',
     remote: {},
     persistLocal: MemoryPersistence,
-    persistRemote: SlowRemote,
+    persistRemote: Remote,
     pluginLocal: MemoryPersistence,
-    pluginRemote: SlowRemote,
+    pluginRemote: Remote,
   };
   // (Typed as version 2's: version 1 takes `persistLocal` and `persistRemote` instead)
   const persisted$: unknown = persistObservable(todos$, options as never);
@@ -453,7 +492,7 @@ describe(`the persistence state of a Legend-State ${legendStateV2Version} observ
     stops.push(
       reportLegendObservable(todos$, { identify: 'Todos', syncState: persistTodos(todos$) }),
     );
-    await wait(30);
+    await untilLoaded(todos$, 'remote');
 
     const reports = syncReports(requests);
     expect(reports[0]).toMatchObject({ isLoadedLocal: false, isEnabledRemote: true });
@@ -466,15 +505,19 @@ describe(`the persistence state of a Legend-State ${legendStateV2Version} observ
     rocketStateMcp.enable();
     const todos$ = legendStateV2.observable({ items: [] as string[] });
     stops.push(
-      reportLegendObservable(todos$, { identify: 'Todos', syncState: persistTodos(todos$) }),
+      reportLegendObservable(todos$, {
+        identify: 'Todos',
+        syncState: persistTodos(todos$, HeldRemote),
+      }),
     );
-    await wait(30);
+    await untilLoaded(todos$, 'remote');
     todos$.items.push('cake');
-    await wait(5);
 
-    expect(lastSyncReport(requests)).toMatchObject({
-      pendingChanges: { items: { previous: ['remote'], value: ['remote', 'cake'] } },
-    });
+    await until(() =>
+      expect(lastSyncReport(requests)).toMatchObject({
+        pendingChanges: { items: { previous: ['remote'], value: ['remote', 'cake'] } },
+      }),
+    );
   });
 
   // (`internal.globalState` has the two flags from 1.10.0 on)
@@ -491,7 +534,7 @@ describe(`the persistence state of a Legend-State ${legendStateV2Version} observ
           loadingState: legendStateV2.internal.globalState,
         }),
       );
-      await wait(30);
+      await untilLoaded(todos$, 'remote');
       todos$.items.push('cake');
       await untilSent();
 
