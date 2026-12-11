@@ -4,7 +4,7 @@ name: CI
 #   typecheck, test:coverage, size-limit,
 #   react (16.8.0), react (17.0.2), react (18.3.1), react (19.0.0),
 #   react compiler, next.js app router
-# (and optionally the `adapters (<line> <version>)` checks).
+# (and optionally the `adapters (<line> <version>)` checks, and `review branch`).
 # Keep these names stable; renaming a job silently un-requires its check.
 
 on:
@@ -342,6 +342,35 @@ jobs:
       # Mac with Xcode and is not part of this job.
       - name: Bundle a React Native app against the packed library and compile it with Hermes
         run: pnpm test:native
+
+  # A branch the compatibility watchdogs push (`automation/...`) may change
+  # compatibility/verified.json and README.md alone, so that its pull request is reviewed as
+  # data. Any other branch, and a fork's, passes. Runs everywhere, so that it can be required.
+  review-branch:
+    name: review branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # The branch's head, not the merge commit of a pull request, and `main` beside it.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The check is TypeScript that Node runs as it is: nothing to install.
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Check that a review branch changes the record alone
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          REPOSITORY: ${{ github.repository }}
+        run: node .github/scripts/compatibility/check-review-branch.ts
 
   commitlint:
     name: commitlint

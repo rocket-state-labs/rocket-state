@@ -2,13 +2,15 @@
  * The results file: one JSON object per line, `{"line":"jotai","version":"3.1.0","outcome":"passed"}`,
  * appended as each candidate finishes, so that a long local run can be stopped and resumed.
  *
- * The file is written next to code from the releases under test, which could rewrite it. So
- * whoever records it trusts nothing in it: `validateResults` keeps an entry only if its line
- * is known, its version is one the registry lists for that line and that is not verified yet,
- * and its outcome is one of three words. Everything else is reported and dropped.
+ * The file is written on the machine that tested the releases: by this engine alone, outside
+ * the containers the releases ran in, but a release that broke out of one (or ran on the machine,
+ * with `--no-container`) could rewrite it. So whoever records it trusts nothing in it: `validateResults` keeps an entry only if its line
+ * is known, its version is one the registry lists for that line and that is not verified yet
+ * (and, for the report, one the run planned to test), and its outcome is one of three words.
+ * Everything else is reported and dropped.
  */
 import type { Line } from './lines.ts';
-import { isPublishedInLine, type PublishedVersions } from './selection.ts';
+import { isPublishedInLine, type PublishedVersions, type RunPlan } from './selection.ts';
 import type { VerifiedData } from './verified-data.ts';
 
 export type Outcome = 'passed' | 'failed' | 'skipped';
@@ -24,6 +26,11 @@ export interface AcceptedResult extends CandidateResult {
 }
 
 export const RESULTS_FILE_NAME = 'compatibility-results.jsonl';
+
+/** The artifact one line's test job uploads its results file as; the report reads one per line. */
+export function resultsArtifactName(lineId: string): string {
+  return `compatibility-results-${lineId}`;
+}
 
 /** Larger than any honest file: thousands of results are under 100 kB. */
 export const MAX_RESULTS_FILE_BYTES = 1_000_000;
@@ -94,6 +101,12 @@ export interface ValidationContext {
   lines: readonly Line[];
   published: PublishedVersions;
   verified: VerifiedData;
+  /**
+   * The releases this run set out to test, computed again by whoever records (`planRun`): a
+   * result for any other release is dropped. Absent for a local record, whose results file may
+   * gather many runs.
+   */
+  plan?: RunPlan;
 }
 
 export interface ValidatedResults {
@@ -121,6 +134,10 @@ export function validateResults(
     }
     if (Object.prototype.hasOwnProperty.call(context.verified[line.id] ?? {}, result.version)) {
       ignored.push(`${quoted}: verified already`);
+      continue;
+    }
+    if (context.plan !== undefined && !context.plan.get(line.id)?.includes(result.version)) {
+      ignored.push(`${quoted}: not one of the releases this run set out to test`);
       continue;
     }
     accepted.push({ ...result, line });

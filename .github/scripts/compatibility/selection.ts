@@ -61,3 +61,43 @@ export function selectCandidates({
   );
   return [...new Set(candidates)].sort(compareVersionsNewestFirst).slice(0, limit);
 }
+
+/** The releases one run tests, per line id: what the test job tested and the report accepts. */
+export type RunPlan = ReadonlyMap<string, readonly string[]>;
+
+export interface PlanRequest {
+  lines: readonly Line[];
+  published: PublishedVersions;
+  /** Every line's verified versions, from `compatibility/verified.json`. */
+  verifiedOf: (lineId: string) => ReadonlySet<string>;
+  /** Per line, what a results file of an earlier, resumed run settled already. */
+  alreadyTestedOf?: (lineId: string) => ReadonlySet<string>;
+  cap: number;
+}
+
+/**
+ * The plan of a run: `selectCandidates` for each line with one cap. The test job tests it, and
+ * the report computes it again from the same commit, cap and lines, and records nothing else.
+ */
+export function planRun({
+  lines,
+  published,
+  verifiedOf,
+  alreadyTestedOf,
+  cap,
+}: PlanRequest): RunPlan {
+  const plan = new Map<string, string[]>();
+  for (const line of lines) {
+    plan.set(
+      line.id,
+      selectCandidates({
+        line,
+        published,
+        verified: verifiedOf(line.id),
+        alreadyTested: alreadyTestedOf?.(line.id) ?? new Set(),
+        limit: cap,
+      }),
+    );
+  }
+  return plan;
+}

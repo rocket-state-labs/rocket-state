@@ -7,6 +7,8 @@ import type { Line } from './lines.ts';
 import type { VerifiedData } from './verified-data.ts';
 import { compareVersions } from './versions.ts';
 
+export const README_PATH = 'README.md';
+
 export interface ReadmeBlock {
   start: string;
   end: string;
@@ -61,12 +63,29 @@ export function buildAdaptersTable(data: VerifiedData, lines: readonly Line[]): 
   );
 }
 
-/** Replaces what is between a block's markers. A README without them is an error, not a skip. */
+function countOccurrences(text: string, marker: string): number {
+  return text.split(marker).length - 1;
+}
+
+/**
+ * Replaces what is between a block's markers. Each marker must be there exactly once, the start
+ * before the end: a README without them, or with a second copy of one (which would leave a stale
+ * table, or rewrite the wrong one), is an error, not a skip.
+ */
 export function replaceBlock(readme: string, block: ReadmeBlock, content: string): string {
+  for (const marker of [block.start, block.end]) {
+    const count = countOccurrences(readme, marker);
+    if (count === 0) {
+      throw new Error(`README.md is missing ${block.start} ... ${block.end}`);
+    }
+    if (count > 1) {
+      throw new Error(`README.md has ${marker} ${count} times; it must be there once`);
+    }
+  }
   const startIndex = readme.indexOf(block.start);
-  const endIndex = readme.indexOf(block.end, startIndex + block.start.length);
-  if (startIndex === -1 || endIndex === -1) {
-    throw new Error(`README.md is missing ${block.start} ... ${block.end}`);
+  const endIndex = readme.indexOf(block.end);
+  if (endIndex < startIndex + block.start.length) {
+    throw new Error(`README.md has ${block.end} before ${block.start}`);
   }
   const contentStart = startIndex + block.start.length;
   return readme.slice(0, contentStart) + content + readme.slice(endIndex);

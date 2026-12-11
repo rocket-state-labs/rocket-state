@@ -81,9 +81,14 @@ export function verifiedVersionsOf(data: VerifiedData, lineId: string): Set<stri
 export interface VerifiedRelease {
   lineId: string;
   version: string;
+  /** The day to record it on, when it is not `date`: a valid day, or ignored. */
+  date?: string;
 }
 
-/** A copy with the releases added on `date`; a release recorded before keeps its first date. */
+/**
+ * A copy with the releases added on `date` (or each on its own day); a release recorded before
+ * keeps its first date.
+ */
 export function addVerifiedReleases(
   data: VerifiedData,
   releases: readonly VerifiedRelease[],
@@ -98,7 +103,7 @@ export function addVerifiedReleases(
   }
   for (const release of releases) {
     updated[release.lineId] ??= {};
-    updated[release.lineId][release.version] ??= date;
+    updated[release.lineId][release.version] ??= isDate(release.date) ? release.date : date;
   }
   return updated;
 }

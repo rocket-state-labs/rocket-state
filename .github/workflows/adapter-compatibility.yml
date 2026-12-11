@@ -10,7 +10,9 @@ name: Adapter Compatibility Watchdog
 # `main`, and nothing is merged: only a maintainer merges.
 #
 # The same two jobs as react-compatibility.yml, for the same reason: `test` runs the code of
-# the releases with read access alone; `report` holds the write permissions and runs none of it.
+# the releases in containers, with read access alone; `report` holds the write permissions and
+# runs none of it. `test` is one job per line, each uploading its own results, and the report
+# takes from each only its own line's: the code of one release cannot report on another library.
 
 on:
   schedule:
@@ -42,6 +44,11 @@ on:
 
 permissions: {}
 
+env:
+  # One value for every job: the report computes again the plan the test jobs were given.
+  LINE: ${{ inputs.line || 'all' }}
+  CAP: ${{ inputs.cap || '5' }}
+
 concurrency:
   # One run at a time: two would both replace the review branch.
   group: adapter-compatibility
@@ -49,49 +56,65 @@ concurrency:
 
 jobs:
   test:
-    name: test new releases of the adapters' libraries
+    name: test new releases of ${{ matrix.line }}
     # Forks have no business testing releases for this repository. (`github.event.repository`
     # is absent on `schedule`, hence the negation.)
     if: ${{ !github.event.repository.fork }}
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 170
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      # Every adapter line (tests/compatibility.workflows.test.ts keeps the list whole); a run
+      # started for one line tests that one, and the other jobs end at once.
+      matrix:
+        line:
+          - redux
+          - redux-toolkit
+          - zustand
+          - mobx
+          - valtio
+          - jotai
+          - recoil
+          - legend-state-2
+          - legend-state-3
     steps:
       - name: Checkout repository
+        if: ${{ env.LINE == 'all' || env.LINE == matrix.line }}
         uses: actions/checkout@v7
         with:
-          # No token is left in .git/config for the code of a release to find.
+          # No token is left in .git/config. (The releases run in containers that see none of
+          # the runner's files anyway.)
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      # No `cache:` here: the pnpm store this job ends with has held every candidate, and a
-      # saved cache would be restored by the jobs of `main`, `release.yml` among them.
+      # Node alone runs the engine here: it plans, starts the containers and writes the results.
+      # Nothing is installed on the runner, and no cache is restored or saved: a cache saved
+      # here would be restored by the jobs of `main`.
       - name: Setup Node.js
+        if: ${{ env.LINE == 'all' || env.LINE == matrix.line }}
         uses: actions/setup-node@v7
         with:
           node-version: '26'
+          package-manager-cache: false
 
-      - name: Install baseline dependencies
-        run: pnpm install --frozen-lockfile
-
-      # Stops starting new releases after 180 minutes, so the job ends on its own and the
-      # results of the releases it did test are still uploaded and recorded.
-      - name: Test the releases not verified yet
+      # Each release in containers of its own (.github/scripts/compatibility/container.ts).
+      # Stops starting new releases after 150 minutes, so the job ends on its own and what it
+      # did test is still recorded.
+      - name: Test the releases of ${{ matrix.line }} not verified yet, each in containers of its own
+        if: ${{ env.LINE == 'all' || env.LINE == matrix.line }}
         env:
-          LINE: ${{ inputs.line || 'all' }}
-          CAP: ${{ inputs.cap || '5' }}
+          MATRIX_LINE: ${{ matrix.line }}
         run: >-
-          node .github/scripts/compatibility/test-releases.ts --watchdog adapters --line "$LINE"
-          --cap "$CAP" --results compatibility-results.jsonl --stop-after-minutes 180
+          node .github/scripts/compatibility/test-releases.ts --watchdog adapters
+          --line "$MATRIX_LINE" --cap "$CAP" --results compatibility-results.jsonl
+          --stop-after-minutes 150
 
       - name: Upload the results
-        if: ${{ always() }}
+        if: ${{ always() && (env.LINE == 'all' || env.LINE == matrix.line) }}
         uses: actions/upload-artifact@v7
         with:
-          name: compatibility-results
+          name: compatibility-results-${{ matrix.line }}
           path: compatibility-results.jsonl
           if-no-files-found: error
           retention-days: 14
@@ -109,28 +132,34 @@ jobs:
       issues: write # open and close the failure issues
       actions: write # start ci.yml on the review branch
     steps:
-      - name: Checkout main
+      # The commit the releases were tested on, not the tip of `main`: see
+      # react-compatibility.yml.
+      - name: Checkout the tested commit
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
+          fetch-depth: 0
 
-      # The engine needs Node alone: nothing is installed in this job.
+      # The engine needs Node alone: nothing is installed in this job, and no cache restored.
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '26'
+          package-manager-cache: false
 
+      # One folder per artifact, `compatibility-results-<line>`: the report reads each line's
+      # results from its own line's job alone.
       - name: Download the results
         uses: actions/download-artifact@v8
         with:
-          name: compatibility-results
+          pattern: compatibility-results-*
           path: ${{ runner.temp }}/compatibility-results
 
       - name: Record the results, open the pull request and the issues
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RESULTS: ${{ runner.temp }}/compatibility-results/compatibility-results.jsonl
+          RESULTS_FOLDER: ${{ runner.temp }}/compatibility-results
         run: >-
-          node .github/scripts/compatibility/report-results.ts --watchdog adapters
-          --results "$RESULTS"
+          node .github/scripts/compatibility/report-results.ts --watchdog adapters --line "$LINE"
+          --cap "$CAP" --results-folder "$RESULTS_FOLDER"

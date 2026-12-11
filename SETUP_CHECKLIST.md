@@ -38,7 +38,21 @@ The rules everything below serves:
         changes, or it is waited for forever).
 
       Nothing needs a bypass: the release pushes a tag, and each watchdog pushes its own branch
-      (`automation/react-compatibility`, `automation/adapter-compatibility`).
+      (`automation/react-compatibility`, `automation/adapter-compatibility`). Add `review branch`
+      (`ci.yml`) to the required checks too: it fails a pull request from an `automation/...`
+      branch that changes anything but `compatibility/verified.json` and `README.md`, and passes
+      every other one.
+- [ ] **Optional, a ruleset for `automation/*`** (the watchdogs' branches), so that their pull
+      requests stay data. The `review branch` check runs on what the branch holds when it runs;
+      it cannot stop a person or a token with write access from pushing to the branch after it
+      ran, or from changing `ci.yml` in the same push. Approval is dismissed by such a push (the
+      second ruleset below), so what is left is an owner who approves again without looking.
+      To close that too: **Restrict updates** (and **Restrict deletions**) on `automation/*`,
+      with **GitHub Actions** on the bypass list if the ruleset page offers it as an app, so that
+      only the watchdogs' runs push there. Leave **Block force pushes** off: every run that
+      records a new release replaces the branch. This has not been tried on the repository: if
+      the bypass is not offered, skip the ruleset and check, before approving such a pull
+      request, that its one commit is by `github-actions[bot]` and changes the two files alone.
 - [ ] **A second ruleset for `main`**, "main: owner approval", so that nothing is merged
       without the project owner having approved it:
       - **Require a pull request before merging** with **1** required approval, **Dismiss
@@ -82,12 +96,19 @@ The rules everything below serves:
 Good to know about the two watchdogs (`react-compatibility.yml`, daily at 06:00 UTC, and
 `adapter-compatibility.yml`, at 07:00):
 
+- Each release is installed and tested in Docker containers on the runner, its tests with no
+  network, and nothing of the runner's (its tokens, its files, `sudo`) within their reach
+  (`ARCHITECTURE.md`, "Release compatibility checks"). GitHub's hosted Ubuntu runners have Docker;
+  the image is built from `node:26-slim` on Docker Hub at every run.
 - When releases pass, the watchdog records them in `compatibility/verified.json` and the README's
-  tables, commits that alone on top of `main` to its branch (`automation/react-compatibility` or
-  `automation/adapter-compatibility`, replaced by every run that records a pass), and opens a pull
-  request against `main`, or updates the one that is open. A failing release gets an issue,
-  `Compatibility failure with <library> <version>`, which the watchdog closes when the release
-  passes. A release that is not to be supported goes into `excluded` in
+  tables, commits that alone on top of the commit it tested to its branch
+  (`automation/react-compatibility` or `automation/adapter-compatibility`), and opens a pull
+  request against `main`, or updates the one that is open. The branch is pushed only when it would
+  record other versions than it does, so an approval is not dismissed by a run that found nothing
+  new. A failing release gets an issue, `Compatibility failure with <library> <version>`, which the
+  watchdog closes when the release passes; only issues opened by the workflow's account count, and
+  one run opens at most five, listing the rest in `Compatibility failures not filed one by one
+  (<watchdog>)`. A release that is not to be supported goes into `excluded` in
   `.github/scripts/compatibility/supported-versions.ts`; until then it is tested every day.
 - A pull request opened with a workflow's token starts no `pull_request` workflow, so the
   watchdog starts `ci.yml` on its branch itself (`workflow_dispatch`, permission `actions:

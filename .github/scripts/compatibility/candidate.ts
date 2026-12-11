@@ -6,16 +6,45 @@
  * tests and nowhere else. `package.json` and `pnpm-lock.yaml` are copied aside before the
  * first candidate and copied back after each one, so a local run leaves a person's working
  * tree as it found it.
+ *
+ * This runs on the machine it is started on: in the container of `container.ts` for the
+ * daily checks (`installCandidate` alone, by `install-candidate.ts`), and directly for
+ * `run-pinned.ts` and a local `test-releases.ts --no-container`, where a release's code runs
+ * with that machine's credentials.
  */
 import { copyFileSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { run, runForOutcome, wasInterrupted } from './commands.ts';
+import { capture, run, runForOutcome, wasInterrupted } from './commands.ts';
 import { installSpecs, type Line } from './lines.ts';
 import type { Outcome } from './results.ts';
 import { isVersion } from './versions.ts';
 
 const PACKAGE_FILES = ['package.json', 'pnpm-lock.yaml'];
+
+/**
+ * The package files changed from `HEAD`, as `git status` lists them. A run killed before it put
+ * them back (SIGTERM, a crash) leaves a candidate installed, which the next run would otherwise
+ * take as its baseline.
+ */
+export function packageFilesChangedFromHead(): string[] {
+  return capture('git', ['status', '--porcelain', '--', ...PACKAGE_FILES])
+    .split('\n')
+    .filter((entry) => entry.trim() !== '');
+}
+
+/** Refuses to start from package files that are not `HEAD`'s, and says how to put them back. */
+export function assertPackageFilesMatchHead(): void {
+  const changed = packageFilesChangedFromHead();
+  if (changed.length > 0) {
+    throw new Error(
+      `package.json or pnpm-lock.yaml differ from HEAD (${changed.map((entry) => entry.trim()).join(', ')}), ` +
+        'perhaps left by a run that was killed. Put them back with\n' +
+        '  git checkout HEAD -- package.json pnpm-lock.yaml && pnpm install --frozen-lockfile\n' +
+        'or commit what you meant to change, and run again.',
+    );
+  }
+}
 
 /** Copies the package files aside; returns the folder they are in. */
 export function backUpPackageFiles(): string {

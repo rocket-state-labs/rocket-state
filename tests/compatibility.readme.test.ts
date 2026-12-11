@@ -126,6 +126,37 @@ describe('renderReadme', () => {
     );
   });
 
+  it.each([
+    [
+      'a start marker twice',
+      `${EMPTY_README}${ADAPTERS_BLOCK.start}\n`,
+      'ADAPTER_COMPAT_START --> 2 times',
+    ],
+    [
+      'an end marker twice',
+      `${EMPTY_README}${ADAPTERS_BLOCK.end}\n`,
+      'ADAPTER_COMPAT_END --> 2 times',
+    ],
+    [
+      'a second copy of the whole block',
+      `${EMPTY_README}${ADAPTERS_BLOCK.start}\nold table\n${ADAPTERS_BLOCK.end}\n`,
+      '2 times',
+    ],
+    ['the end before the start', `${ADAPTERS_BLOCK.end}\n${ADAPTERS_BLOCK.start}\n`, 'before'],
+    ['only one of the two', `${ADAPTERS_BLOCK.start}\n`, 'is missing'],
+  ])(
+    'throws for a README with %s, rather than rewriting one of them',
+    (_description, readme, message) => {
+      expect(() => replaceBlock(readme, ADAPTERS_BLOCK, 'table')).toThrow(message);
+    },
+  );
+
+  it('throws for duplicated markers when it renders the whole README', () => {
+    expect(() => renderReadme(`${EMPTY_README}${REACT_BLOCK.start}\n`, data, LINES)).toThrow(
+      'REACT_COMPAT_START --> 2 times',
+    );
+  });
+
   it('is what README.md holds: the tables are never edited by hand', () => {
     expect(renderReadme(README, parseVerifiedData(DATA_TEXT, LINES), LINES)).toBe(README);
   });

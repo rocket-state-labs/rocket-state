@@ -195,17 +195,28 @@ matrices in `ci.yml` as well; `tests/compatibility.workflows.test.ts` fails unti
 
 The daily watchdogs test a few releases of each line per run. To test many at once (every release
 of a library, for instance) and record them, run the same two steps locally. Both work from the
-repository's root, on Node 24.2 or later (the scripts are TypeScript that Node runs as it is):
+repository's root, on Node 24.2 or later (the scripts are TypeScript that Node runs as it is), and
+the first needs Docker running:
 
 ```sh
-# Tests every release of jotai and recoil not recorded yet, newest first, and appends each result
-# to compatibility-results.jsonl. Stop it with Ctrl-C and run it again to resume.
+# Tests every release of jotai and recoil not recorded yet, newest first, each in Docker
+# containers of its own, and appends each result to compatibility-results.jsonl. Stop it with
+# Ctrl-C and run it again to resume.
 node .github/scripts/compatibility/test-releases.ts --line jotai,recoil --cap 1000
 
 # Records the passes in compatibility/verified.json and regenerates the README's tables.
 # No git, no GitHub: review the two files and commit them.
 node .github/scripts/compatibility/record-results.ts
 ```
+
+**This runs code nobody has reviewed: every new release of a library, the day it is published.**
+In the containers it has no network, and sees neither your files nor your credentials: only a copy
+of the repository at `HEAD` (commit what you want tested; uncommitted changes are not). With
+`--no-container` each release is installed into your working tree instead and its tests run on your
+machine as you, with your SSH keys, tokens and browser sessions within reach: use it only for a
+release you trust. It refuses to start while `package.json` or `pnpm-lock.yaml` differ from `HEAD`
+(a run that was killed leaves a release in them); `git checkout HEAD -- package.json
+pnpm-lock.yaml && pnpm install --frozen-lockfile` puts them back.
 
 `--watchdog adapters` (or `react`) takes every line of one watchdog; `--date YYYY-MM-DD` records the
 day the releases were tested when that was not today.
@@ -273,7 +284,6 @@ its figures and samples are that release's.
 `v1.*` release (from a maintenance branch) replaces that build. CI builds every older version from
 its tag at every deploy: the deploy holds the Cloudflare token, so it restores no Actions cache,
 which any job of `main` could have written (`ARCHITECTURE.md`, "Release compatibility checks").
-
 
 **Pre-releases** (`v0.1.0-alpha.3`, `v0.1.0-beta.1`) are never kept as an older version: each is
 replaced by the next, at the root, where the header names its stage (`v0.1 alpha`, then

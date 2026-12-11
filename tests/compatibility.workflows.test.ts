@@ -61,6 +61,35 @@ describe('The adapters watchdog', () => {
       ...adapterLines.map((line) => line.id),
     ]);
   });
+
+  it('tests each line in a job of its own, which uploads its own results', () => {
+    const testJob = jobBlock(ADAPTERS_WATCHDOG, 'test');
+    const matrix = /\n {8}line:\n((?: {10}- \S+\n)+)/.exec(testJob)?.[1] ?? '';
+    expect(Array.from(matrix.matchAll(/- (\S+)/g), (match) => match[1])).toEqual(
+      adapterLines.map((line) => line.id),
+    );
+    expect(testJob).toContain('--line "$MATRIX_LINE"');
+    expect(testJob).toContain('name: compatibility-results-${{ matrix.line }}');
+  });
+
+  it("gives the report the test jobs' lines and cap, so that it computes their plan again", () => {
+    expect(ADAPTERS_WATCHDOG).toContain(
+      "\nenv:\n  # One value for every job: the report computes again the plan the test jobs were given.\n  LINE: ${{ inputs.line || 'all' }}\n  CAP: ${{ inputs.cap || '5' }}\n",
+    );
+    expect(jobBlock(ADAPTERS_WATCHDOG, 'report')).toContain(
+      '--line "$LINE"\n          --cap "$CAP"',
+    );
+  });
+});
+
+describe('The React watchdog', () => {
+  it('uploads its results under its line and gives the report the cap the test job had', () => {
+    expect(REACT_WATCHDOG).toContain(
+      "\nenv:\n  # One value for both jobs: the report computes again the plan the test job was given.\n  CAP: ${{ inputs.cap || '15' }}\n",
+    );
+    expect(jobBlock(REACT_WATCHDOG, 'test')).toContain('name: compatibility-results-react');
+    expect(jobBlock(REACT_WATCHDOG, 'report')).toContain('--cap "$CAP"');
+  });
 });
 
 describe('The jobs that hold a secret or an identity token', () => {
@@ -70,6 +99,17 @@ describe('The jobs that hold a secret or an identity token', () => {
   ])('%s restores no cache: a job of `main` could have planted it', (_name, workflow) => {
     expect(workflow).not.toMatch(/^ +cache:|actions\/cache|restore-keys/m);
     expect(workflow).toContain('package-manager-cache: false');
+  });
+});
+
+describe("ci.yml's review branch check", () => {
+  it('runs on every event, on the head of the branch, with main beside it', () => {
+    const job = jobBlock(CI, 'review-branch');
+    expect(job).toContain('name: review branch');
+    expect(job).not.toMatch(/^ {4}if:/m);
+    expect(job).toContain('ref: ${{ github.event.pull_request.head.sha || github.sha }}');
+    expect(job).toContain('fetch-depth: 0');
+    expect(job).toContain('node .github/scripts/compatibility/check-review-branch.ts');
   });
 });
 
@@ -83,17 +123,24 @@ describe.each([
 
   it('runs the releases in a job that can only read, and keeps no token for them', () => {
     const testJob = jobBlock(workflow, 'test');
-    expect(testJob).toContain('permissions:\n      contents: read\n    steps:');
+    expect(testJob).toMatch(/permissions:\n {6}contents: read\n {4}(steps|strategy):/);
     expect(testJob).toContain('persist-credentials: false');
     expect(testJob).not.toMatch(/GH_TOKEN|GITHUB_TOKEN|secrets\.|github\.token/);
     // A cache saved here would carry what the releases left in the pnpm store to main's jobs.
-    expect(testJob).not.toMatch(/^ +cache:/m);
+    expect(testJob).not.toMatch(/^ +cache:|actions\/cache/m);
   });
 
-  it('records the results in a job that installs nothing and runs no test', () => {
+  it('runs the releases in containers, and installs nothing on the runner', () => {
+    const testJob = jobBlock(workflow, 'test');
+    expect(testJob).toContain('node .github/scripts/compatibility/test-releases.ts');
+    expect(testJob).not.toMatch(/--no-container|pnpm install|pnpm\/action-setup|sudo/);
+  });
+
+  it('records the results on the tested commit, in a job that installs nothing and runs no test', () => {
     const reportJob = jobBlock(workflow, 'report');
-    expect(reportJob).toContain('ref: main');
-    expect(reportJob).not.toMatch(/pnpm|vitest|test-releases|npm install|npm ci/);
+    expect(reportJob).toContain('ref: ${{ github.sha }}');
+    expect(reportJob).toContain('pattern: compatibility-results-*');
+    expect(reportJob).not.toMatch(/pnpm |vitest|test-releases|npm install|npm ci|^ +cache:/m);
   });
 
   it('never merges, approves or turns on auto-merge', () => {

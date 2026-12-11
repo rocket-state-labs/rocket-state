@@ -184,10 +184,9 @@ describe('recordResults', () => {
 
   function record(resultsText: string) {
     return recordResults({
-      resultsText,
+      sources: [{ text: resultsText, lines: [jotai] }],
       readme,
       verified: {},
-      lines: [jotai],
       allLines: LINES,
       published,
       date: '2026-12-10',
@@ -216,5 +215,74 @@ describe('recordResults', () => {
     expect(outcome.passes).toEqual([]);
     expect(outcome.ignored).toHaveLength(3);
     expect(outcome.dataText).not.toContain('rm -rf');
+  });
+
+  it("takes from each line's file that line's results alone: one release cannot report on another", () => {
+    const outcome = recordResults({
+      sources: [
+        // The file of React's job, rewritten by a React release to claim a Jotai pass.
+        { text: [entry('react', '999.0.0'), entry('jotai', NEW_JOTAI)].join('\n'), lines: [react] },
+        { text: entry('jotai', NEWER_JOTAI, 'failed'), lines: [jotai] },
+      ],
+      readme,
+      verified: {},
+      allLines: LINES,
+      published,
+      date: '2026-12-10',
+    });
+    expect(outcome.passes.map((result) => `${result.line.id} ${result.version}`)).toEqual([
+      'react 999.0.0',
+    ]);
+    expect(outcome.failures.map((result) => result.version)).toEqual([NEWER_JOTAI]);
+    expect(outcome.ignored).toEqual([`"jotai" "${NEW_JOTAI}": not a line of this check`]);
+  });
+
+  it('keeps the day a release was first recorded on the review branch, and gives today to the rest', () => {
+    const outcome = recordResults({
+      sources: [
+        {
+          text: [entry('jotai', NEW_JOTAI), entry('jotai', NEWER_JOTAI)].join('\n'),
+          lines: [jotai],
+        },
+      ],
+      readme,
+      verified: {},
+      allLines: LINES,
+      published,
+      date: '2026-12-10',
+      earlierDates: { jotai: { [NEW_JOTAI]: '2026-12-08', '1.0.0': '2026-12-01' } },
+    });
+    expect(outcome.data.jotai).toEqual({ [NEW_JOTAI]: '2026-12-08', [NEWER_JOTAI]: '2026-12-10' });
+  });
+});
+
+describe("validateResults with the run's plan", () => {
+  const context = { lines: [jotai], published, verified: {} };
+
+  it('accepts a release the run set out to test', () => {
+    const plan = new Map([['jotai', [NEWER_JOTAI, NEW_JOTAI]]]);
+    const result = validateResults([{ lineId: 'jotai', version: NEW_JOTAI, outcome: 'passed' }], {
+      ...context,
+      plan,
+    });
+    expect(result.accepted).toHaveLength(1);
+  });
+
+  it('ignores a published, untested release the run did not plan (the cap left it out)', () => {
+    const plan = new Map([['jotai', [NEWER_JOTAI]]]);
+    const result = validateResults([{ lineId: 'jotai', version: NEW_JOTAI, outcome: 'passed' }], {
+      ...context,
+      plan,
+    });
+    expect(result.accepted).toEqual([]);
+    expect(result.ignored[0]).toContain('not one of the releases this run set out to test');
+  });
+
+  it('ignores every release of a line the plan does not name', () => {
+    const result = validateResults([{ lineId: 'jotai', version: NEW_JOTAI, outcome: 'passed' }], {
+      ...context,
+      plan: new Map(),
+    });
+    expect(result.accepted).toEqual([]);
   });
 });

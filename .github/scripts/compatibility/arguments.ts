@@ -24,6 +24,9 @@ export function hasFlag(argv: readonly string[], name: string): boolean {
   return argv.includes(`--${name}`);
 }
 
+/** The largest `--cap`: the test step and the report read it with the same bound. */
+export const MAX_CAP = 10_000;
+
 /** A whole number from 1 to `maximum`; no value gives the fallback, anything else throws. */
 export function parseCount(
   text: string | undefined,

@@ -4,12 +4,18 @@
  * `main`, merges, approves, or turns on auto-merge.
  */
 import { capture, run } from './commands.ts';
-import type { Line } from './lines.ts';
+import { ownIssueNumbers, type ListedIssue } from './issues.ts';
+import { LINES, type Line } from './lines.ts';
 import { failureIssueBody, failureIssueTitle, passComment } from './messages.ts';
+import { filesOutsideRecord, RECORD_FILES, type ReviewBranchState } from './review-branch.ts';
+import { parseVerifiedData, VERIFIED_DATA_PATH } from './verified-data.ts';
 import type { Watchdog } from './watchdogs.ts';
 
 const BOT_NAME = 'github-actions[bot]';
 const BOT_EMAIL = '41898282+github-actions[bot]@users.noreply.github.com';
+
+/** What decides a run's plan and holds its record: a change to it on `main` voids the run. */
+const PLAN_INPUTS = ['.github/scripts/compatibility', VERIFIED_DATA_PATH];
 
 export function currentRunUrl(): string {
   const serverUrl = process.env.GITHUB_SERVER_URL ?? 'https://github.com';
@@ -21,7 +27,7 @@ export function currentRunUrl(): string {
   return `${serverUrl}/${repository}/actions/runs/${runId}`;
 }
 
-/** The open issues with exactly this title (GitHub's search also matches similar titles). */
+/** The watchdog's own open issues with exactly this title (GitHub's search is looser). */
 function openIssueNumbers(title: string): number[] {
   const issues = JSON.parse(
     capture('gh', [
@@ -30,14 +36,14 @@ function openIssueNumbers(title: string): number[] {
       '--state',
       'open',
       '--search',
-      `"${title}" in:title`,
+      `"${title}" in:title author:app/github-actions`,
       '--json',
-      'number,title',
+      'number,title,author',
       '--limit',
       '100',
     ]),
-  ) as Array<{ number: number; title: string }>;
-  return issues.filter((issue) => issue.title === title).map((issue) => issue.number);
+  ) as ListedIssue[];
+  return ownIssueNumbers(issues, title);
 }
 
 export function closeFailureIssues(line: Line, version: string, runUrl: string): void {
@@ -63,29 +69,112 @@ function createWithLabels(args: readonly string[], labels: readonly string[]): v
   }
 }
 
+export function hasOpenFailureIssue(line: Line, version: string): boolean {
+  return openIssueNumbers(failureIssueTitle(line, version)).length > 0;
+}
+
 export function openFailureIssue(
   watchdog: Watchdog,
   line: Line,
   version: string,
   runUrl: string,
 ): void {
-  const title = failureIssueTitle(line, version);
-  if (openIssueNumbers(title).length > 0) {
-    console.log(`An issue "${title}" is open already.`);
-    return;
-  }
   createWithLabels(
-    ['issue', 'create', '--title', title, '--body', failureIssueBody(line, version, runUrl)],
+    [
+      'issue',
+      'create',
+      '--title',
+      failureIssueTitle(line, version),
+      '--body',
+      failureIssueBody(line, version, runUrl),
+    ],
     watchdog.labels,
   );
 }
 
+/** Replaces the body of the watchdog's own open summary issue, or opens one. */
+export function writeSummaryIssue(watchdog: Watchdog, title: string, body: string): void {
+  const [existing] = openIssueNumbers(title);
+  if (existing !== undefined) {
+    run('gh', ['issue', 'edit', String(existing), '--body', body]);
+    return;
+  }
+  createWithLabels(['issue', 'create', '--title', title, '--body', body], watchdog.labels);
+}
+
+/** Brings `origin/main` and the review branch up to date; false when the branch does not exist. */
+function fetchBranches(watchdog: Watchdog): boolean {
+  run('git', ['fetch', '--no-tags', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
+  try {
+    run('git', [
+      'fetch',
+      '--no-tags',
+      'origin',
+      `+refs/heads/${watchdog.reviewBranch}:refs/remotes/origin/${watchdog.reviewBranch}`,
+    ]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The files a commit range changes, NUL-separated so that no name is misread. */
+function changedFiles(fromCommit: string, toCommit: string): string[] {
+  return capture('git', ['diff', '--name-only', '-z', fromCommit, toCommit])
+    .split('\0')
+    .filter((file) => file !== '');
+}
+
+/** The files a branch changes since it left `main`. */
+export function changedFilesSinceMain(branchRef: string): string[] {
+  const base = capture('git', ['merge-base', 'origin/main', branchRef]).trim();
+  return changedFiles(base, branchRef);
+}
+
 /**
- * Commits the given files on top of the checked-out `main` and force-pushes that one commit to
- * the review branch, which therefore holds `main` plus this run's record and nothing older.
+ * The files that decide the plan or hold the record which `main` changed since the tested
+ * commit. Any of them means this run's plan or record is not `main`'s any more.
  */
-export function pushReviewBranch(watchdog: Watchdog, files: readonly string[]): void {
-  run('git', ['add', '--', ...files]);
+export function planInputsChangedOnMain(watchdog: Watchdog, testedCommit: string): string[] {
+  fetchBranches(watchdog);
+  return capture('git', [
+    'diff',
+    '--name-only',
+    '-z',
+    testedCommit,
+    'origin/main',
+    '--',
+    ...PLAN_INPUTS,
+  ])
+    .split('\0')
+    .filter((file) => file !== '');
+}
+
+/** The review branch as GitHub has it, or null when there is none. */
+export function readReviewBranch(watchdog: Watchdog): ReviewBranchState | null {
+  if (!fetchBranches(watchdog)) {
+    return null;
+  }
+  const branchRef = `origin/${watchdog.reviewBranch}`;
+  let data = null;
+  try {
+    data = parseVerifiedData(capture('git', ['show', `${branchRef}:${VERIFIED_DATA_PATH}`]), LINES);
+  } catch (error) {
+    console.log(`The branch's ${VERIFIED_DATA_PATH} could not be read:`, error);
+  }
+  return {
+    changedFiles: changedFilesSinceMain(branchRef),
+    data,
+    hasOpenPullRequest: findReviewPullRequest(watchdog) !== null,
+  };
+}
+
+/**
+ * Commits the record on top of the tested commit, checks that the commit changes the record
+ * alone, and force-pushes it to the review branch.
+ */
+export function pushReviewBranch(watchdog: Watchdog, testedCommit: string): void {
+  run('git', ['add', '--', ...RECORD_FILES]);
   run('git', [
     '-c',
     `user.name=${BOT_NAME}`,
@@ -95,6 +184,10 @@ export function pushReviewBranch(watchdog: Watchdog, files: readonly string[]): 
     '-m',
     watchdog.pullRequestTitle,
   ]);
+  const outside = filesOutsideRecord(changedFiles(testedCommit, 'HEAD'));
+  if (outside.length > 0) {
+    throw new Error(`The record's commit changes more than the record: ${JSON.stringify(outside)}`);
+  }
   run('git', ['push', '--force', 'origin', `HEAD:refs/heads/${watchdog.reviewBranch}`]);
 }
 

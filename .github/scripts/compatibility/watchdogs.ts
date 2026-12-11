@@ -7,7 +7,10 @@ import type { WatchdogId } from './lines.ts';
 
 export interface Watchdog {
   id: WatchdogId;
-  /** Replaced by every run that records a pass: always `main` plus one commit. */
+  /**
+   * The tested commit plus one commit that changes the record alone; pushed again only by a run
+   * that would record other versions than it holds.
+   */
   reviewBranch: string;
   /** A Conventional Commit: the title of the pull request and its squashed commit. */
   pullRequestTitle: string;

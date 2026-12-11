@@ -306,8 +306,9 @@ practice: **[Trade-offs, and why we made them](https://rocket-state.com/why/trad
 <!-- REACT_COMPAT_END -->
 
 A daily workflow tests every new stable React release with the whole test suite and its coverage
-thresholds. When a release passes, the workflow opens a pull request that adds its row to this
-table, and a maintainer merges it; when one fails, it opens an issue. Every pull request also runs
+thresholds, in a container of its own with no network. When a release passes, the workflow opens a
+pull request that adds its row to this table, and a maintainer merges it; when one fails, it opens
+an issue. Every pull request also runs
 the suite against React 16.8.0, 17.0.2, 18.3.1 and 19.0.0. See the
 [compatibility policy](https://rocket-state.com/why/react-compatibility).
 

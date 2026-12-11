@@ -2454,17 +2454,37 @@ Numbers on the site and in the README are never typed by hand. `pnpm bench:repor
   sort in semantic versioning's order (`beta.9` < `beta.48` < the release), compared as digit
   strings, and a version reaches a command only after an anchored pattern and a length check.
 - **Two jobs per watchdog, so that the code of a release never runs beside a token.** `test`
-  (`contents: read`, `persist-credentials: false`, no token in its environment) installs each
-  candidate with `--ignore-scripts`, checks that `node_modules` holds exactly that version, runs
-  the tests, puts `package.json`, the lockfile and `node_modules` back, and uploads one result per
-  line of a file. It saves no pnpm cache: the store it ends with held every candidate, and the
-  jobs of `main`, `release.yml` among them, restore that cache. `report` checks out `main`,
-  installs nothing, runs no test, and holds the write permissions. The tested code could have
-  rewritten the results file, so `report` keeps an entry only if its line is one of the
-  watchdog's, its version is one the registry lists for that line and that is not excluded or
-  verified, and its outcome is one of three words; all else is printed quoted and dropped.
-  Not covered: code of a release that takes over the runner (hosted runners give `sudo`) could
-  reach the runner's own credentials for the cache and artifacts; no secret is on that runner.
+  (`contents: read`, `persist-credentials: false`) plans the run on the runner, and `report`
+  holds the write permissions, checks out the commit `test` ran on (`github.sha`), installs
+  nothing and runs no test. `report` computes the plan again (`planRun`: the same commit, lines
+  and cap, given to both jobs by one workflow-level `env`) and keeps an entry only if its line is
+  the job's whose artifact holds it, its version is one the registry lists for that line, not
+  excluded nor verified, and in the plan, and its outcome is one of three words; all else is
+  printed quoted and dropped. The adapters' `test` is one job per line (a matrix), each with its
+  own artifact, `compatibility-results-<line>`, so a release can lie about its own line and no
+  other. A registry that publishes between the two jobs can shift the plan; what falls out of
+  it is dropped and tested again the next day.
+- **Each candidate runs in containers, never on the runner** (`container.ts`, 2026-12-10). The
+  runner holds what a release's code must not reach: the job's read-only `GITHUB_TOKEN`, the
+  Actions runtime token and cache URL (in the environment of every action's process, and in
+  `Runner.Worker`'s memory), and passwordless `sudo`. With them, code on the runner could write
+  Actions cache entries in `main`'s scope, which `main`'s jobs restore (Adnan Khan, "The
+  Monsters in Your Build Cache", 2024). So the runner only builds an image (`node:26-slim` and
+  the `packageManager` pnpm), puts `git archive HEAD` into a baseline Docker volume and installs
+  the lockfile there; then per candidate, in a fresh volume: copy the baseline (no network),
+  `pnpm add --ignore-scripts` and the version check (`install-candidate.ts`; network, but no code
+  of the release runs), then the tests (no network at all). Every container runs as `node`, with
+  every capability dropped, `no-new-privileges`, private PID and IPC namespaces, a fixed
+  environment, named volumes only: no bind mount, no Docker socket, no host network. The runner
+  reads back exit statuses alone (`container-steps.ts`); nothing a container wrote is read,
+  trusted or run outside it, and the volume is deleted. A release's code can still change its
+  own volume, exhaust its CPU and memory until the time limit, lie about its own result, and
+  attack the kernel: a container escape would give it the runner again. The install container
+  has outbound network, including the cloud's metadata address, but runs only pnpm, the locked
+  dependencies' scripts and the engine. Locally the same path is the default;
+  `--no-container` installs into the working tree and runs the code as the person, and is
+  refused while `package.json` or `pnpm-lock.yaml` differ from `HEAD` (a killed run leaves a
+  candidate in them).
 - **No job that holds a secret or an identity token restores a cache** (2026-12-10). Any job
   that runs on `main` can write Actions cache entries in `main`'s scope, and an entry, once
   written, is kept: whoever writes a key first decides what every later restore gets, and a key
@@ -2482,11 +2502,21 @@ Numbers on the site and in the README are never typed by hand. `pnpm bench:repor
   adapters' table has one row per library, not one per release. The lines are in the
   configuration's order with React first, so that the React pull request and the adapters' one
   change parts of the file far enough apart for git to merge both.
-- **The review branch is `main` plus one commit**, replaced by every run that records a pass,
-  and its pull request is opened or updated by that run. A pass waiting there is tested again
-  the next day (it is not on `main`), which keeps the branch true to `main` at the cost of a
-  repeated test. A failing release is tested every day until it passes or is `excluded`; its
-  issue is opened once and closed by the pass.
+- **The review branch is the tested commit plus one commit that changes the record alone**,
+  and its pull request is opened or updated by the run that pushed it. The record is a claim
+  about the tested commit, so it is made on it; if `main` has since changed what decides the
+  plan or holds the record (`.github/scripts/compatibility/`, `compatibility/verified.json`),
+  `report` records nothing and the next run tests again. A pass waiting there is tested again
+  the next day (it is not on `main`), but the branch is pushed only when it would record other
+  versions than it does: the same versions leave it, its dates, the owner's approval and its
+  checks alone (`review-branch.ts`), and a pass recorded again keeps the day it was first
+  recorded. A branch that changes more than the record is replaced by the next run, and fails
+  `ci.yml`'s `review branch` check; that check cannot stop a writer who pushes to the branch
+  after it ran (`SETUP_CHECKLIST.md`). A failing release is tested every day until it passes or
+  is `excluded`; its issue is opened once and closed by the pass. An issue counts only if the
+  workflow's account opened it (`issues.ts`): another one with the same title neither stops the
+  watchdog's nor is closed by a pass. One run opens at most five issues and lists the rest of
+  its failures in one summary issue of its watchdog.
 - **The required checks of a watchdog's pull request are started by the watchdog.** A pull
   request opened with the job's token starts no `pull_request` workflow, while a
   `workflow_dispatch` is allowed, so `report` runs `gh workflow run ci.yml --ref <branch>`
@@ -2501,5 +2531,7 @@ Numbers on the site and in the README are never typed by hand. `pnpm bench:repor
   `import.meta.main` marks the commands): `pnpm typecheck` checks it and the tests import it,
   which a JavaScript script without declarations would not allow (`allowImportingTsExtensions`
   in `tsconfig.json`). The pure modules (`versions`, `selection`, `results`, `verified-data`,
-  `readme-blocks`, `record`, `messages`, `arguments`) have no side effects; `commands`,
-  `registry`, `candidate` and `github` run commands, always with an argument array.
+  `readme-blocks`, `record`, `messages`, `arguments`, `issues`, `review-branch`,
+  `container-arguments`, `container-steps`) have no side effects; `commands`, `registry`,
+  `candidate`, `container` and `github` run commands, always with an argument array. A README
+  marker that is missing or there twice stops the record rather than rewrite the wrong table.

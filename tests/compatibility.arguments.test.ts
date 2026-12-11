@@ -85,8 +85,10 @@ describe('What the report step writes on GitHub', () => {
       WATCHDOGS.adapters,
       [{ lineId: legendThree.id, line: legendThree, version: '3.0.0-beta.49', outcome: 'passed' }],
       'https://github.com/owner/repo/actions/runs/1',
+      'a'.repeat(40),
     );
     expect(body).toContain('- Legend-State 3 (pre-releases) `3.0.0-beta.49`');
+    expect(body).toContain(`\`${'a'.repeat(40)}\`, plus one commit`);
     expect(body).toContain('Run: https://github.com/owner/repo/actions/runs/1');
     expect(body).toContain('close this pull request and reopen it');
   });

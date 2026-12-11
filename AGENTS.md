@@ -282,8 +282,10 @@ pushes to `main`, merges a pull request, or runs with a secret on `pull_request`
 what passes is proposed in a pull request titled `docs: verify compatibility with ...` from
 `automation/react-compatibility` or `automation/adapter-compatibility` (which releases nothing),
 and a failure opens an issue. A maintainer merges those pull requests like any other. The code of
-a release runs only in a job that holds no token; the job that holds one installs and runs
-nothing: `ARCHITECTURE.md`, "Release compatibility checks".
+a release runs only in a Docker container, with no network while its tests run, in a job whose
+token can only read; the job that holds a token that writes installs and runs nothing, and no job
+that holds a secret or an identity token restores an Actions cache: `ARCHITECTURE.md`, "Release
+compatibility checks".
 
 The package is released in series: it launches as `0.1.0-alpha.0`, works its way up through
 alpha, moves to beta, and then to the real release. `releaseSeries` in `release.config.js` says which series

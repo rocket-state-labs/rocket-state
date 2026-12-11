@@ -7,9 +7,11 @@ name: React Version Compatibility Watchdog
 # <version>` issue. Nothing is pushed to `main`, and nothing is merged: only a maintainer merges.
 #
 # Two jobs, so that the code of a new release never runs beside a token: `test` installs and
-# tests the releases with read access alone and uploads its results; `report` checks out
-# `main`, validates every result, installs nothing and runs no test, and holds the write
-# permissions. The engine is .github/scripts/compatibility/ (ARCHITECTURE.md, "Release
+# tests each release in containers of its own (no network while its code runs, nothing of the
+# runner's within reach), with read access alone, and uploads the results it wrote from the
+# containers' exit statuses; `report` checks out the commit that was tested, computes the run's
+# plan again, validates every result against it, installs nothing and runs no test, and holds
+# the write permissions. The engine is .github/scripts/compatibility/ (ARCHITECTURE.md, "Release
 # compatibility checks").
 
 on:
@@ -25,6 +27,10 @@ on:
         type: string
 
 permissions: {}
+
+env:
+  # One value for both jobs: the report computes again the plan the test job was given.
+  CAP: ${{ inputs.cap || '15' }}
 
 concurrency:
   # One run at a time: two would both replace the review branch.
@@ -45,27 +51,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          # No token is left in .git/config for the code of a release to find.
+          # No token is left in .git/config. (The releases run in containers that see none of
+          # the runner's files anyway.)
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      # No `cache:` here: the pnpm store this job ends with has held every candidate, and a
-      # saved cache would be restored by the jobs of `main`, `release.yml` among them.
+      # Node alone runs the engine here: it plans, starts the containers and writes the results.
+      # Nothing is installed on the runner, and no cache is restored or saved: a cache saved
+      # here would be restored by the jobs of `main`.
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '26'
+          package-manager-cache: false
 
-      - name: Install baseline dependencies
-        run: pnpm install --frozen-lockfile
-
-      # Stops starting new releases after 150 minutes, so the job ends on its own and the
-      # results of the releases it did test are still uploaded and recorded.
-      - name: Test the React releases not verified yet
-        env:
-          CAP: ${{ inputs.cap || '15' }}
+      # Each release: its own Docker volume, a copy of the commit and its locked dependencies,
+      # `pnpm add --ignore-scripts` with network, then the tests with no network at all
+      # (.github/scripts/compatibility/container.ts). Stops starting new releases after 150
+      # minutes, so the job ends on its own and what it did test is still recorded.
+      - name: Test the React releases not verified yet, each in containers of its own
         run: >-
           node .github/scripts/compatibility/test-releases.ts --watchdog react --cap "$CAP"
           --results compatibility-results.jsonl --stop-after-minutes 150
@@ -74,7 +77,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: compatibility-results
+          name: compatibility-results-react
           path: compatibility-results.jsonl
           if-no-files-found: error
           retention-days: 14
@@ -92,26 +95,34 @@ jobs:
       issues: write # open and close the failure issues
       actions: write # start ci.yml on the review branch
     steps:
-      - name: Checkout main
+      # The commit the releases were tested on, not the tip of `main`: the record is a claim
+      # about it, and the plan is computed again from its configuration. The review branch is
+      # this commit plus the record; if `main` has changed the configuration or the record
+      # since, the report records nothing and the next run tests again.
+      - name: Checkout the tested commit
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
+          fetch-depth: 0
 
-      # The engine needs Node alone: nothing is installed in this job.
+      # The engine needs Node alone: nothing is installed in this job, and no cache restored.
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '26'
+          package-manager-cache: false
 
       - name: Download the results
         uses: actions/download-artifact@v8
         with:
-          name: compatibility-results
+          pattern: compatibility-results-*
           path: ${{ runner.temp }}/compatibility-results
 
       - name: Record the results, open the pull request and the issues
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RESULTS: ${{ runner.temp }}/compatibility-results/compatibility-results.jsonl
-        run: node .github/scripts/compatibility/report-results.ts --watchdog react --results "$RESULTS"
+          RESULTS_FOLDER: ${{ runner.temp }}/compatibility-results
+        run: >-
+          node .github/scripts/compatibility/report-results.ts --watchdog react --cap "$CAP"
+          --results-folder "$RESULTS_FOLDER"

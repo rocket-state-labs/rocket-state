@@ -9,7 +9,8 @@
  * `--date` is the day the releases were tested, when that was not today.
  */
 import { parseWatchdog, readOption, selectLines } from './arguments.ts';
-import { printRecordSummary, recordResultFiles } from './record-files.ts';
+import { computeRecord, printRecordSummary, writeRecord } from './record-files.ts';
+import { listPublishedVersionsForLines } from './registry.ts';
 import { REPOSITORY_FOLDER, resolveResultsPath } from './repository.ts';
 import { formatDate, isDate } from './verified-data.ts';
 
@@ -29,11 +30,12 @@ export function recordResultsLocally(argv: readonly string[]): void {
   const resultsPath = resolveResultsPath(readOption(argv, 'results'));
   process.chdir(REPOSITORY_FOLDER);
   const lines = selectLines(readOption(argv, 'line'), parseWatchdog(readOption(argv, 'watchdog')));
-  const outcome = recordResultFiles({
-    lines,
-    resultsPath,
+  const outcome = computeRecord({
+    files: [{ path: resultsPath, lines }],
+    published: listPublishedVersionsForLines(lines),
     date: readDate(readOption(argv, 'date')),
   });
+  writeRecord(outcome);
   printRecordSummary(outcome);
   console.log('compatibility/verified.json and README.md are written; nothing is committed.');
 }
