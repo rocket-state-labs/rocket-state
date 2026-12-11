@@ -10,7 +10,7 @@ import { StageReader } from '../docs/.vitepress/theme/hub/stage/stageReader';
 import { untilSent } from './helpers/mcpRequests';
 
 /**
- * Zustand's live stage draws `origin`, which the shared stage does not (yet): these send the
+ * Zustand's live stage draws `origin`, as every stage does: these send the
  * requests of a store like the stage's, with `devtools`, `persist` and storage that answers
  * later, to the real server and to the stage's reader, and expect the same events from both,
  * the hydration's and the reset's origins among them. So the stage shows only what the server

@@ -31,6 +31,7 @@ const card = reactive({
   screenValue: props.script.card.screen.value,
   storeValue: props.script.card.store.value,
   action: '',
+  origin: '',
   flag: '',
   reportCount: 0,
 });
@@ -79,6 +80,7 @@ const stage: ReplayStage = {
   report(change) {
     card.storeValue = change.value;
     card.action = change.action ?? '';
+    card.origin = change.origin ?? '';
     card.flag = change.flag ?? '';
     card.reportCount += 1;
     if (change.screen !== undefined && change.screen !== card.screenValue) {
@@ -95,6 +97,7 @@ const stage: ReplayStage = {
     card.storeValue = props.script.card.store.value;
     card.screenValue = props.script.card.screen.value;
     card.action = '';
+    card.origin = '';
     card.flag = '';
   },
   finishTurn() {
@@ -139,6 +142,7 @@ function loadReplay(): void {
   card.screenValue = props.script.card.screen.value;
   card.storeValue = props.script.card.store.value;
   card.action = '';
+  card.origin = '';
   card.flag = '';
   card.reportCount = 0;
   session.heldCount = FIRST_REPORT_COUNT;
@@ -238,7 +242,7 @@ onBeforeUnmount(() => {
             <b :key="`screen-${screenPulse}`" :class="{ 'is-new': screenPulse > 0 }">{{ card.screenValue }}</b>
           </span>
         </div>
-        <div class="rs-hub-replay-card is-store" :class="{ 'is-changed': card.action !== '' }">
+        <div class="rs-hub-replay-card is-store" :class="{ 'is-changed': card.action !== '' || card.origin !== '' }">
           <i v-if="card.reportCount > 0" :key="card.reportCount" class="rs-hub-replay-glow" />
           <span class="rs-hub-replay-card-head">
             <LibraryLogo :id="site.logo" />
@@ -250,8 +254,15 @@ onBeforeUnmount(() => {
             <b :key="card.storeValue">{{ card.storeValue }}</b>
           </span>
           <Transition name="rs-hub-replay-pop">
-            <span v-if="card.action !== ''" :key="card.reportCount" class="rs-hub-replay-pills">
-              <span class="rs-hub-replay-action">{{ card.action }}</span>
+            <span
+              v-if="card.action !== '' || card.origin !== ''"
+              :key="card.reportCount"
+              class="rs-hub-replay-pills"
+            >
+              <span v-if="card.origin !== ''" class="rs-hub-replay-action is-origin">
+                <i>origin</i> {{ card.origin }}
+              </span>
+              <span v-if="card.action !== ''" class="rs-hub-replay-action">{{ card.action }}</span>
               <span v-if="card.flag !== ''" class="rs-hub-replay-flag">{{ card.flag }}</span>
             </span>
           </Transition>
@@ -521,6 +532,11 @@ onBeforeUnmount(() => {
   line-height: 15px;
   color: var(--rs-orange-deep);
   white-space: nowrap;
+}
+
+.rs-hub-replay-action.is-origin i {
+  font-style: normal;
+  color: var(--rs-text-faint);
 }
 
 .rs-hub-replay-flag {

@@ -73,7 +73,7 @@ Inside `persist`, the reporter is listening before the store is hydrated, so it 
 </template>
 <template #after>
 <HubRow type="zustand/Cart" action='{ type: "cart/add" }' changes='Cart.items[0] → "fuel-cell"' />
-<HubRow type="zustand/Cart" flag="origin: persist" changes='Cart.items[0] "fuel-cell" → "antenna"' />
+<HubRow type="zustand/Cart" origin="persist" changes='Cart.items[0] "fuel-cell" → "antenna"' />
 </template>
 </HubCompare>
 

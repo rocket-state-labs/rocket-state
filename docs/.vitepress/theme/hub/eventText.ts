@@ -83,3 +83,26 @@ export function splitType(type: string): { source: string; label: string } {
     ? { source: type, label: '' }
     : { source: type.slice(0, slash), label: type.slice(slash + 1) };
 }
+
+/**
+ * An event's `origin`, where it has one: where the change came from, as the library says it
+ * (`persist`, `reset`, the component that made the call, the actor that sent an event). A name,
+ * written as it is. Every visual that draws an event draws it before the action.
+ */
+export function originOf(event: { origin?: unknown }): string | undefined {
+  return typeof event.origin === 'string' ? event.origin : undefined;
+}
+
+/** An event in a sentence, for a screen reader: its type, its origin, its action's type, its error. */
+export function describeEventInWords(event: Record<string, unknown>): string {
+  const origin = originOf(event);
+  const action = (event.action as { type?: unknown } | undefined)?.type;
+  return [
+    event.type,
+    origin === undefined ? undefined : `origin ${origin}`,
+    action,
+    event.error,
+  ]
+    .filter((part) => typeof part === 'string')
+    .join(', ');
+}

@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { describeChange, inlineValue, splitType } from '../docs/.vitepress/theme/hub/eventText';
+import {
+  describeChange,
+  describeEventInWords,
+  inlineValue,
+  originOf,
+  splitType,
+} from '../docs/.vitepress/theme/hub/eventText';
 import { countReleases, linesOf, sizeLimitOf } from '../docs/.vitepress/theme/hub/libraryFacts';
 import {
   createReplayCues,
@@ -38,6 +44,32 @@ describe("the hub's text of an event", () => {
       after: '40',
       mark: undefined,
     });
+  });
+
+  it("reads an event's origin where it has one, as a name", () => {
+    expect(originOf({ origin: 'persist' })).toBe('persist');
+    expect(originOf({})).toBeUndefined();
+    expect(originOf({ origin: { not: 'a name' } })).toBeUndefined();
+  });
+
+  it('says an event in a sentence: its type, its origin, its action and its error', () => {
+    expect(describeEventInWords({ type: 'zustand/Cart', origin: 'persist', changes: [] })).toBe(
+      'zustand/Cart, origin persist',
+    );
+    expect(
+      describeEventInWords({
+        type: 'useReducer/Cart',
+        origin: 'AddButton',
+        action: { type: 'added' },
+      }),
+    ).toBe('useReducer/Cart, origin AddButton, added');
+    expect(
+      describeEventInWords({
+        type: 'redux/Shop',
+        action: { type: 'cart/added' },
+        error: 'TypeError: x',
+      }),
+    ).toBe('redux/Shop, cart/added, TypeError: x');
   });
 
   it('splits a type into its source and its label, which may hold a slash of its own', () => {

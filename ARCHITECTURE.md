@@ -2824,7 +2824,8 @@ repository installs, for that frame alone (Recoil does not run on React 19). The
 bundles are not touched. Every other library uses the worker. The other parts are a replay of an
 agent at work made with `defineAgentReplay()` from steps (`hub/replay/replayScript.ts`), for a story
 of the library's own beside the hero's (`<AgentScene library="...">` on its first page);
-`<HubResult>` (a tool's result drawn field by field, a note beside each field a page explains), `<HubRows>` and `<HubRow>` (events as a list shows them), `<HubCompare>` (an
+`<HubResult>` (a tool's result drawn field by field, a note beside each field a page explains), `<HubRows>` and `<HubRow>` (events as a list shows them; an event's `origin` is drawn before its
+action there, on the live stage and on a replay's card alike, as `eventText.ts` writes it), `<HubCompare>` (an
 option's before and after), `<HubSession>` and `<HubStep>` (a worked session, tool by tool),
 `<HubDoor>` (what the engine adds, and the library's "Coming from" guide) and `<HubSize>` (an entry's
 size limit in a sentence). Each arrives through `useHubReveal()`, the home page's `useReveal`. What

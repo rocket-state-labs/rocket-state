@@ -13,7 +13,7 @@ description: How the agent tells the hydration of Zustand's persist middleware f
 
 <HubRows tool="wait_for_event" call='since: "0-0", detail: "changes"' caption="A store with localStorage, which held a cart saved on an earlier visit.">
 <HubRow type="zustand/Cart" changes='Cart → { items: [], add: { __type: "Function", value: "add" } }' note="as it is made" />
-<HubRow type="zustand/Cart" flag="origin: persist" changes='Cart.items[0] → "antenna"' />
+<HubRow type="zustand/Cart" origin="persist" changes='Cart.items[0] → "antenna"' />
 </HubRows>
 
 - **Two events, every time.** The first is the state your function made, as the store was made; the second is what storage put over it. The agent reads both: what the app starts with, and what it restored.
@@ -27,7 +27,7 @@ description: How the agent tells the hydration of Zustand's persist middleware f
 
 <HubRows tool="wait_for_event" call='detail: "changes", settleMs: 150'>
 <HubRow type="zustand/Cart" action='{ type: "cart/add" }' changes='Cart.items[0] → "fuel-cell"' />
-<HubRow type="zustand/Cart" flag="origin: persist" changes='Cart.items[0] "fuel-cell" → "antenna"' />
+<HubRow type="zustand/Cart" origin="persist" changes='Cart.items[0] "fuel-cell" → "antenna"' />
 <HubRow type="zustand/Cart" action='{ type: "cart/add" }' changes='Cart.items[1] → "heat-shield"' />
 </HubRows>
 
@@ -84,7 +84,7 @@ export function AddFuelCell() {
 Another tab saved the cart, and the app reads storage again. What `rehydrate()` changed is marked as the first hydration was:
 
 <HubRows tool="wait_for_event" call='detail: "changes"'>
-<HubRow type="zustand/Cart" flag="origin: persist" changes='Cart.items[1] → "heat-shield"' />
+<HubRow type="zustand/Cart" origin="persist" changes='Cart.items[1] → "heat-shield"' />
 </HubRows>
 
 The same holds for a store made with `skipHydration: true`, which waits for your `rehydrate()` call: the first change it makes is marked `persist`.
@@ -94,7 +94,7 @@ The same holds for a store made with `skipHydration: true`, which waits for your
 A hydration is always told, even when it changes nothing. An event with the origin `persist` and no `changes` says that storage was read, and held nothing this store took:
 
 <HubRows tool="wait_for_event" call='detail: "changes"'>
-<HubRow type="zustand/Cart" flag="origin: persist" />
+<HubRow type="zustand/Cart" origin="persist" />
 </HubRows>
 
 - **On a first visit** it is what you expect: storage was empty.

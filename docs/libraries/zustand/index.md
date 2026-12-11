@@ -9,12 +9,15 @@ description: Report a Zustand store to the Rocket State MCP server, so a coding 
 
 <HubHero library="zustand" lines="zustand" imports="zustandReporter, reportZustandStore" fact="Imports nothing of Zustand" fact-text="It reads the store you hand it, never changes a write, and never throws into it." />
 
-## An agent finds a Zustand bug {#watch}
+## An agent at work on a Zustand app {#watch}
 
-<!--
-  The home page's agent scene, asked for one library, belongs here once it takes one:
-  <AgentScene library="zustand" />. Until then, Zustand's own replay stands in its place.
--->
+<div class="rs-visual vp-raw rs-bay">
+<AgentScene library="zustand" />
+</div>
+
+Two sessions on one Zustand store. In the first, the cart badge stays at 0: the agent clicks, reads that `addItem` did put the item in `Cart.items`, and so knows the fault is in the badge, which read `useCart.getState()` and never subscribed. In the second, it adds `applyCoupon` to the store and checks it in the running app: `applyCoupon` set `Cart.coupon` to `"ORBIT10"`, and the page's total reads $36.00. Neither answer is on the screen. Both are in the store.
+
+## A click that storage wrote over {#persist-race}
 
 <ZustandAgentReplay />
 

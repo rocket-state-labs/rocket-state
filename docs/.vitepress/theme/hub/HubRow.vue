@@ -2,7 +2,9 @@
 /**
  * One event in a list, as `list_events` shows it, on one row: its type, its action and what
  * it changed, with the marks a page needs (`muted` for an event an option leaves out, `flag`
- * for `changedInPlace`, `ended` or `error`). Inside `<HubCompare>`, or on its own in a
+ * for `changedInPlace`, `ended` or `error`). `origin` is where the change came from, as the
+ * event's `origin` says (`persist`, `reset`, `AddButton`), drawn before the action as the live
+ * stage draws it. Inside `<HubCompare>`, or on its own in a
  * `<HubRows>` list.
  *
  *     <HubRow type="redux/Shop" action="api/executeQuery/pending" changes="Shop.api.queries" muted />
@@ -11,6 +13,8 @@ import { splitType } from './eventText';
 
 const props = defineProps<{
   type: string;
+  /** The event's `origin`: where the change came from, as the library names it. */
+  origin?: string;
   /** The action's `type`, or the action in a line. */
   action?: string;
   /** What it changed, as paths or `path before → after`. */
@@ -32,6 +36,7 @@ const parts = splitType(props.type);
     <span class="rs-hub-row-type"><i>{{ parts.source }}/</i>{{ parts.label }}</span>
     <span v-if="flag" class="rs-hub-row-flag">{{ flag }}</span>
     <span v-if="note" class="rs-hub-row-note">{{ note }}</span>
+    <span v-if="origin !== undefined" class="rs-hub-row-field is-origin"><i>origin</i>{{ origin }}</span>
     <span v-if="action !== undefined" class="rs-hub-row-field"><i>action</i>{{ action }}</span>
     <span v-else class="rs-hub-row-field is-none"><i>action</i>none</span>
     <span v-if="error" class="rs-hub-row-field is-error"><i>error</i>{{ error }}</span>
@@ -74,6 +79,10 @@ const parts = splitType(props.type);
   gap: 8px;
   width: 100%;
   overflow-wrap: anywhere;
+}
+
+.rs-hub-row-field.is-origin {
+  color: var(--rs-orange-light);
 }
 
 .rs-hub-row-field.is-none {

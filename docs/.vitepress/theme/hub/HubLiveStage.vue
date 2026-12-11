@@ -20,7 +20,14 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import LibraryLogo from '../components/LibraryLogo.vue';
 import { libraryOf } from '../libraries/libraries';
-import { describeChange, inlineValue, splitType, type EventChange } from './eventText';
+import {
+  describeChange,
+  describeEventInWords,
+  inlineValue,
+  originOf,
+  splitType,
+  type EventChange,
+} from './eventText';
 import type { WireEvent } from '../../../../src/mcp/wire';
 import { writeFramePage } from './stage/frameStyles';
 import type {
@@ -85,11 +92,7 @@ const pickedEvent = computed(() => {
 /** The newest event, in a sentence, for a screen reader. */
 const announcement = computed(() => {
   const newest = events.value[events.value.length - 1];
-  if (newest === undefined) {
-    return '';
-  }
-  const action = (newest.action as { type?: unknown } | undefined)?.type;
-  return [newest.type, action, newest.error].filter((part) => typeof part === 'string').join(', ');
+  return newest === undefined ? '' : describeEventInWords(newest);
 });
 
 /** How the page talks to the stage, wherever it runs. */
@@ -363,6 +366,10 @@ function labelOf(control: StageControl): string {
               <span v-if="event.ended === true" class="rs-hub-stage-flag">ended</span>
             </button>
             <dl class="rs-hub-stage-fields">
+              <div v-if="originOf(event) !== undefined" class="is-origin">
+                <dt>origin</dt>
+                <dd>{{ originOf(event) }}</dd>
+              </div>
               <div v-if="event.action !== undefined">
                 <dt>action</dt>
                 <dd>{{ inlineValue(event.action, 200) }}</dd>
@@ -981,6 +988,10 @@ function labelOf(control: StageControl): string {
   margin: 0;
   color: var(--rs-panel-text);
   overflow-wrap: anywhere;
+}
+
+.rs-hub-stage-fields .is-origin dd {
+  color: var(--rs-orange-light);
 }
 
 .rs-hub-stage-fields .is-error dd {

@@ -30,10 +30,18 @@ export type ReplayStep =
       say?: RichText;
     }
   /**
-   * The store reports: its value on the card, the action, a mark (`changedInPlace`), and what
-   * the screen shows after it. The event lands in the session.
+   * The store reports: its value on the card, the action, the event's `origin` (where the change
+   * came from: `persist`, `reset`, a component), a mark (`changedInPlace`), and what the screen
+   * shows after it. The event lands in the session.
    */
-  | { kind: 'report'; value: string; action?: string; flag?: string; screen?: string }
+  | {
+      kind: 'report';
+      value: string;
+      action?: string;
+      origin?: string;
+      flag?: string;
+      screen?: string;
+    }
   /** The dev server swaps the edited code in: the store starts again from its first state. */
   | { kind: 'reload' }
   | { kind: 'say'; parts: RichText }
@@ -64,7 +72,13 @@ export interface ReplayStage {
   finishTool(id: string): void;
   showResult(id: string, rows: EventRow[]): void;
   say(id: string, parts: RichText): void;
-  report(change: { value: string; action?: string; flag?: string; screen?: string }): void;
+  report(change: {
+    value: string;
+    action?: string;
+    origin?: string;
+    flag?: string;
+    screen?: string;
+  }): void;
   holdEvent(): void;
   reload(): void;
   finishTurn(): void;

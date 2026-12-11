@@ -37,7 +37,7 @@ export const ZustandAgentReplay = defineAgentReplay({
     { kind: 'tool', server: 'browser', call: 'click', detail: '"Add a fuel cell"' },
     { kind: 'report', value: '["fuel-cell"]', action: 'cart/add', screen: 'fuel cell' },
     { kind: 'pause', milliseconds: 500 },
-    { kind: 'report', value: '["antenna"]', action: 'origin: persist', screen: 'antenna' },
+    { kind: 'report', value: '["antenna"]', origin: 'persist', screen: 'antenna' },
     {
       kind: 'tool',
       server: 'rocket-state',
@@ -77,7 +77,7 @@ export const ZustandAgentReplay = defineAgentReplay({
       say: ['Add to cart now waits for the hydration: it is enabled from ', { code: 'useCart.persist.onFinishHydration()' }, ' on.'],
     },
     { kind: 'reload' },
-    { kind: 'report', value: '["antenna"]', action: 'origin: persist', screen: 'antenna' },
+    { kind: 'report', value: '["antenna"]', origin: 'persist', screen: 'antenna' },
     { kind: 'tool', server: 'browser', call: 'click', detail: '"Add a fuel cell"' },
     { kind: 'report', value: '["antenna", "fuel-cell"]', action: 'cart/add', screen: 'antenna, fuel cell' },
     {
