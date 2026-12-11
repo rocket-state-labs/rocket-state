@@ -272,7 +272,9 @@ for (const name of ENTRY_NAMES) {
 // (The React bindings are built as more than one file: a chunk both React entries share, and
 // each entry's own. An app's bundler makes one namespace object of React for every built file
 // that imports it, 4.4 KB of heap at load each with esbuild, so every source file takes the
-// namespace from `src/react/reactNamespace.ts`, which ends up in one file per format.)
+// namespace from `src/react/reactNamespace.ts`, which ends up in one file per format.
+// The adapters of Recoil and of React's hooks import React in a file of their own: they
+// must not load the bindings' chunk, which is the engine's, and an app has one of them.)
 const builtFiles = readdirSync(join(repositoryFolder, 'dist'), { recursive: true });
 for (const [extension, importsReact] of [
   ['.js', /\bfrom\s*['"]react['"]/],
@@ -281,6 +283,7 @@ for (const [extension, importsReact] of [
   const filesThatImportReact = builtFiles.filter(
     (file) =>
       file.endsWith(extension) &&
+      !file.startsWith('adapters/') &&
       importsReact.test(readFileSync(join(repositoryFolder, 'dist', file), 'utf8')),
   );
   assert.equal(
