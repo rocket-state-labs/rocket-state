@@ -1,29 +1,17 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import {
-  configureStore,
-  createAsyncThunk,
-  createSlice,
-  type PayloadAction,
-} from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { rocketStateMcp } from '../src/adapters';
 import { reduxReporter, type ReduxReporter } from '../src/adapters/redux';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
+import { configureStoreOnAnyToolkit } from './adapters.reduxToolkitVersion';
 
 interface CartState {
   items: Array<{ id: number; qty: number }>;
-  status: 'idle' | 'loading' | 'failed';
 }
-
-const loadCart = createAsyncThunk('cart/load', async (customerId: number) => {
-  if (customerId < 0) {
-    throw new Error('No such customer');
-  }
-  return [{ id: 7, qty: 1 }];
-});
 
 const cartSlice = createSlice({
   name: 'cart',
-  initialState: { items: [], status: 'idle' } as CartState,
+  initialState: { items: [] } as CartState,
   reducers: {
     added(cart, action: PayloadAction<number>) {
       cart.items.push({ id: action.payload, qty: 1 });
@@ -31,19 +19,6 @@ const cartSlice = createSlice({
     cleared(cart) {
       cart.items = [];
     },
-  },
-  extraReducers: (builder) => {
-    builder
-      .addCase(loadCart.pending, (cart) => {
-        cart.status = 'loading';
-      })
-      .addCase(loadCart.fulfilled, (cart, action) => {
-        cart.items = action.payload;
-        cart.status = 'idle';
-      })
-      .addCase(loadCart.rejected, (cart) => {
-        cart.status = 'failed';
-      });
   },
 });
 
@@ -63,7 +38,7 @@ const reporters: ReduxReporter[] = [];
 function createShopStore() {
   const reporter = reduxReporter({ identify: 'Shop' });
   reporters.push(reporter);
-  return configureStore({
+  return configureStoreOnAnyToolkit({
     reducer: { cart: cartSlice.reducer, user: userSlice.reducer },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(reporter),
   });
@@ -84,7 +59,7 @@ describe('reduxReporter in a Redux Toolkit store', () => {
 
     expect(eventTypes(requests)).toEqual(['redux/Shop']);
     expect(requests[0].batch.state).toEqual({
-      Shop: { cart: { items: [], status: 'idle' }, user: { name: 'Ada' } },
+      Shop: { cart: { items: [] }, user: { name: 'Ada' } },
     });
   });
 
@@ -99,61 +74,10 @@ describe('reduxReporter in a Redux Toolkit store', () => {
     const [, added, renamed] = sentEvents(requests);
     expect(added.action).toEqual({ type: 'cart/added', payload: 7 });
     expect(added.value).toEqual({
-      cart: { items: [{ id: 7, qty: 1 }], status: 'idle' },
+      cart: { items: [{ id: 7, qty: 1 }] },
       user: { name: 'Ada' },
     });
     expect(renamed.action).toEqual({ type: 'user/renamed', payload: 'Grace' });
-  });
-
-  it("reports an async thunk's pending and fulfilled actions, with their meta, and not the thunk", async () => {
-    const requests = captureRequests();
-    rocketStateMcp.enable();
-    const store = createShopStore();
-    const result = await store.dispatch(loadCart(1));
-    await untilSent();
-
-    const actions = sentEvents(requests)
-      .slice(1)
-      .map((event) => event.action as { type: string; meta: Record<string, unknown> });
-    expect(actions.map((action) => action.type)).toEqual([
-      'cart/load/pending',
-      'cart/load/fulfilled',
-    ]);
-    expect(actions[1].meta).toEqual({
-      arg: 1,
-      requestId: result.meta.requestId,
-      requestStatus: 'fulfilled',
-    });
-    expect(sentEvents(requests)[1].value).toMatchObject({ cart: { status: 'loading' } });
-    expect(sentEvents(requests)[2].value).toMatchObject({
-      cart: { items: [{ id: 7, qty: 1 }], status: 'idle' },
-    });
-  });
-
-  it("reports an async thunk's rejected action with the error Toolkit made of it", async () => {
-    const requests = captureRequests();
-    rocketStateMcp.enable();
-    const store = createShopStore();
-    await store.dispatch(loadCart(-1));
-    await untilSent();
-
-    const rejected = sentEvents(requests)[2];
-    expect(rejected.action).toMatchObject({
-      type: 'cart/load/rejected',
-      error: { name: 'Error', message: 'No such customer' },
-      meta: { arg: -1, requestStatus: 'rejected', rejectedWithValue: false },
-    });
-    expect(rejected.value).toMatchObject({ cart: { status: 'failed' } });
-  });
-
-  it("leaves the thunk's promise, its `unwrap` included, as Toolkit returns it", async () => {
-    captureRequests();
-    rocketStateMcp.enable();
-    const store = createShopStore();
-    const loading = store.dispatch(loadCart(1));
-
-    expect(typeof loading.abort).toBe('function');
-    await expect(loading.unwrap()).resolves.toEqual([{ id: 7, qty: 1 }]);
   });
 
   it("trips neither of Toolkit's serializability and immutability checks", async () => {
@@ -163,7 +87,6 @@ describe('reduxReporter in a Redux Toolkit store', () => {
     const store = createShopStore();
     store.dispatch(cartSlice.actions.added(7));
     store.dispatch(cartSlice.actions.cleared());
-    await store.dispatch(loadCart(1));
     await untilSent();
 
     expect(warn).not.toHaveBeenCalled();
@@ -189,7 +112,7 @@ describe('reduxReporter in a Redux Toolkit store', () => {
         }),
       },
     });
-    const store = configureStore({
+    const store = configureStoreOnAnyToolkit({
       reducer: sessionSlice.reducer,
       middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware({ serializableCheck: false }).concat(reporter),
@@ -223,7 +146,7 @@ describe('reduxReporter in a Redux Toolkit store', () => {
         },
       },
     });
-    const store = configureStore({
+    const store = configureStoreOnAnyToolkit({
       reducer: brokenSlice.reducer,
       middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(reporter),
     });

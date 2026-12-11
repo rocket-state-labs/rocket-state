@@ -1,9 +1,9 @@
 import { reportState } from '../reportedState';
 
 /**
- * The part of a Redux store this function uses. A store made with `createStore` or
- * `legacy_createStore` (Redux 4 and 5) and one made with Redux Toolkit's
- * `configureStore` both have it.
+ * The part of a Redux store this function uses. A store of Redux 1.0.0 and later, made
+ * with `createStore` or `legacy_createStore`, and one made with the `configureStore` of
+ * Redux Toolkit 1.0.3 and later all have it.
  */
 export interface ReduxStore {
   getState(): unknown;

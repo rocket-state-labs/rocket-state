@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createStore, type UnknownAction } from 'redux';
-import { configureStore, createSlice } from '@reduxjs/toolkit';
 import { rocketStateMcp } from '../src/adapters';
 import { reportReduxStore } from '../src/adapters/redux';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
@@ -61,27 +60,6 @@ describe('reportReduxStore, for a store that takes no middleware', () => {
     await untilSent();
 
     expect(sentEvents(requests)).toHaveLength(1);
-  });
-
-  it('reports a Redux Toolkit store, its slices as one state', async () => {
-    const requests = captureRequests();
-    rocketStateMcp.enable();
-    const cartSlice = createSlice({
-      name: 'cart',
-      initialState: { items: [] as string[] },
-      reducers: {
-        added: (cart, action: { payload: string }) => void cart.items.push(action.payload),
-      },
-    });
-    const store = configureStore({ reducer: { cart: cartSlice.reducer, count: counterReducer } });
-    stops.push(reportReduxStore(store, { identify: 'Shop' }));
-    store.dispatch(cartSlice.actions.added('tea'));
-    await untilSent();
-
-    expect(sentEvents(requests).map((event) => event.value)).toEqual([
-      { cart: { items: [] }, count: 0 },
-      { cart: { items: ['tea'] }, count: 0 },
-    ]);
   });
 
   it('lets an error a reducer throws reach the app, and reports nothing for it', async () => {

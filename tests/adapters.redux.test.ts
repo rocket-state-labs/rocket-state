@@ -3,8 +3,8 @@ import {
   applyMiddleware,
   combineReducers,
   createStore,
-  legacy_createStore,
   type Middleware,
+  type Reducer,
   type UnknownAction,
 } from 'redux';
 import { rocketStateMcp } from '../src/adapters';
@@ -33,6 +33,18 @@ const thunk: Middleware = (api) => (next) => (action) => {
   return next(action);
 };
 
+/**
+ * A store with these middleware, made the way every Redux takes it: `applyMiddleware`
+ * wrapping `createStore`. (Redux 3.1 added the enhancer as `createStore`'s second
+ * argument, which Redux then applies in this same way)
+ */
+function createStoreWith<State>(
+  reducer: Reducer<State, UnknownAction>,
+  ...middlewares: Middleware[]
+) {
+  return applyMiddleware(...middlewares)(createStore)(reducer);
+}
+
 /** Every reporter a test made, ended in `afterEach`. */
 const reporters: ReduxReporter[] = [];
 
@@ -52,7 +64,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
   it('reports the state the reducers begin with as the store is created', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
-    createStore(cartReducer, applyMiddleware(shopReporter()));
+    createStoreWith(cartReducer, shopReporter());
     await untilSent();
 
     expect(eventTypes(requests)).toEqual(['redux/Shop']);
@@ -62,7 +74,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
   it('reports every action with the state it left', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
-    const store = createStore(cartReducer, applyMiddleware(shopReporter()));
+    const store = createStoreWith(cartReducer, shopReporter());
     store.dispatch({ type: 'cart/added', item: 'tea' });
     await untilSent();
 
@@ -74,7 +86,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
   it('reports an action that changed nothing, with the state as it was', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
-    const store = legacy_createStore(cartReducer, applyMiddleware(shopReporter()));
+    const store = createStoreWith(cartReducer, shopReporter());
     store.dispatch({ type: 'cart/unknown' });
     await untilSent();
 
@@ -90,7 +102,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
     const counterReducer = (count = 0, action: UnknownAction) =>
       action.type === 'counter/increased' ? count + 1 : count;
     const rootReducer = combineReducers({ cart: cartReducer, counter: counterReducer });
-    const store = createStore(rootReducer, applyMiddleware(shopReporter()));
+    const store = createStoreWith(rootReducer, shopReporter());
     store.dispatch({ type: 'counter/increased' });
     await untilSent();
 
@@ -105,7 +117,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
       state: { seen: Map<string, Date> } = { seen: new Map() },
       action: UnknownAction,
     ) => (action.type === 'seen' ? { seen: new Map([['tea', new Date(0)]]) } : state);
-    const store = createStore(reducer, applyMiddleware(shopReporter()));
+    const store = createStoreWith(reducer, shopReporter());
     store.dispatch({ type: 'seen', at: new Date(0), onDone: function done() {} });
     await untilSent();
 
@@ -128,7 +140,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
     rocketStateMcp.enable();
     const answer = { answered: true };
     const answering: Middleware = () => () => () => answer;
-    const store = createStore(cartReducer, applyMiddleware(shopReporter(), answering));
+    const store = createStoreWith(cartReducer, shopReporter(), answering);
 
     expect(store.dispatch({ type: 'cart/added', item: 'tea' })).toBe(answer);
   });
@@ -136,7 +148,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
   it('passes a thunk on to the thunk middleware after it, and reports the actions the thunk dispatches', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
-    const store = createStore(cartReducer, applyMiddleware(shopReporter(), thunk));
+    const store = createStoreWith(cartReducer, shopReporter(), thunk);
     const returned = store.dispatch(((dispatch: (action: UnknownAction) => void) => {
       dispatch({ type: 'cart/added', item: 'tea' });
       return Promise.resolve('thunk done');
@@ -153,7 +165,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
   it('sees, placed after the thunk middleware, only the actions that reach the reducers', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
-    const store = createStore(cartReducer, applyMiddleware(thunk, shopReporter()));
+    const store = createStoreWith(cartReducer, thunk, shopReporter());
     store.dispatch(((dispatch: (action: UnknownAction) => void) => {
       dispatch({ type: 'cart/added', item: 'tea' });
       dispatch({ type: 'cart/added', item: 'milk' });
@@ -170,7 +182,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
   it('lets an error a reducer throws reach the app as it would without it, and reports nothing for it', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
-    const store = createStore(cartReducer, applyMiddleware(shopReporter()));
+    const store = createStoreWith(cartReducer, shopReporter());
 
     expect(() => store.dispatch({ type: 'cart/broken' })).toThrow('The cart cannot take that');
     await untilSent();
@@ -181,7 +193,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
   it("lets Redux's own refusal of something that is not an action through, and reports nothing for it", async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
-    const store = createStore(cartReducer, applyMiddleware(shopReporter()));
+    const store = createStoreWith(cartReducer, shopReporter());
     const notAnAction = (() => undefined) as unknown as UnknownAction;
 
     expect(() => store.dispatch(notAnAction)).toThrow(/plain objects/);
@@ -191,7 +203,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
 
   it('is told to a session that starts after the store was created, with the state then', async () => {
     const requests = captureRequests();
-    const store = createStore(cartReducer, applyMiddleware(shopReporter()));
+    const store = createStoreWith(cartReducer, shopReporter());
     store.dispatch({ type: 'cart/added', item: 'tea' });
     rocketStateMcp.enable();
     await untilSent();
@@ -201,7 +213,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
 
   it('leaves the store working as before while no session is on, and sends nothing', () => {
     const requests = captureRequests();
-    const store = createStore(cartReducer, applyMiddleware(shopReporter()));
+    const store = createStoreWith(cartReducer, shopReporter());
     store.dispatch({ type: 'cart/added', item: 'tea' });
 
     expect(store.getState()).toEqual({ items: ['tea'] });
@@ -212,7 +224,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const reporter = shopReporter();
-    const store = createStore(cartReducer, applyMiddleware(reporter));
+    const store = createStoreWith(cartReducer, reporter);
     reporter.stopReporting();
     store.dispatch({ type: 'cart/added', item: 'tea' });
     await untilSent();
@@ -224,7 +236,7 @@ describe('reduxReporter, the middleware, in a plain Redux store', () => {
   it('never changes the state or the action it reports', async () => {
     captureRequests();
     rocketStateMcp.enable();
-    const store = createStore(cartReducer, applyMiddleware(shopReporter()));
+    const store = createStoreWith(cartReducer, shopReporter());
     const action = Object.freeze({ type: 'cart/added', item: 'tea' });
     store.dispatch(action);
     await untilSent();

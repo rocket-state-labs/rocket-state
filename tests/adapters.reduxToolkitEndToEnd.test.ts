@@ -1,8 +1,9 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { configureStore, createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { rocketStateMcp } from '../src/adapters';
 import { reduxReporter, type ReduxReporter } from '../src/adapters/redux';
 import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
+import { configureStoreOnAnyToolkit } from './adapters.reduxToolkitVersion';
 
 /**
  * A Redux Toolkit store reported through the middleware, across a real connection to a
@@ -37,7 +38,7 @@ const cartSlice = createSlice({
 describe('a Redux store reporting to the MCP server', () => {
   it('lets a client see the state, and the action that changed it with what it changed', async () => {
     rocketStateMcp.enable({ name: 'Shop', port: server.port });
-    const store = configureStore({
+    const store = configureStoreOnAnyToolkit({
       reducer: { cart: cartSlice.reducer },
       middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(reporter),
     });

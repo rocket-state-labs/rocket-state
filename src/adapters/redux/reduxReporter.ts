@@ -2,7 +2,7 @@ import { reportState, type StateReport } from '../reportedState';
 
 /**
  * The part of the middleware API Redux hands every middleware that the reporter uses:
- * Redux 4 and 5 and Redux Toolkit 1 and 2 all have it.
+ * every Redux from 1.0.0 on has it, under Redux Toolkit's stores too.
  */
 export interface ReduxMiddlewareApi {
   getState(): unknown;
@@ -19,7 +19,9 @@ export interface ReduxReporterOptions {
  *
  * (The dispatch it wraps is generic, not `(action: unknown) => unknown`: Redux 5 passes
  * a middleware a `next` that takes anything, Redux 4 one that takes actions only, and
- * a middleware typed for either one is refused by the other)
+ * a middleware typed for either one is refused by the other. Redux 3's types, whose
+ * middleware must return the very action it is given, refuse it: an app on Redux 3
+ * written in TypeScript casts it to `Middleware`)
  */
 export interface ReduxReporter {
   (
@@ -67,6 +69,9 @@ function isReduxAction(dispatched: unknown): boolean {
  * It does nothing until a session is on (`rocketStateMcp.enable()`), never changes a
  * state or an action, and never throws into the store. Prefer it to
  * `reportReduxStore()`: only a middleware sees the action of each change.
+ *
+ * It works with Redux 1.0.0 and later and with Redux Toolkit 1.0.3 and later; its types
+ * fit those of Redux 4 and 5 and of Redux Toolkit 1 and 2.
  */
 export function reduxReporter(options: ReduxReporterOptions): ReduxReporter {
   const storeReports = new Set<StateReport>();
