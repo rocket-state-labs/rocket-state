@@ -101,6 +101,20 @@ describe.skipIf(!isZustandAtLeast('3.6.3'))('zustandReporter inside `persist`', 
     ]);
   });
 
+  it('reports a hydration that found nothing stored with the origin `persist` and no change', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const storage = createAsyncStorage();
+    createPersistedCart(storage);
+    await storage.answerReads();
+    await untilSent();
+
+    expect(sentReports(requests)).toEqual([
+      [undefined, undefined, []],
+      [undefined, 'persist', []],
+    ]);
+  });
+
   it("never calls the app's writes `persist` after a hydration that failed", async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();

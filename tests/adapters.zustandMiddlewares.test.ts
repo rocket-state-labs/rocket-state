@@ -134,7 +134,7 @@ describe.skipIf(devtools === undefined)('zustandReporter inside `devtools`', () 
 describe.skipIf(devtools === undefined || !isZustandAtLeast('3.1.0'))(
   'zustandReporter outside `devtools`',
   () => {
-    it('reports every change, with no action: `devtools` passes a write on without its name', async () => {
+    it('reports every change with no action while the extension is installed: `devtools` passes a write on without its name', async () => {
       installDevtoolsExtension();
       const requests = captureRequests();
       rocketStateMcp.enable();
@@ -146,6 +146,19 @@ describe.skipIf(devtools === undefined || !isZustandAtLeast('3.1.0'))(
 
       expect(sentActions(requests)).toEqual([undefined]);
       expect(store.getState().items).toEqual(['tea']);
+    });
+
+    it('reports every name with no extension installed: `devtools` hands the `set` on as it is', async () => {
+      stubBrowserWindow();
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const store = createMiddlewareStore<CartState>(
+        createReporter()((devtools as ZustandMiddleware)(createCartState, { name: 'Cart' })),
+      );
+      store.getState().add('tea');
+      await untilSent();
+
+      expect(sentActions(requests)).toEqual([{ type: 'cart/add' }]);
     });
   },
 );

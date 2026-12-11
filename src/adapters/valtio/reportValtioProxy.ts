@@ -16,8 +16,11 @@ import { reportValtioProxyWith, type ReportValtioProxyOptions } from './reportVa
  * `select` makes of it (`select: (snapshot) => ({ value: snapshot.value })`): nested
  * objects and arrays as plain data, a getter of an object as the value it gives (a
  * getter of a class is on its prototype, and is not reported: `select` can read it),
- * one that throws as `{ getterThrew: error }`, a `proxyMap()` or a `proxySet()` as a
- * `Map` or a `Set` (as `{}` on Valtio 1.2.9 to 1.7.2, whose own JSON of them is that).
+ * a `proxyMap()` or a `proxySet()` as a `Map` or a `Set` (as `{}` on Valtio 1.2.9 to
+ * 1.7.2, whose own JSON of them is that). A getter of the state that throws makes
+ * Valtio's `snapshot()` throw, and that report is not made; one that throws in what
+ * `select` returns, or in a plain object inside a `ref()`, is written
+ * `{ getterThrew: error }`, and the rest is reported.
  * A `ref()` value, and a `Map`, a `Set` or a `Date` of the language, is written as it is
  * when a change is reported: Valtio announces no change made inside one (`select` can
  * leave out a `ref()` of a DOM node or of a large object).
@@ -28,10 +31,10 @@ import { reportValtioProxyWith, type ReportValtioProxyOptions } from './reportVa
  * state again as it settles, with the value it was fulfilled with or
  * `{ promiseRejectedWith: reason }` in its place (and so a rejection is handled: the app
  * is not told of it as unhandled). Valtio 1 announces a change as it settles: the promise
- * is left out while it is pending, and is written as the value it was fulfilled with, or
- * on Valtio 1.7.3 to 1.13 as `{ promiseRejectedWith: reason }` once it was rejected (left
- * out before 1.7.3; and on 1.7.3 to 1.10.0, whose snapshot hides it from JSON, it stays
- * left out).
+ * is left out while it is pending, and once it settled is written as the value it was
+ * fulfilled with, or on Valtio 1.10.1 to 1.13.2 as `{ promiseRejectedWith: reason }` once
+ * it was rejected. Before 1.10.1 a rejected promise is left out, and on 1.7.3 to 1.10.0,
+ * whose snapshot keeps a promise out of JSON, a fulfilled one is left out too.
  *
  * Changes are reported once per turn, after every mutation made in it: three writes in
  * one click are one event, and `items.push(item)`, which sets an item and the length, is

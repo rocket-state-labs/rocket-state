@@ -43,7 +43,9 @@ export interface ReportZustandStoreOptions {
  *   With asynchronous storage, a write of the app made while the hydration waits for
  *   its storage cannot be told from the hydration here: the first change is called
  *   `persist`. A hydration that fails is never said to end, and the first change after
- *   it is called `persist` too. The middleware has neither fault.
+ *   it is called `persist` too. The middleware has neither fault. A hydration that found
+ *   nothing stored still writes the state: after the store was connected, it is reported
+ *   with the origin `persist` and no change.
  * - `reset`: the store went back to the very object it was created with,
  *   `store.setState(store.getInitialState(), true)` (Zustand 4.5.0 and later).
  *

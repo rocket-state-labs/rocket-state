@@ -94,7 +94,7 @@ const makeLegacyDecoratedCart = () =>
     true,
   );
 
-/** `true` where MobX can make the store: from 6.10 for one, in MobX 6 alone for the other. */
+/** `true` where MobX can make the store: from 6.11.0 for one, in MobX 6 alone for the other. */
 function canMake(makeStore: () => object) {
   try {
     makeStore();

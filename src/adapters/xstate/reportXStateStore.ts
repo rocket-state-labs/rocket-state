@@ -119,8 +119,9 @@ function reportSubscribedStore(
  * and the origin `persist` (the event carries the raw stored text, which is not shown).
  * `ignoreEvent` keeps an event's name out (see its own comment). Before 2.2.0, and for an
  * atom, a change is reported after it is made, with no action: a store of 1.x to 2.1
- * tells its subscribers of every send, and each is reported. A computed atom that makes a
- * new object each time it computes is reported each time.
+ * tells its subscribers of every send, and each is reported, as is every computation of a
+ * computed atom. The server keeps none of these reports that changed nothing: `status`
+ * counts them (`unchangedReportsNotStored`).
  *
  * Not shown: the events a store emits (`emit`, `store.on`), its effects
  * (`enqueue.effect`), the events a transition sends on with `enqueue.trigger` (one

@@ -3,9 +3,11 @@
  * into plain data as it is reported.
  *
  * The copy is made inside the report's own protection, member by member: a getter that
- * throws as it is read (Valtio 3 keeps an object's getters on its snapshot) is written
- * as `{ getterThrew: error }` in its place, and the rest of the state is reported. Read
- * later, as the session writes the value down, it made the whole value unreadable.
+ * throws as it is read (one in what `select` returned, or in a plain object inside a
+ * `ref()`: Valtio's own snapshot reads the state's getters, and throws with them) is
+ * written as `{ getterThrew: error }` in its place, and the rest of the state is
+ * reported. Read later, as the session writes the value down, it made the whole value
+ * unreadable.
  */
 
 /**

@@ -2256,11 +2256,12 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
     state unreadable; Valtio 2 ignores it, and keeps a promise as it is, so the adapter attaches a
     handler to each promise it reports and reports again as it settles. The ops a subscriber is
     handed are not read (2026-12-11): the server works out what changed from the values, as for
-    every adapter, and Valtio 3 calls a subscriber at each write, in the middle of a `splice`, so
-    the report waits for the end of the turn and is made once: one event per click, as Valtio
-    tells a component. The snapshot is copied member by member inside the report's protection
-    (`stateCopy.ts`): a getter Valtio 3 keeps that throws as the session writes the value made
-    the whole value unreadable.
+    every adapter, and the report waits for the end of the turn itself and is made once, however
+    often it is called: one event per click, as Valtio tells a component. The snapshot is copied
+    member by member inside the report's protection (`stateCopy.ts`): a getter that throws, in
+    what `select` returns or in a plain object inside a `ref()`, made the whole value unreadable
+    as the session wrote it down. (A getter of the state itself that throws makes Valtio's own
+    `snapshot()` throw, and that report is not made.)
   - `jotai`: structural; the labels are the keys of the object of atoms; a subscription mounts
     the atom. What mounting an atom wrote is found by comparing what it holds before and after
     `store.sub`: Jotai tells the listener being added of it from 2.10.3 on, and not before. An

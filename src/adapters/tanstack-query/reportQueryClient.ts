@@ -90,7 +90,9 @@ import { trackCalls } from './trackedCalls';
  * reportQueryClient(queryClient, {
  *   identify: 'Queries',
  *   serializeData: (data) =>
- *     isInfinite(data) ? { pageCount: data.pages.length, lastPage: data.pages.at(-1) } : data,
+ *     isInfinite(data)
+ *       ? { pageCount: data.pages.length, lastPage: data.pages[data.pages.length - 1] }
+ *       : data,
  *   shouldReportMutation: (mutation) => mutation.options.mutationKey?.[0] !== 'login',
  * });
  * ```

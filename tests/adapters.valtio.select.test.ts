@@ -106,7 +106,7 @@ describe('reportValtioProxy, with select', () => {
 });
 
 describe('reportValtioProxy, reading the state', () => {
-  it('makes one report of a turn in which Valtio calls it at every write, as Valtio 3 does', async () => {
+  it('makes one report of a turn in which it is called at every write', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const cart = proxy({ total: 0 });
@@ -154,22 +154,46 @@ describe('reportValtioProxy, reading the state', () => {
     expect(labelsAndEndings(requests)).toEqual(['Cart', 'Cart ended']);
   });
 
-  it('writes a getter that throws as what it threw, and reports the rest (Valtio 3 keeps getters)', async () => {
+  it('writes a getter that throws in what `select` returns as what it threw, and reports the rest', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const cart = proxy({ total: 0 });
-    const snapshotWithGetters: ValtioSnapshot = (proxyObject) => ({
-      ...(snapshot(proxyObject) as object),
-      get average(): number {
-        throw new Error('no items');
-      },
-    });
-    stops.push(reportValtioProxyWith(snapshotWithGetters, subscribe, cart, { identify: 'Cart' }));
+    stops.push(
+      reportValtioProxy(cart, {
+        identify: 'Cart',
+        select: (state) => ({
+          total: state.total,
+          get average(): number {
+            throw new Error('no items');
+          },
+        }),
+      }),
+    );
     await afterThisTurn();
 
     expect(sentEvents(requests).map((event) => event.value)).toEqual([
       { total: 0, average: { getterThrew: { __type: 'Error', value: 'Error: no items' } } },
     ]);
+  });
+
+  it('makes no report while a getter of the state throws, as Valtio’s `snapshot()` throws with it', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const cart = proxy({
+      items: [] as number[],
+      get average(): number {
+        if (this.items.length === 0) {
+          throw new Error('no items');
+        }
+        return this.items[0];
+      },
+    });
+    stops.push(reportValtioProxy(cart, { identify: 'Cart' }));
+    await afterThisTurn();
+    cart.items.push(4);
+    await afterThisTurn();
+
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([{ items: [4], average: 4 }]);
   });
 
   it('leaves a value that contains itself to the session, which writes it as Circular', async () => {

@@ -270,7 +270,7 @@ describe('reportMobxObservable with `omit`', () => {
   });
 
   it.skipIf(!canDecorateAccessors())(
-    'copies the `@observable accessor` fields of a store too (MobX 6.10 on)',
+    'copies the `@observable accessor` fields of a store too (MobX 6.11.0 on)',
     async () => {
       const requests = captureRequests();
       rocketStateMcp.enable();
@@ -282,7 +282,7 @@ describe('reportMobxObservable with `omit`', () => {
   );
 });
 
-/** `true` where MobX makes a field declared with `@observable accessor` observable (6.10 on). */
+/** `true` where MobX makes a field declared with `@observable accessor` observable (6.11.0 on). */
 function canDecorateAccessors(): boolean {
   try {
     return mobx.isObservableProp(makeDecoratedCart(), 'items');

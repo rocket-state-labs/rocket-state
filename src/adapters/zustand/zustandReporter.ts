@@ -92,14 +92,16 @@ function describeAction(nameOrAction: unknown): unknown {
  * from Zustand 3.6.3) has the origin `persist`. That is the hydration, with synchronous
  * storage too (inside `persist`, the reporter listens before the store is hydrated), and
  * after `rehydrate()`; the app's own writes while asynchronous storage answers keep their
- * actions and have no origin. Others (`devtools` going back in time, a hydration that
- * failed and was not tried again) have none. A change back to the very object the store
+ * actions and have no origin. A hydration that found nothing stored still writes the
+ * state: it is reported with the origin `persist` and no change. Others (`devtools` going
+ * back in time, a hydration that failed and was not tried again) have none. A change back to the very object the store
  * was created with, `store.setState(store.getInitialState(), true)`, has the origin
  * `reset` (Zustand 4.5.0 and later).
  *
  * In another position it still reports every change, with less: outside `devtools`, no
- * change has an action (`devtools` passes a write on without it); outside `persist`, a
- * hydration has no origin. Put `combine(...)` inside it, whole: inside `combine`, it would
+ * change has an action while the Redux DevTools extension is installed (`devtools` then
+ * passes a write on without it; without the extension it hands the reporter's `set` on
+ * as it is); outside `persist`, a hydration has no origin. Put `combine(...)` inside it, whole: inside `combine`, it would
  * report the state without `combine`'s part until the first change. `immer` and
  * `subscribeWithSelector` may go on either side.
  *

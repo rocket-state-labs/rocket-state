@@ -42,6 +42,9 @@ import { describeRunningAction, listenToActions } from './runningAction';
  * `runInAction` or `transaction` make one report, when the outermost of them ends. Its
  * action is that outermost action, by its MobX name and with its arguments where they
  * are plain data: `{ type: 'addItem', args: ['tea'] }`.
+ * - A method of `observable({ ... })` is named with the object's MobX name from MobX
+ *   6.2.0 on: `ObservableObject@2.setCode`, or `Form.setCode` for
+ *   `observable({ ... }, undefined, { name: 'Form' })` (`setCode` before 6.2.0).
  * - `runInAction(() => ...)`, as an `async` function writes after an `await`, is named
  *   as MobX names it, `<unnamed action>`: give it a named function
  *   (`runInAction(function saveItems() { ... })`), or make the action with

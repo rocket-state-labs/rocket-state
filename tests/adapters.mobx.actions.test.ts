@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   action,
@@ -47,6 +48,17 @@ class CartStore {
 class Basket {
   items = ['cake'];
 }
+
+// (In brackets: the published build shortens a property named `version`, and so does the
+// run of the tests with the build's short names)
+const [mobxMajor, mobxMinor] = (
+  createRequire(import.meta.url)('mobx/package.json') as Record<string, string>
+)['version']
+  .split('.')
+  .map(Number);
+
+/** MobX names a method of `observable({ ... })` with the object's name from 6.2.0 on. */
+const namesMethodsWithTheirObject = mobxMajor > 6 || mobxMinor >= 2;
 
 /** What every test connected, ended in `afterEach`. */
 const stops: Array<() => void> = [];
@@ -148,6 +160,48 @@ describe('reportMobxObservable and the actions of MobX', () => {
     await untilSent();
 
     expect(sentActions(requests)).toEqual([undefined, { type: 'reset' }]);
+  });
+
+  it('names a method of `observable({ ... })` as MobX does: with the object’s name, from 6.2.0', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    const coupon = observable({
+      code: '',
+      setCode(code: string) {
+        this.code = code;
+      },
+    });
+    const form = observable(
+      {
+        code: '',
+        setCode(code: string) {
+          this.code = code;
+        },
+      },
+      undefined,
+      { name: 'Form' },
+    );
+    connect(coupon, 'Coupon');
+    connect(form, 'Form');
+    coupon.setCode('ORBIT10');
+    form.setCode('ORBIT20');
+    await untilSent();
+
+    expect(sentActions(requests)).toEqual(
+      namesMethodsWithTheirObject
+        ? [
+            undefined,
+            undefined,
+            { type: expect.stringMatching(/^ObservableObject@\d+\.setCode$/), args: ['ORBIT10'] },
+            { type: 'Form.setCode', args: ['ORBIT20'] },
+          ]
+        : [
+            undefined,
+            undefined,
+            { type: 'setCode', args: ['ORBIT10'] },
+            { type: 'setCode', args: ['ORBIT20'] },
+          ],
+    );
   });
 
   it('names `runInAction` as MobX does: by the function given, or "<unnamed action>"', async () => {

@@ -103,9 +103,9 @@ export function reportValtioProxyWith<State extends object>(
     // Asked before the state is reported: Valtio 1.2.5 to 1.7.2 give `undefined` as the
     // snapshot of an object that is not a proxy, and the report would show it.
     unsubscribe = subscribe(proxyObject, () => {
-      // One report per turn, whatever Valtio does: Valtio 1 and 2 call a subscriber once,
-      // in the turn after the writes, and Valtio 3 at each write, in the middle of a
-      // `splice` too. So the report waits for the turn to end, and is made once
+      // One report per turn: Valtio 1 and 2 call a subscriber once, in the turn after the
+      // writes, and the report waits for the turn to end itself, so that it is made once
+      // however often it is called
       if (!isChangePending) {
         isChangePending = true;
         void Promise.resolve().then(reportChangeNow);
