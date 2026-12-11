@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { proxy, ref } from 'valtio/vanilla';
-import * as valtioUtils from 'valtio/utils';
 import { rocketStateMcp } from '../src/adapters';
 import { reportValtioProxy } from '../src/adapters/valtio';
 import { isValtio1Between } from './adapters.valtio.release';
@@ -10,6 +9,15 @@ import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
  * What the adapter reports of the values Valtio treats in a way of its own: a getter, a
  * `ref()`, a `proxySet()` and a `proxyMap()`.
  */
+
+/**
+ * `valtio/utils`, or nothing where it cannot be loaded: it also holds Valtio's React
+ * helpers, and so imports what React 16.8 and 17, which this suite runs on too, do not
+ * have. The adapter itself imports `valtio/vanilla` alone.
+ */
+const valtioUtils = (await import('valtio/utils').catch(
+  () => ({}),
+)) as typeof import('valtio/utils');
 
 /** `proxySet()` came to `valtio/utils` in 1.2.9, and `proxyMap()` in 1.2.10. */
 const hasProxySet = 'proxySet' in valtioUtils;
