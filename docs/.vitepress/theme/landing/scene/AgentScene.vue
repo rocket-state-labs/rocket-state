@@ -540,7 +540,7 @@ onBeforeUnmount(() => {
 
     <p class="rs-scene-note">
       A replay of a real run: every result is what
-      <a :href="withBase('/learn/practice/mcp')"><code>npx rocket-state mcp</code></a>
+      <a :href="withBase('/agent/connect')"><code>npx rocket-state mcp</code></a>
       returned for this shop, built with {{ libraryOnStage.name }}.
     </p>
   </div>

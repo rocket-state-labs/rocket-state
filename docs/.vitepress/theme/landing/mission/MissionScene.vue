@@ -14,6 +14,7 @@ import { withBase } from 'vitepress';
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRef } from 'vue';
 import LibraryLogo from '../../components/LibraryLogo.vue';
 import AgentConsole from '../scene/AgentConsole.vue';
+import { toResultRow } from '../scene/scenarios';
 import type { EventRow, RichText, TranscriptItem } from '../scene/scenarios';
 import { createMissionCues, MISSION_DURATION, type MissionStage } from './missionScript';
 import { MISSION_STORES, type MissionStore } from './missionStores';
@@ -105,10 +106,10 @@ const stage: MissionStage = {
     }
   },
   showResult(id: string, rows: EventRow[]) {
-    transcript.value.push({ kind: 'result', id, rows });
+    transcript.value.push({ kind: 'result', id, rows: rows.map(toResultRow) });
   },
   say(id: string, parts: RichText) {
-    transcript.value.push({ kind: 'say', id, parts });
+    transcript.value.push({ kind: 'say', id, parts, isFromEngine: false });
   },
   finishTurn() {
     isWorking.value = false;

@@ -34,6 +34,21 @@ export type PointerTarget = 'rest' | 'aside' | 'add' | 'coupon' | 'apply';
 /** Which of the two arrows between the windows carries something right now. */
 export type LinkName = 'drive' | 'state';
 
+/**
+ * A row as the site's other scenes write it (the home page's mission control, the adapters'
+ * scene, a library's own replay): an event by its number.
+ */
+export interface EventRow {
+  id: number;
+  type: string;
+  fields: Array<{ key: string; value: string }>;
+}
+
+/** The console's row for it: the event's number as its tag, and no mark of the engine's. */
+export function toResultRow(row: EventRow): ResultRow {
+  return { tag: `#${row.id}`, type: row.type, fields: row.fields, isEngine: false };
+}
+
 export interface UserItem {
   kind: 'user';
   id: string;

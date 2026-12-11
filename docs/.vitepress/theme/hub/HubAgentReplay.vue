@@ -13,6 +13,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import LibraryLogo from '../components/LibraryLogo.vue';
 import { useInView } from '../components/useInView';
 import AgentConsole from '../landing/scene/AgentConsole.vue';
+import { toResultRow } from '../landing/scene/scenarios';
 import type { EventRow, RichText, TranscriptItem } from '../landing/scene/scenarios';
 import { libraryOf } from '../libraries/libraries';
 import { createReplayCues, type AgentReplayScript, type ReplayStage } from './replay/replayScript';
@@ -70,10 +71,10 @@ const stage: ReplayStage = {
     }
   },
   showResult(id: string, rows: EventRow[]) {
-    transcript.value.push({ kind: 'result', id, rows });
+    transcript.value.push({ kind: 'result', id, rows: rows.map(toResultRow) });
   },
   say(id: string, parts: RichText) {
-    transcript.value.push({ kind: 'say', id, parts });
+    transcript.value.push({ kind: 'say', id, parts, isFromEngine: false });
   },
   report(change) {
     card.storeValue = change.value;

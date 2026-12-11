@@ -21,6 +21,7 @@ import { withBase } from 'vitepress';
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useReplay, type ReplayCue } from '../landing/mission/useReplay';
 import AgentConsole from '../landing/scene/AgentConsole.vue';
+import { toResultRow } from '../landing/scene/scenarios';
 import type { EventRow, RichText, TranscriptItem } from '../landing/scene/scenarios';
 import LibraryLogo from './LibraryLogo.vue';
 
@@ -119,10 +120,10 @@ const stage = {
     }
   },
   showResult(id: string, rows: EventRow[]) {
-    transcript.value.push({ kind: 'result', id, rows });
+    transcript.value.push({ kind: 'result', id, rows: rows.map(toResultRow) });
   },
   say(id: string, parts: RichText) {
-    transcript.value.push({ kind: 'say', id, parts });
+    transcript.value.push({ kind: 'say', id, parts, isFromEngine: false });
   },
   finishTurn() {
     isWorking.value = false;
