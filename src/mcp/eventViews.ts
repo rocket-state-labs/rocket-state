@@ -4,9 +4,11 @@ import type { EventStore, StoredEvent } from './eventStore';
 /** What a tool says when no app has reported to this server yet. */
 export const NOT_CONNECTED_HINT =
   'No app has reported to this server yet. The app must call ' +
-  "rocketStateReduxDevTools.enable({ mcp: { port } }) with this server's port, and only things " +
-  'created with { identify } report (a pod reports from its first write). Reload the page if the ' +
-  'server was started after the app.';
+  "rocketStateReduxDevTools.enable({ mcp: { port } }) with this server's port (or " +
+  'rocketStateMcp.enable({ port }) of rocket-state/adapters, when its state is in another ' +
+  'library), and only things created with { identify } or connected to an adapter report (a pod ' +
+  'reports from its first write, a store as it is connected). Reload the page if the server was ' +
+  'started after the app.';
 
 /**
  * A place in the stream of events: the session it belongs to and the number of an

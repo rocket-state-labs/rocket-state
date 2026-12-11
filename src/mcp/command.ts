@@ -31,6 +31,8 @@ export const USAGE = `Usage: rocket-state <command> [options]
 rocket-state mcp [options]
   Starts the Rocket State MCP server. The app reports to it with
     rocketStateReduxDevTools.enable({ mcp: { port } })
+  or, when its state is in another library (Redux, Zustand, MobX, ...), with
+    rocketStateMcp.enable({ port })      // from rocket-state/adapters
   and an MCP client (Claude, Codex, Cursor, ...) reads what it reported.
 
   --port <number>  Port to listen on (default ${DEFAULT_MCP_PORT}, or ROCKET_STATE_MCP_PORT)

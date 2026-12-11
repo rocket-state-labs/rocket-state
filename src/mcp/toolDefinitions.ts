@@ -87,7 +87,7 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
     name: 'get_state',
     title: 'Current state',
     description:
-      'Returns the current value of every labelled pod of the app, by label, and a cursor. Give "path" (for example "Cart.items[0]") to read one part, and "depth" to see deeper. Long lists and strings are cut, and say by how much. Call it before an action and keep the cursor; pass that cursor to list_events or wait_for_event afterwards.',
+      'Returns the current value of every labelled pod of the app, and of every store of another library an adapter reports (Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, React hooks), by label, and a cursor. Give "path" (for example "Cart.items[0]") to read one part, and "depth" to see deeper. Long lists and strings are cut, and say by how much. Call it before an action and keep the cursor; pass that cursor to list_events or wait_for_event afterwards.',
     inputSchema: objectSchema({
       path: {
         type: 'string',
@@ -102,7 +102,7 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
     name: 'list_events',
     title: 'Events since a cursor',
     description:
-      'Returns what happened in the app after a cursor, oldest first: each write to a labelled pod ("pod/Cart") with its origin (who made it) and the paths it changed, each reaction (a satellite, a computed pod, a listener, a rendering hook) with the pods that triggered it, and each event the app broadcast itself ("broadcast/checkout started", with its payload as "action" and its origin; it changes no state). Use it after an action in the browser to see what that action really did. The result carries the next cursor, "hasMore" when more events follow the ones returned, and "notHeld" when events between the cursor and the end of what was returned were dropped over the limit or never arrived (the app reported them, and the request did not reach this server).',
+      'Returns what happened in the app after a cursor, oldest first: each write to a labelled pod ("pod/Cart") with its origin (who made it) and the paths it changed, each change of a store of another library ("redux/Shop", "zustand/Cart", "useReducer/Checkout form") with the paths it changed and, where the library names one, its action, each reaction (a satellite, a computed pod, a listener, a rendering hook) with the pods that triggered it, and each event the app broadcast itself ("broadcast/checkout started", with its payload as "action" and its origin; it changes no state). Use it after an action in the browser to see what that action really did. The result carries the next cursor, "hasMore" when more events follow the ones returned, and "notHeld" when events between the cursor and the end of what was returned were dropped over the limit or never arrived (the app reported them, and the request did not reach this server).',
     inputSchema: objectSchema({
       since: SINCE,
       match: MATCH,
@@ -150,13 +150,16 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
 
 /** What a client is told about the server as a whole. */
 export const SERVER_INSTRUCTIONS =
-  'This server shows what a running app built with Rocket State is doing: the current value of ' +
-  'its labelled pods, and every write and reaction, each with its origin and with what triggered ' +
-  'it, and every event the app broadcasts with broadcast(). Use it while you drive the app in a ' +
+  'This server shows what a running app is doing: the current value of its labelled state ' +
+  '(Rocket State pods, and the stores of Redux, Zustand, MobX, Valtio, Jotai, Recoil, ' +
+  'Legend-State or React hooks that a rocket-state adapter reports), and every write and ' +
+  'reaction, each with its origin and with what triggered it, and every event the app ' +
+  'broadcasts with broadcast(). Use it while you drive the app in a ' +
   'browser or a simulator, to know what an action did instead of judging from the screen. A good ' +
   'loop: get_state (keep the cursor), act in the app, wait_for_event with that cursor, then ' +
   'list_events with it, and get_event for anything to look at closely. If the state is right and ' +
   'the screen is not, the fault is in rendering; if no event followed the action, the action ' +
-  'never reached the state. Only things created with { identify }, and broadcasts, appear. ' +
+  'never reached the state. Only things created with { identify }, stores connected to an ' +
+  'adapter, and broadcasts appear. ' +
   'status also says whether the server is listening; stop_server and start_server turn that off ' +
   'and on.';
