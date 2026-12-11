@@ -223,7 +223,7 @@ describe('useActionState with a label', () => {
   );
 
   itWithActions(
-    'writes a form’s entries, a name sent twice as a list, a file by its name, none of React’s',
+    'writes a form’s entries, a name sent twice as a list, a file as a tag, none of React’s',
     async () => {
       const requests = captureRequests();
       rocketStateMcp.enable();
@@ -250,11 +250,38 @@ describe('useActionState with a label', () => {
 
       expect(sentEvents(requests)[1].action).toEqual({
         tag: ['tea', 'milk', 'honey'],
-        photo: { name: 'cup.png', size: 3, type: 'image/png' },
+        photo: { __type: 'File', value: { name: 'cup.png', size: 3, type: 'image/png' } },
         ['__proto__']: 'kept',
       });
     },
   );
+
+  itWithActions('never sends the password a sign-in form submits', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    let submit: (form: FormData) => void = () => {};
+    function SignIn() {
+      const [message, dispatch] = useActionState(
+        (_previous: string, form: FormData) => `Welcome ${String(form.get('email'))}`,
+        '',
+        { identify: 'Sign-in' },
+      );
+      submit = dispatch;
+      return <p>{message}</p>;
+    }
+    render(<SignIn />);
+    const form = new FormData();
+    form.append('email', 'ada@example.com');
+    form.append('password', 'hunter2');
+    act(() => submit(form));
+    await untilSent();
+
+    expect(sentEvents(requests)[1].action).toEqual({
+      email: 'ada@example.com',
+      password: { __type: 'Redacted' },
+    });
+    expect(JSON.stringify(requests)).not.toContain('hunter2');
+  });
 
   itWithActions('shows a payload whose own tag throws as it is, throwing nothing', async () => {
     const requests = captureRequests();

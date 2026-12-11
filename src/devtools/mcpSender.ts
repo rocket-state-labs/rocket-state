@@ -8,6 +8,7 @@ import {
   type WireSession,
 } from '../mcp/wire';
 import type { InstrumentationEvent, McpOptions } from '../types';
+import { toRedactedKeyTest } from './redaction';
 import { toWireJson } from './wireJson';
 
 /** Takes the bridge's reports until `stopSending()`, which `disable()` calls. */
@@ -85,9 +86,9 @@ const UNDEFINED = '{"__type":"Undefined"}';
  * be read at all (a getter that throws, a `Proxy` that was revoked): that value is
  * then written as a tag, and every other report goes on as before.
  */
-function toSafeJson(value: unknown): string | undefined {
+function toSafeJson(value: unknown, redactedKeys: RegExp | undefined): string | undefined {
   try {
-    return toWireJson(value);
+    return toWireJson(value, redactedKeys);
   } catch {
     return UNSERIALIZABLE;
   }
@@ -171,6 +172,8 @@ export function createMcpSender(mcpOptions: McpOptions, name: string): McpSender
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
   const names = only ?? except;
+  /** Asked of every key written, so that a value the server must not see never leaves. */
+  const redactedKeys = toRedactedKeyTest(mcpOptions.redact);
   /**
    * `true` for a label or an origin that `only` / `except` leaves out. A name is matched
    * whole: `except: ['Catalog']` leaves `Catalog.preview` in, which may be a pod of its own.
@@ -296,7 +299,7 @@ export function createMcpSender(mcpOptions: McpOptions, name: string): McpSender
         isLeftOut(labels[index]) ? NOT_REPORTED : trigger,
       );
     }
-    let valueJson = toSafeJson(value);
+    let valueJson = toSafeJson(value, redactedKeys);
     if (updatesState) {
       valueJson ??= UNDEFINED;
       if (!stateBefore.has(event.identify)) {
@@ -308,7 +311,7 @@ export function createMcpSender(mcpOptions: McpOptions, name: string): McpSender
     const eventJson = withField(
       withField(JSON.stringify(wireEvent), 'value', valueJson),
       'action',
-      toSafeJson(action),
+      toSafeJson(action, redactedKeys),
     );
     if (queuedEvents.push(eventJson) === 1) {
       // Everything reported before this turn ends goes out together

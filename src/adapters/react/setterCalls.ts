@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { writePayload } from './formPayload';
 import { describeActions, MOST_ACTIONS_LISTED } from './reducerSteps';
 
 /** A function a hook of React returns to be called with one value: a dispatch, a setter. */
@@ -14,7 +13,8 @@ export type SetterCalls = [
   noteCallsOf: (setter: Setter) => Setter,
   /**
    * The action of a report: what the calls since the last commit were given (`true`), or
-   * all those kept (`false`), each written by `writePayload`, as `describeActions` lists them.
+   * all those kept (`false`), as `describeActions` lists them. (A `FormData` is written as its
+   * fields by the sender, as anywhere: `toWireJson`)
    */
   describe: (sinceLastCommit: boolean) => unknown,
   /** `true` when it was called since the last commit. */
@@ -52,7 +52,7 @@ export function createSetterCalls(): SetterCalls {
 
   const describe = (sinceLastCommit: boolean): unknown =>
     describeActions(
-      calls.slice(sinceLastCommit ? callCountAtCommit : 0).map(writePayload),
+      calls.slice(sinceLastCommit ? callCountAtCommit : 0),
       sinceLastCommit ? 0 : callCount - calls.length,
     );
 

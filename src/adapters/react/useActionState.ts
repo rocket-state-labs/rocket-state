@@ -31,8 +31,9 @@ type ReactUseActionState = (
  * then applied, in the order they were dispatched: one payload, or `{ batched: [first,
  * second] }` (the first hundred, and `actionsNotListed` counting the rest). The `FormData`
  * a form hands over is written as its entries, `{ email: 'ada@example.com' }`, a name sent
- * more than once with the list of its values, a file as its `name`, `size` and `type`,
- * and React's own `$ACTION_` fields left out. Arguments bound to the action function
+ * more than once with the list of its values, a file as a tag of its `name`, `size` and
+ * `type`, a field named like a secret (`password`) redacted, and React's own `$ACTION_`
+ * fields left out. Arguments bound to the action function
  * (`signUpAction.bind(null, userId)`) reach it before the previous state, never through
  * the dispatch function: they are not shown. An async action's state is reported when
  * React commits it, not when its promise settles. An action that throws or rejects makes

@@ -88,6 +88,12 @@ describe('the wording the model reads', () => {
     );
   });
 
+  it('says what a redacted value is, so that it is not taken for a fault', () => {
+    expect(SERVER_INSTRUCTIONS).toContain(
+      'A value shown as { "__type": "Redacted" } was kept in the app by the name of its key',
+    );
+  });
+
   it('does not speak of pods alone, anywhere', () => {
     const texts = [
       SERVER_INSTRUCTIONS,

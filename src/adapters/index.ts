@@ -10,6 +10,8 @@ export { rocketStateMcp } from './mcpSwitch';
 // (A module of its own: an app that calls it and turns the session on in development
 // only ships the function and none of the sender)
 export { broadcast } from './broadcast';
+// (What the MCP server is never sent unless `redact` says otherwise: a list to add to)
+export { defaultRedactedKeys } from '../devtools/redaction';
 // (A store of the app's own, or of a library that has no adapter: any `subscribe` and
 // `getSnapshot`)
 export { reportStore } from './reportStore';

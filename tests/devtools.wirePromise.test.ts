@@ -4,6 +4,7 @@ import { pod, restorePods } from '../src';
 import { rocketStateMcp } from '../src/adapters';
 import { reportState } from '../src/adapters/reportedState';
 import { rocketStateReduxDevTools } from '../src/devtools';
+import { toRedactedKeyTest } from '../src/devtools/redaction';
 import { toWireJson } from '../src/devtools/wireJson';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
 
@@ -39,16 +40,71 @@ describe('a promise on the wire', () => {
     await expect(rejected).rejects.toThrow('offline');
   });
 
-  it('is a tag whatever was written on it, and of whatever realm or subclass it is', () => {
+  it('is a tag of whatever realm or subclass it is', () => {
     class Request extends Promise<number> {}
-    const annotated = Object.assign(Promise.resolve(42), { status: 'fulfilled', value: 42 });
     const ofAnotherRealm = runInNewContext('Promise.resolve(1)') as Promise<number>;
 
-    expect(JSON.parse(toWireJson([annotated, Request.resolve(1), ofAnotherRealm]))).toEqual([
-      { __type: 'Promise' },
+    expect(JSON.parse(toWireJson([Request.resolve(1), ofAnotherRealm]))).toEqual([
       { __type: 'Promise' },
       { __type: 'Promise' },
     ]);
+  });
+
+  it('carries the status and the value that React’s use() wrote on a fulfilled promise', () => {
+    const fulfilled = Object.assign(Promise.resolve(42), { status: 'fulfilled', value: 42 });
+
+    expect(JSON.parse(toWireJson(fulfilled))).toEqual({
+      __type: 'Promise',
+      value: { status: 'fulfilled', value: 42 },
+    });
+  });
+
+  it('carries the status and the reason written on a rejected promise', () => {
+    const failure = new Error('offline');
+    const rejected = Object.assign(Promise.reject(failure), {
+      status: 'rejected',
+      reason: failure,
+    });
+    rejected.catch(() => {});
+
+    expect(JSON.parse(toWireJson(rejected))).toEqual({
+      __type: 'Promise',
+      value: { status: 'rejected', reason: { __type: 'Error', value: 'Error: offline' } },
+    });
+  });
+
+  it('carries the status alone while the promise written on is pending', () => {
+    const pending = Object.assign(new Promise(() => {}), { status: 'pending' });
+
+    expect(JSON.parse(toWireJson(pending))).toEqual({
+      __type: 'Promise',
+      value: { status: 'pending' },
+    });
+  });
+
+  it('writes the value it carries as any value is written, a secret’s key redacted', () => {
+    const fulfilled = Object.assign(Promise.resolve(), {
+      status: 'fulfilled',
+      value: { user: 'ada', accessToken: 'eyJ.secret', joined: new Date(0) },
+    });
+
+    expect(JSON.parse(toWireJson(fulfilled, toRedactedKeyTest(undefined)))).toEqual({
+      __type: 'Promise',
+      value: {
+        status: 'fulfilled',
+        value: {
+          user: 'ada',
+          accessToken: { __type: 'Redacted' },
+          joined: { __type: 'Date', value: '1970-01-01T00:00:00.000Z' },
+        },
+      },
+    });
+  });
+
+  it('is a bare tag when its status is none of the three React and Valtio write', () => {
+    const marked = Object.assign(Promise.resolve(1), { status: 'done', value: 1 });
+
+    expect(JSON.parse(toWireJson(marked))).toEqual({ __type: 'Promise' });
   });
 
   it('leaves an object that only has a `then` as the object it is', () => {

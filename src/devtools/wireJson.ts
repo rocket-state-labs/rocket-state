@@ -1,4 +1,5 @@
 import { kindOf } from '../values';
+import { isRedactedKey, REDACTED, tagValue, writeObject } from './wireObjects';
 
 /**
  * Turns what the bridge reports into JSON for the MCP server. A pod may hold what JSON
@@ -6,20 +7,23 @@ import { kindOf } from '../values';
  * value that contains itself. Each is written as `{ __type, value }`, the form `persist` uses for
  * the first three, so that nothing is lost silently and nothing can make this throw.
  * An object of the app's own with a `__type` field is written under the tag `Object`,
- * as `persist` writes it: on the wire, an object with a `__type` is a tag.
+ * as `persist` writes it: on the wire, an object with a `__type` is a tag. Objects JSON
+ * would write as `{}` or as far too much are written by `writeObject` (`wireObjects.ts`).
+ *
+ * The value under a key `redactedKeys` matches is written `{ "__type": "Redacted" }`,
+ * whatever it is, and is not walked (`redaction.ts`).
  */
-
-/** A tag. One with no `value` is written as its type alone: `{ "__type": "Circular" }`. */
-function tagValue(typeName: string, value?: unknown): { __type: string; value: unknown } {
-  return { __type: typeName, value };
-}
-
-export function toWireJson(message: unknown): string {
+export function toWireJson(message: unknown, redactedKeys?: RegExp): string {
   // The objects the walk is inside of right now, outermost first. A value that is
   // met again among them contains itself, and would be walked without end.
   const ancestors: unknown[] = [];
 
   return JSON.stringify(message, function (this: unknown, key: string, value: unknown) {
+    // (A position in a list names nothing, and is not asked. Nor is `__type`, which only a
+    // tag has here: the app's own field of that name is in the tag `Object` by now)
+    if (key !== '__type' && !Array.isArray(this) && isRedactedKey(key, redactedKeys)) {
+      return REDACTED;
+    }
     // `JSON.stringify` has already turned a `Date` into a string in `value`, so the
     // value as its holder has it is looked at (`this` is the holder)
     const heldValue = (this as Record<string, unknown>)[key];
@@ -40,7 +44,8 @@ export function toWireJson(message: unknown): string {
     if (typeof value === 'number' && !Number.isFinite(value)) {
       return tagValue('Number', String(value));
     }
-    if (typeof value !== 'object' || value === null) {
+    // (The tag of a redacted entry of a `Map` is met again as the walk goes through the entries)
+    if (typeof value !== 'object' || value === null || value === REDACTED) {
       return value;
     }
     // The walk has left every object after the holder of this key
@@ -55,27 +60,12 @@ export function toWireJson(message: unknown): string {
       const error = value as Error;
       return tagValue('Error', `${error.name}: ${error.message}`);
     }
-    let tagged: object | undefined;
-    if (kind === 'Map' || kind === 'Set') {
-      tagged = tagValue(kind, Array.from(value as Iterable<unknown>));
-    } else if (kind === 'Promise') {
-      // Written as an object it would be `{}`, which reads as an empty value. (Fields
-      // something wrote on the promise, as React's `use()` does, are not shown: telling
-      // such a promise from a bare one is bytes of the bridge that it does not have)
-      tagged = tagValue(kind);
-    } else if (!Array.isArray(value) && '__type' in value) {
-      // The app's own object, which would be taken for a tag: written as `persist`
-      // writes it, under the tag `Object`, so that an object on the wire that has a
-      // `__type` is always a tag (`{ __type: 'Undefined' }` is a pod that holds nothing)
-      const { __type: appType, ...otherFields } = value as Record<string, unknown>;
-      tagged = tagValue('Object', [appType, otherFields]);
-    }
-    if (tagged !== undefined) {
-      // The walk goes on inside the tagged object, which therefore is an ancestor too
-      ancestors.push(value, tagged);
-      return tagged;
-    }
+    const written = kind === 'Array' ? value : writeObject(value, kind, redactedKeys);
+    // The walk goes on inside what is written in its place, which therefore is an ancestor too
     ancestors.push(value);
-    return value;
+    if (written !== value) {
+      ancestors.push(written);
+    }
+    return written;
   });
 }

@@ -211,4 +211,6 @@ export const SERVER_INSTRUCTIONS =
   'unless it changed the state in place, the field is not observed, or another instance of ' +
   'the store took it. status lists each label, says whether the server is listening, and ' +
   'counts reports that repeat unchanged content; stop_server and start_server turn listening ' +
-  'off and on.';
+  'off and on. A value shown as { "__type": "Redacted" } was kept in the app by the name of its ' +
+  'key (a password, a token): that is no fault, and a change from one such value to another ' +
+  'is not shown.';

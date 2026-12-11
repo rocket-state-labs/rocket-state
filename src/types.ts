@@ -1068,6 +1068,23 @@ export interface McpConnectionOptions {
   host?: string | undefined;
   /** How many events the server keeps before it drops the oldest. Default: `100`. */
   lru?: number | undefined;
+  /**
+   * The keys whose values never leave the app. The value of a field, of a `Map` entry or
+   * of a `FormData` field whose key matches is sent as `{ "__type": "Redacted" }`,
+   * whatever it holds: in the state, in an action and in a `broadcast()` payload. A
+   * string matches every key it is part of, in any case, and a `_` or `-` in it matches
+   * either one or none (`'api_key'` matches `apiKey` and `x-api-key`); a `RegExp` is
+   * tested against the key, in any case.
+   *
+   * Default: `defaultRedactedKeys` (passwords, secrets, credentials, `Authorization`, API
+   * and private keys, JWTs, keys that end in `token`, cookies). A list replaces it:
+   * `[...defaultRedactedKeys, 'iban']` adds to it, and `false` sends every value.
+   *
+   * A guard by the name of a key, not a guarantee: a secret under another name, or inside
+   * a string (a URL, a request body), is sent as it is. Labels, paths and the names of
+   * events are never redacted.
+   */
+  redact?: false | ReadonlyArray<string | RegExp> | undefined;
 }
 
 /**
