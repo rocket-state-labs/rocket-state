@@ -1794,7 +1794,8 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   `broadcast/<name>` (`[origin] <origin>` after it), `payload` the payload (no key without one, or
   for `undefined`), and the state tree as it was. The server gets an event with `source:
   'broadcast'`, the payload as `action` (`list_events` shows an action, two levels deep, and a
-  value only in `get_event`; `findChanges` runs only for `carriesState`, which is `false` for it).
+  value only in `get_event`; `findChanges` runs only for `carriesState`, which is `false` for it;
+  three levels of an action since 2026-12-11, see "The MCP server").
   Called in render, it reports once per render, a render React throws away and `<StrictMode>`'s
   second one included. Measured (gzip): `devtools alone` 3,275 -> 3,353 and `core + devtools`
   7,221 -> 7,276 bytes, every other row to the byte as it was; one call adds 38 bytes to an app
@@ -1845,7 +1846,8 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   used to leave the value out and the whole state said `null`, so a recovery turned one
   into the other. Inside objects and lists JSON's own rule holds on both paths. A report
   that carries no value (a satellite's run) still has no `value`. `get_event` cuts an
-  action at the `depth` asked for, as it cuts the value; `list_events` shows two levels.
+  action at the `depth` asked for, as it cuts the value; a list of events shows three levels
+  (`LIST_DEPTH`, two until 2026-12-11: `meta.arg` of a Redux Toolkit request lost its fields).
 - **On the wire, an object with a `__type` is a tag** (2026-11-29): an object of the app's own
   that has one is written under the tag `Object`, as `persist` writes it (`toWireJson`), so
   `{ __type: 'Undefined' }` that the app imported is told from a pod that holds `undefined`.
@@ -1864,6 +1866,35 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
 - Values are made safe for JSON in the app (`toWireJson`): `{ __type, value }` for what JSON
   cannot hold, the form `persist` uses, told with `kindOf` (a `Map` of another realm is one).
   Nothing a pod holds may make it throw.
+- **Objects JSON writes wrongly get tags of their own** (2026-12-11, `writeObject` in
+  `src/devtools/wireObjects.ts`). JSON wrote a `FormData`, a `URLSearchParams`, a `File`, a DOM
+  node and a promise as `{}`, which reads as an empty value, and a React element as far too
+  much: its `_owner` is the component tree in development, and its props are the app's data.
+  Now a React element is `ReactElement` (`<li key="3" />`, its type and key only), a DOM node
+  `DOMNode` (`DIV#cart-badge`), a `URLSearchParams` its text, a `File` or `Blob` its name, size
+  and type (the content is never read), a promise its `status`, `value` and `reason` where
+  React's `use()` or Valtio 1 wrote them, and a `FormData` its fields, as an object (so each is a
+  path, and redacted by its name), a name sent twice as a list and React's `$ACTION_` fields left
+  out. Each is recognised by what `kindOf` says it is or by the fields it has (`$$typeof` with
+  `props`, `nodeType` with `nodeName`, React Native's `FormData` by `_parts` and `getParts`),
+  never with `instanceof` or a global: React Native and Node have no DOM, and a value may come
+  from another realm. A plain object of the app's pays two reads for it.
+- **Redaction is applied in the app, as a value is written** (2026-12-11,
+  `src/devtools/redaction.ts`, asked by `toWireJson`'s replacer for every key). The value under
+  a key that `redact` matches is written `{ __type: 'Redacted' }` and not walked. In the app,
+  because then the server never holds what it must not show, and no way out is missed: the
+  report, its action, a `broadcast()` payload, the whole state sent again and `stateBefore` are
+  all written by the one function. The list is one `RegExp`, made once per sender (a string
+  found anywhere in a key, `_` and `-` matching either or none; a `RegExp` by its source, so
+  that a `g` flag cannot make `test` remember where it stopped; case never counts). The default,
+  `defaultRedactedKeys`, is kept small so that it hides no ordinary state (`session`, `user`,
+  `key`, `id` and `auth` are not on it; `/token$/` takes `accessToken` and leaves `maxTokens`
+  and a design system's `tokens`); a list given as `redact` replaces it, and `false` sends
+  everything. An entry of a `Map` is redacted by its key, a position in a list never; labels,
+  paths and names of events are never. Two redacted values are the same tag, so a change
+  between them is no change. It is a guard by name: a secret under another name or inside a
+  string is sent. The Redux DevTools extension is not redacted: it is the developer's own
+  browser.
 - A session is one `enable()`. A batch with another session id empties the `EventStore`,
   except one of a session the server has seen replaced that carries no state (2026-11-28):
   that batch is held and answered `409` (per session, at most ten batches, for the sessions
@@ -1885,9 +1916,69 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   another server counts from other numbers, so a cursor kept from before a
   restart is such a cursor too. An address is written with `hostInUrl` (`src/mcp/wire.ts`): an
   IPv6 host goes in brackets, in the sender and in the server.
-- The server keeps the last `lru` events and always the latest value of every labelled pod. What
+- The server keeps the last `lru` events and always the latest value of every label. What
   an event changed is worked out on arrival (`findChanges`), and everything a tool returns is cut
   to size (`boundValue`): a tool result must never be as large as the state.
+- **Every result has a total budget** (2026-12-11, `src/mcp/budget.ts`): `maxChars`, 24,000
+  characters by default and 60,000 at most, measured as the text the client is sent. Cutting
+  each level is not enough: twenty items of forty keys, four levels deep, are a million values,
+  and nine stores side by side nine times that. Claude Code puts a result above about 25,000
+  tokens in a file instead of showing it, and JSON runs at about three characters a token. A
+  result that does not fit is made again one level shallower until it does (`fitDepth`), and
+  says the depth it used (`depthUsed`, `shallower`). A whole state stops at two levels and then
+  becomes an outline (`stateOutline.ts`: each label's source, kind, size and first twenty keys),
+  because below two levels it names nothing to choose a path from, and the outline names every
+  label's source. A page of events goes down to one level, then keeps the events that fit and
+  says how many it cut; its cursor goes on from the last one shown. `get_state` takes `paths`,
+  so that the parts an outline points to are read in one call, and `find_in_state` searches
+  every label at once (at most 200,000 values, a pattern on the first 10,000 characters of a
+  string) instead of an agent paging through nine stores.
+- **Lists are compared by item once an item moved, and written by index** (2026-12-11,
+  `src/mcp/listChanges.ts`). By position, one item inserted at the front of a hundred reads as
+  a hundred changes that hide the one that happened. A list whose items can be told apart
+  (primitives by their value, objects by an `id` or a `key` that every item has and no two
+  share) is lined up by them as soon as an item both versions hold has moved: an item added is
+  one change with `inserted` at its position now, one taken out one change with `removed` at
+  its position before, an item that changed is compared at its position now, and a new order is
+  one change with `reordered` at the list's path, `before` and `after` the identities in each
+  order. The paths stay positions (`Todos[0]`), because a path must read back through
+  `get_state` to the value it names, as code writes it; an `id` is no step of the app's state. A
+  list nothing tells apart, or whose kept items are all where they were, is compared by
+  position as before.
+- **A store's report that changed nothing is counted, not stored** (2026-12-11, `saysNothing`
+  in `eventStore.ts`): a report of an adapter that names no action and no origin, after its
+  label's first. A component that reports an object it makes anew on every render, or a memo
+  Fast Refresh runs again, filled the buffer of `lru` events and woke `wait_for_event` with
+  nothing. They are counted (`unchangedReportsNotStored`, and per label since its last change,
+  `unchangedRepeats`), because many of them are the bug an agent is looking for: an unstable
+  memo or dependency. Their ids are kept (`leftOutIds`) so that `notHeld` does not count them as
+  lost. A report with `sameObject` is no repeat to warn of. A pod's report is always stored: a
+  pod reports a write, and a write that changed nothing is worth seeing.
+- **A label ends** (2026-12-11, `ended: true` on the wire, `src/mcp/labels.ts`). An adapter
+  whose report is stopped (the function a `report...()` returned, a component that unmounts)
+  sends one event with no value. The server takes the label out of the state and keeps its
+  `LabelRecord` with `endedAtEventId`, so `status` says it ended and `get_state` answers a path
+  of it with `ended`, not with "nothing at": the state of an unmounted component stayed on show
+  as current, and a label that vanished read as a wrong path. A later report makes it live
+  again. The sender keeps the last JSON of every label and sends it all again after a request
+  that failed or a `409`, ended labels included (its last event changes nothing the app
+  keeps), so `receive` leaves out every label the server has as ended when it takes the whole
+  state. `status` also lists every label with its source, its event count and how long since
+  it changed, and warns when two sources report under one label: they overwrite each other.
+- **Events with `error` change no state** (2026-12-11). Something threw: `"<name>: <message>"`,
+  never the stack or the error itself (an HTTP client's error holds the request's headers). The
+  event of a store's action that threw (a Redux reducer) carries the action and no value; one of
+  the source `error` (`reportErrors()` of `rocket-state/adapters`, a MobX reaction) belongs to
+  no label, and its `identify` is the kind (`uncaught`, `unhandled rejection`, `mobx
+  reaction`). `EventStore.store()` takes neither as a report of state: the action that failed left the
+  state as it was, and a missing value taken as the state would have emptied the label.
+  `status` counts them and names the latest, and `error: true` filters them, because an agent
+  learns that something threw only if something tells it: it cannot read a phone's console.
+- **`changedInPlace`** (2026-12-11): the Redux adapter sends `sameObject` when the state after an
+  action is the very object it was before (or holds the same top-level values); the server
+  marks the event when its content changed all the same, and `get_event` says what that means.
+  The store's subscribers compare the object and were not told: the bug behind a screen that did
+  not move, which only the server, holding the content before and after, can see.
 - **A page says what it did not get.** The app numbers its reports one after another, so every
   number between the cursor and the end of a page is held, was let go of (`lru`), or never
   arrived: `notHeld` on `list_events` and `wait_for_event` counts the last two together
@@ -1907,11 +1998,11 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
 - The app sends to `127.0.0.1` and the server listens there (`DEFAULT_MCP_HOST` in
   `src/mcp/wire.ts`, which the server's default is taken from). Not the name `localhost`: where
   that means `::1` first, reports would be lost without a word.
-- One port carries both directions: `POST /events` (any origin: it is the app's own data),
+- One port carries both directions: `POST /events` (from the origins `mayReport` allows),
   `POST /mcp` (refused for a page of another site: what it returns is the app's state),
   `/health` and `/shutdown`, by which a newer server takes the port over from an older one of
   ours. Standard output carries protocol messages only; the server speaks on standard error.
-- Five tools only read. (`start_server` and `stop_server` run one at a time, `lastControlCall` in
+- Six tools only read. (`start_server` and `stop_server` run one at a time, `lastControlCall` in
   `protocol.ts`: two starts in one write made the second take the port over from the first,
   which was itself, and the process ended. One that was cancelled, or whose connection closed,
   before its turn came does nothing; one that has begun finishes, with its answer left out.) Two more, `start_server` and `stop_server` (added on 2026-11-26),
@@ -1922,6 +2013,24 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   server that is stopped ends for good. A listener is closed a moment after `stop_server`
   answers, because the call may have come over that listener. No tool writes the app's state;
   do not add one that does without a maintainer's decision.
+- **A tool refuses an argument it does not take** (2026-12-11, `refuseUnknownArguments` in
+  `src/mcp/toolArguments.ts`), and names those it does; every schema says
+  `additionalProperties: false`, and the schema is the list `callTool` checks against. Ignored,
+  an unknown argument did worse than fail: `list_events({ cursor })`, `cursor` being a field of
+  every result, returned the whole session with no word that the cursor was not read. `cursor`
+  is now taken as `since` (both, and different: refused).
+- **The loop is two calls** (2026-12-11): `status` carries a cursor that marks now, and
+  `wait_for_event` returns the events, with `detail: "changes"` each change's values before and
+  after, so `get_state`, `wait_for_event`, `list_events` and `get_event` became `status` and
+  `wait_for_event`; every call is a turn and tokens of the agent's. `settleMs` keeps the wait
+  open until that long passes with no event (within 30 s, and twenty events), because a click
+  often makes a write, then a request, then its answer. `list_events` and `wait_for_event` take
+  the same filters (`src/mcp/eventFilters.ts`: `source`, `label`, `path`, `action`, `error`, and
+  `except` for the same, negated), so that an agent waits for exactly the event it expects
+  (`action: 'fulfilled'`) and leaves out what is noisy. On a timeout `notMatching` counts what
+  the filters left out: "nothing matched" is told from "nothing happened". `EVENT_SOURCES` must
+  hold every source an adapter reports, which `tests/mcp.filters.test.ts` checks
+  (`source: 'xstate'` was refused until it did).
 
 ## Adapters: the state of another library (`src/adapters/`)
 - **What they are** (2026-12-10). An app may keep its state in Redux, Zustand, MobX, Valtio,
@@ -1972,6 +2081,7 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   for it, as for `Circular`. Fields something wrote on the promise (React's `use()` writes
   `status` and `value`) are not shown: tagging only a bare promise, or keeping the fields as
   the tag's value, each put `core + devtools` over its limit (7,301 to 7,307).
+  (Since 2026-12-11 they are, as the tag's value: see "The MCP server".)
 - **`values.ts` is a chunk of its own since then.** The sender's `toWireJson` needs `kindOf`,
   and a module two sets of entries share is split out by the build: the engine's entries
   import one chunk more, and the adapters load `values.ts` (helpers only, no state of the
