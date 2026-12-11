@@ -104,6 +104,35 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 
 - [What the engine adds](https://rocket-state.com/libraries/zustand/engine): Rocket State's own state engine, for someone who uses Zustand - a store's fields as pods a component reads one at a time, persistence and derived values built in, and the same MCP session - and where to start.
 
+## Libraries: MobX
+
+- [Your store, read by your agent](https://rocket-state.com/libraries/mobx/): Report a MobX store to the Rocket State MCP server, so a coding agent reads its state, every action by name with its arguments, the steps of a flow, the reaction a write came through and the reaction that threw.
+- [Connect your store](https://rocket-state.com/libraries/mobx/setup): Report a MobX store with reportMobxObservable(), turn the session on with rocketStateMcp, connect your coding agent, and try it on a live MobX store in the page.
+
+## Libraries: What the agent reads
+
+- [Actions, changes and errors](https://rocket-state.com/libraries/mobx/what-the-agent-reads): The store's data under its label, one event per action with its MobX name and arguments, writes with no action, and the reaction that threw, as the MCP server returns them.
+- [Flows and reactions](https://rocket-state.com/libraries/mobx/flows-and-reactions): What a coding agent reads of a MobX flow, step by step with the call it belongs to, and of the reactions a change came through, named in via.
+- [Root stores, labels and endings](https://rocket-state.com/libraries/mobx/stores): How the MCP server shows a MobX root store and the stores it holds, several stores, a store made in a component or made twice, and a report that ends.
+
+## Libraries: What is sent
+
+- [Choose what is reported](https://rocket-state.com/libraries/mobx/options): The options of reportMobxObservable() - identify, computeds and omit - each with why you would use it and what the agent reads before and after.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/mobx/privacy-and-cost): How secrets in a MobX store and in the arguments of its actions are redacted before they leave the app, what else keeps a value in, and what the adapter costs with no session, with a session, and in a production build.
+
+## Libraries: In practice
+
+- [A race, found step by step](https://rocket-state.com/libraries/mobx/worked-session): A worked session in which a coding agent finds two calls of a MobX flow answering out of order, with status, wait_for_event and get_state, fixes the flow and checks the fix.
+
+## Libraries: Reference
+
+- [rocket-state/adapters/mobx](https://rocket-state.com/libraries/mobx/reference): Every export of rocket-state/adapters/mobx - reportMobxObservable() and ReportMobxObservableOptions - with its signature, every option, and what it reads, watches and reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/mobx/releases): Every release of MobX from 6.0.0 is run against the adapter's tests, and each new one the day it is published; what differs between MobX 6 and 7.
+
+## Libraries: Beyond the adapter
+
+- [What the engine adds](https://rocket-state.com/libraries/mobx/engine): Rocket State's own state engine, for someone who uses MobX - the same fine-grained reads, with plain immutable values, every write with where it came from, reported to the same MCP session - and where to start.
+
 ## Engine: Start
 
 - [Install](https://rocket-state.com/learn/install): Add Rocket State to a project and pick the import paths you need.
