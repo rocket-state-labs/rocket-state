@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * The foot of the home page: where everything on the site is, in five lists,
- * and the project's own places (its repository, its package). Every link in the
+ * The foot of the home page: where everything on the site is, in five lists that
+ * follow the site's navigation (Why, Agent, Libraries, Engine, Reference), and the
+ * project's own places (its repository, its package). Every link in the
  * lists is a page of this site; the repository's address is the one the site
  * was configured with, which comes from `package.json`.
  */
@@ -9,6 +10,8 @@ import { useData, withBase } from 'vitepress';
 import { computed, ref } from 'vue';
 import licenseText from '../../../../LICENSE?raw';
 import packageFile from '../../../../package.json';
+import { LIBRARIES } from '../libraries/libraries';
+import { REACT_RANGE } from './engine/engineFigures';
 import RocketMark from './RocketMark.vue';
 import { useReveal } from './useReveal';
 
@@ -17,55 +20,50 @@ interface FooterLink {
   link: string;
 }
 
+/** The libraries an adapter serves, from the one list every picker of the site reads. */
+const LIBRARY_LINKS: FooterLink[] = [
+  { text: 'All libraries', link: '/libraries/' },
+  ...LIBRARIES.filter((library) => library.id !== 'rocket').map((library) => ({
+    text: library.name,
+    link: library.link,
+  })),
+];
+
+/** The site's navigation, one list per arm: Why, Agent, Libraries, Engine, Reference. */
 const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
-  {
-    title: 'Learn',
-    links: [
-      { text: 'Install', link: '/learn/install' },
-      { text: 'Quick start', link: '/learn/quickstart' },
-      { text: 'How it works', link: '/learn/how-it-works' },
-      { text: 'Hold a value', link: '/learn/state/hold-a-value' },
-      { text: 'Derive values', link: '/learn/state/derive' },
-      { text: 'Fetch data', link: '/learn/async/fetch-data' },
-      { text: 'Reducers', link: '/learn/actions/reducers' },
-      { text: 'Recipes', link: '/learn/practice/recipes' },
-    ],
-  },
-  {
-    title: 'Build',
-    links: [
-      { text: 'Read state in React', link: '/learn/react/use-pod-value' },
-      { text: 'Render long lists', link: '/learn/react/lists' },
-      { text: 'Next.js and servers', link: '/learn/react/server-rendering' },
-      { text: 'React Native', link: '/learn/react/react-native' },
-      { text: 'Coding agents (MCP)', link: '/learn/practice/mcp' },
-      { text: 'Redux DevTools', link: '/learn/practice/devtools' },
-      { text: 'Testing', link: '/learn/practice/testing' },
-      { text: 'TypeScript', link: '/learn/practice/typescript' },
-    ],
-  },
   {
     title: 'Why',
     links: [
       { text: 'Why Rocket State', link: '/why/' },
+      { text: 'Every release tested', link: '/why/adapter-compatibility' },
+      { text: `React ${REACT_RANGE}`, link: '/why/react-compatibility' },
       { text: 'Speed', link: '/why/speed' },
       { text: 'Bundle size', link: '/why/bundle-size' },
-      { text: 'React 16.8 to 19', link: '/why/react-compatibility' },
       { text: 'Compared with others', link: '/why/comparison' },
       { text: 'Questions', link: '/why/faq' },
     ],
   },
   {
-    title: 'Coming from',
+    title: 'Agent',
     links: [
-      { text: 'Redux Toolkit', link: '/from/redux-toolkit' },
-      { text: 'Zustand', link: '/from/zustand' },
-      { text: 'Jotai', link: '/from/jotai' },
-      { text: 'MobX', link: '/from/mobx' },
-      { text: 'Valtio', link: '/from/valtio' },
-      { text: 'Recoil', link: '/from/recoil' },
-      { text: 'Legend-State', link: '/from/legend-state' },
-      { text: 'React Context', link: '/from/context' },
+      { text: 'Agent overview', link: '/agent/' },
+      { text: 'Keep your state library', link: '/learn/practice/adapters' },
+      { text: 'Coding agents (MCP)', link: '/learn/practice/mcp' },
+      { text: 'Redux DevTools', link: '/learn/practice/devtools' },
+    ],
+  },
+  { title: 'Libraries', links: LIBRARY_LINKS },
+  {
+    title: 'Engine',
+    links: [
+      { text: 'Quick start', link: '/learn/quickstart' },
+      { text: 'Install', link: '/learn/install' },
+      { text: 'How it works', link: '/learn/how-it-works' },
+      { text: 'Hold a value', link: '/learn/state/hold-a-value' },
+      { text: 'Fetch data', link: '/learn/async/fetch-data' },
+      { text: 'Render long lists', link: '/learn/react/lists' },
+      { text: 'Recipes', link: '/learn/practice/recipes' },
+      { text: 'Coming from another library', link: '/from/' },
     ],
   },
   {
@@ -74,9 +72,9 @@ const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
       { text: 'Cheat sheet', link: '/reference/cheat-sheet' },
       { text: 'Core', link: '/reference/core' },
       { text: 'React', link: '/reference/react' },
-      { text: 'Async', link: '/reference/async' },
-      { text: 'Reducer', link: '/reference/reducer' },
-      { text: 'DevTools and MCP', link: '/reference/devtools' },
+      { text: 'Adapters', link: '/reference/adapters' },
+      { text: 'MCP server', link: '/reference/mcp' },
+      { text: 'DevTools', link: '/reference/devtools' },
       { text: 'Types', link: '/reference/types' },
       { text: 'Caveats', link: '/reference/caveats' },
     ],
@@ -124,7 +122,10 @@ const { isRevealed, wasSeenBefore } = useReveal('footer', root);
           <RocketMark :plays-launch="false" />
           <span>Rocket State</span>
         </a>
-        <p>Reactive state for React and TypeScript that your coding agent can read.</p>
+        <p>
+          State your coding agent can see: in the library you already use, or in Rocket State's
+          own engine for React and TypeScript.
+        </p>
         <code class="rs-lfoot-command"><i>$</i>npm i {{ packageFile.name }}</code>
       </div>
 

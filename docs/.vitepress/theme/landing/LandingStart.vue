@@ -1,7 +1,9 @@
 <script setup lang="ts">
 /**
  * The last section of the home page: one sentence, the command to install, and
- * the two ways on (the docs, the quick start). It is the page's night sky: the
+ * the two ways in (`start/StartPaths.vue`): add the agent tooling to the app the
+ * reader has, or start with the engine, which has the last word. It is the page's
+ * night sky: the
  * logo, large, launches once when the section arrives, over the edge of a world
  * with its orbits, and the rocket pushes on while the reader is on the main
  * button.
@@ -10,10 +12,10 @@
  * class the site's dark theme sets, so everything inside it (the install box,
  * the buttons) takes its dark colours with no rules of its own.
  */
-import { withBase } from 'vitepress';
 import { onMounted, ref, watch } from 'vue';
 import { DEPENDENCY_COUNT, LICENSE, REACT_VERSIONS } from './era/eraData';
 import InstallTabs from './InstallTabs.vue';
+import StartPaths from './start/StartPaths.vue';
 import RocketMark from './RocketMark.vue';
 import { useReveal } from './useReveal';
 
@@ -142,24 +144,11 @@ function releaseRocket(): void {
         <div class="rs-lstart-words">
           <h2>Ready for liftoff.</h2>
           <p>
-            Install it, name the state you care about, and run one command. Your agent reads the
-            rest.
+            Two ways in, one package. Keep your library and give your agent the server, or start
+            with the engine. Either way, your agent reads the rest.
           </p>
           <InstallTabs />
-          <div class="rs-lstart-actions">
-            <a
-              class="rs-cta is-primary"
-              :href="withBase('/learn/install')"
-              @pointerenter="pushRocket"
-              @pointerleave="releaseRocket"
-              @focus="pushRocket"
-              @blur="releaseRocket"
-            >
-              Read the Docs
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.4M8.6 4l4 4-4 4" /></svg>
-            </a>
-            <a class="rs-cta" :href="withBase('/learn/quickstart')">Quick Start</a>
-          </div>
+          <StartPaths @push="pushRocket" @release="releaseRocket" />
           <ul class="rs-lstart-facts">
             <li>{{ LICENSE }} licensed</li>
             <li>{{ DEPENDENCY_COUNT }} dependencies</li>
@@ -298,7 +287,7 @@ function releaseRocket(): void {
   flex-direction: column;
   align-items: flex-start;
   gap: 22px;
-  max-width: 520px;
+  max-width: 560px;
 }
 
 .rs-lstart h2 {
@@ -318,12 +307,6 @@ function releaseRocket(): void {
   font-size: 18px;
   line-height: 1.55;
   color: var(--rs-text-muted);
-}
-
-.rs-lstart-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
 }
 
 .rs-lstart-facts {
@@ -392,10 +375,6 @@ function releaseRocket(): void {
 
   .rs-lstart-words p {
     font-size: 16.5px;
-  }
-
-  .rs-lstart-actions {
-    width: 100%;
   }
 
   /* Three facts do not fit on one line here: one to a line, each behind its own dot */

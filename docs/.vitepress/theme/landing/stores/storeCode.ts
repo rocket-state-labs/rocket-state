@@ -70,3 +70,45 @@ export function codeOf(file: string): CodeLine[] {
     isAdded: line.includes("from 'rocket-state") || (namePattern?.test(line) ?? false),
   }));
 }
+
+/**
+ * The one call a library's file makes to Rocket State, as one line: the first call of a name
+ * it imports from `rocket-state` (or of one of its methods), whitespace closed up:
+ * `reduxReporter({ identify: 'Shop' })`, `rocketStateMcp.enable({ name: 'Orbit Supply' })`.
+ * The way in of the home page's last section shows it for the library the reader picked.
+ */
+export function rocketStateCallOf(file: string): string {
+  const lines = snippetOf(FILES[`./samples/${file}`] ?? '');
+  const names = namesFromRocketState(lines);
+  const body = lines.filter((line) => !line.trimStart().startsWith('import ')).join('\n');
+  const starts = names
+    .map((name) => body.search(new RegExp(`(^|[^\\w$.])${name}(\\.\\w+)*(<[^>]*>)?\\(`, 'm')))
+    .filter((index) => index !== -1);
+  if (starts.length === 0) {
+    return '';
+  }
+  let start = Math.min(...starts);
+  while (/[^\w$]/.test(body[start])) {
+    start += 1;
+  }
+  let depth = 0;
+  let end = body.indexOf('(', start);
+  for (; end < body.length; end += 1) {
+    if (body[end] === '(') {
+      depth += 1;
+    } else if (body[end] === ')') {
+      depth -= 1;
+      if (depth === 0) {
+        break;
+      }
+    }
+  }
+  return body
+    .slice(start, end + 1)
+    .replace(/\s*\n\s*/g, ' ')
+    .replace(/,\s*\)/g, ')')
+    .replace(/,\s*([\]}])/g, ' $1')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/\s{2,}/g, ' ');
+}
