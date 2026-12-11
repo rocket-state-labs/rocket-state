@@ -1,0 +1,734 @@
+{
+  "library": "tanstack-query",
+  "capturedWith": {
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/query-core": "5.108.7"
+  },
+  "screen": {
+    "badgeAfterClick": "0",
+    "badgeAfterFix": "1",
+    "totalBefore": "$40.00",
+    "totalAfter": "$36.00"
+  },
+  "steps": {
+    "boot": {
+      "events": [
+        {
+          "id": 18141693146001,
+          "msSinceSessionStart": 0,
+          "type": "tanstackQuery/Queries calls",
+          "changed": [
+            "Queries calls"
+          ]
+        },
+        {
+          "id": 18141693146002,
+          "msSinceSessionStart": 0,
+          "type": "tanstackQuery/Queries mutations",
+          "changed": [
+            "Queries mutations"
+          ]
+        },
+        {
+          "id": 18141693146003,
+          "msSinceSessionStart": 9,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "action": {
+            "type": "added"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"]"
+          ]
+        },
+        {
+          "id": 18141693146004,
+          "msSinceSessionStart": 11,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "action": {
+            "type": "observers"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].state",
+            "[\"Queries [\\\"cart\\\"]\"].observers"
+          ]
+        },
+        {
+          "id": 18141693146005,
+          "msSinceSessionStart": 11,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "action": {
+            "type": "fetch"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].state",
+            "[\"Queries [\\\"cart\\\"]\"].fetchStatus"
+          ]
+        },
+        {
+          "id": 18141693146006,
+          "msSinceSessionStart": 12,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "action": {
+            "type": "success"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].state",
+            "[\"Queries [\\\"cart\\\"]\"].status",
+            "[\"Queries [\\\"cart\\\"]\"].fetchStatus",
+            "[\"Queries [\\\"cart\\\"]\"].dataUpdatedAt",
+            "[\"Queries [\\\"cart\\\"]\"].data"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "click": {
+      "events": [
+        {
+          "id": 18141693146007,
+          "msSinceSessionStart": 350,
+          "type": "tanstackQuery/Queries mutations",
+          "action": {
+            "type": "added",
+            "mutationId": 1,
+            "mutationKey": [
+              "addItem"
+            ]
+          },
+          "changed": [
+            "Queries mutations[\"1\"]"
+          ]
+        },
+        {
+          "id": 18141693146008,
+          "msSinceSessionStart": 350,
+          "type": "tanstackQuery/Queries mutations",
+          "action": {
+            "type": "pending",
+            "mutationId": 1,
+            "mutationKey": [
+              "addItem"
+            ]
+          },
+          "changed": [
+            "Queries mutations[\"1\"].status",
+            "Queries mutations[\"1\"].submittedAt",
+            "Queries mutations[\"1\"].variables"
+          ]
+        },
+        {
+          "id": 18141693146009,
+          "msSinceSessionStart": 351,
+          "type": "tanstackQuery/Queries calls",
+          "action": {
+            "type": "invalidateQueries",
+            "matched": 1
+          },
+          "changed": [
+            "Queries calls[0]"
+          ]
+        },
+        {
+          "id": 18141693146010,
+          "msSinceSessionStart": 351,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "origin": "invalidateQueries",
+          "action": {
+            "type": "invalidate"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].isInvalidated"
+          ]
+        },
+        {
+          "id": 18141693146011,
+          "msSinceSessionStart": 351,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "origin": "invalidateQueries",
+          "action": {
+            "type": "fetch"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].state",
+            "[\"Queries [\\\"cart\\\"]\"].fetchStatus"
+          ]
+        },
+        {
+          "id": 18141693146012,
+          "msSinceSessionStart": 351,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "action": {
+            "type": "success"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].state",
+            "[\"Queries [\\\"cart\\\"]\"].fetchStatus",
+            "[\"Queries [\\\"cart\\\"]\"].isInvalidated",
+            "[\"Queries [\\\"cart\\\"]\"].data.items[0]",
+            "[\"Queries [\\\"cart\\\"]\"].data.total",
+            "[\"Queries [\\\"cart\\\"]\"].dataUpdatedAt"
+          ]
+        },
+        {
+          "id": 18141693146013,
+          "msSinceSessionStart": 352,
+          "type": "tanstackQuery/Queries mutations",
+          "action": {
+            "type": "success",
+            "mutationId": 1,
+            "mutationKey": [
+              "addItem"
+            ]
+          },
+          "changed": [
+            "Queries mutations[\"1\"].status",
+            "Queries mutations[\"1\"].data"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "fix": {
+      "events": [
+        {
+          "id": 18141693146014,
+          "msSinceSessionStart": 1278,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "action": {
+            "type": "observers"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].observers"
+          ]
+        },
+        {
+          "id": 18141693146015,
+          "msSinceSessionStart": 1278,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "action": {
+            "type": "fetch"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].state",
+            "[\"Queries [\\\"cart\\\"]\"].fetchStatus"
+          ]
+        },
+        {
+          "id": 18141693146016,
+          "msSinceSessionStart": 1279,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "action": {
+            "type": "success"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].state",
+            "[\"Queries [\\\"cart\\\"]\"].fetchStatus",
+            "[\"Queries [\\\"cart\\\"]\"].dataUpdatedAt"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "form": {
+      "events": [],
+      "devtools": []
+    },
+    "apply": {
+      "events": [
+        {
+          "id": 18141693146017,
+          "msSinceSessionStart": 2214,
+          "type": "tanstackQuery/Queries mutations",
+          "action": {
+            "type": "added",
+            "mutationId": 2,
+            "mutationKey": [
+              "applyCoupon"
+            ]
+          },
+          "changed": [
+            "Queries mutations[\"2\"]"
+          ]
+        },
+        {
+          "id": 18141693146018,
+          "msSinceSessionStart": 2214,
+          "type": "tanstackQuery/Queries mutations",
+          "action": {
+            "type": "pending",
+            "mutationId": 2,
+            "mutationKey": [
+              "applyCoupon"
+            ]
+          },
+          "changed": [
+            "Queries mutations[\"2\"].status",
+            "Queries mutations[\"2\"].submittedAt",
+            "Queries mutations[\"2\"].variables"
+          ]
+        },
+        {
+          "id": 18141693146019,
+          "msSinceSessionStart": 2215,
+          "type": "tanstackQuery/Queries calls",
+          "action": {
+            "type": "invalidateQueries",
+            "matched": 1
+          },
+          "changed": [
+            "Queries calls[1]"
+          ]
+        },
+        {
+          "id": 18141693146020,
+          "msSinceSessionStart": 2215,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "origin": "invalidateQueries",
+          "action": {
+            "type": "invalidate"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].isInvalidated"
+          ]
+        },
+        {
+          "id": 18141693146021,
+          "msSinceSessionStart": 2215,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "origin": "invalidateQueries",
+          "action": {
+            "type": "fetch"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].state",
+            "[\"Queries [\\\"cart\\\"]\"].fetchStatus"
+          ]
+        },
+        {
+          "id": 18141693146022,
+          "msSinceSessionStart": 2215,
+          "type": "tanstackQuery/Queries [\"cart\"]",
+          "action": {
+            "type": "success"
+          },
+          "changed": [
+            "[\"Queries [\\\"cart\\\"]\"].state",
+            "[\"Queries [\\\"cart\\\"]\"].fetchStatus",
+            "[\"Queries [\\\"cart\\\"]\"].isInvalidated",
+            "[\"Queries [\\\"cart\\\"]\"].data.coupon",
+            "[\"Queries [\\\"cart\\\"]\"].data.total",
+            "[\"Queries [\\\"cart\\\"]\"].dataUpdatedAt"
+          ]
+        },
+        {
+          "id": 18141693146023,
+          "msSinceSessionStart": 2215,
+          "type": "tanstackQuery/Queries mutations",
+          "action": {
+            "type": "success",
+            "mutationId": 2,
+            "mutationKey": [
+              "applyCoupon"
+            ]
+          },
+          "changed": [
+            "Queries mutations[\"2\"].status",
+            "Queries mutations[\"2\"].data"
+          ]
+        }
+      ],
+      "devtools": []
+    }
+  },
+  "triage": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "[\"Queries [\\\"cart\\\"]\"].data.items"
+      },
+      "result": {
+        "cursor": "18141693147-18141693146006",
+        "path": "[\"Queries [\\\"cart\\\"]\"].data.items",
+        "state": []
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "18141693147-18141693146006",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 18141693146007,
+            "msSinceSessionStart": 350,
+            "type": "tanstackQuery/Queries mutations",
+            "action": {
+              "type": "added",
+              "mutationId": 1,
+              "mutationKey": [
+                "addItem"
+              ]
+            },
+            "changed": [
+              "Queries mutations[\"1\"]"
+            ]
+          },
+          {
+            "id": 18141693146008,
+            "msSinceSessionStart": 350,
+            "type": "tanstackQuery/Queries mutations",
+            "action": {
+              "type": "pending",
+              "mutationId": 1,
+              "mutationKey": [
+                "addItem"
+              ]
+            },
+            "changed": [
+              "Queries mutations[\"1\"].status",
+              "Queries mutations[\"1\"].submittedAt",
+              "Queries mutations[\"1\"].variables"
+            ]
+          },
+          {
+            "id": 18141693146009,
+            "msSinceSessionStart": 351,
+            "type": "tanstackQuery/Queries calls",
+            "action": {
+              "type": "invalidateQueries",
+              "matched": 1
+            },
+            "changed": [
+              "Queries calls[0]"
+            ]
+          },
+          {
+            "id": 18141693146010,
+            "msSinceSessionStart": 351,
+            "type": "tanstackQuery/Queries [\"cart\"]",
+            "origin": "invalidateQueries",
+            "action": {
+              "type": "invalidate"
+            },
+            "changed": [
+              "[\"Queries [\\\"cart\\\"]\"].isInvalidated"
+            ]
+          },
+          {
+            "id": 18141693146011,
+            "msSinceSessionStart": 351,
+            "type": "tanstackQuery/Queries [\"cart\"]",
+            "origin": "invalidateQueries",
+            "action": {
+              "type": "fetch"
+            },
+            "changed": [
+              "[\"Queries [\\\"cart\\\"]\"].state",
+              "[\"Queries [\\\"cart\\\"]\"].fetchStatus"
+            ]
+          },
+          {
+            "id": 18141693146012,
+            "msSinceSessionStart": 351,
+            "type": "tanstackQuery/Queries [\"cart\"]",
+            "action": {
+              "type": "success"
+            },
+            "changed": [
+              "[\"Queries [\\\"cart\\\"]\"].state",
+              "[\"Queries [\\\"cart\\\"]\"].fetchStatus",
+              "[\"Queries [\\\"cart\\\"]\"].isInvalidated",
+              "[\"Queries [\\\"cart\\\"]\"].data.items[0]",
+              "[\"Queries [\\\"cart\\\"]\"].data.total",
+              "[\"Queries [\\\"cart\\\"]\"].dataUpdatedAt"
+            ]
+          },
+          {
+            "id": 18141693146013,
+            "msSinceSessionStart": 352,
+            "type": "tanstackQuery/Queries mutations",
+            "action": {
+              "type": "success",
+              "mutationId": 1,
+              "mutationKey": [
+                "addItem"
+              ]
+            },
+            "changed": [
+              "Queries mutations[\"1\"].status",
+              "Queries mutations[\"1\"].data"
+            ]
+          }
+        ],
+        "cursor": "18141693147-18141693146013",
+        "timedOut": false
+      }
+    }
+  },
+  "feature": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "[\"Queries [\\\"cart\\\"]\"].data.coupon"
+      },
+      "result": {
+        "cursor": "18141693147-18141693146016",
+        "path": "[\"Queries [\\\"cart\\\"]\"].data.coupon",
+        "state": null
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "18141693147-18141693146016",
+        "detail": "changes",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 18141693146017,
+            "msSinceSessionStart": 2214,
+            "type": "tanstackQuery/Queries mutations",
+            "action": {
+              "type": "added",
+              "mutationId": 2,
+              "mutationKey": [
+                "applyCoupon"
+              ]
+            },
+            "changes": [
+              {
+                "path": "Queries mutations[\"2\"]",
+                "after": {
+                  "mutationKey": [
+                    "applyCoupon"
+                  ],
+                  "status": "idle",
+                  "isPaused": false,
+                  "failureCount": 0,
+                  "failureReason": null,
+                  "error": null,
+                  "submittedAt": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": 18141693146018,
+            "msSinceSessionStart": 2214,
+            "type": "tanstackQuery/Queries mutations",
+            "action": {
+              "type": "pending",
+              "mutationId": 2,
+              "mutationKey": [
+                "applyCoupon"
+              ]
+            },
+            "changes": [
+              {
+                "path": "Queries mutations[\"2\"].status",
+                "before": "idle",
+                "after": "pending"
+              },
+              {
+                "path": "Queries mutations[\"2\"].submittedAt",
+                "before": 0,
+                "after": 1797010926676
+              },
+              {
+                "path": "Queries mutations[\"2\"].variables",
+                "after": "ORBIT10"
+              }
+            ]
+          },
+          {
+            "id": 18141693146019,
+            "msSinceSessionStart": 2215,
+            "type": "tanstackQuery/Queries calls",
+            "action": {
+              "type": "invalidateQueries",
+              "matched": 1
+            },
+            "changes": [
+              {
+                "path": "Queries calls[1]",
+                "after": {
+                  "method": "invalidateQueries",
+                  "filters": {
+                    "queryKey": [
+                      "cart"
+                    ]
+                  },
+                  "matched": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": 18141693146020,
+            "msSinceSessionStart": 2215,
+            "type": "tanstackQuery/Queries [\"cart\"]",
+            "origin": "invalidateQueries",
+            "action": {
+              "type": "invalidate"
+            },
+            "changes": [
+              {
+                "path": "[\"Queries [\\\"cart\\\"]\"].isInvalidated",
+                "before": false,
+                "after": true
+              }
+            ]
+          },
+          {
+            "id": 18141693146021,
+            "msSinceSessionStart": 2215,
+            "type": "tanstackQuery/Queries [\"cart\"]",
+            "origin": "invalidateQueries",
+            "action": {
+              "type": "fetch"
+            },
+            "changes": [
+              {
+                "path": "[\"Queries [\\\"cart\\\"]\"].state",
+                "before": "stale",
+                "after": "fetching"
+              },
+              {
+                "path": "[\"Queries [\\\"cart\\\"]\"].fetchStatus",
+                "before": "idle",
+                "after": "fetching"
+              }
+            ]
+          },
+          {
+            "id": 18141693146022,
+            "msSinceSessionStart": 2215,
+            "type": "tanstackQuery/Queries [\"cart\"]",
+            "action": {
+              "type": "success"
+            },
+            "changes": [
+              {
+                "path": "[\"Queries [\\\"cart\\\"]\"].state",
+                "before": "fetching",
+                "after": "stale"
+              },
+              {
+                "path": "[\"Queries [\\\"cart\\\"]\"].fetchStatus",
+                "before": "fetching",
+                "after": "idle"
+              },
+              {
+                "path": "[\"Queries [\\\"cart\\\"]\"].isInvalidated",
+                "before": true,
+                "after": false
+              },
+              {
+                "path": "[\"Queries [\\\"cart\\\"]\"].data.coupon",
+                "before": null,
+                "after": "ORBIT10"
+              },
+              {
+                "path": "[\"Queries [\\\"cart\\\"]\"].data.total",
+                "before": 40,
+                "after": 36
+              },
+              {
+                "path": "[\"Queries [\\\"cart\\\"]\"].dataUpdatedAt",
+                "before": 1797010925741,
+                "after": 1797010926677
+              }
+            ]
+          },
+          {
+            "id": 18141693146023,
+            "msSinceSessionStart": 2215,
+            "type": "tanstackQuery/Queries mutations",
+            "action": {
+              "type": "success",
+              "mutationId": 2,
+              "mutationKey": [
+                "applyCoupon"
+              ]
+            },
+            "changes": [
+              {
+                "path": "Queries mutations[\"2\"].status",
+                "before": "pending",
+                "after": "success"
+              },
+              {
+                "path": "Queries mutations[\"2\"].data",
+                "after": {
+                  "items": [
+                    {
+                      "id": "fuel-cell",
+                      "name": "Fuel cell",
+                      "price": 40,
+                      "qty": 1
+                    }
+                  ],
+                  "coupon": "ORBIT10",
+                  "total": 36
+                }
+              }
+            ]
+          }
+        ],
+        "cursor": "18141693147-18141693146023",
+        "timedOut": false
+      }
+    },
+    "event": {
+      "tool": "get_event",
+      "arguments": {
+        "id": 18141693146022
+      },
+      "result": {
+        "id": 18141693146022,
+        "msSinceSessionStart": 2215,
+        "type": "tanstackQuery/Queries [\"cart\"]",
+        "action": {
+          "type": "success"
+        },
+        "changes": [
+          {
+            "path": "[\"Queries [\\\"cart\\\"]\"].state",
+            "before": "fetching",
+            "after": "stale"
+          },
+          {
+            "path": "[\"Queries [\\\"cart\\\"]\"].fetchStatus",
+            "before": "fetching",
+            "after": "idle"
+          },
+          {
+            "path": "[\"Queries [\\\"cart\\\"]\"].isInvalidated",
+            "before": true,
+            "after": false
+          },
+          {
+            "path": "[\"Queries [\\\"cart\\\"]\"].data.coupon",
+            "before": null,
+            "after": "ORBIT10"
+          },
+          {
+            "path": "[\"Queries [\\\"cart\\\"]\"].data.total",
+            "before": 40,
+            "after": 36
+          },
+          {
+            "path": "[\"Queries [\\\"cart\\\"]\"].dataUpdatedAt",
+            "before": 1797010925741,
+            "after": 1797010926677
+          }
+        ],
+        "valueNotShown": "The whole value after this event: include: \"value\" adds it"
+      }
+    }
+  }
+}

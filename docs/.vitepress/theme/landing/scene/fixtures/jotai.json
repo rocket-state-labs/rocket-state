@@ -1,0 +1,272 @@
+{
+  "library": "jotai",
+  "capturedWith": {
+    "jotai": "3.0.2",
+    "react": "19.3.1"
+  },
+  "screen": {
+    "badgeAfterClick": "0",
+    "badgeAfterFix": "1",
+    "totalBefore": "$40.00",
+    "totalAfter": "$36.00"
+  },
+  "steps": {
+    "boot": {
+      "events": [
+        {
+          "id": 1114216985001,
+          "msSinceSessionStart": 1,
+          "type": "jotai/Cart",
+          "changed": [
+            "Cart"
+          ]
+        },
+        {
+          "id": 1114216985002,
+          "msSinceSessionStart": 1,
+          "type": "jotai/Total",
+          "changed": [
+            "Total"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "click": {
+      "events": [
+        {
+          "id": 1114216985003,
+          "msSinceSessionStart": 339,
+          "type": "jotai/Cart",
+          "action": {
+            "type": "addToCart",
+            "args": [
+              {
+                "id": "fuel-cell",
+                "name": "Fuel cell",
+                "price": 40,
+                "qty": 1
+              }
+            ]
+          },
+          "changed": [
+            "Cart.items[0]"
+          ]
+        },
+        {
+          "id": 1114216985004,
+          "msSinceSessionStart": 339,
+          "type": "jotai/Total",
+          "action": {
+            "type": "addToCart",
+            "args": [
+              {
+                "id": "fuel-cell",
+                "name": "Fuel cell",
+                "price": 40,
+                "qty": 1
+              }
+            ]
+          },
+          "changed": [
+            "Total"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "fix": {
+      "events": [],
+      "devtools": []
+    },
+    "form": {
+      "events": [],
+      "devtools": []
+    },
+    "apply": {
+      "events": [
+        {
+          "id": 1114216985005,
+          "msSinceSessionStart": 2488,
+          "type": "jotai/Cart",
+          "action": {
+            "type": "applyCoupon",
+            "args": [
+              "ORBIT10"
+            ]
+          },
+          "changed": [
+            "Cart.coupon"
+          ]
+        },
+        {
+          "id": 1114216985006,
+          "msSinceSessionStart": 2488,
+          "type": "jotai/Total",
+          "action": {
+            "type": "applyCoupon",
+            "args": [
+              "ORBIT10"
+            ]
+          },
+          "changed": [
+            "Total"
+          ]
+        }
+      ],
+      "devtools": []
+    }
+  },
+  "triage": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "Cart.items"
+      },
+      "result": {
+        "cursor": "1114216986-1114216985002",
+        "path": "Cart.items",
+        "state": []
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "1114216986-1114216985002",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 1114216985003,
+            "msSinceSessionStart": 339,
+            "type": "jotai/Cart",
+            "action": {
+              "type": "addToCart",
+              "args": [
+                {
+                  "id": "fuel-cell",
+                  "name": "Fuel cell",
+                  "price": 40,
+                  "qty": 1
+                }
+              ]
+            },
+            "changed": [
+              "Cart.items[0]"
+            ]
+          },
+          {
+            "id": 1114216985004,
+            "msSinceSessionStart": 339,
+            "type": "jotai/Total",
+            "action": {
+              "type": "addToCart",
+              "args": [
+                {
+                  "id": "fuel-cell",
+                  "name": "Fuel cell",
+                  "price": 40,
+                  "qty": 1
+                }
+              ]
+            },
+            "changed": [
+              "Total"
+            ]
+          }
+        ],
+        "cursor": "1114216986-1114216985004",
+        "timedOut": false
+      }
+    }
+  },
+  "feature": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "Cart.coupon"
+      },
+      "result": {
+        "cursor": "1114216986-1114216985004",
+        "path": "Cart.coupon",
+        "state": null
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "1114216986-1114216985004",
+        "detail": "changes",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 1114216985005,
+            "msSinceSessionStart": 2488,
+            "type": "jotai/Cart",
+            "action": {
+              "type": "applyCoupon",
+              "args": [
+                "ORBIT10"
+              ]
+            },
+            "changes": [
+              {
+                "path": "Cart.coupon",
+                "before": null,
+                "after": "ORBIT10"
+              }
+            ]
+          },
+          {
+            "id": 1114216985006,
+            "msSinceSessionStart": 2488,
+            "type": "jotai/Total",
+            "action": {
+              "type": "applyCoupon",
+              "args": [
+                "ORBIT10"
+              ]
+            },
+            "changes": [
+              {
+                "path": "Total",
+                "before": 40,
+                "after": 36
+              }
+            ]
+          }
+        ],
+        "cursor": "1114216986-1114216985006",
+        "timedOut": false
+      }
+    },
+    "event": {
+      "tool": "get_event",
+      "arguments": {
+        "id": 1114216985006
+      },
+      "result": {
+        "id": 1114216985006,
+        "msSinceSessionStart": 2488,
+        "type": "jotai/Total",
+        "action": {
+          "type": "applyCoupon",
+          "args": [
+            "ORBIT10"
+          ]
+        },
+        "changes": [
+          {
+            "path": "Total",
+            "before": 40,
+            "after": 36
+          }
+        ],
+        "valueNotShown": "The whole value after this event: include: \"value\" adds it"
+      }
+    }
+  }
+}

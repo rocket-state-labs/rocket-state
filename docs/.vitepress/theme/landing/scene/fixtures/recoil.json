@@ -1,0 +1,198 @@
+{
+  "library": "recoil",
+  "capturedWith": {
+    "recoil": "0.7.7",
+    "react-18": "18.3.1"
+  },
+  "screen": {
+    "badgeAfterClick": "0",
+    "badgeAfterFix": "1",
+    "totalBefore": "$40.00",
+    "totalAfter": "$36.00"
+  },
+  "steps": {
+    "boot": {
+      "events": [
+        {
+          "id": 48393662172001,
+          "msSinceSessionStart": 10,
+          "type": "recoil/cart",
+          "changed": [
+            "cart"
+          ]
+        },
+        {
+          "id": 48393662172002,
+          "msSinceSessionStart": 11,
+          "type": "recoil/cartTotal",
+          "changed": [
+            "cartTotal"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "click": {
+      "events": [
+        {
+          "id": 48393662172003,
+          "msSinceSessionStart": 341,
+          "type": "recoil/cart",
+          "changed": [
+            "cart.items[0]"
+          ]
+        },
+        {
+          "id": 48393662172004,
+          "msSinceSessionStart": 341,
+          "type": "recoil/cartTotal",
+          "changed": [
+            "cartTotal"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "fix": {
+      "events": [],
+      "devtools": []
+    },
+    "form": {
+      "events": [],
+      "devtools": []
+    },
+    "apply": {
+      "events": [
+        {
+          "id": 48393662172005,
+          "msSinceSessionStart": 2493,
+          "type": "recoil/cart",
+          "changed": [
+            "cart.coupon"
+          ]
+        },
+        {
+          "id": 48393662172006,
+          "msSinceSessionStart": 2493,
+          "type": "recoil/cartTotal",
+          "changed": [
+            "cartTotal"
+          ]
+        }
+      ],
+      "devtools": []
+    }
+  },
+  "triage": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "cart.items"
+      },
+      "result": {
+        "cursor": "48393662173-48393662172002",
+        "path": "cart.items",
+        "state": []
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "48393662173-48393662172002",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 48393662172003,
+            "msSinceSessionStart": 341,
+            "type": "recoil/cart",
+            "changed": [
+              "cart.items[0]"
+            ]
+          },
+          {
+            "id": 48393662172004,
+            "msSinceSessionStart": 341,
+            "type": "recoil/cartTotal",
+            "changed": [
+              "cartTotal"
+            ]
+          }
+        ],
+        "cursor": "48393662173-48393662172004",
+        "timedOut": false
+      }
+    }
+  },
+  "feature": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "cart.coupon"
+      },
+      "result": {
+        "cursor": "48393662173-48393662172004",
+        "path": "cart.coupon",
+        "state": null
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "48393662173-48393662172004",
+        "detail": "changes",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 48393662172005,
+            "msSinceSessionStart": 2493,
+            "type": "recoil/cart",
+            "changes": [
+              {
+                "path": "cart.coupon",
+                "before": null,
+                "after": "ORBIT10"
+              }
+            ]
+          },
+          {
+            "id": 48393662172006,
+            "msSinceSessionStart": 2493,
+            "type": "recoil/cartTotal",
+            "changes": [
+              {
+                "path": "cartTotal",
+                "before": 40,
+                "after": 36
+              }
+            ]
+          }
+        ],
+        "cursor": "48393662173-48393662172006",
+        "timedOut": false
+      }
+    },
+    "event": {
+      "tool": "get_event",
+      "arguments": {
+        "id": 48393662172006
+      },
+      "result": {
+        "id": 48393662172006,
+        "msSinceSessionStart": 2493,
+        "type": "recoil/cartTotal",
+        "changes": [
+          {
+            "path": "cartTotal",
+            "before": 40,
+            "after": 36
+          }
+        ],
+        "valueNotShown": "The whole value after this event: include: \"value\" adds it"
+      }
+    }
+  }
+}

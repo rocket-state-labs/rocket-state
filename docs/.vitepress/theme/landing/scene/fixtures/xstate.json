@@ -1,0 +1,197 @@
+{
+  "library": "xstate",
+  "capturedWith": {
+    "xstate": "5.33.5",
+    "@xstate/react": "6.1.0"
+  },
+  "screen": {
+    "badgeAfterClick": "0",
+    "badgeAfterFix": "1",
+    "totalBefore": "$40.00",
+    "totalAfter": "$36.00"
+  },
+  "steps": {
+    "boot": {
+      "events": [
+        {
+          "id": 21959616135001,
+          "msSinceSessionStart": 1,
+          "type": "xstate/Cart",
+          "changed": [
+            "Cart"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "click": {
+      "events": [
+        {
+          "id": 21959616135002,
+          "msSinceSessionStart": 339,
+          "type": "xstate/Cart",
+          "action": {
+            "type": "ADD_ITEM",
+            "line": {
+              "id": "fuel-cell",
+              "name": "Fuel cell",
+              "price": 40,
+              "qty": 1
+            }
+          },
+          "changed": [
+            "Cart.context.items[0]",
+            "Cart.context.total"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "fix": {
+      "events": [],
+      "devtools": []
+    },
+    "form": {
+      "events": [],
+      "devtools": []
+    },
+    "apply": {
+      "events": [
+        {
+          "id": 21959616135003,
+          "msSinceSessionStart": 2495,
+          "type": "xstate/Cart",
+          "action": {
+            "type": "APPLY_COUPON",
+            "code": "ORBIT10"
+          },
+          "changed": [
+            "Cart.context.coupon",
+            "Cart.context.total"
+          ]
+        }
+      ],
+      "devtools": []
+    }
+  },
+  "triage": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "Cart.context.items"
+      },
+      "result": {
+        "cursor": "21959616136-21959616135001",
+        "path": "Cart.context.items",
+        "state": []
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "21959616136-21959616135001",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 21959616135002,
+            "msSinceSessionStart": 339,
+            "type": "xstate/Cart",
+            "action": {
+              "type": "ADD_ITEM",
+              "line": {
+                "id": "fuel-cell",
+                "name": "Fuel cell",
+                "price": 40,
+                "qty": 1
+              }
+            },
+            "changed": [
+              "Cart.context.items[0]",
+              "Cart.context.total"
+            ]
+          }
+        ],
+        "cursor": "21959616136-21959616135002",
+        "timedOut": false
+      }
+    }
+  },
+  "feature": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "Cart.context.coupon"
+      },
+      "result": {
+        "cursor": "21959616136-21959616135002",
+        "path": "Cart.context.coupon",
+        "state": null
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "21959616136-21959616135002",
+        "detail": "changes",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 21959616135003,
+            "msSinceSessionStart": 2495,
+            "type": "xstate/Cart",
+            "action": {
+              "type": "APPLY_COUPON",
+              "code": "ORBIT10"
+            },
+            "changes": [
+              {
+                "path": "Cart.context.coupon",
+                "before": null,
+                "after": "ORBIT10"
+              },
+              {
+                "path": "Cart.context.total",
+                "before": 40,
+                "after": 36
+              }
+            ]
+          }
+        ],
+        "cursor": "21959616136-21959616135003",
+        "timedOut": false
+      }
+    },
+    "event": {
+      "tool": "get_event",
+      "arguments": {
+        "id": 21959616135003
+      },
+      "result": {
+        "id": 21959616135003,
+        "msSinceSessionStart": 2495,
+        "type": "xstate/Cart",
+        "action": {
+          "type": "APPLY_COUPON",
+          "code": "ORBIT10"
+        },
+        "changes": [
+          {
+            "path": "Cart.context.coupon",
+            "before": null,
+            "after": "ORBIT10"
+          },
+          {
+            "path": "Cart.context.total",
+            "before": 40,
+            "after": 36
+          }
+        ],
+        "valueNotShown": "The whole value after this event: include: \"value\" adds it"
+      }
+    }
+  }
+}
