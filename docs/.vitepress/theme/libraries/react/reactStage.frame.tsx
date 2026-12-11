@@ -169,11 +169,11 @@ function Shop({ onCommit }: { onCommit: (view: CommittedView) => void }) {
 
   return (
     <>
-      {/* (A line in its place, the same height: the frame keeps the height it had) */}
+      {/* (Gone once dismissed: the frame takes the height the app now needs) */}
       {isBannerShown ? (
         <Banner onDismiss={() => setBannerShown(false)} />
       ) : (
-        <p className="stage-banner is-dismissed">The banner unmounted: its label ended.</p>
+        <p className="stage-note">The banner unmounted: its label ended.</p>
       )}
       <div className="stage-controls">
         <AddButton onAdd={() => dispatch({ type: 'added', item: 'fuel-cell' })} />
@@ -235,7 +235,6 @@ const SHOP_STYLES = `
 /* Two columns down to a narrow frame, so that the shop is no taller than the view beside it */
 @media (min-width: 250px) { .stage-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 249px) { .stage-form { grid-template-columns: minmax(0, 1fr); } }
-.stage-banner.is-dismissed { background: transparent; border-style: dashed; color: var(--rs-text-faint); }
 `;
 
 runFrameStage({

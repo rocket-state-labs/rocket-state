@@ -18,7 +18,7 @@ import LibraryLogo from '../components/LibraryLogo.vue';
 import AssistantMark from '../landing/scene/AssistantMark.vue';
 import { libraryOf } from '../libraries/libraries';
 import { countReleases, linesOf } from './libraryFacts';
-import { reportedThingOf } from './libraryWords';
+import { heroFactsOf, reportedThingOf } from './libraryWords';
 import { useHubReveal } from './useHubReveal';
 
 const props = defineProps<{
@@ -39,6 +39,9 @@ const reportedThing = computed(() => props.thing ?? reportedThingOf(props.librar
 const shownLines = linesOf(props.lines);
 const releaseCount = countReleases(shownLines);
 const ranges = shownLines.map((line) => `${line.name} ${line.range ?? ''}`.trim());
+/** The first two facts, as the library's are (`libraryWords.ts`): `NODE_ENV` set in code. */
+const facts = heroFactsOf(props.library, ranges.join(', '));
+const productionText = facts.production.text.split('NODE_ENV');
 const importLine = computed(() => `import { ${props.imports} } from '${site.entry}';`);
 
 const root = ref<HTMLElement>();
@@ -110,11 +113,15 @@ async function copyImport(): Promise<void> {
     <dl class="rs-hub-hero-facts">
       <div class="rs-rise" style="--rs-rise-order: 3">
         <dt>{{ releaseCount }} releases tested</dt>
-        <dd>{{ ranges.join(', ') }}: every one, and each new one the day it is published.</dd>
+        <dd>{{ facts.releasesText }}</dd>
       </div>
       <div class="rs-rise" style="--rs-rise-order: 3.4">
-        <dt>Development only</dt>
-        <dd>Behind a <code>NODE_ENV</code> check, a production build carries none of it.</dd>
+        <dt>{{ facts.production.title }}</dt>
+        <dd>
+          <template v-for="(part, index) in productionText" :key="index"
+            ><code v-if="index > 0">NODE_ENV</code>{{ part }}</template
+          >
+        </dd>
       </div>
       <div class="rs-rise" style="--rs-rise-order: 3.8">
         <dt>{{ fact }}</dt>

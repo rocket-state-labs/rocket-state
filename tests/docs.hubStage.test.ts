@@ -331,8 +331,12 @@ describe('a live stage, run as a frame runs it (a library that needs a page)', (
       },
     };
     const listeners: Array<(event: MessageEvent<StageCommand>) => void> = [];
-    const appElement = { id: FRAME_APP_ELEMENT_ID };
     const heights = [120, 120, 180];
+    // (What the app renders: its bottom is the height the frame needs)
+    const appElement = {
+      id: FRAME_APP_ELEMENT_ID,
+      getBoundingClientRect: () => ({ bottom: heights.shift() ?? 180 }),
+    };
     let resized: (() => void) | undefined;
     vi.stubGlobal('window', globalThis);
     vi.stubGlobal('origin', 'https://rocket-state.test');
@@ -346,7 +350,8 @@ describe('a live stage, run as a frame runs it (a library that needs a page)', (
     vi.stubGlobal('document', {
       getElementById: (id: string) => (id === FRAME_APP_ELEMENT_ID ? appElement : null),
       body: {},
-      documentElement: { getBoundingClientRect: () => ({ height: heights.shift() ?? 180 }) },
+      // (Never shorter than the frame: what the stage must not measure)
+      documentElement: { getBoundingClientRect: () => ({ height: 900 }) },
     });
     vi.stubGlobal(
       'ResizeObserver',
@@ -365,7 +370,8 @@ describe('a live stage, run as a frame runs it (a library that needs a page)', (
       listeners.forEach((listener) =>
         listener({ data: command, source, origin } as MessageEvent<StageCommand>),
       );
-    return { toHost, appElement, send, resize: () => resized?.() };
+    const setHeights = (next: number[]) => heights.splice(0, heights.length, ...next);
+    return { toHost, appElement, send, resize: () => resized?.(), setHeights };
   }
 
   function runCartFrame() {
@@ -445,15 +451,18 @@ describe('a live stage, run as a frame runs it (a library that needs a page)', (
     expect(toHost).toContainEqual({ kind: 'view', view: [{ name: 'Cart', value: 'fuel-cell' }] });
   });
 
-  it('tells the page the height of what the app renders, each time it changes', () => {
-    const { toHost, resize } = createFrameWindow();
+  it('tells the page the height of what the app renders, each time it changes, also as it shrinks', () => {
+    const { toHost, resize, setHeights } = createFrameWindow();
     runCartFrame();
     resize();
+    resize();
+    setHeights([90]);
     resize();
 
     expect(toHost.filter((message) => message.kind === 'size')).toEqual([
       { kind: 'size', height: 120 },
       { kind: 'size', height: 180 },
+      { kind: 'size', height: 90 },
     ]);
   });
 });

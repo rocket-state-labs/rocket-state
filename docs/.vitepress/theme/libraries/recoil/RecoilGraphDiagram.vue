@@ -8,6 +8,10 @@
  *
  * Every value and event is the one a real run returned (the server's `wait_for_event`, the shop
  * of `docs/libraries/recoil/selectors.md`): `cartTotal` 0 to 40, then ended.
+ *
+ * Two drawings of the same graph: side by side where the page is wide, and on a phone the
+ * session under the graph, so that its events (the point of the drawing) are on screen without
+ * scrolling sideways, as a step drawing's 640 wide does not fit.
  */
 import StepFrame, { type VisualStep } from '../../components/StepFrame.vue';
 import VisualNode, { type NodeState } from '../../components/visual/VisualNode.vue';
@@ -117,7 +121,7 @@ function totalComponentState(step: number): NodeState {
 
 <template>
   <StepFrame title="shop.tsx" :code="code" :steps="steps" v-slot="{ step }">
-    <svg viewBox="0 0 640 300" role="img" aria-label="Recoil's graph of atoms, a selector and components, and the events the reporter sends from it">
+    <svg class="rg-wide" viewBox="0 0 640 300" role="img" aria-label="Recoil's graph of atoms, a selector and components, and the events the reporter sends from it">
       <text class="rv-quiet" x="24" y="10">atoms</text>
       <text class="rv-quiet" x="24" y="112">selector</text>
       <text class="rv-quiet" x="24" y="214">components</text>
@@ -152,5 +156,60 @@ function totalComponentState(step: number): NodeState {
         />
       </g>
     </svg>
+    <svg class="rg-narrow" viewBox="0 0 340 600" role="img" aria-label="Recoil's graph of atoms, a selector and components, and under it the events the reporter sends from it">
+      <text class="rv-quiet" x="8" y="10">atoms</text>
+      <text class="rv-quiet" x="28" y="112">selector</text>
+      <text class="rv-quiet" x="28" y="214">components</text>
+      <text class="rv-quiet" x="8" y="318">the session</text>
+
+      <!-- Recoil's graph: what reads what -->
+      <VisualWire d="M99 64 C99 92 130 92 130 120" :state="step === 2 ? 'lit' : 'idle'" :pulse="step === 2" :beat="step" />
+      <VisualWire d="M265 64 C265 92 212 92 212 120" :state="step === 2 || step === 4 ? 'lit' : 'idle'" :pulse="step === 4" :beat="step" />
+      <VisualWire d="M18 64 L18 222" :state="step === 2 ? 'lit' : 'idle'" :pulse="step === 2" :beat="step" />
+      <VisualWire d="M212 166 C212 194 259 194 259 222" :state="totalWireState(step)" :pulse="step === 2" :beat="step" :delay="300" />
+
+      <!-- What the reporter reads: the transaction's atoms down the right, a selector's cached value down the middle -->
+      <VisualWire d="M332 41 Q338 41 338 52 V316 Q338 326 328 326" :state="step === 1 || step === 4 ? 'lit' : 'idle'" :pulse="step === 1 || step === 4" :beat="step" />
+      <VisualWire d="M172 166 V326" :state="step === 3 ? 'lit' : 'idle'" :pulse="step === 3" :beat="step" />
+
+      <VisualNode :x="8" :y="18" :width="182" label="atom · cart" :value="step === 0 ? '{ items: [] }' : '{ items: [&quot;fuel-cell&quot;] }'" :state="step === 1 ? 'flash' : 'idle'" :beat="step" />
+      <VisualNode :x="198" :y="18" :width="134" label="atom · coupon" :value="step === 4 ? '&quot;ORBIT10&quot;' : 'null'" :state="step === 4 ? 'flash' : 'idle'" :beat="step" />
+      <VisualNode :x="86" :y="120" :width="170" label="selector · cartTotal" :value="selectorValue(step)" :state="selectorState(step)" :beat="step" />
+      <VisualNode :x="8" :y="222" :width="150" label="<Badge>" :value="step >= 2 ? 'shows 1' : 'shows 0'" :state="step === 2 ? 'flash' : 'idle'" :beat="step" />
+      <VisualNode :x="186" :y="222" :width="146" label="<Total>" :value="totalComponentValue(step)" :state="totalComponentState(step)" :beat="step" />
+
+      <VisualNode :x="8" :y="326" :width="324" label="ReportRecoilState" value="selectors" :state="step === 1 || step === 3 || step === 4 ? 'lit' : 'idle'" :beat="step" />
+      <g v-for="(event, index) in eventsBy(step)" :key="`narrow-${event.type}-${event.arrives}-${index}`">
+        <VisualNode
+          :x="8"
+          :y="384 + index * 54"
+          :width="324"
+          :label="event.type"
+          :value="event.change"
+          :state="eventState(event, step)"
+          :beat="step"
+        />
+      </g>
+    </svg>
   </StepFrame>
 </template>
+
+<style scoped>
+/* One of the two drawings shows: the session beside the graph, or under it on a phone */
+.rg-narrow {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .rg-wide {
+    display: none;
+  }
+
+  /* (A step drawing keeps 540 wide and scrolls; this one is drawn for the phone's width) */
+  .rv-stage svg.rg-narrow {
+    display: block;
+    min-width: 0;
+    max-width: 380px;
+  }
+}
+</style>

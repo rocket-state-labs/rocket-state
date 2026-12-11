@@ -2834,9 +2834,11 @@ production build turns off, names every action. (`createWorker` still works, bui
 pipeline as an app ships: minified, with production builds.) The other parts are a replay of an
 agent at work made with `defineAgentReplay()` from steps (`hub/replay/replayScript.ts`), for a story
 of the library's own beside the hero's (`<AgentScene library="...">` on its first page);
-`<HubResult>` (a tool's result drawn field by field, a note beside each field a page explains), `<HubRows>` and `<HubRow>` (events as a list shows them; an event's `origin` is drawn before its
-action there, on the live stage and on a replay's card alike, as `eventText.ts` writes it), `<HubCompare>` (an
-option's before and after), `<HubSession>` and `<HubStep>` (a worked session, tool by tool),
+`<HubResult>` (a tool's result drawn field by field, a note beside each field a page explains),
+`<HubRows>` and `<HubRow>` (events as a list shows them; an event's `origin` is drawn before its
+action there, on the live stage and on a replay's card alike, as `eventText.ts` writes it),
+`<HubCompare>` (an option's before and after), `<HubSession>` and `<HubStep>` (a worked session,
+tool by tool),
 `<HubDoor>` (what the engine adds, and the library's "Coming from" guide, or links of the page's
 own where the library has none) and `<HubSize>` (an entry's size limit in a sentence). Each arrives
 through `useHubReveal()`, the home page's `useReveal`. A row leaves an absent action out for a
@@ -2846,11 +2848,16 @@ in `eventText.ts`). A stage may name several labels (`labels`, an atom each), an
 `report` the label it is of. A library that draws something of its own from its stage's session
 (XState's machine) puts it in `<HubLiveStage>`'s `drawing` slot and hears every message with
 `@message`, rather than wrapping the worker. What a library calls what it reports ("your atoms,
-as they are") is said once, in `hub/libraryWords.ts`. The root type check does not take in the
-theme, so `tests/docs.themeTypes.test.ts` type-checks every `.ts` and `.tsx` file of `hub/` and
+as they are") is said once, in `hub/libraryWords.ts`, and so are the facts of a hero that are
+not the same for every library (React's hooks stay in a production build, without the session;
+Recoil is archived, so no new release will be tested). A frame's height is the bottom of what its
+app renders, measured on the app's element, so the frame shrinks with it. The root type check does
+not take in the theme, so `tests/docs.themeTypes.test.ts` type-checks every `.ts` and `.tsx` file
+of `hub/` and
 `libraries/`, workers and frames included (a `.vue` file is checked by nothing but the build). What
-belongs to one library (its stage's worker or frame and app, its replay's script, a drawing only it needs) is
-in `theme/libraries/<id>/`, registered under the library's name (`<ReduxLiveStage />`). A new
+belongs to one library (its stage's worker or frame and app, its replay's script, a drawing only
+it needs) is in `theme/libraries/<id>/`, registered under the library's name (`<ReduxLiveStage />`).
+A new
 library's pages do what Redux's do: every result, event and row they show is copied from a real call
 of the server (a scratch test against `tests/helpers/mcpServer.ts` records one), never written from
 memory; every sample is whole and type-checks on its own against the library as the project installs

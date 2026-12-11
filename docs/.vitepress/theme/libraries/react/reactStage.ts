@@ -9,6 +9,6 @@ import reactStageModule from './reactStage.frame.tsx?frame';
 export const ReactLiveStage = defineFrameStage({
   library: 'react',
   storeKind: "a React app's hooks",
-  label: 'Cart, Coupon, Total, Sign-in, Banner',
+  labels: ['Cart', 'Coupon', 'Total', 'Sign-in', 'Banner'],
   frameModule: reactStageModule,
 });

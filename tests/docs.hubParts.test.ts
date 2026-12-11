@@ -9,7 +9,7 @@ import {
   splitType,
 } from '../docs/.vitepress/theme/hub/eventText';
 import { countReleases, linesOf, sizeLimitOf } from '../docs/.vitepress/theme/hub/libraryFacts';
-import { reportedThingOf } from '../docs/.vitepress/theme/hub/libraryWords';
+import { heroFactsOf, reportedThingOf } from '../docs/.vitepress/theme/hub/libraryWords';
 import {
   createReplayCues,
   type ReplayStage,
@@ -97,6 +97,24 @@ describe("the words of a library's pages", () => {
       expect(reportedThingOf(library.id)).not.toBe('your state, as it is');
     }
     expect(reportedThingOf('jotai')).toBe('your atoms, as they are');
+  });
+
+  it("gives a hero the shared facts, or the library's own where the shared ones are not true of it", () => {
+    expect(heroFactsOf('redux', 'Redux 1.0.0 to 5.0.1')).toEqual({
+      releasesText: 'Redux 1.0.0 to 5.0.1: every one, and each new one the day it is published.',
+      production: {
+        title: 'Development only',
+        text: 'Behind a NODE_ENV check, a production build carries none of it.',
+      },
+    });
+    // React's hooks are the app's own state, and stay in a production build
+    expect(heroFactsOf('react', 'React 16.8.0 to 19.3.1').production.title).toBe(
+      'Your hooks, without the session',
+    );
+    // Recoil is archived: there is no next release to test
+    expect(heroFactsOf('recoil', 'Recoil 0.0.11 to 0.7.7').releasesText).toBe(
+      'Recoil 0.0.11 to 0.7.7: every release Recoil published, the last one included.',
+    );
   });
 });
 

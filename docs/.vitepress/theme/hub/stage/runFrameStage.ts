@@ -47,16 +47,18 @@ export function runFrameStage(definition: StageDefinition): void {
   };
 
   const appElement = document.getElementById(FRAME_APP_ELEMENT_ID) ?? document.body;
-  // The page gives the frame the height of what the app renders, as it changes
+  // The page gives the frame the height of what the app renders, as it changes: the bottom of
+  // the app's element, which grows and shrinks with it. (The frame's root is never shorter than
+  // the frame itself, so measured there the frame could grow and never shrink back)
   let heightTold = -1;
   const tellHeight = (): void => {
-    const height = Math.ceil(document.documentElement.getBoundingClientRect().height);
+    const height = Math.ceil(appElement.getBoundingClientRect().bottom);
     if (height !== heightTold) {
       heightTold = height;
       scope.postMessage({ kind: 'size', height });
     }
   };
-  new ResizeObserver(tellHeight).observe(document.documentElement);
+  new ResizeObserver(tellHeight).observe(appElement);
 
   runStage(definition, scope, appElement);
   tellHeight();
