@@ -81,7 +81,7 @@ describe('the protocol with a handshake (revisions up to 2025-11-25)', () => {
     });
   });
 
-  it('lists the seven tools', async () => {
+  it('lists the eight tools', async () => {
     const { handleRpc } = createHandler();
 
     const outcome = await handleRpc(request(2, 'tools/list'));
@@ -94,6 +94,7 @@ describe('the protocol with a handshake (revisions up to 2025-11-25)', () => {
       'start_server',
       'stop_server',
       'get_state',
+      'find_in_state',
       'list_events',
       'get_event',
       'wait_for_event',
@@ -261,7 +262,7 @@ describe('the protocol without a handshake (revision 2026-07-28)', () => {
       }
     ).result;
     expect(result.resultType).toBe('complete');
-    expect(result.tools).toHaveLength(7);
+    expect(result.tools).toHaveLength(8);
     expect(result.ttlMs).toBeGreaterThan(0);
     expect(result.cacheScope).toBe('public');
   });

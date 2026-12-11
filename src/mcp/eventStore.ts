@@ -1,5 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { findChanges, type ValueChange } from './changes';
+import { matchesQuery, type EventFilter } from './eventFilters';
+import { hasEnded, noteLabelEvent, noteUnchangedRepeat, type LabelRecord } from './labels';
 import {
   carriesState,
   isAdapterSource,
@@ -32,6 +34,8 @@ export interface EventQuery {
   afterId: number;
   /** Part of an event's type or origin, in any case. */
   match?: string;
+  /** What an event must be (`source`, `label`, `path`, `action`), and what it must not (`except`). */
+  filter?: EventFilter;
   limit: number;
 }
 
@@ -52,17 +56,6 @@ function isBatch(body: unknown): body is WireBatch {
     typeof batch.session?.id === 'string' &&
     typeof batch.first === 'number' &&
     Array.isArray(batch.events)
-  );
-}
-
-function matchesEvent(event: StoredEvent, match: string | undefined): boolean {
-  if (match === undefined || match === '') {
-    return true;
-  }
-  const wanted = match.toLowerCase();
-  return (
-    event.type.toLowerCase().includes(wanted) ||
-    (event.origin !== undefined && event.origin.toLowerCase().includes(wanted))
   );
 }
 
@@ -90,8 +83,18 @@ export class EventStore {
    */
   idsBefore: number;
   events: StoredEvent[] = [];
-  /** The latest value of every labelled pod, by label. */
+  /** The latest value of every label (a pod, a store), by label. */
   state = new Map<string, unknown>();
+  /** What is known of every label that reported, by label (`status` lists them). */
+  labels = new Map<string, LabelRecord>();
+  /**
+   * Reports of another library's store that changed nothing, named no action and no
+   * origin, and were not their label's first: not stored, only counted, here and per
+   * label (`LabelRecord.unchangedRepeats`).
+   */
+  unchangedReportsLeftOut = 0;
+  /** The ids of those reports, from the first event held on: they are not missing either. */
+  private leftOutIds: number[] = [];
   eventLimit = DEFAULT_EVENT_LIMIT;
   /** The number of the newest event received in this session. */
   lastEventId = 0;
@@ -160,7 +163,7 @@ export class EventStore {
       this.startSession(body.session);
       // What it reported in the batches that were held came before this batch
       for (const heldBatch of heldBatches) {
-        this.storeEvents(heldBatch);
+        this.storeEvents(heldBatch, receivedAt);
       }
     }
     this.lastReceivedAt = receivedAt;
@@ -169,10 +172,14 @@ export class EventStore {
       // reports that never arrived: the change is not the next event's to show
       this.state.set(label, value);
     }
-    this.storeEvents(body);
+    this.storeEvents(body, receivedAt);
     if (body.state !== undefined) {
-      // The app's own account of the whole state: right even where events were missed
-      this.state = new Map(Object.entries(body.state));
+      // The app's own account of the whole state: right even where events were missed. (A
+      // label that ended stays in it, since its last event changes nothing the app keeps)
+      const liveLabels = Object.entries(body.state).filter(
+        ([label]) => !hasEnded(this.labels, label),
+      );
+      this.state = new Map(liveLabels);
     }
     for (const lookAgain of Array.from(this.waiting)) {
       lookAgain();
@@ -188,10 +195,10 @@ export class EventStore {
     this.heldBatches.set(sessionId, [...held, batch].slice(-MOST_HELD_BATCHES));
   }
 
-  private storeEvents(batch: WireBatch): void {
+  private storeEvents(batch: WireBatch, receivedAt: number): void {
     const firstId = this.idsBefore + batch.first;
     this.missedCount += Math.max(0, firstId - this.lastEventId - 1);
-    batch.events.forEach((event, index) => this.store(event, firstId + index));
+    batch.events.forEach((event, index) => this.store(event, firstId + index, receivedAt));
   }
 
   private startSession(session: WireSession): void {
@@ -209,6 +216,9 @@ export class EventStore {
     this.sessionNumber += 1;
     this.events = [];
     this.state = new Map();
+    this.labels = new Map();
+    this.unchangedReportsLeftOut = 0;
+    this.leftOutIds = [];
     this.eventLimit =
       Number.isInteger(limit) && (limit as number) > 0 ? (limit as number) : DEFAULT_EVENT_LIMIT;
     // (The new session's first event follows the last one of the session before)
@@ -217,7 +227,7 @@ export class EventStore {
     this.missedCount = 0;
   }
 
-  private store(event: WireEvent, id: number): void {
+  private store(event: WireEvent, id: number, receivedAt: number): void {
     const stored: StoredEvent = {
       ...event,
       id,
@@ -225,23 +235,54 @@ export class EventStore {
       changes: [],
       moreChanges: 0,
     };
-    if (carriesState(event.source) || isAdapterSource(event.source)) {
+    this.lastEventId = id;
+    if (event.ended === true) {
+      // The report under this label was stopped: what it last held is no state of the app now
+      this.state.delete(event.identify);
+      noteLabelEvent(this.labels, event, id, receivedAt, true);
+    } else if (carriesState(event.source) || isAdapterSource(event.source)) {
       // (A pod seen for the first time has no value before: its whole value is the change)
       const { changes, moreChanges } = findChanges(
         event.identify,
         this.state.get(event.identify),
         event.value,
       );
+      if (changes.length === 0 && this.saysNothing(event)) {
+        this.unchangedReportsLeftOut += 1;
+        this.leftOutIds.push(id);
+        noteUnchangedRepeat(this.labels, event.identify, receivedAt);
+        return;
+      }
       stored.changes = changes;
       stored.moreChanges = moreChanges;
       this.state.set(event.identify, event.value);
+      const changedValue = changes.length > 0 || moreChanges > 0;
+      noteLabelEvent(this.labels, event, id, receivedAt, changedValue);
     }
     this.events.push(stored);
-    this.lastEventId = id;
     if (this.events.length > this.eventLimit) {
       this.events.shift();
       this.droppedCount += 1;
+      const firstHeldId = this.events[0].id;
+      this.leftOutIds = this.leftOutIds.filter((leftOutId) => leftOutId > firstHeldId);
     }
+  }
+
+  /**
+   * Whether a report that changed nothing tells nothing either: one of another
+   * library's store (a component that reports an object it makes anew on every render,
+   * a memo that Fast Refresh runs again) that names no action and no origin, and is not
+   * the first of its label, which says the label is connected. Stored, these filled the
+   * buffer and woke `wait_for_event` with nothing. A pod's report is always kept: a pod
+   * reports a write, and a write that changed nothing is worth seeing.
+   */
+  private saysNothing(event: WireEvent): boolean {
+    return (
+      isAdapterSource(event.source) &&
+      event.action === undefined &&
+      event.origin === undefined &&
+      (this.labels.get(event.identify)?.eventCount ?? 0) > 0
+    );
   }
 
   /** The number `afterId` stands for now: an id of a session that is over means "before everything". */
@@ -252,8 +293,14 @@ export class EventStore {
   findEvents(query: EventQuery): StoredEvent[] {
     const firstId = this.firstIdWanted(query);
     return this.events
-      .filter((event) => event.id >= firstId && matchesEvent(event, query.match))
+      .filter((event) => event.id >= firstId && matchesQuery(event, query))
       .slice(0, query.limit);
+  }
+
+  /** How many events after the cursor of `query` are held and do not match it. */
+  countNotMatching(query: EventQuery): number {
+    const firstId = this.firstIdWanted(query);
+    return this.events.filter((event) => event.id >= firstId && !matchesQuery(event, query)).length;
   }
 
   findEvent(id: number): StoredEvent | undefined {
@@ -270,10 +317,11 @@ export class EventStore {
    */
   countNotHeld(query: EventQuery, lastId: number = this.lastEventId): number {
     const firstId = this.firstIdWanted(query);
-    const heldCount = this.events.filter(
-      (event) => event.id >= firstId && event.id <= lastId,
-    ).length;
-    return Math.max(0, lastId - firstId + 1 - heldCount);
+    const isInRange = (id: number): boolean => id >= firstId && id <= lastId;
+    const heldCount = this.events.filter((event) => isInRange(event.id)).length;
+    // (A report left out because it said nothing did arrive, and is not missing)
+    const leftOutCount = this.leftOutIds.filter(isInRange).length;
+    return Math.max(0, lastId - firstId + 1 - heldCount - leftOutCount);
   }
 
   /** Whether an event that `query` asks for follows event `afterId` of the session in progress. */

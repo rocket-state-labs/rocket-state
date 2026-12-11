@@ -1,10 +1,12 @@
+import { matchItems, type ItemMatch } from './listChanges';
 import { entryStep, labelInPath, pathStep } from './wire';
 
 /**
  * Works out what a write changed: the paths whose value is another one now.
  * The values are what the app sent as JSON, so they are strings, numbers, booleans,
  * `null`, arrays, plain objects and tags (`isTag`), and nothing else. Two `Map`s are
- * compared entry by entry (`Users.get("u1").name`) where text names every key.
+ * compared entry by entry (`Users.get("u1").name`) where text names every key, and two
+ * lists item by item where their items can be told apart (`listChanges.ts`).
  */
 
 /** One path that holds another value than before. A side that is absent did not exist. */
@@ -16,6 +18,18 @@ export interface ValueChange {
   path: string;
   before?: unknown;
   after?: unknown;
+  /**
+   * In a list whose items moved: the item at `path` (its position now) was not in the
+   * list before. Without the mark, a side that is absent says the position did not exist.
+   */
+  inserted?: true;
+  /** In a list whose items moved: the item that was at `path` (its position before) is gone. */
+  removed?: true;
+  /**
+   * The items of the list at `path` are in another order: `before` and `after` are what
+   * tells them apart (their `id`, their `key`, or the items themselves), in each order.
+   */
+  reordered?: true;
 }
 
 export interface ChangeList {
@@ -67,8 +81,53 @@ function keysOfBoth(before: object, after: object): string[] {
   return Array.from(new Set([...Object.keys(before), ...Object.keys(after)]));
 }
 
+function keepChange(change: ValueChange, list: ChangeList): void {
+  if (list.changes.length === MOST_CHANGES_KEPT) {
+    list.moreChanges += 1;
+    return;
+  }
+  list.changes.push(change);
+}
+
+/**
+ * Two lists whose items moved, item by item: what was removed (at its position before),
+ * what was inserted and what changed (at its position now), and one change for the order.
+ */
+function collectItemChanges(
+  path: string,
+  before: unknown[],
+  after: unknown[],
+  match: ItemMatch,
+  list: ChangeList,
+): void {
+  const stepTo = (position: number): string => path + pathStep(position, after, '');
+  for (const position of match.removedPositions) {
+    keepChange({ path: stepTo(position), before: before[position], removed: true }, list);
+  }
+  const insertedPositions = new Set(match.insertedPositions);
+  const positionsBefore = new Map(
+    match.keptItems.map(([positionBefore, positionAfter]) => [positionAfter, positionBefore]),
+  );
+  after.forEach((item, position) => {
+    if (insertedPositions.has(position)) {
+      keepChange({ path: stepTo(position), after: item, inserted: true }, list);
+      return;
+    }
+    collectChanges(stepTo(position), before[positionsBefore.get(position) as number], item, list);
+  });
+  if (match.isReordered) {
+    const { identitiesBefore, identitiesAfter } = match;
+    keepChange({ path, before: identitiesBefore, after: identitiesAfter, reordered: true }, list);
+  }
+}
+
 function collectChanges(path: string, before: unknown, after: unknown, list: ChangeList): void {
   if (before === after) {
+    return;
+  }
+  const match = Array.isArray(before) && Array.isArray(after) && matchItems(before, after);
+  if (match) {
+    collectItemChanges(path, before as unknown[], after as unknown[], match, list);
     return;
   }
   const entriesBefore = entriesByStep(before);
@@ -98,10 +157,6 @@ function collectChanges(path: string, before: unknown, after: unknown, list: Cha
     // Two tags that say the same (a `Date` written again) are no change
     return;
   }
-  if (list.changes.length === MOST_CHANGES_KEPT) {
-    list.moreChanges += 1;
-    return;
-  }
   const change: ValueChange = { path };
   if (before !== undefined) {
     change.before = before;
@@ -109,7 +164,7 @@ function collectChanges(path: string, before: unknown, after: unknown, list: Cha
   if (after !== undefined) {
     change.after = after;
   }
-  list.changes.push(change);
+  keepChange(change, list);
 }
 
 /**

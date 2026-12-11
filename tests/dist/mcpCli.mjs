@@ -54,7 +54,16 @@ try {
   const { tools } = await request(2, 'tools/list');
   assert.deepEqual(
     tools.map((tool) => tool.name),
-    ['status', 'start_server', 'stop_server', 'get_state', 'list_events', 'get_event', 'wait_for_event'],
+    [
+      'status',
+      'start_server',
+      'stop_server',
+      'get_state',
+      'find_in_state',
+      'list_events',
+      'get_event',
+      'wait_for_event',
+    ],
   );
 
   // The built library reports to the built command

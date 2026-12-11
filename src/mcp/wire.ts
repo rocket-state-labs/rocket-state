@@ -98,6 +98,11 @@ export interface WireEvent {
   action?: unknown;
   /** The pod's new value, or what a reaction produced. Absent when there is none. */
   value?: unknown;
+  /**
+   * The last event of a label whose report was stopped (a store disconnected, a component
+   * unmounted): it carries no value, and the server stops showing the label's state.
+   */
+  ended?: true;
 }
 
 /** The body of one `POST /events`. */

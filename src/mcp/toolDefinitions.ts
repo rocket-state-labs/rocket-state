@@ -1,5 +1,17 @@
+import {
+  CURSOR,
+  DEPTH,
+  DETAIL,
+  FILTERS,
+  MATCH,
+  MAX_CHARS,
+  objectSchema,
+  SINCE,
+  type ObjectSchema,
+} from './toolArgumentSchemas';
+
 /**
- * The seven tools, as an MCP client lists them. Five only read what the app reported;
+ * The eight tools, as an MCP client lists them. Six only read what the app reported;
  * two start and stop the server's listening, and change nothing of the app. The
  * descriptions are written for the model that will call them: when to call, what comes back.
  */
@@ -8,7 +20,8 @@ export interface ToolDefinition {
   name: string;
   title: string;
   description: string;
-  inputSchema: Record<string, unknown>;
+  /** What the tool takes: `callTool` refuses any other argument. */
+  inputSchema: ObjectSchema;
   annotations: Record<string, unknown>;
 }
 
@@ -28,35 +41,12 @@ const SERVER_CONTROL = {
   openWorldHint: false,
 };
 
-const SINCE = {
-  type: 'string',
-  description:
-    'A cursor from an earlier result. Only events after it are returned. A cursor of a session that is over returns everything of the new session.',
-};
-
-const MATCH = {
-  type: 'string',
-  description:
-    'Part of an event type ("pod/Cart", "satellite/SaveCart", "broadcast/checkout started") or of an origin ("AddButton"), in any case. Only matching events are returned.',
-};
-
-const DEPTH = {
-  type: 'integer',
-  minimum: 0,
-  maximum: 12,
-  description: 'How many levels of nested values to show (default 4). Deeper levels are summed up.',
-};
-
-function objectSchema(properties: Record<string, unknown>, required: string[] = []) {
-  return { type: 'object', properties, required, additionalProperties: false };
-}
-
 export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
   {
     name: 'status',
     title: 'Connection status',
     description:
-      'Says whether this server is running (listening for an app, and at which address), whether an app is reporting to it, since when, how many events are held, and which filters are in force. Call it first, and whenever a result is unexpectedly empty: it tells "nothing happened" apart from "the server is stopped", "no app is connected" or "that pod is filtered out".',
+      'Says whether this server is running (listening for an app, and at which address), whether an app is reporting to it, and a cursor that marks now: call it before an action and pass that cursor to wait_for_event after. Lists each label the app reports (most recently changed first) with its source, its event count and how long since it changed, and says when one ended, when two stores share a label, and when one keeps being reported with unchanged content (a value made anew on every render). Call it first, and whenever a result is unexpectedly empty: it tells "nothing happened" apart from "the server is stopped", "no app is connected" or "that label is filtered out".',
     inputSchema: objectSchema({}),
     annotations: { title: 'Connection status', ...READ_ONLY },
   },
@@ -64,7 +54,7 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
     name: 'start_server',
     title: 'Start listening',
     description:
-      'Makes this server listen for an app again after stop_server, or moves it to another port. Give "port" when the usual one is taken by another program; the app must then be given the same port: enable({ mcp: { port } }). Returns the address apps report to. Does nothing when the server is already running there.',
+      'Makes this server listen for an app again after stop_server, or moves it to another port. Give "port" when the usual one is taken by another program; the app must then be given the same port. Returns the address apps report to. Does nothing when the server is already running there.',
     inputSchema: objectSchema({
       port: {
         type: 'integer',
@@ -87,31 +77,70 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
     name: 'get_state',
     title: 'Current state',
     description:
-      'Returns the current value of every labelled pod of the app, and of every store of another library an adapter reports (Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, React hooks), by label, and a cursor. Give "path" (for example "Cart.items[0]") to read one part, and "depth" to see deeper. Long lists and strings are cut, and say by how much. Call it before an action and keep the cursor; pass that cursor to list_events or wait_for_event afterwards.',
+      'Returns the current value of every label the app reports (the stores of Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State and React hooks an adapter reports, and labelled Rocket State pods), and a cursor. Give "path" (for example "Cart.items[0]") or "paths" to read parts, and "depth" to see deeper. Long lists and strings are cut and say by how much, and the whole result fits "maxChars": a state too large for it comes back as an outline (each label\'s source, kind, size and first keys), and a part too deep for it is shown less deep, with the depth used.',
     inputSchema: objectSchema({
       path: {
         type: 'string',
         description:
           'A label, optionally followed by keys and positions: "Cart", "Cart.items[2].qty". Paths the other tools return work as they are; there a label or key with a dot or a bracket in it is quoted: \'["Catalog.preview"].summary\', \'Rollout["eu.west"]\'.',
       },
+      paths: {
+        type: 'array',
+        items: { type: 'string' },
+        minItems: 1,
+        maxItems: 20,
+        description: 'Several paths to read in one call; the result has each value by its path.',
+      },
       depth: DEPTH,
+      maxChars: MAX_CHARS,
     }),
     annotations: { title: 'Current state', ...READ_ONLY },
+  },
+  {
+    name: 'find_in_state',
+    title: 'Find in the state',
+    description:
+      'Finds where a key or a value is in every label at once: "ada@example.com", "userId", an id. Give "text" (a part, in any case) or "pattern" (a regular expression, in any case). Returns each path that matches, whether its key or its value did, and a short excerpt of its value; read more of one with get_state.',
+    inputSchema: objectSchema({
+      text: { type: 'string', description: 'A part of a key or a value, in any case.' },
+      pattern: {
+        type: 'string',
+        maxLength: 200,
+        description: 'A regular expression (JavaScript), matched in any case, instead of "text".',
+      },
+      in: {
+        type: 'string',
+        enum: ['keys', 'values', 'both'],
+        description: 'Match keys, values, or both (the default).',
+      },
+      path: { type: 'string', description: 'Search only inside this path ("Shop.users").' },
+      maxResults: {
+        type: 'integer',
+        minimum: 1,
+        maximum: 100,
+        description: 'The most matches to return (default 20).',
+      },
+    }),
+    annotations: { title: 'Find in the state', ...READ_ONLY },
   },
   {
     name: 'list_events',
     title: 'Events since a cursor',
     description:
-      'Returns what happened in the app after a cursor, oldest first: each write to a labelled pod ("pod/Cart") with its origin (who made it) and the paths it changed, each change of a store of another library ("redux/Shop", "zustand/Cart", "useReducer/Checkout form") with the paths it changed and, where the library names one, its action, each reaction (a satellite, a computed pod, a listener, a rendering hook) with the pods that triggered it, and each event the app broadcast itself ("broadcast/checkout started", with its payload as "action" and its origin; it changes no state). Use it after an action in the browser to see what that action really did. The result carries the next cursor, "hasMore" when more events follow the ones returned, and "notHeld" when events between the cursor and the end of what was returned were dropped over the limit or never arrived (the app reported them, and the request did not reach this server).',
+      'Returns what happened in the app after a cursor, oldest first: each change of a store ("redux/Shop", "zustand/Cart", "useState/Filter") with the paths it changed and, where the library names one, its action; each write to a pod ("pod/Cart") with its origin; each reaction (a satellite, a computed pod, a rendering hook) with what triggered it; each event the app broadcast ("broadcast/checkout started", payload as "action", no state); and each label whose report ended ("ended": true). A change in a list whose items moved is reported by item: "inserted" and "removed" at their positions, and one "reordered". Filter with source, label, path, action and except. "detail": "changes" adds each change\'s value before and after. The result carries the next cursor, "hasMore" when more events follow, and "notHeld" when events after the cursor were dropped over the limit or never arrived.',
     inputSchema: objectSchema({
       since: SINCE,
+      cursor: CURSOR,
       match: MATCH,
+      ...FILTERS,
+      detail: DETAIL,
       limit: {
         type: 'integer',
         minimum: 1,
         maximum: 100,
         description: 'The most events to return (default 20).',
       },
+      maxChars: MAX_CHARS,
     }),
     annotations: { title: 'Events since a cursor', ...READ_ONLY },
   },
@@ -119,11 +148,17 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
     name: 'get_event',
     title: 'One event in full',
     description:
-      'Returns one event by its id: every path it changed with the value before and after, the action of a reducer, the status and arguments of an async request, the payload of a broadcast (as "action"), or what a reaction produced.',
+      'Returns one event by its id, deeper than a list shows it: every path it changed with the value before and after, its whole action (a reducer\'s, the status and arguments of a request, a broadcast\'s payload), what triggered it, or what a reaction produced. The whole value after a change of state only with include: "value".',
     inputSchema: objectSchema(
       {
-        id: { type: 'integer', minimum: 1, description: 'The id of an event from list_events.' },
+        id: { type: 'integer', minimum: 1, description: 'The id of an event from a list.' },
         depth: DEPTH,
+        include: {
+          type: 'string',
+          enum: ['value'],
+          description: '"value" adds the whole value the label held after the event.',
+        },
+        maxChars: MAX_CHARS,
       },
       ['id'],
     ),
@@ -133,33 +168,47 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
     name: 'wait_for_event',
     title: 'Wait for the next event',
     description:
-      'Waits until an event arrives after a cursor (after now, when no cursor is given) and returns it with the events that came with it, or says that it timed out. Use it right after an action instead of pausing for a fixed time: it returns as soon as the app has reacted. Like list_events, it carries "notHeld" when events between the cursor and what it returns were dropped or never arrived.',
+      'Waits until an event arrives after a cursor (after now, when no cursor is given) and returns the events, shown as list_events shows them, or says that it timed out. Use it right after an action instead of pausing for a fixed time. Filters (source, label, path, action, except) say which event to wait for: action: "fulfilled" waits for a request to finish. "settleMs" keeps collecting until that long passes with no further event, so a click, its request and its answer come back together. On a timeout, "notMatching" counts the events the filters left out. Like list_events, it carries "notHeld" when events were dropped or never arrived.',
     inputSchema: objectSchema({
       since: SINCE,
+      cursor: CURSOR,
       match: MATCH,
+      ...FILTERS,
+      detail: DETAIL,
       timeoutMs: {
         type: 'integer',
         minimum: 0,
         maximum: 30000,
-        description: 'How long to wait at most, in milliseconds (default 5000).',
+        description: 'How long to wait for the first event, in milliseconds (default 5000).',
       },
+      settleMs: {
+        type: 'integer',
+        minimum: 0,
+        maximum: 10000,
+        description:
+          'After the first event, keep collecting until this many milliseconds pass with none (default 0). The whole call lasts 30 s at most.',
+      },
+      maxChars: MAX_CHARS,
     }),
     annotations: { title: 'Wait for the next event', ...READ_ONLY },
   },
 ];
 
-/** What a client is told about the server as a whole. */
+/** What a client is told about the server as a whole. Clients cut long ones: keep it short. */
 export const SERVER_INSTRUCTIONS =
-  'This server shows what a running app is doing: the current value of its labelled state ' +
-  '(Rocket State pods, and the stores of Redux, Zustand, MobX, Valtio, Jotai, Recoil, ' +
-  'Legend-State or React hooks that a rocket-state adapter reports), and every write and ' +
-  'reaction, each with its origin and with what triggered it, and every event the app ' +
-  'broadcasts with broadcast(). Use it while you drive the app in a ' +
-  'browser or a simulator, to know what an action did instead of judging from the screen. A good ' +
-  'loop: get_state (keep the cursor), act in the app, wait_for_event with that cursor, then ' +
-  'list_events with it, and get_event for anything to look at closely. If the state is right and ' +
-  'the screen is not, the fault is in rendering; if no event followed the action, the action ' +
-  'never reached the state. Only things created with { identify }, stores connected to an ' +
-  'adapter, and broadcasts appear. ' +
-  'status also says whether the server is listening; stop_server and start_server turn that off ' +
-  'and on.';
+  'This server shows the state of a running app and what changed it: the stores of Redux, ' +
+  'Zustand, MobX, Valtio, Jotai, Recoil, Legend-State and React hooks that a rocket-state ' +
+  'adapter reports, Rocket State pods created with { identify }, each under its label, and ' +
+  'what the app sends with broadcast(). Use it while you drive the app in a browser or a ' +
+  'simulator, to know what an action did instead of judging from the screen. The loop: status ' +
+  '(its cursor marks now), act in the app, then wait_for_event with that cursor; it returns ' +
+  'the events, and with detail: "changes" each value before and after. get_event only for more ' +
+  'of one event. Filters (source, label, path, action, except) and settleMs say what to wait ' +
+  'for. get_state reads values, find_in_state finds where a key or value is. An event names ' +
+  "its action where the library has one and its origin where the app gave one; a pod's " +
+  'reaction names what triggered it. If the state is right and the screen is not, the fault is ' +
+  'in rendering. If no event followed an action, the action did not reach the reported state, ' +
+  'unless it changed the state in place, the field is not observed, or another instance of ' +
+  'the store took it. status lists each label, says whether the server is listening, and ' +
+  'counts reports that repeat unchanged content; stop_server and start_server turn listening ' +
+  'off and on.';
