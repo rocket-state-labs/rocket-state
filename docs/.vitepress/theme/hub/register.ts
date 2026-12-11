@@ -12,6 +12,9 @@ import { MobxLiveStage } from '../libraries/mobx/mobxStage';
 // Valtio
 import { ValtioAgentReplay } from '../libraries/valtio/valtioReplay';
 import { ValtioLiveStage } from '../libraries/valtio/valtioStage';
+// Legend-State
+import { LegendStateAgentReplay } from '../libraries/legend-state/legendStateReplay';
+import { LegendStateLiveStage } from '../libraries/legend-state/legendStateStage';
 import HubCompare from './HubCompare.vue';
 import HubDoor from './HubDoor.vue';
 import HubHero from './HubHero.vue';
@@ -62,4 +65,7 @@ export function registerHubComponents(app: App): void {
   // Valtio
   app.component('ValtioAgentReplay', ValtioAgentReplay);
   app.component('ValtioLiveStage', ValtioLiveStage);
+  // Legend-State
+  app.component('LegendStateAgentReplay', LegendStateAgentReplay);
+  app.component('LegendStateLiveStage', LegendStateLiveStage);
 }
