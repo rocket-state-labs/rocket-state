@@ -7,8 +7,13 @@ import {
 /** Reports what one connected piece of state holds now, to the session it is given. */
 export type ReportCurrentValue = (reportToSession: ReportToSession) => void;
 
-/** Everything connected and not stopped yet, in the order it was connected. */
-export const connectedReports = new Set<ReportCurrentValue>();
+/**
+ * Every live report by its label, in the order each was connected: one per label, so
+ * that what is held here is bounded by the labels an app uses, however many stores it
+ * makes. A report that is stopped, or that a newer one under its label replaced, is
+ * not here.
+ */
+export const liveReports = new Map<string, ReportCurrentValue>();
 
 /** Ends the session the adapters' switch started, while that session is on. */
 let stopSessionOfSwitch: (() => void) | undefined;
@@ -28,9 +33,9 @@ const sessionStarted: SessionStartListener = (reportToSession, stopSession) => {
   const stopReplacedSession = stopSessionOfSwitch;
   stopSessionOfSwitch = isSwitchStarting ? stopSession : undefined;
   stopReplacedSession?.();
-  // (The set itself, not a copy: a store that is connected while another is read is
-  // told too, and one that is stopped meanwhile is not)
-  for (const reportCurrentValue of connectedReports) {
+  // (The map itself, not a copy: a store that is connected while another is read is
+  // told too, and one that is stopped or replaced meanwhile is not)
+  for (const reportCurrentValue of liveReports.values()) {
     reportCurrentValue(reportToSession);
   }
 };

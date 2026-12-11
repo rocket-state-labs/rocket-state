@@ -13,6 +13,6 @@ export { broadcast } from './broadcast';
 // (A store of the app's own, or of a library that has no adapter: any `subscribe` and
 // `getSnapshot`)
 export { reportStore } from './reportStore';
-export type { ReportStoreOptions } from './reportStore';
+export type { ReportStoreOptions, StoreChangeCause, StoreSubscription } from './reportStore';
 
 export type { RocketStateMcp, McpSessionOptions, McpOptions, McpConnectionOptions } from '../types';

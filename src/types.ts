@@ -1050,6 +1050,11 @@ export interface InstrumentationEvent {
    * `origin(...)`, or the labelled reaction that made it (`satellite/Recalculate total`).
    */
   origin?: string;
+  /**
+   * For a report an adapter stopped: the label holds nothing any more. Sent once, with
+   * no `value`, and the server shows the label no more until something reports it again.
+   */
+  ended?: true;
 }
 
 /** What every form of the `mcp` option may hold. */

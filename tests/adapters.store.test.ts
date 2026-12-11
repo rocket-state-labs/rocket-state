@@ -62,7 +62,7 @@ describe('reportStore', () => {
     expect(sentEvents(requests).map((event) => event.value)).toEqual([0, 1]);
   });
 
-  it('removes its listener and reports no more once it is ended', async () => {
+  it('removes its listener, says the label ended, and reports no more once it is ended', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const counter = createCounterStore();
@@ -72,7 +72,8 @@ describe('reportStore', () => {
     await untilSent();
 
     expect(counter.listenerCount()).toBe(0);
-    expect(sentEvents(requests)).toHaveLength(1);
+    expect(sentEvents(requests)).toHaveLength(2);
+    expect(sentEvents(requests)[1]).toMatchObject({ identify: 'Counter', ended: true });
   });
 
   it('tells a session that starts later what the store holds by then', async () => {

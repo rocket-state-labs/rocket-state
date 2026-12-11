@@ -206,19 +206,21 @@ describe('a piece of state an adapter reports', () => {
     expect(requests[1].batch.state).toEqual({ Cart: { items: 1 } });
   });
 
-  it('reports no more once it is stopped, to this session or the next', async () => {
+  it('reports no more once it is stopped, to this session or the next, but that its label ended', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();
     const { stateReport } = connectBox('Cart', 0);
     await untilSent();
     stateReport.stopReporting();
     stateReport.reportChange();
+    await untilSent();
     rocketStateMcp.disable();
     rocketStateMcp.enable();
     await untilSent();
 
-    expect(sentEvents(requests)).toHaveLength(1);
-    expect(requests[1].batch.state).toEqual({});
+    expect(eventTypes(requests)).toEqual(['zustand/Cart', 'zustand/Cart']);
+    expect(sentEvents(requests)[1]).toMatchObject({ ended: true });
+    expect(requests[2].batch.state).toEqual({});
   });
 
   it('reports nothing, and throws nothing, when the store cannot be read', async () => {
