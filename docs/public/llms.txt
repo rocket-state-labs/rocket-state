@@ -123,28 +123,13 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 
 - [Your atoms, read by your agent](https://rocket-state.com/libraries/recoil/): Report the atoms and selectors of a RecoilRoot to the Rocket State MCP server, so a coding agent reads each one under its key, every change a transaction made, what is loading, and a selector by the value Recoil already computed.
 - [Connect your RecoilRoot](https://rocket-state.com/libraries/recoil/setup): Render ReportRecoilState inside a RecoilRoot, or call useReportRecoilState(), turn the session on with rocketStateMcp, connect your coding agent, and try it on a live RecoilRoot in the page.
-
-## Libraries: What the agent reads
-
 - [Atoms, changes and effects](https://rocket-state.com/libraries/recoil/what-the-agent-reads): Each atom under its key, every change a transaction made, a reset, an atom that is loading or failed, what an atom effect set and a snapshot restored, as the MCP server returns them.
 - [Selectors, read without running them](https://rocket-state.com/libraries/recoil/selectors): With the selectors prop, each selector a component reads is reported by the value Recoil computed for the render, never run by the reporter - loading, failed, refreshed - and its label ends when nothing reads it.
 - [Labels, families and roots](https://rocket-state.com/libraries/recoil/labels): How identify names each atom and selector or leaves it out, how members of an atomFamily and a selectorFamily are described and labelled, and how two RecoilRoots holding the same keys are told apart.
-
-## Libraries: What is sent
-
 - [What never leaves, and what it costs](https://rocket-state.com/libraries/recoil/privacy-and-cost): How secrets in an atom or a selector are redacted before they leave the app, what else keeps a value in, and what the reporter costs with no session, with a session, and in a production build.
-
-## Libraries: In practice
-
 - [A second root, found step by step](https://rocket-state.com/libraries/recoil/worked-session): A worked session in which a coding agent finds a quick-view drawer that writes to a RecoilRoot of its own, from a numbered label, with status, wait_for_event and get_state, fixes it and checks the fix.
-
-## Libraries: Reference
-
 - [rocket-state/adapters/recoil](https://rocket-state.com/libraries/recoil/reference): Every export of rocket-state/adapters/recoil - ReportRecoilState, useReportRecoilState and their types - with each prop and option, what it reports and when.
 - [Tested releases](https://rocket-state.com/libraries/recoil/releases): Every release of Recoil from 0.0.11 to 0.7.7 is run against the adapter's tests, on React 18; what differs between versions.
-
-## Libraries: Beyond the adapter
-
 - [What the engine adds](https://rocket-state.com/libraries/recoil/engine): Rocket State's own state engine, for someone who uses Recoil - atoms and selectors without keys or a root, React 16.8 through 19, and the same MCP session - and where to start.
 
 ## Libraries: Legend-State 1, 2 and 3
@@ -192,6 +177,23 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 - [rocket-state/adapters/tanstack-query](https://rocket-state.com/libraries/tanstack-query/reference): Every export of rocket-state/adapters/tanstack-query - reportQueryClient() and its types - with its signature, every option, every label, every field and every action it reports, exactly.
 - [Tested releases](https://rocket-state.com/libraries/tanstack-query/releases): Every release of @tanstack/query-core from 4.0.0 is run against the adapter's tests, and each new one the day it is published; the two left out and why, and what differs between versions.
 - [What the engine adds](https://rocket-state.com/libraries/tanstack-query/engine): Rocket State's own state engine beside TanStack Query in one app - the state that is not server data in pods, components that hear of the field they read, every write with its origin - both reported to one MCP session.
+
+## Libraries: React's own hooks
+
+- [Your hooks, read by your agent](https://rocket-state.com/libraries/react/): Report useState, useReducer, useMemo, useActionState, useOptimistic and any committed value to the Rocket State MCP server, so a coding agent reads your components' state, every action and the component that made each change, with no state library at all.
+- [Connect your hooks](https://rocket-state.com/libraries/react/setup): Give useState, useReducer, useMemo and React 19's hooks a label, turn the session on with rocketStateMcp, report the errors a root catches, connect your coding agent, and try it on a live React app in the page.
+- [State, actions and origins](https://rocket-state.com/libraries/react/what-the-agent-reads): Every labelled hook's value as React commits it, the actions a useReducer applied in order, a set that changed nothing, and the component whose click made each change, read from React's owner stack, as the MCP server returns them.
+- [Commits, not renders](https://rocket-state.com/libraries/react/lifecycle): Why the hooks of rocket-state/adapters/react report from effects after a commit, and what the agent reads under StrictMode, Suspense, transitions an urgent update overtook, a hidden Activity and server rendering.
+- [Labels, instances and endings](https://rocket-state.com/libraries/react/labels): How the MCP server shows a labelled hook in several mounted components, a label that changes, a component that unmounts, a custom hook used in many places, and a label another library reports under.
+- [Any value with useReport](https://rocket-state.com/libraries/react/use-report): useReport() and <Report> report a context's value, useTransition's isPending, useDeferredValue, useSyncExternalStore, a data-fetching hook's result or a class component's state to the MCP server, as React commits it.
+- [Forms and optimistic updates](https://rocket-state.com/libraries/react/forms): What a coding agent reads of React 19's useActionState and useOptimistic - a form's fields as the action, the password redacted, isPending, Server Functions left as they are, and an optimistic update that settled, converged or rolled back.
+- [Errors React catches](https://rocket-state.com/libraries/react/errors): reportRootErrors() reports what an error boundary caught, what nothing caught and what React recovered from, with the components it was thrown in; which React calls which callback, and reportErrors() for a handler that throws.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/react/privacy-and-cost): How tokens and passwords in a hook's state or a form's fields are redacted before they leave the app, what else keeps a value in, and what a labelled hook costs with no session, with a session, and in a production build.
+- [DevTools, the Compiler and React Native](https://rocket-state.com/libraries/react/tooling): How labelled hooks show in React DevTools, what the React Compiler and the react-hooks lint rules make of them, and how a React Native app reports to the MCP server from a simulator or a phone.
+- [A message shown twice, found step by step](https://rocket-state.com/libraries/react/worked-session): A worked session in which a coding agent finds why a chat message sent with useOptimistic shows twice for a moment, with status, wait_for_event and get_event, fixes the transition and checks the fix.
+- [rocket-state/adapters/react](https://rocket-state.com/libraries/react/reference): Every export of rocket-state/adapters/react - useState, useReducer, useMemo, useActionState, useOptimistic, useReport, Report, reportRootErrors and their types - with signatures, what each reports, and every event field, exactly.
+- [Tested releases](https://rocket-state.com/libraries/react/releases): Every stable release of React from 16.8.0 runs the whole test suite, the hooks adapter's tests included, and each new one the day it is published; what differs between React 16.8, 17, 18 and 19.
+- [What the engine adds](https://rocket-state.com/libraries/react/engine): Rocket State's own state engine, for someone who keeps state in useState, useReducer and Context - your reducer runs unchanged, only the components that read a field render for it, no provider - and the same MCP session.
 
 ## Engine: Start
 
