@@ -46,18 +46,60 @@ const { sidebar, nav } = await loadSidebar();
 const lines = [
   '# Rocket State',
   '',
-  '> Fine-grained reactive state for React and TypeScript, with an MCP server that lets a coding agent read what changed, who changed it and what that woke up. Install: `npm install rocket-state`. Agent skills: `npx rocket-state skills`.',
+  "> Rocket State lets a coding agent read the state of a running app. Its MCP server (`npx rocket-state mcp`) shows what every interaction changed, who changed it, what that woke up and what threw, for state kept in Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query or React's own hooks (one adapter call per store), and for Rocket State's own reactive state engine for React and TypeScript, which is built around that server. Install: `npm install rocket-state`. Agent skills: `npx rocket-state skills`.",
   '',
-  'Every page below is plain documentation with runnable samples. Fetch the one for the task at hand.',
+  'Every page below is plain documentation with runnable samples. Fetch the one for the task at hand. The Agent and Libraries sections cover any state library; the Engine section is Rocket State\'s own state.',
 ];
+
+/** The sidebar a link of the header opens: the one whose prefix the link starts with. */
+function sidebarOf(link) {
+  const prefix = Object.keys(sidebar)
+    .filter((candidate) => link.startsWith(candidate))
+    .sort((one, other) => other.length - one.length)[0];
+  return prefix === undefined ? [] : sidebar[prefix];
+}
+
+/** Each library's own sidebar, in the order the header's Libraries menu lists them. */
+function librarySidebars() {
+  return Object.keys(sidebar)
+    .filter((prefix) => prefix.startsWith('/libraries/'))
+    .flatMap((prefix) => sidebar[prefix]);
+}
+
+// A page is listed once, under the first section that links to it
+const listedRoutes = new Set();
+
+/**
+ * Lists a group's pages under a heading. `belongs` leaves out a page of another section that the
+ * group links to (the Agent sidebar's way to the Libraries page), so it is listed where it lives.
+ */
+function addGroup(sectionName, groupName, items, belongs = () => true) {
+  const pages = listPages(items).filter((page) => !listedRoutes.has(page.route) && belongs(page));
+  if (pages.length === 0) {
+    return;
+  }
+  lines.push('', `## ${sectionName}: ${groupName}`, '');
+  for (const page of pages) {
+    listedRoutes.add(page.route);
+    const description = readDescription(page.route);
+    lines.push(`- [${page.title}](${SITE}${page.route})${description === '' ? '' : `: ${description}`}`);
+  }
+}
+
 for (const section of nav) {
-  const groups = sidebar[Object.keys(sidebar).find((prefix) => section.link.startsWith(prefix))];
-  for (const group of groups ?? []) {
-    lines.push('', `## ${section.text}: ${group.text}`, '');
-    for (const page of listPages(group.items)) {
-      const description = readDescription(page.route);
-      lines.push(`- [${page.title}](${SITE}${page.route})${description === '' ? '' : `: ${description}`}`);
+  // The Libraries menu has no link of its own: its page lists every library, and each library
+  // has a sidebar of its own
+  if (section.link === undefined) {
+    addGroup(section.text, 'Every library', [{ text: 'Every library your agent can read', link: '/libraries/' }]);
+    for (const group of librarySidebars()) {
+      addGroup(section.text, group.text, group.items);
     }
+    continue;
+  }
+  // A section's own pages are those its header link marks active (the Engine's are three parts)
+  const ownAddress = new RegExp(section.activeMatch);
+  for (const group of sidebarOf(section.link)) {
+    addGroup(section.text, group.text, group.items, (page) => ownAddress.test(page.route));
   }
 }
 const text = `${lines.join('\n')}\n`;

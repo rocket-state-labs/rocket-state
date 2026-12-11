@@ -1,35 +1,66 @@
 ---
 title: Why Rocket State
-description: Two reasons to choose Rocket State, shown running and measured against eight state libraries.
+description: Your coding agent reads what every click did to your state, in the library you already use. And when you want the fastest state for React, Rocket State's own engine is built around the same server.
 ---
 
 # Why Rocket State
 
-<p class="lede">Two things set it apart. Your coding agent can read what your state is doing, so it stops guessing from the screen. And a change re-renders only the code that read it, with nothing for you to tune. Both are running on this page.</p>
-
-<BenchHeadline show="case" />
+<p class="lede">Your coding agent can read what your state is doing, so it stops guessing from the screen. That works with the state library you have today. And when you want state that re-renders only what read a change, Rocket State's own engine is built around the same server, and measured against the libraries it would replace. Both are running on this page.</p>
 
 ## Your agent can see your state {#agents}
 
-A coding agent that clicks through your app sees pixels. Add one option to your app and run one command, and it also sees what each click did: which state changed, who changed it, and what that woke up.
+A coding agent that clicks through your app sees pixels. Turn one session on in your app, run one command, and it also sees what each click did: which state changed, who changed it, the action that did it, what that woke up, and what threw.
 
 <div class="rs-visual vp-raw rs-bay">
 <AgentScene />
 </div>
 
-```ts
-import { rocketStateReduxDevTools } from 'rocket-state/devtools';
+If the badge on screen says 0 and the state says 1, the bug is in rendering. If no event followed the click, the click never reached the state. The agent knows which, from data, in two calls per action. A fix it makes, it checks the same way.
 
-rocketStateReduxDevTools.enable({ mcp: {} }); // in your app, in development
+- **It reads, and never writes.** Every tool that looks at state only reads; the agent changes state the way a user does, through the app.
+- **Secrets stay in the app.** Passwords, tokens and keys are kept out of every report, as the report is written.
+- **It costs production nothing.** Behind one build-time check a production build carries none of it.
+
+See [Give your agent your state](/agent/).
+
+## Whatever holds your state {#any-library}
+
+Keep the library you chose. Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks each report through an adapter of one call, and the agent reads them with the same tools, with the action that made each change where the library names one:
+
+```ts
+import { configureStore } from '@reduxjs/toolkit';
+import { rocketStateMcp } from 'rocket-state/adapters';
+import { reduxReporter } from 'rocket-state/adapters/redux';
+import { cartReducer } from './cart';
+
+if (process.env.NODE_ENV !== 'production') {
+  rocketStateMcp.enable({ name: 'Orbit Supply' });
+}
+
+export const store = configureStore({
+  reducer: { cart: cartReducer },
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(reduxReporter({ identify: 'Shop' })),
+});
 ```
 
 ```sh
-npx rocket-state mcp   # on your machine
+npx rocket-state mcp   # your agent's client starts it
 ```
 
-If the badge on screen says 0 and the state says 1, the bug is in rendering. If no event followed the click, the click never reached the state. The agent knows which, and so do you: the same reports show in the Redux DevTools you may already have open. See [Let a coding agent see your state](/learn/practice/mcp).
+Nothing to migrate, and none of Rocket State's engine in your app. Every release of every one of those libraries is run against its adapter, and each new one the day it is published:
 
-## A change touches only what read it {#fine-grained}
+<VerifiedReleases compact />
+
+[Find your library](/libraries/), and [every release, tested](/why/adapter-compatibility).
+
+## The engine built around it {#engine}
+
+Rocket State is also a state library of its own, built from the ground up around that server: every write says who made it, every reaction says which change woke it, with nothing to wire. And it is fast. A change re-renders only the code that read it, with nothing for you to tune.
+
+<BenchHeadline show="case" />
+
+### A change touches only what read it {#fine-grained}
 
 This panel is the library running. Run a line and watch which pieces React renders, and how many stay still.
 
@@ -53,7 +84,7 @@ export function FuelGauge() {
 
 No store to configure, no provider, no selector to write for a field, no dependency array to keep right.
 
-## Measured against eight libraries {#measured}
+### Measured against eight libraries {#measured}
 
 The same app, written in each library, timed in the same Chrome on the same machine, <BenchSampleCount /> times per test. Every bar grows at one speed and stops at its measured figure.
 
@@ -62,30 +93,30 @@ The same app, written in each library, timed in the same Chrome on the same mach
   ['07_create10k', 'Create 10,000 rows'],
 ]" />
 
-Every test, every library and the method are on [Speed, memory and startup](/why/speed).
+Every test, every library and the method are on [Speed, memory and startup](/why/speed). What each part of the package adds to your bundle is on [Bundle size](/why/bundle-size), and how it compares feature by feature on [Feature comparison](/why/comparison).
 
-## What you get {#features}
+### What you get {#features}
 
 <ProofTiles />
 
 ## Where to go next {#next}
 
 <Cards columns="3">
-<Card title="Build something" href="/learn/quickstart" tag="5 minutes">
+<Card title="Give your agent your state" href="/agent/" tag="Any library">
+
+The server, the session and the loop, for the library you have.
+
+</Card>
+<Card title="Build something" href="/learn/quickstart" tag="The engine, 5 minutes">
 
 A todo list in six small files, from an empty folder.
 
 </Card>
-<Card title="Bring your app" href="/from/redux-toolkit" tag="One screen at a time">
+<Card title="Bring your app over" href="/from/" tag="One screen at a time">
 
 Side by side with Redux, Zustand, Jotai, MobX and four more.
 
 </Card>
-<Card title="Check the choices" href="/why/trade-offs" tag="For the careful">
-
-Every design decision, why it was made, and what it comes to.
-
-</Card>
 </Cards>
 
-<p class="next">Next <a href="/why/speed">Speed, memory and startup</a></p>
+<p class="next">Next <a href="/why/adapter-compatibility">Every release of every library, tested</a></p>

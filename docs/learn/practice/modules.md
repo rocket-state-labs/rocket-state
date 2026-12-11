@@ -71,7 +71,7 @@ src/
 | A feature that needs another's state imports its **view** | It can read and react, and cannot write: the owner's functions stay the only way in |
 | State that is derived from two features lives in a third module | `checkout/state.ts` holds `pod(() => ...)` over `auth$` and `cart$`. Neither of them imports the other, so there is no cycle to untangle |
 | A feature that must change another calls its function | `signOut()` in `auth/state.ts` may call `clearCart()` from `cart/state.ts`: one direction, by name |
-| Give each root pod an `identify` | The file's name becomes the name your [coding agent](/learn/practice/mcp#mcp-option) and DevTools show for every change |
+| Give each root pod an `identify` | The file's name becomes the name your [coding agent](/agent/session#mcp-option) and DevTools show for every change |
 
 Pods do not need a store to be registered in, so a feature's state loads with the feature: a
 code-split route brings its `state.ts` along, and [`restorePods()`](/learn/state/restore-pods#restorepods)

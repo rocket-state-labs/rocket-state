@@ -274,7 +274,8 @@ for (const page of pages) {
 const { sidebarPath, sidebar, nav } = await loadSidebar();
 const sidebarLinks = [
   ...Object.values(sidebar).flatMap((groups) => collectSidebarLinks(groups)),
-  ...nav.map((item) => item.link),
+  // (A menu of the header has no link of its own: its entries do)
+  ...collectSidebarLinks(nav),
 ];
 for (const link of sidebarLinks) {
   checkLink(sidebarPath, link, headingIdsByRoute, 'sidebar entry');

@@ -13,12 +13,21 @@ interface SidebarEntry {
   items?: SidebarEntry[];
 }
 
+/** The arm of the site each first folder belongs to: the Engine's three parts say "Engine". */
 const SECTIONS: Record<string, string> = {
   '/why/': 'Why',
-  '/learn/': 'Learn',
-  '/from/': 'Coming from',
+  '/agent/': 'Agent',
+  '/libraries/': 'Libraries',
+  '/learn/': 'Engine',
+  '/from/': 'Engine',
+  '/recipes/': 'Engine',
   '/reference/': 'Reference',
 };
+
+/** `/libraries/` for `/libraries/redux/install`: the arm is named by the first folder alone. */
+function firstFolderOf(path: string): string {
+  return `/${path.split('/')[1] ?? ''}/`;
+}
 
 const { theme, site } = useData();
 const route = useRoute();
@@ -40,7 +49,7 @@ const trail = computed<string[]>(() => {
     const group = groups.find((entry) =>
       (entry.items ?? []).some((item) => normalize(item.link ?? '') === path),
     );
-    const section = SECTIONS[prefix] ?? '';
+    const section = SECTIONS[firstFolderOf(prefix)] ?? '';
     // A part with one group has nothing more to say than its own name
     const groupName = groups.length > 1 ? group?.text : undefined;
     return [section, groupName].filter((name): name is string => name !== undefined && name !== '');

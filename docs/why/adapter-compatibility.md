@@ -67,4 +67,4 @@ The adapters behave the same on every release. Where a library itself changed be
 - **XState Store names the event from 2.2.0 on**, the first release with `store.inspect()`. Before it, each change is reported with what it changed, without the event.
 - **TanStack Query 4 calls a pending query `loading`**: the adapter shows `pending`, as version 5 does. A failed try carries its count and reason from 4.13.0 on.
 
-<p class="next">Next <a href="/why/trade-offs">Trade-offs, and why we made them</a></p>
+<p class="next">Next <a href="/why/faq">Questions people ask</a></p>

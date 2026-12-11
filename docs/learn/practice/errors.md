@@ -453,7 +453,7 @@ rocketStateReduxDevTools.enable({ mcp: { only: ['Cart'], except: ['Session'] } }
 
 **Fix.** Keep one: `mcp: { only: ['Cart'] }` reports the cart and nothing else,
 `mcp: { except: ['Session'] }` everything but the session. See
-[`enable({ mcp })`](/learn/practice/mcp#mcp-option).
+[`enable({ mcp })`](/agent/session#mcp-option).
 
 ## A pod method called on its own (`TypeError`) {#detached-method}
 

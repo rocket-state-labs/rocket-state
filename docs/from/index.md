@@ -1,6 +1,6 @@
 ---
 title: Move over one screen at a time
-description: Which guide is yours, and the walkthrough every guide shares - run both libraries in one app, bridge them with useSyncedPod(), move a screen, test it, remove what is left.
+description: Keep your library and add its adapter, or move to pods one screen at a time - which guide is yours, and the walkthrough every guide shares.
 ---
 
 # Move over one screen at a time
@@ -8,6 +8,21 @@ description: Which guide is yours, and the walkthrough every guide shares - run 
 <p class="lede">You do not stop and rewrite. Rocket State runs next to the library you have, two lines carry a value from one to the other in the same render, and you move a screen when it suits you.</p>
 
 <BridgeDiagram />
+
+## Keep it, or move {#keep-or-move}
+
+You do not have to move to give your agent your state. Every library these guides start from has an adapter: one call per store reports it to the same MCP server, and your agent reads every change and the action that made it, with none of Rocket State's engine in your app. [Find your library](/libraries/).
+
+Moving is for what the engine adds on top of that:
+
+| Keep your library, add its adapter | Move to pods |
+| :-- | :-- |
+| Your agent reads each store, each change and its action | Your agent reads each write with the code that made it, and each reaction with the change that woke it, with nothing to wire |
+| Your components render as they do today | A change renders the one element that read it, where a component did |
+| Your library's speed | [Measured](/why/speed) against each of these libraries |
+| Nothing to rewrite | One screen at a time, with both in one app, and the agent watching both |
+
+Both start the same day: the adapter now, and the move one screen at a time, in one session.
 
 ## Which guide is yours {#guides}
 
@@ -141,20 +156,24 @@ See [Test your state](/learn/practice/testing).
 
 ### 6. Let your coding agent check the move {#agent}
 
-Give the moved state a name and your agent can read every change it makes while it clicks through the screen, with what caused each one: a migration checked by events, where a screenshot can only say that the page looks the same.
+Report the store that has not moved with its adapter, and the pods that have with their labels, in one session. Your agent then reads both while it clicks through the screen, with what caused each change: a migration checked by events, where a screenshot can only say that the page looks the same.
 
 ```ts
 import { pod } from 'rocket-state';
+import { create } from 'zustand';
+import { reportZustandStore } from 'rocket-state/adapters/zustand';
 import { rocketStateReduxDevTools } from 'rocket-state/devtools';
+
+export const useSettings = create(() => ({ theme: 'dark' })); // not moved yet
+export const cart$ = pod({ items: [] as string[] }, { identify: 'Cart' }); // moved
 
 if (process.env.NODE_ENV !== 'production') {
   rocketStateReduxDevTools.enable({ mcp: {} }); // reports to `npx rocket-state mcp`
+  reportZustandStore(useSettings, { identify: 'Settings' });
 }
-
-export const cart$ = pod({ items: [] as string[] }, { identify: 'Cart' });
 ```
 
-See [Let a coding agent see your state](/learn/practice/mcp#first-two-minutes).
+The agent sees `zustand/Settings` and `pod/Cart` side by side, with the same tools. See [Alongside pods](/agent/session#alongside-pods), and [Run the server, connect your agent](/agent/connect).
 
 ### 7. Remove what is left {#remove}
 
@@ -168,7 +187,7 @@ Each guide lists what is particular to its library. These come with every move:
 
 - **One element renders, where a component did.** [`<Satellite>`](/learn/react/satellite#satellite) updates a text node without its component; [`<Satellite.Each>`](/learn/react/lists#satellite-each) renders the one row whose item changed.
 - **Derived values that run once.** A [computed pod](/learn/state/derive#computed) recalculates only when something it read changed and something reads it, and a value derived from two others that change together is worked out once.
-- **Your coding agent sees the state.** Every labelled change says who made it and what it woke: [to an agent](/learn/practice/mcp), and in [Redux DevTools](/learn/practice/devtools#what-triggered-it).
+- **Your coding agent sees the state.** Every labelled change says who made it and what it woke: [to an agent](/agent/), and in [Redux DevTools](/learn/practice/devtools#what-triggered-it).
 - **Requests that cannot arrive out of order.** [`asyncPod()`](/learn/async/fetch-data#asyncpod) lets only the newest request write, and [`onCancel()`](/learn/async/fetch-data#oncancel) stops the real one with any request library.
 - **React 16.8 to 19**, with one build. See [React 16.8 to 19](/why/react-compatibility).
 - **Speed and memory, measured** against each of these libraries: [Speed, memory and startup](/why/speed).

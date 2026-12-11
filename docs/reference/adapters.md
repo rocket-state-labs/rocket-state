@@ -34,7 +34,7 @@ import {
 } from 'rocket-state/adapters/react';
 ```
 
-Reports the state of another library to [the MCP server](/reference/mcp), where a coding agent reads it with the same tools as a pod's. Each library has an import path of its own, and none of them loads Rocket State's engine. A store of the app's own, or of a library with no adapter, is reported with [`reportStore()`](#reportstore). Learn: [Keep your state library, get the MCP server](/learn/practice/adapters).
+Reports the state of another library to [the MCP server](/reference/mcp), where a coding agent reads it with the same tools as a pod's. Each library has an import path of its own, and none of them loads Rocket State's engine. A store of the app's own, or of a library with no adapter, is reported with [`reportStore()`](#reportstore). Learn: [Every library your agent can read](/libraries/).
 
 <AdapterEntries />
 

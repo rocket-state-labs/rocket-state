@@ -150,7 +150,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 ```
 
-Behind that check, a production build carries none of it. See [Let a coding agent see your state](/learn/practice/mcp) and [Debug with Redux DevTools](/learn/practice/devtools).
+Behind that check, a production build carries none of it. See [Give your agent your state](/agent/) and [Debug with Redux DevTools](/learn/practice/devtools).
 
 ## `rocket-state/adapters` {#adapters}
 
@@ -167,7 +167,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 ```
 
-An app that imports only the adapters loads none of the engine, and behind that check a production build carries nothing of the package. See [Keep your state library, get the MCP server](/learn/practice/adapters).
+An app that imports only the adapters loads none of the engine, and behind that check a production build carries nothing of the package. See [Every library your agent can read](/libraries/).
 
 ## `rocket-state/collections` {#collections}
 
@@ -190,7 +190,7 @@ npx rocket-state mcp     # the server your coding agent reads your running app t
 npx rocket-state skills  # two skills that teach an agent the library, added to your project
 ```
 
-- **`mcp`** is what `enable({ mcp })` and the adapters report to. An MCP client (Claude, Cursor, Codex) usually starts it itself: [Let a coding agent see your state](/learn/practice/mcp#the-server).
+- **`mcp`** is what `enable({ mcp })` and the adapters report to. An MCP client (Claude, Cursor, Codex) usually starts it itself: [Run the server, connect your agent](/agent/connect#the-server).
 - **`skills`** writes the skills into `.claude/skills/` (or `--dir <folder>` for another agent) and offers a section for your `AGENTS.md`; it adds nothing there without asking. If the file ends inside a code block or an HTML comment, that block is closed first, so the section stays a section. Once you said yes, a later run keeps that one section up to date in place, and leaves the rest of the file as you wrote it.
 
 ## Good to know

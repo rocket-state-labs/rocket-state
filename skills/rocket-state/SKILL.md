@@ -526,7 +526,7 @@ Fetch the page for the area you are working in. Start at the index: <https://roc
 | Server rendering, Next.js, React Native | <https://rocket-state.com/learn/react/server-rendering>, <https://rocket-state.com/learn/react/react-native> |
 | Fetch data | <https://rocket-state.com/learn/async/fetch-data> |
 | Use reducers | <https://rocket-state.com/learn/actions/reducers> |
-| Debug: DevTools, the MCP server, errors | <https://rocket-state.com/learn/practice/devtools>, <https://rocket-state.com/learn/practice/mcp>, <https://rocket-state.com/learn/practice/errors> |
+| Debug: DevTools, the MCP server, errors | <https://rocket-state.com/learn/practice/devtools>, <https://rocket-state.com/agent/>, <https://rocket-state.com/learn/practice/errors> |
 | Test | <https://rocket-state.com/learn/practice/testing> |
 | Type things | <https://rocket-state.com/learn/practice/typescript>, <https://rocket-state.com/reference/types> |
 | Look up exact signatures | <https://rocket-state.com/reference/core>, <https://rocket-state.com/reference/react>, <https://rocket-state.com/reference/async>, <https://rocket-state.com/reference/reducer>, <https://rocket-state.com/reference/collections>, <https://rocket-state.com/reference/devtools> |

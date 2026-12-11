@@ -5,7 +5,7 @@ description: Reference for enable({ mcp }) and the rocket-state mcp command - it
 
 # The MCP server
 
-The package ships a server that shows a coding agent what your running app's state is doing: the value under every label, every change with who made it and what it woke, every event the app [broadcasts](/reference/devtools#broadcast), and every error it reports. The state may come from Rocket State's pods, from [an adapter](/reference/adapters) of Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query or React's hooks, from `reportStore()` for any other store, or from all of them in one session. An app with pods reports with `enable({ mcp })`, an app without them with [`rocketStateMcp.enable()`](/reference/adapters#rocketstatemcp); an MCP client reads it through eight tools. Learn: [Let a coding agent see your state](/learn/practice/mcp).
+The package ships a server that shows a coding agent what your running app's state is doing: the value under every label, every change with who made it and what it woke, every event the app [broadcasts](/reference/devtools#broadcast), and every error it reports. The state may come from Rocket State's pods, from [an adapter](/reference/adapters) of Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query or React's hooks, from `reportStore()` for any other store, or from all of them in one session. An app with pods reports with `enable({ mcp })`, an app without them with [`rocketStateMcp.enable()`](/reference/adapters#rocketstatemcp); an MCP client reads it through eight tools. Learn: [Give your agent your state](/agent/).
 
 <div class="rs-visual vp-raw rs-bay">
 <AgentScene />

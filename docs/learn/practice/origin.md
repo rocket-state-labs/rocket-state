@@ -101,4 +101,4 @@ void posts$.fetch('ada', 2, origin('RefreshButton'));
 - **It costs nothing when DevTools is off.** The name is stored and never read.
 - **`origin` is also a global in browsers** (`window.origin`, a string). If you forget the import, TypeScript says "Type 'String' has no call signatures" and not "Cannot find name": add `import { origin } from 'rocket-state'`.
 
-<p class="next">Next <a href="/learn/state/hold-a-value">Hold a value</a></p>
+<p class="next">Next <a href="/learn/practice/typescript">TypeScript</a></p>

@@ -263,7 +263,7 @@ export async function register(): Promise<void> {
 }
 ```
 
-One MCP server shows one app, so the two sides report to two ports: `npx rocket-state mcp` for the browser and `npx rocket-state mcp --port 7718` for the server. Without the `window` check the browser's file would report the server's pods as well, into the browser's session. See [Let a coding agent see your state](/learn/practice/mcp#server) and [Debug with Redux DevTools](/learn/practice/devtools#rocketstatereduxdevtools); on a server `enable()` without `mcp` finds no extension and does nothing.
+One MCP server shows one app, so the two sides report to two ports: `npx rocket-state mcp` for the browser and `npx rocket-state mcp --port 7718` for the server. Without the `window` check the browser's file would report the server's pods as well, into the browser's session. See [On a server, on a phone](/agent/session#server) and [Debug with Redux DevTools](/learn/practice/devtools#rocketstatereduxdevtools); on a server `enable()` without `mcp` finds no extension and does nothing.
 
 ## Good to know
 

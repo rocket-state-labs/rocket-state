@@ -43,7 +43,7 @@ The bridge needs no browser either. The process reports to an MCP server of its 
 
 <RecipeSource path="apps/node" />
 
-More on this: [the MCP server on a server](/learn/practice/mcp#server).
+More on this: [the MCP server on a server](/agent/session#server).
 
 ## Next.js {#nextjs}
 

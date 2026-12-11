@@ -26,7 +26,7 @@ An app that keeps its state in Redux, Zustand, MobX, Valtio, Jotai, Recoil, Lege
 
 <AdapterEntries />
 
-- **None of it in production.** Turn the session on and connect your stores behind a build-time check, and a production build carries nothing of the package. See [Out of your production build](/learn/practice/adapters#production).
+- **None of it in production.** Turn the session on and connect your stores behind a build-time check, and a production build carries nothing of the package. See [Out of your production build](/agent/production#production).
 - **The same limits.** Each adapter is held to its own limit, which fails the build if it is passed.
 
 ## What the bytes are {#whats-inside}

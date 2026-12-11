@@ -245,4 +245,4 @@ tool returned it (`Rollout["eu.west"]`, `["Catalog.preview"].summary`, `Users.ge
 - The tools say what triggered a reaction, never what it depends on. A missing reaction is your
   evidence that it does not read the path that changed.
 
-More: <https://rocket-state.com/learn/practice/mcp> and <https://rocket-state.com/reference/mcp>.
+More: <https://rocket-state.com/agent/> and <https://rocket-state.com/reference/mcp>.

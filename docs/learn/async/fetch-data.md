@@ -330,7 +330,7 @@ An async pod holds one request, the newest. That is deliberate: there are no cac
 
 [Why one request](/why/trade-offs#requests) has the reasoning.
 
-With `identify`, every transition has a name your [coding agent](/learn/practice/mcp#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify) see: `asyncPod/Posts` with `{ status, args }`, where `status` is `'loading'`, `'success'`, `'error'`, `'cancelled'` or `'reset'`.
+With `identify`, every transition has a name your [coding agent](/agent/session#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify) see: `asyncPod/Posts` with `{ status, args }`, where `status` is `'loading'`, `'success'`, `'error'`, `'cancelled'` or `'reset'`.
 
 ## Good to know
 

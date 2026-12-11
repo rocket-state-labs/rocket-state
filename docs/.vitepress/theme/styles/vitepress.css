@@ -245,6 +245,17 @@ body {
   text-decoration-thickness: 2px;
 }
 
+/* A menu of the header (Libraries) is marked as its links are, on every page it leads to */
+.VPNavBarMenuGroup.active .button .text {
+  color: var(--rs-text);
+}
+
+.VPNavBarMenuGroup.active .button .text > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
+
 .VPDocFooter .pager-link {
   border-color: var(--rs-border);
   border-radius: var(--rs-radius);

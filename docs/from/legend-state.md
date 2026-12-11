@@ -370,7 +370,7 @@ The switch is a call of its own so that an app that keeps no `Map` in a pod ship
 
 ## What you gain {#what-you-gain}
 
-- **A coding agent that sees the state.** `npx rocket-state mcp` shows an agent every labelled change, who made it and which reactions it woke, while it drives the app. See [Let a coding agent see your state](/learn/practice/mcp).
+- **A coding agent that sees the state.** `npx rocket-state mcp` shows an agent every labelled change, who made it and which reactions it woke, while it drives the app. See [Give your agent your state](/agent/).
 - **Copy-on-write values, guaranteed.** A pod never changes a value it handed out. A changed value always has a new reference and an unchanged one keeps its reference, so `React.memo`, `useMemo` dependencies and history stacks compare values directly. See [Reach into objects](/learn/state/objects#child-pods).
 - **A written rule for list items.** When an item is removed or inserted, the pods of the other items move with their items and are told nothing, so rows keep their pod and do not render. The rule is on [Work with lists](/learn/state/lists#remove), and random sequences of writes are run against it on every change.
 - **Requests, reducers and reset, in the box.** `asyncPod()` remembers its arguments and cancels with any library; `reducerPod()` adds a reducer and writes only the leaves it changed; `restorePods()` resets every shared pod in one call.

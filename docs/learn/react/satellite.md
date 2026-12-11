@@ -75,7 +75,7 @@ The function is the closure from the parent's render, so it can use props and lo
 - **Versions, not values.** `<Satellite>` asks "was a pod I read written since I rendered?", not "is its value another one than I showed?". So a pod changed and changed back inside one [launch](/learn/state/launch-pods#launchpods) (a batch: many updates, one reaction) still renders it once. A write of the value a pod already holds is no change, and a computed pod that recalculates to an equal value does not wake it.
 - **When the parent re-renders for its own reasons**, the inline render function is new, so the `<Satellite>` renders again and sees the new props. Pod changes never cause this, because they never re-render the parent.
 
-With `identify`, each render has a name your [coding agent](/learn/practice/mcp#mcp-option) and [Redux DevTools](/learn/practice/devtools#what-triggered-it) see: `Satellite/Message header`, with the pods that triggered it.
+With `identify`, each render has a name your [coding agent](/agent/session#mcp-option) and [Redux DevTools](/learn/practice/devtools#what-triggered-it) see: `Satellite/Message header`, with the pods that triggered it.
 
 ## `<Satellite>` or `usePodValue()`
 

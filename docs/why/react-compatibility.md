@@ -78,4 +78,4 @@ Every pull request also runs the suite against 16.8.0, 17.0.2, 18.3.1 and 19.0.0
 - **Server rendering** works from the same build, and is checked by building a Next.js App Router app against the published files. See [Server rendering and Next.js](/learn/react/server-rendering).
 - **Pre-releases are not tested.** Canary, beta and release-candidate versions of React are skipped by the daily check.
 
-<p class="next">Next <a href="/why/adapter-compatibility">Every release of every library, tested</a></p>
+<p class="next">Next <a href="/why/trade-offs">Trade-offs, and why we made them</a></p>

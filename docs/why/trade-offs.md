@@ -275,4 +275,4 @@ What age buys is confidence, and that is here by other means: 98% coverage enfor
 
 The smaller details behind these, each with its reason, are on [Caveats](/reference/caveats).
 
-<p class="next">Next <a href="/why/faq">Questions people ask</a></p>
+<p class="next">Next <a href="/why/report">The full benchmark report</a></p>

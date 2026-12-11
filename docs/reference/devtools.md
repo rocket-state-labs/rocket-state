@@ -259,6 +259,6 @@ Returns nothing.
   comparison; Rollup and Vite remove the calls as well.
 
 Learn: [Debug with Redux DevTools](/learn/practice/devtools#broadcast),
-[Let a coding agent see your state](/learn/practice/mcp#broadcast).
+[Events of your own](/agent/broadcast#broadcast).
 
 <p class="next">Next <a href="/reference/mcp">The MCP server</a></p>
