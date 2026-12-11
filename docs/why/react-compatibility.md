@@ -62,11 +62,13 @@ These checks use React 19 and version 1.0 of the compiler. The compiler can also
 A scheduled workflow runs every day:
 
 1. It lists every stable React release from 16.8.0 on and compares it with the versions already verified.
-2. For each new one it installs that `react` and `react-dom` and runs the full test suite, with the coverage thresholds.
-3. If the suite passes, it prepares the version and the date for the table in the README, and a maintainer merges the change.
-4. If it fails, it opens an issue titled `Compatibility failure with React <version>`.
+2. For each new one it installs that `react` and `react-dom` on their own, with install scripts switched off, and runs the full test suite, with the coverage thresholds.
+3. If the suite passes, it opens a pull request that adds the version and the date to the table in the README, and a maintainer merges it.
+4. If it fails, it opens an issue titled `Compatibility failure with React <version>`, and closes it once a later run passes.
 
-Every pull request also runs the suite against 16.8.0, 17.0.2, 18.3.1 and 19.0.0, runs the React Compiler checks, and builds the Next.js app.
+The release is tested in a job that can only read the repository. The pull request and the issue are written by a second job, which installs nothing and runs no test, so the code of a new release never runs next to a token that can write.
+
+Every pull request also runs the suite against 16.8.0, 17.0.2, 18.3.1 and 19.0.0, runs the React Compiler checks, and builds the Next.js app. The state libraries the adapters support are checked the same way: a second daily workflow runs each new release of Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil and Legend-State against its adapter's tests, and every pull request runs the adapters against a pinned release of each library.
 
 ## Good to know
 

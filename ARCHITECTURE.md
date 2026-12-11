@@ -2436,3 +2436,56 @@ with tagged commits in a scratch repository, alpha only, then beta, then the fir
 Numbers on the site and in the README are never typed by hand. `pnpm bench:report` writes
 `BENCHMARKS.md`, `benchmarks/comparison.json` (read by the charts), two marked blocks in
 `README.md`, and the README's images in `docs/public/readme/`.
+
+## Release compatibility checks (`.github/scripts/compatibility/`)
+
+- **One engine, ten lines** (2026-12-10). A line is one library and series: React, Redux, Redux
+  Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 2 and the betas of Legend-State 3
+  (`lines.ts`). Each says which packages must have published a version, how a candidate is
+  installed (Legend-State 3 under the alias the tests import, `@legendapp/state-v3`), which
+  versions it follows (an anchored pattern: a stable line never takes a pre-release, the beta
+  line takes `3.0.0-beta.N` and not `3.0.0-next.N`), and its test command (the whole suite with
+  coverage for React, which includes the adapter of React's hooks; the adapter's own test files
+  for the others, kept complete by `tests/compatibility.workflows.test.ts`). The versions each
+  supports, `minimum`, `excluded` and `pinned`, are one table, `supported-versions.ts`. Versions
+  sort in semantic versioning's order (`beta.9` < `beta.48` < the release), compared as digit
+  strings, and a version reaches a command only after an anchored pattern and a length check.
+- **Two jobs per watchdog, so that the code of a release never runs beside a token.** `test`
+  (`contents: read`, `persist-credentials: false`, no token in its environment) installs each
+  candidate with `--ignore-scripts`, checks that `node_modules` holds exactly that version, runs
+  the tests, puts `package.json`, the lockfile and `node_modules` back, and uploads one result per
+  line of a file. It saves no pnpm cache: the store it ends with held every candidate, and the
+  jobs of `main`, `release.yml` among them, restore that cache. `report` checks out `main`,
+  installs nothing, runs no test, and holds the write permissions. The tested code could have
+  rewritten the results file, so `report` keeps an entry only if its line is one of the
+  watchdog's, its version is one the registry lists for that line and that is not excluded or
+  verified, and its outcome is one of three words; all else is printed quoted and dropped.
+  Not covered: code of a release that takes over the runner (hosted runners give `sudo`) could
+  reach the runner's own credentials for the cache and artifacts; no secret is on that runner.
+- **`compatibility/verified.json` is the record; README's two tables are generated from it**
+  (`readme-blocks.ts`), between markers, and running the generation twice changes nothing.
+  React's table keeps the exact bytes it had when it was written by hand (a test holds it); the
+  adapters' table has one row per library, not one per release. The lines are in the
+  configuration's order with React first, so that the React pull request and the adapters' one
+  change parts of the file far enough apart for git to merge both.
+- **The review branch is `main` plus one commit**, replaced by every run that records a pass,
+  and its pull request is opened or updated by that run. A pass waiting there is tested again
+  the next day (it is not on `main`), which keeps the branch true to `main` at the cost of a
+  repeated test. A failing release is tested every day until it passes or is `excluded`; its
+  issue is opened once and closed by the pass.
+- **The required checks of a watchdog's pull request are started by the watchdog.** A pull
+  request opened with the job's token starts no `pull_request` workflow, while a
+  `workflow_dispatch` is allowed, so `report` runs `gh workflow run ci.yml --ref <branch>`
+  (`actions: write`), and `ci.yml` has `workflow_dispatch` for it (its `commitlint` job is skipped
+  then; a dispatch on a branch other than `main` cancels the one before it). That those check
+  runs satisfy the ruleset, because they report on the head commit, is expected and not yet
+  seen; `SETUP_CHECKLIST.md` says what the owner does if they do not appear.
+- **`pinned` is also `ci.yml`'s `react` and `adapters` matrices and `REACT_VERSIONS` in
+  `scripts/run-gates.mjs`**, which stays a written-out list because the docs site reads it as text
+  (`eraData.ts`). `tests/compatibility.workflows.test.ts` fails when any of them differ.
+- **The engine is TypeScript that Node runs as it is** (type stripping, Node 24.2 or later;
+  `import.meta.main` marks the commands): `pnpm typecheck` checks it and the tests import it,
+  which a JavaScript script without declarations would not allow (`allowImportingTsExtensions`
+  in `tsconfig.json`). The pure modules (`versions`, `selection`, `results`, `verified-data`,
+  `readme-blocks`, `record`, `messages`, `arguments`) have no side effects; `commands`,
+  `registry`, `candidate` and `github` run commands, always with an argument array.

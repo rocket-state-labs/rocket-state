@@ -30,7 +30,7 @@ Run these before opening a pull request. CI runs the same gates.
 | `pnpm size` | `size-limit` budgets for every entry point (run `pnpm build` first). The core must stay under 6.35 kB gzipped (4.95 kB for what an app that does not import `persist` ships), the React entry under 11.9 kB. |
 | `pnpm test:dist` | Checks that no internal property name shortened by the build is also public or external, then loads the built ESM and CommonJS files and checks that `rocket-state/async` and `rocket-state/react` share one request tracker (run `pnpm build` first). |
 | `pnpm test:shortnames` | The whole suite again with the engine's internal property names shortened exactly as the published build shortens them (`INTERNAL_PROPERTY_NAMES` in `tsup.config.ts`). |
-| `pnpm gates` | Every check in this table except the benchmarks, side by side where that cannot change a result (about 20 seconds). `pnpm gates -- --matrix` also runs the suite on React 16.8.0, 17.0.2, 18.3.1 and 19.0.0. |
+| `pnpm gates` | Every check in this table except the benchmarks, side by side where that cannot change a result (about 20 seconds). `pnpm gates -- --matrix` also runs the suite on React 16.8.0, 17.0.2, 18.3.1 and 19.0.0, then each adapter's tests on its library's pinned versions. |
 | `pnpm test:compiler` | The React tests again with the React Compiler switched on: once with the test components compiled, once with `src/react` compiled as well. Prints how many components were really compiled. |
 | `pnpm test:next` | Builds the Next.js App Router app in `tests/next-app` against the packed library, with and without the React Compiler, and checks server HTML, hydration and interaction in Chrome (needs a local Chrome and network access for the first install). |
 | `pnpm test:native` | Installs the packed library into the React Native app in `tests/native-app` (Expo), runs its engine checks in Node, bundles it with Metro for iOS and Android and compiles both bundles with Hermes (needs network access for the first install). `pnpm test:native -- --device` also runs the app in the iOS Simulator and reads back its results (needs a Mac with Xcode). |
@@ -86,7 +86,10 @@ section).
 Pull requests are squash-merged, so a pull request's **title** is the commit that counts: write it as
 a Conventional Commit. Only a maintainer merges, once the project owner has approved the pull request
 (`.github/CODEOWNERS`); no pull request is merged automatically, Dependabot's
-included.
+included, nor those of the two compatibility watchdogs: when new React releases, or new releases
+of an adapter's library, pass their tests, a workflow opens a pull request titled
+`docs: verify compatibility with ...` from its own branch (`automation/react-compatibility`,
+`automation/adapter-compatibility`), which a maintainer reviews and merges like any other.
 
 The package is in its alpha series: the first release is `0.1.0-alpha.0`, and every release after it
 adds one to the last number until the package moves to beta, and then to the real release.
@@ -177,6 +180,36 @@ Then restore the default versions, and do not commit the changed `package.json` 
 git checkout -- package.json pnpm-lock.yaml && pnpm install
 ```
 
+The adapters' libraries have pinned versions of their own, which CI runs as `adapters (<line>
+<version>)`. One of them, with `package.json`, the lockfile and `node_modules` put back afterwards:
+
+```sh
+node .github/scripts/compatibility/run-pinned.ts --line jotai --version 3.0.2
+```
+
+The lines, and the versions each supports (`minimum`, `excluded`, `pinned`), are in
+`.github/scripts/compatibility/supported-versions.ts`. A change to `pinned` is a change to the
+matrices in `ci.yml` as well; `tests/compatibility.workflows.test.ts` fails until both agree.
+
+### Recording releases from your own machine
+
+The daily watchdogs test a few releases of each line per run. To test many at once (every release
+of a library, for instance) and record them, run the same two steps locally. Both work from the
+repository's root, on Node 24.2 or later (the scripts are TypeScript that Node runs as it is):
+
+```sh
+# Tests every release of jotai and recoil not recorded yet, newest first, and appends each result
+# to compatibility-results.jsonl. Stop it with Ctrl-C and run it again to resume.
+node .github/scripts/compatibility/test-releases.ts --line jotai,recoil --cap 1000
+
+# Records the passes in compatibility/verified.json and regenerates the README's tables.
+# No git, no GitHub: review the two files and commit them.
+node .github/scripts/compatibility/record-results.ts
+```
+
+`--watchdog adapters` (or `react`) takes every line of one watchdog; `--date YYYY-MM-DD` records the
+day the releases were tested when that was not today.
+
 ## Documentation
 
 The docs are a VitePress site in `docs/`, published at rocket-state.com.
@@ -197,8 +230,8 @@ The docs are a VitePress site in `docs/`, published at rocket-state.com.
   screen, a pause button, and no automatic movement for readers who asked for reduced motion.
 - **Voice.** Plain, confident, concrete. Say what something does before naming it, and be honest
   about limits. The rules are under "Writing a docs page" below.
-- The React compatibility table in `README.md` is updated by a workflow; keep its markers and row
-  format intact.
+- The two compatibility tables in `README.md` (React's and the adapters') are generated from
+  `compatibility/verified.json`; never edit them by hand, and keep their markers.
 
 ### Writing a docs page
 

@@ -1,7 +1,7 @@
 # One-Time Manual Setup Checklist
 
-The checks, the docs deploy, the dependency updates and the React watchdog run by themselves,
-and a release is one click. A person with admin rights on GitHub, Cloudflare and npm has to do
+The checks, the docs deploy, the dependency updates and the two compatibility watchdogs (React,
+and the adapters' libraries) run by themselves, and a release is one click. A person with admin rights on GitHub, Cloudflare and npm has to do
 these steps once.
 
 The rules everything below serves:
@@ -31,10 +31,13 @@ The rules everything below serves:
       - **Require status checks to pass**, with the exact job names from `ci.yml`:
         `typecheck`, `test:coverage`, `size-limit`, `react (16.8.0)`, `react (17.0.2)`,
         `react (18.3.1)`, `react (19.0.0)`, `react compiler`, `next.js app router`
-        (optional: `commitlint`, and `codeql` and `audit (production)` from `security.yml`).
+        (optional: `commitlint`, `codeql` and `audit (production)` from `security.yml`, and the
+        `adapters (<line> <version>)` checks of `ci.yml`, one per pinned version of each
+        adapter's library; a check added here must be renamed here when its pinned version
+        changes, or it is waited for forever).
 
-      Nothing needs a bypass: the release pushes a tag, and the React watchdog pushes its own
-      branch (`automation/react-compatibility`).
+      Nothing needs a bypass: the release pushes a tag, and each watchdog pushes its own branch
+      (`automation/react-compatibility`, `automation/adapter-compatibility`).
 - [ ] **A second ruleset for `main`**, "main: owner approval", so that nothing is merged
       without the project owner having approved it:
       - **Require a pull request before merging** with **1** required approval, **Dismiss
@@ -49,9 +52,13 @@ The rules everything below serves:
       - **Fork pull request workflows from outside collaborators:** **Require approval for
         all external contributors**, so no workflow runs on a stranger's pull request until a
         maintainer has looked at it;
-      - **Workflow permissions:** **Read repository contents and packages permissions**, and
-        leave **Allow GitHub Actions to create and approve pull requests** unticked. Each
-        workflow asks for what it needs.
+      - **Workflow permissions:** **Read repository contents and packages permissions** (each
+        workflow asks for what it needs), and tick **Allow GitHub Actions to create and approve
+        pull requests**. The two watchdogs open their pull requests with the job's own token,
+        and GitHub refuses that without this setting. The "approve" half of it is harmless here:
+        no workflow approves anything, and an approval by `github-actions[bot]` would not count,
+        because the second ruleset below requires the approval of the code owner, the project
+        owner, and nothing merges without a maintainer.
 - [ ] **Settings -> Environments:** two environments.
       - `npm`: **Required reviewers**: the release owner alone, the account the `release`
         job of `release.yml` names (leave **Prevent self-review** off, or they cannot approve
@@ -66,14 +73,32 @@ The rules everything below serves:
       **Dependabot security updates** and **CodeQL** code scanning. Use the **advanced** CodeQL
       setup (the `codeql` job in `security.yml`), not the default setup: GitHub rejects
       workflow uploads while default setup is enabled.
-- [ ] **Issues -> Labels:** create the `compatibility` and `react` labels (the React watchdog
-      applies both when a new React release fails; without them it opens the issue
-      unlabelled).
+- [ ] **Issues -> Labels:** create the `compatibility`, `react` and `adapters` labels. The React
+      watchdog applies `compatibility` and `react` to its failure issues and its pull requests,
+      the adapters' watchdog `compatibility` and `adapters`; without the labels they are opened
+      unlabelled.
 
-Good to know: when new React releases pass the suite, the watchdog pushes the README row to
-the branch `automation/react-compatibility` and opens an issue with the link that turns the
-branch into a pull request. A maintainer opens and merges it; a pull request a person opens
-runs the checks, and one opened by a workflow's token would not.
+Good to know about the two watchdogs (`react-compatibility.yml`, daily at 06:00 UTC, and
+`adapter-compatibility.yml`, at 07:00):
+
+- When releases pass, the watchdog records them in `compatibility/verified.json` and the README's
+  tables, commits that alone on top of `main` to its branch (`automation/react-compatibility` or
+  `automation/adapter-compatibility`, replaced by every run that records a pass), and opens a pull
+  request against `main`, or updates the one that is open. A failing release gets an issue,
+  `Compatibility failure with <library> <version>`, which the watchdog closes when the release
+  passes. A release that is not to be supported goes into `excluded` in
+  `.github/scripts/compatibility/supported-versions.ts`; until then it is tested every day.
+- A pull request opened with a workflow's token starts no `pull_request` workflow, so the
+  watchdog starts `ci.yml` on its branch itself (`workflow_dispatch`, permission `actions:
+  write`). Those checks run on the pull request's head commit and should satisfy the required
+  checks; this has not been seen on the real repository yet. **If the checks do not appear on
+  the pull request** (or stay "Expected — Waiting for status to be reported"), close the pull
+  request and reopen it: a person reopening it starts the `pull_request` checks. If that is
+  needed every time, the checks started this way do not count for the ruleset on this
+  repository, and the watchdogs should be changed.
+- `Actions -> <watchdog> -> Run workflow` runs one by hand, with a cap on the releases per line
+  (and, for the adapters, one line). Run on a branch other than `main`, it tests that branch
+  and records nothing.
 
 ## Cloudflare Pages (the docs, rocket-state.com)
 

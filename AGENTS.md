@@ -70,7 +70,7 @@ invariant updates it in the same commit. Its sections:
 - React bindings (stores, uncommitted renders, hydration, `<Satellite.Each>`)
 - Async pods; DevTools instrumentation; The MCP server; Adapters; Skills for coding agents
 - Origin; Reducer pods; Values that contain themselves; Randomized tests
-- Internal module graph; The benchmark harness; The docs site
+- Internal module graph; The benchmark harness; The docs site; Release compatibility checks
 
 ## Bundle Size
 
@@ -217,7 +217,7 @@ Run these before you hand work back. All of them must pass:
 | `pnpm recipes:check` | Every recipe in `recipes/` type-checks against the library's source (the Next.js and React Native apps against the packages the two test apps install) and the patterns' tests pass |
 | `pnpm test:shortnames` | The whole suite with the internal property names shortened as in the published build |
 | `pnpm test:freeze` | The whole suite with every value the engine hands out, and every value a pod is given, frozen, so that a write that changed one in place throws (a `Map` or a `Set`, which `Object.freeze` does not stop, has `set`, `add`, `delete` and `clear` shadowed on the value by functions that throw: `lockCollection` in `tests/helpers/freezeCheck.ts`); writing into the shared empty dependency map throws too (`vitest.freeze.config.mjs`, which adds the calls to `src/` as it loads it) |
-| `pnpm gates` | Every row of this table except the benchmarks, side by side where that is safe (about 20 s); `-- --matrix` adds React 16.8.0, 17.0.2, 18.3.1 and 19.0.0, one after another |
+| `pnpm gates` | Every row of this table except the benchmarks, side by side where that is safe (about 20 s); `-- --matrix` adds React 16.8.0, 17.0.2, 18.3.1 and 19.0.0, then each adapter's library at its pinned versions, one after another |
 | `pnpm test:compiler` | The React tests with the React Compiler on: once with the test components compiled, once with `src/react` compiled too |
 | `pnpm test:next` | Builds `tests/next-app` (Next.js App Router) against the packed library, with and without the React Compiler, and checks it in Chrome |
 | `pnpm test:native` | Installs the packed library into `tests/native-app` (React Native, Expo), runs that app's engine checks in Node, bundles it with Metro for iOS and Android and compiles both with Hermes; `-- --device` also runs the app in the iOS Simulator and reads back its results |
@@ -276,6 +276,14 @@ names is skipped) and approved by that account in the `npm` environment; it push
 tag and a GitHub Release, never a commit, so there is no `CHANGELOG.md` and `version` in the
 repository's `package.json` stays the first version of the series. Do not add a workflow that
 pushes to `main`, merges a pull request, or runs with a secret on `pull_request`.
+
+**The two compatibility watchdogs open pull requests of their own.** `react-compatibility.yml` and
+`adapter-compatibility.yml` test each new release of React and of every adapter's library daily;
+what passes is proposed in a pull request titled `docs: verify compatibility with ...` from
+`automation/react-compatibility` or `automation/adapter-compatibility` (which releases nothing),
+and a failure opens an issue. A maintainer merges those pull requests like any other. The code of
+a release runs only in a job that holds no token; the job that holds one installs and runs
+nothing: `ARCHITECTURE.md`, "Release compatibility checks".
 
 The package is released in series: it launches as `0.1.0-alpha.0`, works its way up through
 alpha, moves to beta, and then to the real release. `releaseSeries` in `release.config.js` says which series
@@ -343,6 +351,13 @@ How the series work (proven in a scratch repository with the real semantic-relea
   `README.md`, and the README's images in `docs/public/readme/`.
 - `skills/` holds the two skills `npx rocket-state skills` installs for coding agents. They
   ship with the package, and `tests/skills.test.ts` type-checks every sample in them.
+- `compatibility/verified.json` is every release of React and of the adapters' libraries that
+  passed its tests, with the day; the README's two compatibility tables are generated from it,
+  and only the watchdogs or `.github/scripts/compatibility/record-results.ts` write it. Which
+  versions each library supports (`minimum`, `excluded`, `pinned`) is
+  `.github/scripts/compatibility/supported-versions.ts`; `pinned` is also the `react` and
+  `adapters` matrices of `ci.yml` (a test keeps them equal). `CONTRIBUTING.md` has the commands
+  that test and record releases from a local machine.
 - `SETUP_CHECKLIST.md` lists the one-time manual GitHub, Cloudflare and npm steps that the
   automation depends on, and the rules it serves (only a maintainer merges, and only what the
   project owner has approved; only the release owner releases).
