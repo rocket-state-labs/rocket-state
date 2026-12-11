@@ -4,6 +4,7 @@ import { splitAtom } from 'jotai/vanilla/utils';
 import { rocketStateMcp } from '../src/adapters';
 import { reportJotaiAtoms } from '../src/adapters/jotai';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
+import { PENDING } from './adapters.jotai.promises';
 
 /** What every test connected, ended in `afterEach`. */
 const stops: Array<() => void> = [];
@@ -129,7 +130,7 @@ describe('reportJotaiAtoms and atoms held in the value of an atom', () => {
     resolveUser('Ada');
     await untilSent();
 
-    expect(sentValues(requests)).toEqual([[{ __type: 'Promise' }], ['Ada']]);
+    expect(sentValues(requests)).toEqual([[PENDING], ['Ada']]);
   });
 
   it('shows a held write-only atom as `null`, and one whose read throws as what it threw', async () => {

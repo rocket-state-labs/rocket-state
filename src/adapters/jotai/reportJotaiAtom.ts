@@ -47,7 +47,12 @@ export function reportJotaiAtom(
   stops.push(() => {
     stateReport.stopReporting();
     reader.stopWatchingHeldAtoms();
-    unsubscribe();
+    // Once only: Jotai 2.7.2 to 2.8.4 run the atom's `onUnmount` again for every call of
+    // the same unsubscribe (`tryUnmountAtom` of the `mounted` it closed over, in
+    // `vanilla.js`), and the app may call the function that ends the report twice
+    const unsubscribeOnce = unsubscribe;
+    unsubscribe = () => {};
+    unsubscribeOnce();
   });
   unsubscribe = store.sub(atom, reportIfChanged);
   // What mounting wrote (an `onMount` that sets its atom, or one of an atom it reads) is

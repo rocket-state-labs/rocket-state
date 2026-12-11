@@ -6,6 +6,7 @@ import { version as legendStateV3Version } from '@legendapp/state-v3/package.jso
 import { synced } from '@legendapp/state-v3/sync';
 import { rocketStateMcp } from '../src/adapters';
 import { reportLegendObservable } from '../src/adapters/legend-state';
+import { retryWhereSaveErrorsNeedIt } from './adapters.legend-state.saveErrors';
 import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
 
 /**
@@ -76,8 +77,6 @@ const wait = (milliseconds: number): Promise<void> =>
 describe(`the sync state of a Legend-State ${legendStateV3Version} observable on the MCP server`, () => {
   it('lets a client read that a save is in flight, that it failed, and what its pending list holds', async () => {
     rocketStateMcp.enable({ name: 'Todos', port: server.port });
-    // (3.0.0-alpha releases set `error` for a failed save only when retries are asked for)
-    const retryOnce = legendStateV3Version.includes('-alpha.') ? { retry: { times: 0 } } : {};
     const todos$ = legendStateV3.observable(
       synced({
         initial: { items: [] as string[] },
@@ -86,7 +85,7 @@ describe(`the sync state of a Legend-State ${legendStateV3Version} observable on
           await wait(5);
           throw new Error('offline');
         },
-        ...retryOnce,
+        ...retryWhereSaveErrorsNeedIt,
       }),
     );
     stops.push(

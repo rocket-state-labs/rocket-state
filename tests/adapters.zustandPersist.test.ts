@@ -8,12 +8,14 @@ import {
   createMiddlewareStore,
   createSyncStorage,
   createTestStore,
+  hydratesAsCreated,
   isZustandAtLeast,
   middlewares,
   persistOptions,
   type MiddlewareStore,
   type NamedSet,
   type ZustandMiddleware,
+  untilHydrated,
 } from './adapters.zustandStores';
 
 /**
@@ -125,6 +127,8 @@ describe.skipIf(!isZustandAtLeast('3.6.3'))('zustandReporter inside `persist`', 
     const requests = captureRequests();
     const stored = storedCart(['saved']);
     const store = createPersistedCart(createSyncStorage(stored));
+    // (Zustand 4.2.0 hydrates after the store is created: this is about the next hydration)
+    await untilHydrated(store);
     rocketStateMcp.enable();
     stored.cart = JSON.stringify({ state: { items: ['from another tab'] }, version: 0 });
     await store.persist?.rehydrate();
@@ -140,6 +144,7 @@ describe.skipIf(!isZustandAtLeast('3.6.3'))('zustandReporter inside `persist`', 
     const requests = captureRequests();
     const stored = storedCart(['saved']);
     const store = createPersistedCart(createSyncStorage(stored));
+    await untilHydrated(store);
     rocketStateMcp.enable();
     const unsubscribe = store.subscribe(() => {
       unsubscribe();
@@ -187,14 +192,35 @@ describe.skipIf(!isZustandAtLeast('3.6.5'))('reportZustandStore of a store with 
     stops.push(reportZustandStore(store, { identify: 'Cart' }));
   }
 
-  it('reports first what synchronous storage held: the store was hydrated as it was created', async () => {
-    const requests = captureRequests();
-    rocketStateMcp.enable();
-    report(createUnreportedCart(createSyncStorage(storedCart(['saved']))));
-    await untilSent();
+  it.runIf(hydratesAsCreated())(
+    'reports first what synchronous storage held: the store was hydrated as it was created',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      report(createUnreportedCart(createSyncStorage(storedCart(['saved']))));
+      await untilSent();
 
-    expect(sentReports(requests)).toEqual([[undefined, undefined, ['saved']]]);
-  });
+      expect(sentReports(requests)).toEqual([[undefined, undefined, ['saved']]]);
+    },
+  );
+
+  // (Zustand 4.2.0's `storage` option hydrates after a promise, synchronous storage too)
+  it.skipIf(hydratesAsCreated())(
+    'reports the hydration from synchronous storage with the origin `persist` where it ends after the store is created',
+    async () => {
+      const requests = captureRequests();
+      rocketStateMcp.enable();
+      const store = createUnreportedCart(createSyncStorage(storedCart(['saved'])));
+      report(store);
+      await untilHydrated(store);
+      await untilSent();
+
+      expect(sentReports(requests)).toEqual([
+        [undefined, undefined, []],
+        [undefined, 'persist', ['saved']],
+      ]);
+    },
+  );
 
   it('reports the hydration from asynchronous storage with the origin `persist`, and the next change without', async () => {
     const requests = captureRequests();
@@ -255,6 +281,7 @@ describe.skipIf(!isZustandAtLeast('3.6.5'))('reportZustandStore of a store with 
     rocketStateMcp.enable();
     const stored = storedCart(['saved']);
     const store = createUnreportedCart(createSyncStorage(stored));
+    await untilHydrated(store);
     report(store);
     stored.cart = JSON.stringify({ state: { items: ['from another tab'] }, version: 0 });
     await store.persist?.rehydrate();
@@ -282,16 +309,27 @@ describe.skipIf(!isZustandAtLeast('3.6.5'))('reportZustandStore of a store with 
 });
 
 describe('reportZustandStore of a store with `persist`, when hydration was skipped', () => {
-  const skips =
-    isZustandAtLeast('3.6.5') &&
-    !createMiddlewareStore<CartState>(
-      persist(
-        createCartState,
-        persistOptions('cart', createSyncStorage(), { skipHydration: true }),
-      ),
-    ).persist?.hasHydrated();
+  /** `true` where `persist` reads nothing from storage as it creates a store. */
+  function skipsHydration(): boolean {
+    let storageWasRead = false;
+    const storage = createSyncStorage();
+    const readingStorage = {
+      ...storage,
+      getItem: (name: string) => {
+        storageWasRead = true;
+        return storage.getItem(name);
+      },
+    };
+    createMiddlewareStore<CartState>(
+      persist(createCartState, persistOptions('cart', readingStorage, { skipHydration: true })),
+    );
+    return !storageWasRead;
+  }
 
-  // (`skipHydration` is an option of Zustand 4.4 and later)
+  // (`skipHydration` is an option of Zustand 4.4 and later: a release without it reads the
+  // storage as it creates the store, Zustand 4.2.0 as well, which hydrates later)
+  const skips = isZustandAtLeast('3.6.5') && skipsHydration();
+
   it.skipIf(!skips)(
     "reports the app's writes before `rehydrate()` without an origin, and what it changed with `persist`",
     async () => {

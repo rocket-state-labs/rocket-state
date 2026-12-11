@@ -55,7 +55,8 @@ export interface ReportLegendObservableOptions {
   /**
    * The observable's sync state, reported beside it under the label `<identify> sync`:
    * `syncState(todos$)` in version 3, `todos$.state` after `persistObservable()` in
-   * version 2, what `persistObservable()` returns in version 1.
+   * version 2 (in 2.0.0, the second item of the pair `persistObservable()` returns), what
+   * `persistObservable()` returns in version 1.
    */
   syncState?: LegendObservable | undefined;
 }
@@ -97,8 +98,9 @@ function originOfChange(
  * Where a local-first app is stuck is its sync state, which `syncState` reports beside
  * the observable under the label `<identify> sync`:
  * `reportLegendObservable(todos$, { identify: 'Todos', syncState: syncState(todos$) })`
- * (version 3), `{ ..., syncState: todos$.state }` (version 2), or what
- * `persistObservable()` returns (version 1). It shows the flags the sync state has of
+ * (version 3), `{ ..., syncState: todos$.state }` (version 2; in 2.0.0, the second item of
+ * the pair `persistObservable()` returns), or what `persistObservable()` returns
+ * (version 1). It shows the flags the sync state has of
  * `isPersistLoaded`, `isLoaded`, `isPersistEnabled`, `isSyncEnabled`, `isGetting`,
  * `isSetting`, `numPendingGets`, `numPendingSets`, `lastSync` and `error` (version 3),
  * and of `isLoadedLocal`, `isLoaded`, `isLoadedRemote`, `isEnabledLocal`,

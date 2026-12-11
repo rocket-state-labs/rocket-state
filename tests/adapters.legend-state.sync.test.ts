@@ -7,6 +7,7 @@ import { version as legendStateV3Version } from '@legendapp/state-v3/package.jso
 import { synced } from '@legendapp/state-v3/sync';
 import { rocketStateMcp } from '../src/adapters';
 import { reportLegendObservable, type LegendObservable } from '../src/adapters/legend-state';
+import { retryWhereSaveErrorsNeedIt } from './adapters.legend-state.saveErrors';
 import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
 
@@ -40,11 +41,10 @@ function lastSyncReport(requests: ReturnType<typeof captureRequests>): Record<st
 
 /**
  * A synced observable of a list whose remote loads `['tea']` and refuses every save.
- * (3.0.0-alpha releases set `error` for a failed save only when retries are asked for:
- * none is, here, after the first)
+ * (Asking for no retry where a failed save sets `error` only with `retry`, as the
+ * 3.0.0-alpha releases and 3.0.0-beta.0 do: `adapters.legend-state.saveErrors.ts`)
  */
 function createTodos(saveOptions: { debounceSet?: number; withoutSave?: boolean } = {}) {
-  const retryOnce = legendStateV3Version.includes('-alpha.') ? { retry: { times: 0 } } : {};
   const save = async (): Promise<void> => {
     await wait(5);
     throw new Error('offline');
@@ -58,7 +58,7 @@ function createTodos(saveOptions: { debounceSet?: number; withoutSave?: boolean 
       },
       ...(saveOptions.withoutSave === true ? {} : { set: save }),
       ...(saveOptions.debounceSet === undefined ? {} : { debounceSet: saveOptions.debounceSet }),
-      ...retryOnce,
+      ...retryWhereSaveErrorsNeedIt,
     }),
   );
 }
@@ -393,22 +393,26 @@ interface RemoteLoad {
   onChange: (load: { value: unknown; path: string[]; mode: string }) => void;
 }
 
+/** Loads `{ items: ['remote'] }` a moment after it is asked. */
+function loadSlowly(onChange: RemoteLoad['onChange'], onLoaded: (() => void) | undefined): void {
+  setTimeout(() => {
+    onChange({ value: { items: ['remote'] }, path: [], mode: 'set' });
+    onLoaded?.();
+  }, 15);
+}
+
 /**
  * A server that loads `{ items: ['remote'] }` a moment after it is asked, and saves after
- * a moment: `listen` and `save` for version 1, `get` and `set` for version 2.
+ * a moment: `listen` and `save` for version 1, `get` and `set` for version 2. Its methods
+ * do not use `this`: Legend-State 2.0.3 to 2.1.2 call `get` apart from the plugin
+ * (`const get = localState.persistenceRemote.get` in `persist.mjs`; bound from 2.1.3).
  */
 class SlowRemote {
   listen({ onLoad, onChange }: RemoteLoad): void {
-    this.load(onChange, onLoad);
+    loadSlowly(onChange, onLoad);
   }
   get({ onGet, onChange }: RemoteLoad): void {
-    this.load(onChange, onGet);
-  }
-  load(onChange: RemoteLoad['onChange'], onLoaded: (() => void) | undefined): void {
-    setTimeout(() => {
-      onChange({ value: { items: ['remote'] }, path: [], mode: 'set' });
-      onLoaded?.();
-    }, 15);
+    loadSlowly(onChange, onGet);
   }
   async save(): Promise<object> {
     await wait(20);
@@ -430,10 +434,15 @@ function persistTodos(todos$: ReturnType<typeof legendStateV2.observable<{ items
     pluginRemote: SlowRemote,
   };
   // (Typed as version 2's: version 1 takes `persistLocal` and `persistRemote` instead)
-  const persisted$ = persistObservable(todos$, options as never);
-  return legendStateMajorVersion === 1
-    ? (persisted$ as unknown as LegendObservable)
-    : (persisted$.state as LegendObservable);
+  const persisted$: unknown = persistObservable(todos$, options as never);
+  if (legendStateMajorVersion === 1) {
+    return persisted$ as LegendObservable;
+  }
+  // (2.0.0 returns the pair `[observable, syncState]`; 2.0.1 the observable, with its
+  // sync state as `state`)
+  return Array.isArray(persisted$)
+    ? (persisted$[1] as LegendObservable)
+    : (persisted$ as { state: LegendObservable }).state;
 }
 
 describe(`the persistence state of a Legend-State ${legendStateV2Version} observable`, () => {

@@ -63,7 +63,8 @@ import { watchStoreWrites } from './storeWrites';
  * A derived atom is reported like any other: its value is state. A write-only atom
  * (`atom(null, write)`) holds nothing, and the types refuse it among the atoms; given
  * anyway, it is reported as `null`. An async atom is reported as its promise while it is
- * pending (`{ __type: 'Promise' }`), then as the value it resolved to, or as
+ * pending (`{ __type: 'Promise' }`; Jotai 2.0.0 to 2.8.4 write a `status` on the promise,
+ * shown as `value: { status: 'pending' }` beside), then as the value it resolved to, or as
  * `{ promiseRejectedWith: reason }` when it was rejected (no rejection is left unhandled);
  * an atom whose read throws is reported as what it threw. Reporting does nothing
  * until a session is on (`rocketStateMcp.enable()`, or `rocketStateReduxDevTools.enable({ mcp })`

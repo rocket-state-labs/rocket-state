@@ -4,6 +4,7 @@ import { atomWithReducer } from 'jotai/vanilla/utils';
 import { rocketStateMcp } from '../src/adapters';
 import { reportJotaiAtoms } from '../src/adapters/jotai';
 import { captureRequests, eventTypes, sentEvents, untilSent } from './helpers/mcpRequests';
+import { PENDING } from './adapters.jotai.promises';
 
 /** What every test connected, ended in `afterEach`. */
 const stops: Array<() => void> = [];
@@ -235,9 +236,9 @@ describe('reportJotaiAtoms and writes inside writes', () => {
     await untilSent();
 
     expect(sentEvents(requests).map((event) => [event.value, event.action])).toEqual([
-      [{ __type: 'Promise' }, undefined],
+      [PENDING, undefined],
       ['user 1', undefined],
-      [{ __type: 'Promise' }, { type: 'UserId', args: [2] }],
+      [PENDING, { type: 'UserId', args: [2] }],
       ['user 2', undefined],
     ]);
   });

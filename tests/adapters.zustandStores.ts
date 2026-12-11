@@ -111,7 +111,12 @@ export interface MiddlewareStore<State> extends TestStore<State> {
   setState: NamedSet<State>;
   getInitialState?: () => State;
   dispatch?: (action: { type: string; [field: string]: unknown }) => unknown;
-  persist?: { rehydrate(): Promise<void>; hasHydrated(): boolean };
+  persist?: {
+    rehydrate(): Promise<void>;
+    hasHydrated(): boolean;
+    /** From Zustand 3.6.5. */
+    onFinishHydration?: (listener: () => void) => () => void;
+  };
 }
 
 async function loadMiddlewares(path: string): Promise<Record<string, ZustandMiddleware>> {
@@ -126,7 +131,7 @@ async function loadMiddlewares(path: string): Promise<Record<string, ZustandMidd
 /**
  * Zustand's middlewares, where the release installed has them: `devtools` and `redux`
  * from 1.0.0, `combine` and `persist` from 3.2.0, `subscribeWithSelector` from 3.6.0,
- * `createJSONStorage` from 4.3.0, `immer` from 4.0.0 (and only with `immer` installed).
+ * `createJSONStorage` from 4.2.0, `immer` from 4.0.0 (and only with `immer` installed).
  * Those of 3.0.0 to 3.5.x need `@babel/runtime`, which is not installed here, and are
  * missing as well.
  */
@@ -180,11 +185,40 @@ export function createAsyncStorage(stored: Record<string, string> = {}) {
   };
 }
 
-/** The options of `persist` for a storage of strings: `storage` from 4.3.0, `getStorage` before. */
+/** The options of `persist` for a storage of strings: `storage` from 4.2.0, `getStorage` before. */
 export function persistOptions(name: string, storage: object, more: object = {}): object {
   const createJSONStorage = middlewares.createJSONStorage;
   if (createJSONStorage !== undefined) {
     return { name, storage: createJSONStorage(() => storage), ...more };
   }
   return { name, getStorage: () => storage, ...more };
+}
+
+/**
+ * `true` when `persist` hydrates a store from synchronous storage as it creates it. Zustand
+ * 4.2.0, the first release with the `storage` option, waits for a promise of what storage
+ * held even when it answers at once (`Promise.resolve(storage.getItem(...))` in
+ * `middleware/persist`, made `toThenable` again in 4.3.0): its store is hydrated after
+ * it is created.
+ */
+export function hydratesAsCreated(): boolean {
+  const persist = middlewares.persist;
+  // (Before 3.6.3 `persist` has no `hasHydrated` to ask, and hydrates as it creates the
+  // store; the one of 3.2.0 to 3.5.x cannot even be called without `regeneratorRuntime`)
+  if (persist === undefined || !isZustandAtLeast('3.6.3')) {
+    return true;
+  }
+  const store = createMiddlewareStore<object>(
+    persist(() => ({}), persistOptions('probe', createSyncStorage())),
+  );
+  return store.persist?.hasHydrated() !== false;
+}
+
+/** Waits for the hydration `persist` started as it created the store, if it has not ended. */
+export function untilHydrated(store: MiddlewareStore<unknown>): Promise<void> {
+  const persistApi = store.persist;
+  if (persistApi === undefined || persistApi.hasHydrated()) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => persistApi.onFinishHydration?.(() => resolve()));
 }

@@ -37,7 +37,9 @@ export interface ReportZustandStoreOptions {
  * - `persist`: made by a hydration of the `persist` middleware (from Zustand 3.6.5 on),
  *   the first change between `onHydrate` and `onFinishHydration`, `rehydrate()` included.
  *   With synchronous storage (`localStorage`) the store is hydrated as it is created,
- *   before it can be connected: what it reports first already holds what was stored.
+ *   before it can be connected: what it reports first already holds what was stored
+ *   (but on Zustand 4.2.0 with the `storage` option, which hydrates after a promise even
+ *   from synchronous storage, the hydration comes after, with the origin `persist`).
  *   With asynchronous storage, a write of the app made while the hydration waits for
  *   its storage cannot be told from the hydration here: the first change is called
  *   `persist`. A hydration that fails is never said to end, and the first change after

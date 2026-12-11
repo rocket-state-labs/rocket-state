@@ -22,10 +22,11 @@ export interface AtomValueReader {
  *
  * An async atom holds a promise, and the store does not announce when the promise
  * settles. So while it is pending the atom is read as the promise (which the server
- * shows as `{ __type: 'Promise' }`), `onSettled` is called once it settles, and from then
- * on the atom is read as the value it resolved to, or as `{ promiseRejectedWith: reason }`
- * when it was rejected: the reason alone could not be told from an atom whose value is an
- * `Error`. An atom whose read throws is read as what it threw.
+ * shows as `{ __type: 'Promise' }`, with the `status` Jotai 2.0.0 to 2.8.4 write on it),
+ * `onSettled` is called once it settles, and from then on the atom is read as the value
+ * it resolved to, or as `{ promiseRejectedWith: reason }` when it was rejected: the reason
+ * alone could not be told from an atom whose value is an `Error`. An atom whose read
+ * throws is read as what it threw.
  */
 export function createAtomValueReader(
   store: JotaiStore,

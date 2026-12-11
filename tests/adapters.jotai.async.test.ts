@@ -4,6 +4,7 @@ import { rocketStateMcp } from '../src/adapters';
 import { reportJotaiAtoms } from '../src/adapters/jotai';
 import { labelsAndEndings } from './helpers/labelEndings';
 import { captureRequests, sentEvents, untilSent } from './helpers/mcpRequests';
+import { PENDING } from './adapters.jotai.promises';
 
 /** What every test connected, ended in `afterEach`. */
 const stops: Array<() => void> = [];
@@ -17,9 +18,6 @@ afterEach(() => {
 /** The values the requests carried, in the order the app reported them. */
 const sentValues = (requests: Parameters<typeof sentEvents>[0]) =>
   sentEvents(requests).map((event) => event.value);
-
-/** What a pending atom is written as on the wire: its promise. */
-const PENDING = { __type: 'Promise' };
 
 /** A promise the test settles when it chooses. */
 function createRequest<Value>() {

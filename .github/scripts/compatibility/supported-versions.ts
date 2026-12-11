@@ -47,12 +47,15 @@ export const SUPPORTED_VERSIONS: Readonly<Record<LineId, SupportedVersions>> = {
     excluded: {
       '1.0.5': 'Published without its files: `main` names a file the package does not hold',
     },
-    pinned: ['0.0.1', '0.2.2', '1.0.7', '2.2.4', '3.7.2', '4.5.7', '5.1.0'],
+    // (4.2.0, the first release with the `storage` option, alone hydrates from synchronous
+    // storage after the store is created)
+    pinned: ['0.0.1', '0.2.2', '1.0.7', '2.2.4', '3.7.2', '4.2.0', '4.5.7', '5.1.0'],
   },
   mobx: {
     minimum: '6.0.0',
     excluded: {},
-    pinned: ['6.0.0', '6.16.1', '7.1.8'],
+    // (7.0.0 and 7.0.1: the ES module build reads `process.env.NODE_ENV` at every call)
+    pinned: ['6.0.0', '6.16.1', '7.0.0', '7.0.1', '7.1.8'],
   },
   valtio: {
     minimum: '1.0.0',
@@ -67,9 +70,11 @@ export const SUPPORTED_VERSIONS: Readonly<Record<LineId, SupportedVersions>> = {
   jotai: {
     minimum: '2.0.0',
     excluded: {},
-    // (2.9.0 and 2.9.3: the first and last release that hand an async atom one promise for
-    // all its requests)
-    pinned: ['2.0.0', '2.9.0', '2.9.3', '2.20.3', '3.1.0'],
+    // (2.0.0 and 2.8.4: the first and last release that write a `status` on an async atom's
+    // promise; 2.7.2 and 2.8.4, the first and last that run `onUnmount` again for a second
+    // call of the same unsubscribe. 2.9.0 and 2.9.3: the first and last release that hand an
+    // async atom one promise for all its requests)
+    pinned: ['2.0.0', '2.7.2', '2.8.4', '2.9.0', '2.9.3', '2.20.3', '3.1.0'],
   },
   // (Run on React 18, which the adapter's test file loads for Recoil whatever `react` is)
   recoil: {
@@ -81,12 +86,16 @@ export const SUPPORTED_VERSIONS: Readonly<Record<LineId, SupportedVersions>> = {
   'legend-state-2': {
     minimum: '1.2.0',
     excluded: {},
-    pinned: ['1.2.0', '1.11.3', '2.1.15'],
+    // (2.0.0 alone: `persistObservable()` returns `[observable, syncState]`. 2.0.3 and 2.1.2:
+    // the first and last release that call a remote plugin's `get` apart from the plugin)
+    pinned: ['1.2.0', '1.11.3', '2.0.0', '2.0.3', '2.1.2', '2.1.15'],
   },
   'legend-state-3': {
     minimum: '3.0.0-alpha.35',
     excluded: {},
-    pinned: ['3.0.0-alpha.35', '3.0.0-beta.48', '3.0.0-next.1'],
+    // (3.0.0-alpha.35 and 3.0.0-beta.0: the first and last release that set `error` for a
+    // failed save only when retries are asked for)
+    pinned: ['3.0.0-alpha.35', '3.0.0-beta.0', '3.0.0-beta.48', '3.0.0-next.1'],
   },
 
   // (5.14.0 is the first release whose `system.inspect()` returns a subscription; XState 4

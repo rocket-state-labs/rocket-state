@@ -5,6 +5,7 @@ import { rocketStateMcp } from '../src/adapters';
 import { reportJotaiAtoms, reportJotaiFamily } from '../src/adapters/jotai';
 import { listingFamilyMakers } from './adapters.jotai.familyMakers';
 import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
+import { PENDING } from './adapters.jotai.promises';
 
 /**
  * The whole way for an app that keeps its state in Jotai atoms: the adapter's reports
@@ -92,7 +93,7 @@ describe('an app reporting Jotai atoms to the MCP server', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     expect((await server.callTool('get_state')).state).toEqual({
-      Posts: { __type: 'Promise' },
+      Posts: PENDING,
       Nothing: { __type: 'Undefined' },
     });
     const { cursor } = await server.callTool('get_state');

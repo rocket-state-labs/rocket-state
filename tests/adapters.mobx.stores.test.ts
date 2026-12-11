@@ -47,6 +47,29 @@ function sentValues(requests: Parameters<typeof sentEvents>[0]) {
   return sentEvents(requests).map((event) => event.value);
 }
 
+/**
+ * `true` where MobX reads `process.env.NODE_ENV` at every call: the `.mjs` build of MobX
+ * 7.0.0 and 7.0.1, which Node imports (`__DEV__` is written out as that read at every use;
+ * 7.0.2 reads it once, as the module loads). There, MobX itself throws without `process`,
+ * and behaves as its production build while `NODE_ENV` is `production`.
+ */
+const readsNodeEnvAtEveryCall = (() => {
+  vi.stubGlobal('process', undefined);
+  try {
+    mobx.isObservable({});
+    return false;
+  } catch {
+    return true;
+  } finally {
+    vi.unstubAllGlobals();
+  }
+})();
+
+/** The warnings this adapter gave, as against MobX's own. */
+function warningsOfTheAdapter(warn: { mock: { calls: unknown[][] } }): unknown[][] {
+  return warn.mock.calls.filter(([message]) => String(message).startsWith('Rocket State'));
+}
+
 afterEach(() => {
   stops.splice(0).forEach((stop) => stop());
   rocketStateMcp.disable();
@@ -152,16 +175,20 @@ describe('reportMobxObservable with a store that is not observable', () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
-  it('warns where no build replaced `process.env.NODE_ENV` and there is no `process`', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    captureRequests();
-    rocketStateMcp.enable();
-    vi.stubGlobal('process', undefined);
-    connect({ theme: 'dark' }, { identify: 'Settings' });
-    vi.unstubAllGlobals();
+  // (MobX 7.0.0 and 7.0.1 throw from every function without `process`: the app cannot run)
+  it.skipIf(readsNodeEnvAtEveryCall)(
+    'warns where no build replaced `process.env.NODE_ENV` and there is no `process`',
+    () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      captureRequests();
+      rocketStateMcp.enable();
+      vi.stubGlobal('process', undefined);
+      connect({ theme: 'dark' }, { identify: 'Settings' });
+      vi.unstubAllGlobals();
 
-    expect(warn).toHaveBeenCalledTimes(1);
-  });
+      expect(warn).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('does not warn in a production build', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -170,8 +197,21 @@ describe('reportMobxObservable with a store that is not observable', () => {
     rocketStateMcp.enable();
     connect({ theme: 'dark' }, { identify: 'Settings' });
 
-    expect(warn).not.toHaveBeenCalled();
+    expect(warningsOfTheAdapter(warn)).toEqual([]);
   });
+
+  it.runIf(readsNodeEnvAtEveryCall)(
+    'lets MobX say that its spy does nothing in a production build, and gives no warning of its own',
+    () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      vi.stubEnv('NODE_ENV', 'production');
+      captureRequests();
+      rocketStateMcp.enable();
+      connect({ theme: 'dark' }, { identify: 'Settings' });
+
+      expect(warn.mock.calls).toEqual([['[mobx.spy] Is a no-op in production builds']]);
+    },
+  );
 
   it('does not warn for a store that holds observables, nor for an observable', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
