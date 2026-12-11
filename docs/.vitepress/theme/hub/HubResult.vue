@@ -288,6 +288,13 @@ const frame = computed(() => {
   color: var(--rs-orange-deep);
 }
 
+.rs-hub-result-note :deep(a) {
+  color: var(--rs-text);
+  text-decoration: underline;
+  text-decoration-color: var(--rs-orange);
+  text-underline-offset: 3px;
+}
+
 .rs-hub-result-note :deep(p) {
   display: inline;
   margin: 0;

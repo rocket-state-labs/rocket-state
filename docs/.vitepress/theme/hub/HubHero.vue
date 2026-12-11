@@ -186,6 +186,17 @@ async function copyImport(): Promise<void> {
   margin: 0;
 }
 
+/* The logo at the tile's size, whatever it is drawn as: a file, React's atom, the rocket */
+.rs-hub-hero-tile.is-library :deep(.rs-library-logo img) {
+  max-width: 36px;
+  max-height: 36px;
+}
+
+.rs-hub-hero-tile.is-library :deep(.rs-library-logo .rs-react-atom),
+.rs-hub-hero-tile.is-library :deep(.rs-library-logo .rs-mark) {
+  width: 36px;
+}
+
 .rs-hub-hero-tile.is-library :deep(.rs-library-logo img),
 .rs-hub-hero-tile.is-library :deep(.rs-library-logo svg) {
   width: 36px;
@@ -215,6 +226,7 @@ async function copyImport(): Promise<void> {
 .rs-hub-hero-tile.is-agent {
   display: flex;
   gap: 6px;
+  color: var(--rs-text);
 }
 
 .rs-hub-hero-tile.is-agent :deep(svg) {

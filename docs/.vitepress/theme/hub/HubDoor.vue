@@ -85,6 +85,17 @@ const { isRevealed, wasSeenBefore } = useHubReveal('door', root);
   height: 28px;
 }
 
+/* The logo at the tile's size, whatever it is drawn as: a file, React's atom, the rocket */
+.rs-hub-door-tile :deep(.rs-library-logo img) {
+  max-width: 28px;
+  max-height: 28px;
+}
+
+.rs-hub-door-tile :deep(.rs-library-logo .rs-react-atom),
+.rs-hub-door-tile :deep(.rs-library-logo .rs-mark) {
+  width: 28px;
+}
+
 .rs-hub-door-tile :deep(.rs-library-logo img) {
   width: 28px;
   height: 28px;

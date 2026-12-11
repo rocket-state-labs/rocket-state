@@ -276,7 +276,7 @@ function labelOf(control: StageControl): string {
             <dl class="rs-hub-stage-fields">
               <div v-if="event.action !== undefined">
                 <dt>action</dt>
-                <dd>{{ inlineValue(event.action) }}</dd>
+                <dd>{{ inlineValue(event.action, 200) }}</dd>
               </div>
               <div v-if="event.error !== undefined" class="is-error">
                 <dt>error</dt>

@@ -33,7 +33,9 @@ const card = reactive({
   flag: '',
   reportCount: 0,
 });
-const session = reactive({ heldCount: 0, isConnected: false });
+/** The store is reported as it is connected: a session holds that event before anything happens. */
+const FIRST_REPORT_COUNT = 1;
+const session = reactive({ heldCount: FIRST_REPORT_COUNT, isConnected: false });
 const transcript = ref<TranscriptItem[]>([]);
 const promptText = ref('');
 const isWorking = ref(false);
@@ -87,6 +89,8 @@ const stage: ReplayStage = {
     session.heldCount += 1;
   },
   reload() {
+    // A new session: the server holds the store's first report, and nothing before it
+    session.heldCount = FIRST_REPORT_COUNT;
     card.storeValue = props.script.card.store.value;
     card.screenValue = props.script.card.screen.value;
     card.action = '';
@@ -136,7 +140,7 @@ function loadReplay(): void {
   card.action = '';
   card.flag = '';
   card.reportCount = 0;
-  session.heldCount = 0;
+  session.heldCount = FIRST_REPORT_COUNT;
   session.isConnected = true;
   transcript.value = [];
   promptText.value = '';
