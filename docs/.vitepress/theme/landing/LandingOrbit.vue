@@ -60,7 +60,7 @@ const { isRevealed, hasArrived, wasSeenBefore } = useReveal('orbit', root);
         <template #after>
           <p class="rs-lorbit-foot rs-rise" style="--rs-rise-order: 6">
             One app reports at a time.
-            <a :href="withBase('/learn/practice/mcp')">How the MCP server works</a>
+            <a :href="withBase('/agent/')">How the MCP server works</a>
           </p>
         </template>
       </OrbitScene>

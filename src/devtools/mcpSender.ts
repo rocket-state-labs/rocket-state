@@ -8,7 +8,7 @@ import {
   type WireSession,
 } from '../mcp/wire';
 import type { InstrumentationEvent, McpOptions } from '../types';
-import { triggerLabels } from './resolveEvent';
+import { toRedactedKeyTest } from './redaction';
 import { toWireJson } from './wireJson';
 
 /** Takes the bridge's reports until `stopSending()`, which `disable()` calls. */
@@ -18,6 +18,54 @@ export interface McpSender {
   /** Nothing is sent from here on, not even what was waiting to be. */
   stopSending(): void;
 }
+
+/**
+ * The session that is on, if one is: a program has one session at a time. The bridge
+ * starts it with `enable({ mcp })`, and an app without pods with `rocketStateMcp.enable()`
+ * (`src/adapters/`); the adapters report to whichever it is. This module reaches nothing
+ * of the engine, so that an adapter can load it alone.
+ *
+ * Kept as the sender's report function and not as the sender: `reportToServer` and
+ * `stopSending` are among the names the build shortens, by how often each is used, and
+ * a use of either here or in an adapter would shorten every other name differently
+ * (the React entry grew by eleven bytes that way).
+ */
+let reportToActiveSession: ReportToSession | undefined;
+
+/** Takes one report, as `McpSender.reportToServer` does. */
+export type ReportToSession = (event: InstrumentationEvent, updatesState: boolean) => void;
+
+/**
+ * Told of every session as it starts, before it is the one that is on: the function that
+ * reports to it, and the one that ends it. The adapters listen (`src/adapters/sessions.ts`):
+ * they end the session it replaces, if they started that one, and tell the new one what
+ * every connected store holds. An app that has no adapter sets no listener, and nothing
+ * then holds on to a sender after it is stopped.
+ */
+export type SessionStartListener = (
+  reportToSession: ReportToSession,
+  stopSession: () => void,
+) => void;
+
+let sessionStartListener: SessionStartListener | undefined;
+
+/** One listener, the adapters': set again, it replaces itself. */
+export function listenForSessionStart(listener: SessionStartListener): void {
+  sessionStartListener = listener;
+}
+
+/** What the adapters report with: `undefined` while no session is on. */
+export function readActiveSession(): ReportToSession | undefined {
+  return reportToActiveSession;
+}
+
+/**
+ * The label of the root pod each name in a list of triggers starts with, noted by the
+ * bridge (`describeCause` in `resolveEvent.ts`): `only` and `except` match a label
+ * exactly, and a label may contain dots (`Catalog.preview`), so that cannot be read
+ * back from the name.
+ */
+export const triggerLabels = new WeakMap<ReadonlyArray<string>, string[]>();
 
 /** Another id for every `enable()`: the server starts afresh when it sees a new one. */
 function createSessionId(): string {
@@ -38,9 +86,9 @@ const UNDEFINED = '{"__type":"Undefined"}';
  * be read at all (a getter that throws, a `Proxy` that was revoked): that value is
  * then written as a tag, and every other report goes on as before.
  */
-function toSafeJson(value: unknown): string | undefined {
+function toSafeJson(value: unknown, redactedKeys: RegExp | undefined): string | undefined {
   try {
-    return toWireJson(value);
+    return toWireJson(value, redactedKeys);
   } catch {
     return UNSERIALIZABLE;
   }
@@ -124,6 +172,8 @@ export function createMcpSender(mcpOptions: McpOptions, name: string): McpSender
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
   const names = only ?? except;
+  /** Asked of every key written, so that a value the server must not see never leaves. */
+  const redactedKeys = toRedactedKeyTest(mcpOptions.redact);
   /**
    * `true` for a label or an origin that `only` / `except` leaves out. A name is matched
    * whole: `except: ['Catalog']` leaves `Catalog.preview` in, which may be a pod of its own.
@@ -135,12 +185,19 @@ export function createMcpSender(mcpOptions: McpOptions, name: string): McpSender
     return names.includes(text) !== (only !== undefined);
   }
 
-  /** `only` and `except` hold `identify` labels and origin names. */
+  /**
+   * `only` and `except` hold `identify` labels and origin names. An error is no store that
+   * `only` could have named: it is reported under `only` too, and `except` leaves one out
+   * by its kind (`except: ['unhandled rejection']`).
+   */
   function isReported(event: InstrumentationEvent): boolean {
     if (names === undefined) {
       return true;
     }
     if (only !== undefined) {
+      if (event.source === 'error') {
+        return true;
+      }
       return !isLeftOut(event.identify) || (event.origin !== undefined && !isLeftOut(event.origin));
     }
     return !isLeftOut(event.identify) && !isLeftOut(event.origin);
@@ -233,54 +290,63 @@ export function createMcpSender(mcpOptions: McpOptions, name: string): McpSender
   // shows of the session before (a page that was reloaded) is then gone
   void Promise.resolve().then(sendQueuedEvents);
 
-  return {
-    reportToServer(event, updatesState) {
-      if (!isReported(event)) {
-        return;
-      }
-      const { value, action, ...described } = event;
-      const wireEvent: Omit<WireEvent, 'value' | 'action'> = { at: Date.now(), ...described };
-      const triggeredBy = event.triggeredBy;
-      if (triggeredBy !== undefined) {
-        // What is left out never leaves the page: not its value, and not its name either.
-        // (A trigger is left out by the label of its root pod, which the name begins with;
-        // a list that is not empty was made by `describeCause`, which noted the labels)
-        const labels = triggerLabels.get(triggeredBy) as string[];
-        wireEvent.triggeredBy = triggeredBy.map((trigger, index) =>
-          isLeftOut(labels[index]) ? NOT_REPORTED : trigger,
-        );
-      }
-      let valueJson = toSafeJson(value);
-      if (updatesState) {
-        valueJson ??= UNDEFINED;
-        if (!stateBefore.has(event.identify)) {
-          stateBefore.set(event.identify, reportedState.get(event.identify));
-        }
-        reportedState.set(event.identify, valueJson);
-      }
-      reportedCount += 1;
-      const eventJson = withField(
-        withField(JSON.stringify(wireEvent), 'value', valueJson),
-        'action',
-        toSafeJson(action),
+  function reportToServer(event: InstrumentationEvent, updatesState: boolean): void {
+    if (!isReported(event)) {
+      return;
+    }
+    const { value, action, ...described } = event;
+    const wireEvent: Omit<WireEvent, 'value' | 'action'> = { at: Date.now(), ...described };
+    const triggeredBy = event.triggeredBy;
+    if (triggeredBy !== undefined) {
+      // What is left out never leaves the page: not its value, and not its name either.
+      // (A trigger is left out by the label of its root pod, which the name begins with;
+      // a list that is not empty was made by `describeCause`, which noted the labels)
+      const labels = triggerLabels.get(triggeredBy) as string[];
+      wireEvent.triggeredBy = triggeredBy.map((trigger, index) =>
+        isLeftOut(labels[index]) ? NOT_REPORTED : trigger,
       );
-      if (queuedEvents.push(eventJson) === 1) {
-        // Everything reported before this turn ends goes out together
-        void Promise.resolve().then(sendQueuedEvents);
-      } else if (sendsState && hasGreeted && queuedEvents.length > MOST_REPORTS_WAITING) {
-        // The last request did not arrive (`sendsState` after the greeting), and no
-        // server may ever answer: what waits for one is not kept without end. This
-        // holds from the failure on, not only once the retry is planned: one launch
-        // made in between sent every one of its reports
-        queuedEvents.shift();
+    }
+    let valueJson = toSafeJson(value, redactedKeys);
+    if (updatesState) {
+      valueJson ??= UNDEFINED;
+      if (!stateBefore.has(event.identify)) {
+        stateBefore.set(event.identify, reportedState.get(event.identify));
       }
-    },
-    stopSending() {
-      isStopped = true;
-      queuedEvents = [];
-      clearTimeout(retryTimer);
-    },
-  };
+      reportedState.set(event.identify, valueJson);
+    }
+    reportedCount += 1;
+    const eventJson = withField(
+      withField(JSON.stringify(wireEvent), 'value', valueJson),
+      'action',
+      toSafeJson(action, redactedKeys),
+    );
+    if (queuedEvents.push(eventJson) === 1) {
+      // Everything reported before this turn ends goes out together
+      void Promise.resolve().then(sendQueuedEvents);
+    } else if (sendsState && hasGreeted && queuedEvents.length > MOST_REPORTS_WAITING) {
+      // The last request did not arrive (`sendsState` after the greeting), and no
+      // server may ever answer: what waits for one is not kept without end. This
+      // holds from the failure on, not only once the retry is planned: one launch
+      // made in between sent every one of its reports
+      queuedEvents.shift();
+    }
+  }
+
+  function stopSending(): void {
+    isStopped = true;
+    queuedEvents = [];
+    clearTimeout(retryTimer);
+    // (Only the sender of the session that is on is ever stopped: the one a newer
+    // session replaces is stopped by the listener below, before the newer one is on)
+    reportToActiveSession = undefined;
+  }
+
+  // One session per program. The listener ends the session this one replaces and hands
+  // this one the state of every store an adapter has connected; only then is it the
+  // session that is on
+  sessionStartListener?.(reportToServer, stopSending);
+  reportToActiveSession = reportToServer;
+  return { reportToServer, stopSending };
 }
 
 /** What a reaction's trigger is called when `only` or `except` leaves the pod out. */

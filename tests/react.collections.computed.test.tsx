@@ -16,6 +16,7 @@ import { getPodNode } from '../src/handle';
 import { Satellite, startHydration, usePod, useSyncedPod } from '../src/react';
 import {
   act,
+  actAsync,
   cleanup,
   countSubscribers,
   ErrorBoundary,
@@ -568,7 +569,7 @@ describe('<Satellite.Each> over a computed pod that holds a Map', () => {
         const { hydrateRoot } = (await import(
           /* @vite-ignore */ clientEntry
         )) as typeof import('react-dom/client');
-        const asyncAct = (React as unknown as { act: (work: () => void) => Promise<void> }).act;
+        const asyncAct = actAsync;
         const List = (): ReactElement => (
           <ul>
             <Satellite.Each pod={onDuty$}>

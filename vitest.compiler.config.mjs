@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { transformAsync } from '@babel/core';
 import reactCompiler from 'babel-plugin-react-compiler';
 import { defineConfig } from 'vitest/config';
+import { packageAliases } from './vitest.aliases.ts';
 
 /**
  * Runs the React test suite with the React Compiler switched on (`pnpm test:compiler`).
@@ -87,6 +88,7 @@ function compileWithReactCompiler(compilesLibrary) {
 export default defineConfig(({ mode }) => {
   const compilesLibrary = mode === 'library';
   return {
+    resolve: { alias: packageAliases },
     plugins: [compileWithReactCompiler(compilesLibrary)],
     oxc: {
       jsx: {

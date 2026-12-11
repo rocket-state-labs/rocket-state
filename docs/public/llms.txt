@@ -1,33 +1,207 @@
 # Rocket State
 
-> Fine-grained reactive state for React and TypeScript, with an MCP server that lets a coding agent read what changed, who changed it and what that woke up. Install: `npm install rocket-state`. Agent skills: `npx rocket-state skills`.
+> Rocket State lets a coding agent read the state of a running app. Its MCP server (`npx rocket-state mcp`) shows what every interaction changed, who changed it, what that woke up and what threw, for state kept in Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query or React's own hooks (one adapter call per store), and for Rocket State's own reactive state engine for React and TypeScript, which is built around that server. Install: `npm install rocket-state`. Agent skills: `npx rocket-state skills`.
 
-Every page below is plain documentation with runnable samples. Fetch the one for the task at hand.
+Every page below is plain documentation with runnable samples. Fetch the one for the task at hand. The Agent and Libraries sections cover any state library; the Engine section is Rocket State's own state.
 
-## Why: Why Rocket State
+## Why: For every app
 
-- [The case for it](https://rocket-state.com/why/): Two reasons to choose Rocket State, shown running and measured against eight state libraries.
+- [The case for it](https://rocket-state.com/why/): Your coding agent reads what every click did to your state, in the library you already use. And when you want the fastest state for React, Rocket State's own engine is built around the same server.
+- [Every release of every library, tested](https://rocket-state.com/why/adapter-compatibility): Which releases of Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, XState Store and TanStack Query the adapters support, how each one is tested, and how a new release is tested the day it appears.
+- [Questions people ask](https://rocket-state.com/why/faq): Short, honest answers to what developers ask before adopting Rocket State, including what it does not do.
+
+## Why: The engine
+
 - [Speed, memory and startup](https://rocket-state.com/why/speed): Nineteen measurements of Rocket State against eight state libraries, in real Chrome, with the method and the raw report.
 - [Bundle size](https://rocket-state.com/why/bundle-size): What Rocket State adds to an app in bytes, what those bytes are, and why you ship only what you import.
 - [Feature comparison](https://rocket-state.com/why/comparison): How Rocket State compares, feature by feature, with Legend-State, Zustand, Jotai, Valtio, MobX, Redux Toolkit, Recoil and React Context.
 - [React 16.8 to 19](https://rocket-state.com/why/react-compatibility): Which React versions Rocket State supports, how one build covers them all, and how new React releases are checked every day.
 - [Trade-offs, and why](https://rocket-state.com/why/trade-offs): Every design choice in Rocket State that costs something, with the reason for it and what it comes to in practice.
-- [Questions people ask](https://rocket-state.com/why/faq): Short, honest answers to what developers ask before adopting Rocket State, including what it does not do.
 - [The full benchmark report](https://rocket-state.com/why/report): The generated report behind every number on this site, with the environment, every table and the fairness rules.
 
-## Learn: Start
+## Agent: Start
+
+- [Give your agent your state](https://rocket-state.com/agent/): A coding agent that drives your app sees the screen. Rocket State's MCP server shows it what every click did to your state, in the library you already use or in Rocket State's own engine.
+- [Run the server, connect your agent](https://rocket-state.com/agent/connect): Add npx rocket-state mcp to Claude Code, Cursor, Codex or any MCP client, set its port and address, and install the two skills that teach an agent the loop.
+- [Turn a session on](https://rocket-state.com/agent/session): One switch per program turns reporting on - rocketStateMcp.enable() in an app with no pods, enable({ mcp }) in one with pods - with its options, every library's stores in one session, and where it goes in an app.
+
+## Agent: What the agent does
+
+- [The loop and the tools](https://rocket-state.com/agent/loop): The two calls an agent makes around every action, and each of the eight tools of npx rocket-state mcp - what it is told, what it takes, and what it returns.
+- [What the agent reads back](https://rocket-state.com/agent/events): Every field of an event - type, origin, action, what changed, what triggered a reaction, errors, state changed in place, labels that end - and how values JSON cannot hold arrive.
+
+## Agent: What the app sends
+
+- [What never leaves the page](https://rocket-state.com/agent/redaction): Passwords, tokens and keys stay in the app - redact and defaultRedactedKeys, what is sent and when, who may report to the server and who may read it.
+- [Tell the agent what threw](https://rocket-state.com/agent/errors): reportErrors() and reportRootErrors() turn uncaught errors, unhandled rejections and what React catches into events, so an agent that cannot read the console learns that something threw, and what.
+- [Events of your own](https://rocket-state.com/agent/broadcast): broadcast() reports a moment that changes no state - a checkout handed to a payment page, a search sent to the server - so the agent can wait for it and read what it carried.
+- [Any other store](https://rocket-state.com/agent/any-store): reportStore() reports any store with a subscribe and a getSnapshot - a store of your own, RxJS, Nanostores, signals, a router - to the MCP server, with the cause of each change where you name it.
+
+## Agent: Ship it
+
+- [Out of your production build](https://rocket-state.com/agent/production): Put the session and the stores it reports behind a check the bundler settles at build time, and a production build carries nothing that sends - no session, no sender, no adapter but React's drop-in hooks - in Vite, Next.js, webpack, esbuild and React Native.
+- [When something does not show up](https://rocket-state.com/agent/troubleshooting): No event after a click, a label missing from status, a value that looks wrong - what each means, read from status and the events, and what to change.
+
+## Libraries: Every library
+
+- [Every library your agent can read](https://rocket-state.com/libraries/): Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks each report to the MCP server through an adapter of one call, and Rocket State's own engine reports through it natively.
+
+## Libraries: Redux and Redux Toolkit
+
+- [Your store, read by your agent](https://rocket-state.com/libraries/redux/): Report a Redux or Redux Toolkit store to the Rocket State MCP server, so a coding agent reads its state, every action with what it changed, the dispatch that threw and the reducer that changed state in place.
+- [Connect your store](https://rocket-state.com/libraries/redux/setup): Add reduxReporter() to a Redux Toolkit or a plain Redux store, turn the session on with rocketStateMcp, connect your coding agent, and try it on a live store in the page.
+- [Actions, changes and errors](https://rocket-state.com/libraries/redux/what-the-agent-reads): The state under its label, every action in the order the reducers ran it, what each one changed, a dispatch that threw and a reducer that changed state in place, as the MCP server returns them.
+- [Thunks, listeners and RTK Query](https://rocket-state.com/libraries/redux/async): What a coding agent reads of createAsyncThunk, the listener middleware, RTK Query's cache and actions, auto-batching, replaceReducer and injected slices.
+- [Stores, labels and reloads](https://rocket-state.com/libraries/redux/stores): How the MCP server shows several Redux stores, a store made again by hot reload or React's StrictMode, a store made per request or per test, and a report that ends.
+- [Choose what is reported](https://rocket-state.com/libraries/redux/options): The options of reduxReporter() - identify, actionsDenylist, actionsAllowlist, predicate, actionSanitizer, stateSanitizer and selectors - each with why you would use it and what the agent reads before and after.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/redux/privacy-and-cost): How secrets in a Redux store and its actions are redacted before they leave the app, what else keeps a value in, and what the reporter costs with no session, with a session, and in a production build.
+- [A race, found step by step](https://rocket-state.com/libraries/redux/worked-session): A worked session in which a coding agent finds two createAsyncThunk requests answering out of order, with status, wait_for_event and get_state, fixes the reducer and checks the fix.
+- [rocket-state/adapters/redux](https://rocket-state.com/libraries/redux/reference): Every export of rocket-state/adapters/redux - reduxReporter(), reportReduxStore() and their types - with signatures, every option, and what each reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/redux/releases): Every release of Redux from 1.0.0 and of Redux Toolkit from 1.0.3 is run against the adapter's tests, and each new one the day it is published; what differs between versions.
+- [What the engine adds](https://rocket-state.com/libraries/redux/engine): Rocket State's own state engine, for someone who uses Redux - your reducers run unchanged, components hear of the field they read, and it reports to the same MCP session - and where to start.
+
+## Libraries: Zustand
+
+- [Your store, read by your agent](https://rocket-state.com/libraries/zustand/): Report a Zustand store to the Rocket State MCP server, so a coding agent reads its state, every write with the name you gave it, and which changes came from a persist hydration or a reset.
+- [Connect your store](https://rocket-state.com/libraries/zustand/setup): Add zustandReporter() to a Zustand store, hook or vanilla, turn the session on with rocketStateMcp, connect your coding agent, and try it on a live store with persist in the page.
+- [Writes, names and state](https://rocket-state.com/libraries/zustand/what-the-agent-reads): The state under its label, the store's functions by their names, every write with the name its set was given, slices, a listener that writes, and a write that changed nothing, as the MCP server returns them.
+- [Among your middlewares](https://rocket-state.com/libraries/zustand/middlewares): zustandReporter() beside devtools, persist, immer, subscribeWithSelector, combine and redux - where to put it, and what the agent reads in each place, before and after.
+- [Hydration and resets](https://rocket-state.com/libraries/zustand/persist-and-reset): How the agent tells the hydration of Zustand's persist middleware from your writes, with synchronous and asynchronous storage, rehydrate(), a hydration that restored nothing or failed, and a reset to the state the store was made with.
+- [Stores, labels and reloads](https://rocket-state.com/libraries/zustand/stores): How the MCP server shows several Zustand stores, a store made per component or per request, a store made again by hot reload or React's StrictMode, and a report that ends.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/zustand/privacy-and-cost): How secrets in a Zustand store and the names of its writes are redacted before they leave the app, what else keeps a value in, and what the reporter costs with no session, with a session, and in a production build.
+- [A sign-out, found step by step](https://rocket-state.com/libraries/zustand/worked-session): A worked session in which a coding agent finds a reset that merged instead of replacing, with status, wait_for_event and get_state, fixes the store and checks the fix by its origin reset.
+- [rocket-state/adapters/zustand](https://rocket-state.com/libraries/zustand/reference): Every export of rocket-state/adapters/zustand - zustandReporter(), reportZustandStore() and their types - with signatures, every option, and what each reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/zustand/releases): Every release of Zustand from 0.0.1 is run against the adapter's tests, and each new one the day it is published; the one release left out and why, and what differs between versions.
+- [What the engine adds](https://rocket-state.com/libraries/zustand/engine): Rocket State's own state engine, for someone who uses Zustand - a store's fields as pods a component reads one at a time, persistence and derived values built in, and the same MCP session - and where to start.
+
+## Libraries: MobX
+
+- [Your store, read by your agent](https://rocket-state.com/libraries/mobx/): Report a MobX store to the Rocket State MCP server, so a coding agent reads its state, every action by name with its arguments, the steps of a flow, the reaction a write came through and the reaction that threw.
+- [Connect your store](https://rocket-state.com/libraries/mobx/setup): Report a MobX store with reportMobxObservable(), turn the session on with rocketStateMcp, connect your coding agent, and try it on a live MobX store in the page.
+- [Actions, changes and errors](https://rocket-state.com/libraries/mobx/what-the-agent-reads): The store's data under its label, one event per action with its MobX name and arguments, writes with no action, and the reaction that threw, as the MCP server returns them.
+- [Flows and reactions](https://rocket-state.com/libraries/mobx/flows-and-reactions): What a coding agent reads of a MobX flow, step by step with the call it belongs to, and of the reactions a change came through, named in via.
+- [Root stores, labels and endings](https://rocket-state.com/libraries/mobx/stores): How the MCP server shows a MobX root store and the stores it holds, several stores, a store made in a component or made twice, and a report that ends.
+- [Choose what is reported](https://rocket-state.com/libraries/mobx/options): The options of reportMobxObservable() - identify, computeds and omit - each with why you would use it and what the agent reads before and after.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/mobx/privacy-and-cost): How secrets in a MobX store and in the arguments of its actions are redacted before they leave the app, what else keeps a value in, and what the adapter costs with no session, with a session, and in a production build.
+- [A race, found step by step](https://rocket-state.com/libraries/mobx/worked-session): A worked session in which a coding agent finds two calls of a MobX flow answering out of order, with status, wait_for_event and get_state, fixes the flow and checks the fix.
+- [rocket-state/adapters/mobx](https://rocket-state.com/libraries/mobx/reference): Every export of rocket-state/adapters/mobx - reportMobxObservable() and ReportMobxObservableOptions - with its signature, every option, and what it reads, watches and reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/mobx/releases): Every release of MobX from 6.0.0 is run against the adapter's tests, and each new one the day it is published; what differs between MobX 6 and 7.
+- [What the engine adds](https://rocket-state.com/libraries/mobx/engine): Rocket State's own state engine, for someone who uses MobX - the same fine-grained reads, with plain immutable values, every write with where it came from, reported to the same MCP session - and where to start.
+
+## Libraries: Valtio
+
+- [Your proxy, read by your agent](https://rocket-state.com/libraries/valtio/): Report a Valtio proxy to the Rocket State MCP server, so a coding agent reads what it holds, every turn of mutations as one event, and the paths each one changed, before and after.
+- [Connect your proxy](https://rocket-state.com/libraries/valtio/setup): Report a Valtio proxy with reportValtioProxy(), turn the session on with rocketStateMcp, connect your coding agent, and try it on a live proxy in the page.
+- [Mutations, turns and changes](https://rocket-state.com/libraries/valtio/what-the-agent-reads): The proxy under its label, one event per turn of mutations, every path a turn changed deep inside objects and arrays, and why a Valtio change carries no action, as the MCP server returns them.
+- [Getters, refs, Maps and Sets](https://rocket-state.com/libraries/valtio/values): What a coding agent reads of the values Valtio treats in a way of its own - getters, class instances, ref(), proxyMap(), proxySet(), and a Map, a Set or a Date of the language.
+- [Promises in the state](https://rocket-state.com/libraries/valtio/promises): What a coding agent reads of a promise kept in a Valtio proxy - pending, fulfilled with a value, or rejected with a reason - on Valtio 2 and on each release of Valtio 1.
+- [Proxies, labels and components](https://rocket-state.com/libraries/valtio/proxies): How the MCP server shows several Valtio proxies, a proxy inside another, a proxy made in a component or made twice by React's StrictMode, and a report that ends.
+- [Choose what is reported](https://rocket-state.com/libraries/valtio/options): The options of reportValtioProxy() - identify and select - with why you would use select, for an undo history, a DOM node in a ref(), a class getter or one part of a large state, and what the agent reads before and after.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/valtio/privacy-and-cost): How secrets in a Valtio proxy are redacted before they leave the app, what else keeps a value in, and what the adapter costs with no session, with a session, and in a production build.
+- [A write Valtio never saw, found step by step](https://rocket-state.com/libraries/valtio/worked-session): A worked session in which a coding agent finds a Set kept in a Valtio proxy that Valtio never watched, with status, wait_for_event and get_state, fixes it with proxySet() and checks the fix.
+- [rocket-state/adapters/valtio](https://rocket-state.com/libraries/valtio/reference): Every export of rocket-state/adapters/valtio - reportValtioProxy() and ReportValtioProxyOptions - with its signature, both options, and what it reports of each kind of value, exactly.
+- [Tested releases](https://rocket-state.com/libraries/valtio/releases): Every release of Valtio from 1.0.0 is run against the adapter's tests, and each new one the day it is published; the four that are left out and why, and what differs between versions.
+- [What the engine adds](https://rocket-state.com/libraries/valtio/engine): Rocket State's own state engine, for someone who uses Valtio - the same nested state, derived values worked out once, writes that say where they came from, the same MCP session - and where to start.
+
+## Libraries: Jotai
+
+- [Your atoms, read by your agent](https://rocket-state.com/libraries/jotai/): Report Jotai atoms to the Rocket State MCP server, so a coding agent reads what each atom holds, every change with the write that made it, async atoms as they settle, and the members of a family.
+- [Connect your atoms](https://rocket-state.com/libraries/jotai/setup): Report Jotai atoms with reportJotaiAtoms() from the default store, a store given to a Provider, or a Provider with no store, turn the session on, connect your coding agent, and try it on a live store in the page.
+- [Atoms, labels and changes](https://rocket-state.com/libraries/jotai/what-the-agent-reads): One label per atom, what each holds, every change as an event, derived atoms, a write that changed nothing, a read that throws and the order of events, as the MCP server returns them.
+- [The write that made a change](https://rocket-state.com/libraries/jotai/actions): How the adapter names the write behind each change of an atom - the store's set, the actions option, labels and debugLabel - what it keeps of the arguments, writes inside writes, and the changes that carry no action.
+- [Async atoms](https://rocket-state.com/libraries/jotai/async): How an async atom is reported - a promise while it is pending, then the value it resolved to or the reason it was rejected - a request that replaces another, unwrap(), and what each looks like to a coding agent.
+- [Atoms in atoms](https://rocket-state.com/libraries/jotai/held-atoms): How the adapter reads through atoms held in the value of a reported atom - splitAtom, a list of atoms, an atom of an atom, an object of atoms - and reports their changes under the label of the atom that holds them.
+- [Families](https://rocket-state.com/libraries/jotai/families): Report every member of an atomFamily with reportJotaiFamily() - members named by the family and their param, members made later and removed, identifyParam, numbered names - and an agent finding a family keyed by an object.
+- [Mounting, stores and labels](https://rocket-state.com/libraries/jotai/mounting): Reporting a Jotai atom mounts it - what onMount does then, what it writes, an onMount that throws - one subscription per atom, several stores and Providers under labels, and the end of a report.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/jotai/privacy-and-cost): How secrets in atoms and in the arguments of a write are redacted before they leave the app, what else keeps a value in, and what reporting atoms costs with no session, with a session, and in a production build.
+- [A race, found step by step](https://rocket-state.com/libraries/jotai/worked-session): A worked session in which a coding agent finds a search whose late answer overwrites the newest one, with status, wait_for_event and get_state, turns the write into an async derived atom and checks the fix.
+- [rocket-state/adapters/jotai](https://rocket-state.com/libraries/jotai/reference): Every export of rocket-state/adapters/jotai - reportJotaiAtoms(), reportJotaiFamily() and their types - with signatures, every option, and what each reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/jotai/releases): Every release of Jotai from 2.0.0, Jotai 3 included, is run against the adapter's tests, and each new one the day it is published; what differs between versions.
+- [What the engine adds](https://rocket-state.com/libraries/jotai/engine): Rocket State's own state engine, for someone who uses Jotai - one pod for an object whose every key is subscribable, writes from anywhere, async state you can drive, and the same MCP session - and where to start.
+
+## Libraries: Recoil
+
+- [Your atoms, read by your agent](https://rocket-state.com/libraries/recoil/): Report the atoms and selectors of a RecoilRoot to the Rocket State MCP server, so a coding agent reads each one under its key, every change a transaction made, what is loading, and a selector by the value Recoil already computed.
+- [Connect your RecoilRoot](https://rocket-state.com/libraries/recoil/setup): Render ReportRecoilState inside a RecoilRoot, or call useReportRecoilState(), turn the session on with rocketStateMcp, connect your coding agent, and try it on a live RecoilRoot in the page.
+- [Atoms, changes and effects](https://rocket-state.com/libraries/recoil/what-the-agent-reads): Each atom under its key, every change a transaction made, a reset, an atom that is loading or failed, what an atom effect set and a snapshot restored, as the MCP server returns them.
+- [Selectors, read without running them](https://rocket-state.com/libraries/recoil/selectors): With the selectors prop, each selector a component reads is reported by the value Recoil computed for the render, never run by the reporter - loading, failed, refreshed - and its label ends when nothing reads it.
+- [Labels, families and roots](https://rocket-state.com/libraries/recoil/labels): How identify names each atom and selector or leaves it out, how members of an atomFamily and a selectorFamily are described and labelled, and how two RecoilRoots holding the same keys are told apart.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/recoil/privacy-and-cost): How secrets in an atom or a selector are redacted before they leave the app, what else keeps a value in, and what the reporter costs with no session, with a session, and in a production build.
+- [A second root, found step by step](https://rocket-state.com/libraries/recoil/worked-session): A worked session in which a coding agent finds a quick-view drawer that writes to a RecoilRoot of its own, from a numbered label, with status, wait_for_event and get_state, fixes it and checks the fix.
+- [rocket-state/adapters/recoil](https://rocket-state.com/libraries/recoil/reference): Every export of rocket-state/adapters/recoil - ReportRecoilState, useReportRecoilState and their types - with each prop and option, what it reports and when.
+- [Tested releases](https://rocket-state.com/libraries/recoil/releases): Every release of Recoil from 0.0.11 to 0.7.7 is run against the adapter's tests, on React 18; what differs between versions.
+- [What the engine adds](https://rocket-state.com/libraries/recoil/engine): Rocket State's own state engine, for someone who uses Recoil - atoms and selectors without keys or a root, React 16.8 through 19, and the same MCP session - and where to start.
+
+## Libraries: Legend-State 1, 2 and 3
+
+- [Your observables, read by your agent](https://rocket-state.com/libraries/legend-state/): Report a Legend-State observable of version 1, 2 or 3 to the Rocket State MCP server, so a coding agent reads its value, every change with what it changed, where loaded data came from, and the sync state of a local-first app.
+- [Connect your observables](https://rocket-state.com/libraries/legend-state/setup): Hand an observable to reportLegendObservable(), with its sync state for a synced one, turn the session on with rocketStateMcp, connect your coding agent, and try it on a live observable in the page.
+- [Changes, values and labels](https://rocket-state.com/libraries/legend-state/what-the-agent-reads): The value under its label, every change with the paths it changed, one event per set or per batch, computeds, lazy observables, functions, promises and nested observables, as the MCP server returns them.
+- [Where a change came from](https://rocket-state.com/libraries/legend-state/origins): How the agent tells a change the app made from data loaded from the device (persist) or from the server (sync), in Legend-State 3 by itself and in 1.10.0 to 2.x with loadingState.
+- [The sync state](https://rocket-state.com/libraries/legend-state/sync-state): Report syncState() of Legend-State 3, or the persist state of versions 1 and 2, beside the observable - its flags, the error of a failed save, and pendingChanges, the changes still queued for the server.
+- [Observables, labels and history](https://rocket-state.com/libraries/legend-state/observables): How the MCP server shows several observables, one reported twice under a label, a report that ends, and the observables of Legend-State's history helpers, trackHistory() and undoRedo().
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/legend-state/privacy-and-cost): How secrets in an observable are redacted before they leave the app, how to keep a part of it out, and what the adapter costs with no session, with a session, and in a production build.
+- [A lost write, found step by step](https://rocket-state.com/libraries/legend-state/worked-session): A worked session in which a coding agent finds an app write overwritten by data a persistence plugin loaded from the device, with status, wait_for_event and get_event, fixes it with when() and checks the fix.
+- [rocket-state/adapters/legend-state](https://rocket-state.com/libraries/legend-state/reference): Every export of rocket-state/adapters/legend-state - reportLegendObservable() and its types - with its signature, every option, and what it reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/legend-state/releases): Every release of Legend-State from 1.2.0, and every alpha, beta and next release of version 3 from 3.0.0-alpha.35, is run against the adapter's tests, and each new one the day it is published; what differs between versions.
+- [What the engine adds](https://rocket-state.com/libraries/legend-state/engine): Rocket State's own state engine, for someone who uses Legend-State - the same get, peek and set, an origin on every write and a cause on every reaction, reporting to the same MCP session - and where to start.
+
+## Libraries: XState and XState Store
+
+- [Your machines, read by your agent](https://rocket-state.com/libraries/xstate/): Report an XState actor and its children, or an XState Store store, to the Rocket State MCP server, so a coding agent reads the state, every event with who sent it, what each event changed, and why an event changed nothing.
+- [Connect your actors](https://rocket-state.com/libraries/xstate/setup): Hand an XState actor xstateInspector() as its inspect option, or report an actor you already have with reportXStateActor(), in plain TypeScript or with @xstate/react, turn the session on, and try it on a live machine in the page.
+- [The actor, as plain data](https://rocket-state.com/libraries/xstate/snapshots): An XState actor as plain data under its label - its state value, status, context, tags, the events it handles now, its output or error, and every child - and what is never shown.
+- [Every event, and who sent it](https://rocket-state.com/libraries/xstate/events): Each event an XState actor or its children processed, as the agent reads it - the event as XState gave it, the actor that sent it, what it changed, an event that changed nothing, one that was not processed, and an action that threw.
+- [Invoked and spawned actors](https://rocket-state.com/libraries/xstate/children): How the children of an XState actor are shown inside it - invoked promises and machines, spawned actors, the events between parent and child with the actor that sent each, and a child that stops.
+- [Stores and atoms of XState Store](https://rocket-state.com/libraries/xstate/store): Report a store or an atom of @xstate/store to the MCP server - its context, every event it is sent, atoms computed or not, and the persist and undoRedo extensions - with what each looks like to the agent.
+- [Actors, labels and React](https://rocket-state.com/libraries/xstate/actors): How the MCP server shows several XState actors, an actor that @xstate/react or StrictMode stops and starts again, an actor that stopped or finished, a session that starts later, and a report that ends.
+- [Choose what is reported](https://rocket-state.com/libraries/xstate/options): The options of xstateInspector(), reportXStateActor() and reportXStateStore() - identify, select and ignoreEvent - each with why you would use it and what the agent reads before and after.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/xstate/privacy-and-cost): How secrets in an XState actor's events, context and children are redacted before they leave the app, what else keeps a value in, and what the inspector costs with no session, with a session, and in a production build.
+- [A declined card, found step by step](https://rocket-state.com/libraries/xstate/worked-session): A worked session in which a coding agent finds an XState checkout that stops working after a declined card - an invoked promise with no onError - with status, wait_for_event and get_state, fixes the machine and checks the fix.
+- [rocket-state/adapters/xstate](https://rocket-state.com/libraries/xstate/reference): Every export of rocket-state/adapters/xstate - xstateInspector(), reportXStateActor(), reportXStateStore() and their types - with signatures, every option, and what each reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/xstate/releases): Every release of XState from 5.0.0 and of XState Store from 1.0.0 is run against the adapter's tests, and each new one the day it is published; what differs between versions.
+- [What the engine adds](https://rocket-state.com/libraries/xstate/engine): Rocket State's own state engine, for someone who uses XState - pods that components read one field at a time, beside your machines, in one app and one MCP session - and where to start.
+
+## Libraries: TanStack Query
+
+- [Your cache, read by your agent](https://rocket-state.com/libraries/tanstack-query/): Report a TanStack Query client to the Rocket State MCP server, so a coding agent reads every query and mutation, each fetch, success, error and invalidation in the order the cache made them, and the calls that matched nothing.
+- [Connect your client](https://rocket-state.com/libraries/tanstack-query/setup): Hand a QueryClient to reportQueryClient(), at module level, from a component under the provider, or in Next.js, turn the session on with rocketStateMcp, connect your coding agent, and try it on a live client in the page.
+- [A query's life](https://rocket-state.com/libraries/tanstack-query/queries): One label per query, under its key - its state as TanStack Query's devtools name it, its status, data, error and observers, every step of its life from the first mount to garbage collection, and why a fetch carries no origin.
+- [Fetches, failures and writes](https://rocket-state.com/libraries/tanstack-query/changes): Every action TanStack Query's cache dispatches, as the agent reads it - a fetch and its success, a failed try and its retry, an error, a cancelled fetch, a pause offline, an invalidation, your setQueryData, hydration and an infinite query's next page.
+- [Mutations](https://rocket-state.com/libraries/tanstack-query/mutations): The latest twenty mutations under one label, with their key, status, variables, data and error, every step each takes, an optimistic update and its rollback in order, a mutation paused offline, and what is never sent.
+- [Calls of the client](https://rocket-state.com/libraries/tanstack-query/calls): With trackCalls, every invalidateQueries, refetchQueries, resetQueries, removeQueries, cancelQueries, setQueryData and setQueriesData call is an event with its filters and how many queries it matched, and the reports it caused name it as their origin.
+- [Clients, labels and sessions](https://rocket-state.com/libraries/tanstack-query/clients): How the MCP server shows two query clients, a client made twice under one name, a session that starts after the client, and a report that ends, label by label.
+- [Choose what is reported](https://rocket-state.com/libraries/tanstack-query/options): The options of reportQueryClient() - identify, serializeData, shouldReportQuery, shouldReportMutation and trackCalls - each with why you would use it and what the agent reads before and after.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/tanstack-query/privacy-and-cost): How secrets in query data, mutation variables and errors are kept in the app, what never leaves, and what the adapter costs with no session, with a session, and in a production build.
+- [An optimistic update, found step by step](https://rocket-state.com/libraries/tanstack-query/worked-session): A worked session in which a coding agent finds a refetch that answered after an optimistic update and undid it, with status, wait_for_event and list_events, fixes onMutate with cancelQueries and checks the fix.
+- [rocket-state/adapters/tanstack-query](https://rocket-state.com/libraries/tanstack-query/reference): Every export of rocket-state/adapters/tanstack-query - reportQueryClient() and its types - with its signature, every option, every label, every field and every action it reports, exactly.
+- [Tested releases](https://rocket-state.com/libraries/tanstack-query/releases): Every release of @tanstack/query-core from 4.0.0 is run against the adapter's tests, and each new one the day it is published; the two left out and why, and what differs between versions.
+- [What the engine adds](https://rocket-state.com/libraries/tanstack-query/engine): Rocket State's own state engine beside TanStack Query in one app - the state that is not server data in pods, components that hear of the field they read, every write with its origin - both reported to one MCP session.
+
+## Libraries: React's own hooks
+
+- [Your hooks, read by your agent](https://rocket-state.com/libraries/react/): Report useState, useReducer, useMemo, useActionState, useOptimistic and any committed value to the Rocket State MCP server, so a coding agent reads your components' state, every action and the component that made each change, with no state library at all.
+- [Connect your hooks](https://rocket-state.com/libraries/react/setup): Give useState, useReducer, useMemo and React 19's hooks a label, turn the session on with rocketStateMcp, report the errors a root catches, connect your coding agent, and try it on a live React app in the page.
+- [State, actions and origins](https://rocket-state.com/libraries/react/what-the-agent-reads): Every labelled hook's value as React commits it, the actions a useReducer applied in order, a set that changed nothing, and the component whose click made each change, read from React's owner stack, as the MCP server returns them.
+- [Commits, not renders](https://rocket-state.com/libraries/react/lifecycle): Why the hooks of rocket-state/adapters/react report from effects after a commit, and what the agent reads under StrictMode, Suspense, transitions an urgent update overtook, a hidden Activity and server rendering.
+- [Labels, instances and endings](https://rocket-state.com/libraries/react/labels): How the MCP server shows a labelled hook in several mounted components, a label that changes, a component that unmounts, a custom hook used in many places, and a label another library reports under.
+- [Any value with useReport](https://rocket-state.com/libraries/react/use-report): useReport() and <Report> report a context's value, useTransition's isPending, useDeferredValue, useSyncExternalStore, a data-fetching hook's result or a class component's state to the MCP server, as React commits it.
+- [Forms and optimistic updates](https://rocket-state.com/libraries/react/forms): What a coding agent reads of React 19's useActionState and useOptimistic - a form's fields as the action, the password redacted, isPending, Server Functions left as they are, and an optimistic update that settled, converged or rolled back.
+- [Errors React catches](https://rocket-state.com/libraries/react/errors): reportRootErrors() reports what an error boundary caught, what nothing caught and what React recovered from, with the components it was thrown in; which React calls which callback, and reportErrors() for a handler that throws.
+- [What never leaves, and what it costs](https://rocket-state.com/libraries/react/privacy-and-cost): How tokens and passwords in a hook's state or a form's fields are redacted before they leave the app, what else keeps a value in, and what a labelled hook costs with no session, with a session, and in a production build.
+- [DevTools, the Compiler and React Native](https://rocket-state.com/libraries/react/tooling): How labelled hooks show in React DevTools, what the React Compiler and the react-hooks lint rules make of them, and how a React Native app reports to the MCP server from a simulator or a phone.
+- [A message shown twice, found step by step](https://rocket-state.com/libraries/react/worked-session): A worked session in which a coding agent finds why a chat message sent with useOptimistic shows twice for a moment, with status, wait_for_event and get_event, fixes the transition and checks the fix.
+- [rocket-state/adapters/react](https://rocket-state.com/libraries/react/reference): Every export of rocket-state/adapters/react - useState, useReducer, useMemo, useActionState, useOptimistic, useReport, Report, reportRootErrors and their types - with signatures, what each reports, and every event field, exactly.
+- [Tested releases](https://rocket-state.com/libraries/react/releases): Every stable release of React from 16.8.0 runs the whole test suite, the hooks adapter's tests included, and each new one the day it is published; what differs between React 16.8, 17, 18 and 19.
+- [What the engine adds](https://rocket-state.com/libraries/react/engine): Rocket State's own state engine, for someone who keeps state in useState, useReducer and Context - your reducer runs unchanged, only the components that read a field render for it, no provider - and the same MCP session.
+
+## Engine: Start
 
 - [Install](https://rocket-state.com/learn/install): Add Rocket State to a project and pick the import paths you need.
 - [Build something in 5 minutes](https://rocket-state.com/learn/quickstart): Build a small todo list with a pod, a derived count, a side effect and React components that re-render only where something changed.
 - [How it works, in one picture](https://rocket-state.com/learn/how-it-works): The four ideas behind Rocket State (pods, satellites, liftoff and launches) and why an update reaches only the code that read what changed.
 
-## Learn: See what your state does
-
-- [Let a coding agent see your state](https://rocket-state.com/learn/practice/mcp): Run one command and an LLM that drives your app in a browser or a simulator can read every state change, where it came from and what it triggered.
-- [Debug with Redux DevTools](https://rocket-state.com/learn/practice/devtools): See every labelled pod, reaction and component update in Redux DevTools, and which pod change made each one run.
-- [Name where a change came from](https://rocket-state.com/learn/practice/origin): Pass origin() with a write, and Redux DevTools and your coding agent show which button, route or job made it.
-
-## Learn: State
+## Engine: State
 
 - [Hold a value](https://rocket-state.com/learn/state/hold-a-value): Create a pod, read it with or without subscribing, and change it.
 - [Reach into objects](https://rocket-state.com/learn/state/objects): Read and write any key of an object pod as a pod of its own, hand out read-only views, and see exactly what an update touches.
@@ -42,7 +216,7 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 - [Undo, reset and restore](https://rocket-state.com/learn/state/restore): Roll a pod back to a saved copy, return it to its starting value, or reset every changed pod at once on logout or between tests.
 - [Reset the whole app](https://rocket-state.com/learn/state/restore-pods): Put every changed pod back to its starting value in one call, on logout and between tests, and choose which pods stay.
 
-## Learn: React
+## Engine: React
 
 - [Read state in a component](https://rocket-state.com/learn/react/use-pod-value): Read a pod or a value derived from pods in a component, and re-render only when that value changes.
 - [Re-render one piece of a component](https://rocket-state.com/learn/react/satellite): Update a single value on screen without re-rendering the component around it.
@@ -54,25 +228,27 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 - [Server rendering and Next.js](https://rocket-state.com/learn/react/server-rendering): Use pods with server rendering in Next.js, Remix or any React server setup, and move server data into pods safely.
 - [React Native and Expo](https://rocket-state.com/learn/react/react-native): Use Rocket State in React Native and Expo, persist pods with AsyncStorage or MMKV, and wait for stored values to load.
 
-## Learn: Async
+## Engine: Async
 
 - [Fetch data](https://rocket-state.com/learn/async/fetch-data): Turn an async function into reactive data, error and loading pods, with remembered arguments, out-of-order protection and cancellation that works with any library.
 
-## Learn: Actions
+## Engine: Actions
 
 - [Redux-style reducers](https://rocket-state.com/learn/actions/reducers): Change state only through dispatched actions and a pure reducer, while readers still update one leaf at a time.
 
-## Learn: In practice
+## Engine: In practice
 
+- [Debug with Redux DevTools](https://rocket-state.com/learn/practice/devtools): See every labelled pod, reaction and component update in Redux DevTools, and which pod change made each one run.
+- [Name where a change came from](https://rocket-state.com/learn/practice/origin): Pass origin() with a write, and Redux DevTools and your coding agent show which button, route or job made it.
 - [TypeScript](https://rocket-state.com/learn/practice/typescript): Let the types follow your state, type pods you pass around, and know the few places where the runtime is stricter than the types.
 - [Test your state](https://rocket-state.com/learn/practice/testing): Start every test from clean state with one line, and test pods, satellites, computed pods, reducers, async pods and components.
 - [Share state across modules](https://rocket-state.com/learn/practice/modules): One state module per feature, read by everyone and written by its owner alone, with no import cycles, enforced by the types and at runtime.
 - [Recipes](https://rocket-state.com/learn/practice/recipes): Complete patterns for everyday problems - forms with validation and a submit that waits, logging out, search as you type, feature flags, undo, optimistic updates, and asking why a value changed.
 - [Errors and what they mean](https://rocket-state.com/learn/practice/errors): Every error Rocket State throws, word for word, with when it happens, a minimal example and the fix.
 
-## Coming from: Coming from
+## Engine: Coming from
 
-- [One screen at a time](https://rocket-state.com/from/): Which guide is yours, and the walkthrough every guide shares - run both libraries in one app, bridge them with useSyncedPod(), move a screen, test it, remove what is left.
+- [One screen at a time](https://rocket-state.com/from/): Keep your library and add its adapter, or move to pods one screen at a time - which guide is yours, and the walkthrough every guide shares.
 - [Redux Toolkit](https://rocket-state.com/from/redux-toolkit): The same slice written in Redux Toolkit and in Rocket State, what maps to what, and how to move one slice at a time.
 - [Zustand](https://rocket-state.com/from/zustand): The same store written in Zustand and in Rocket State, what maps to what, and how to move one store at a time.
 - [Jotai](https://rocket-state.com/from/jotai): The same atoms written in Jotai and in Rocket State, what maps to what, and how to move one atom at a time.
@@ -82,6 +258,14 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 - [Context and useState](https://rocket-state.com/from/context): The same state written with React Context, useState and useReducer, and with Rocket State, and how to move one provider at a time.
 - [Legend-State](https://rocket-state.com/from/legend-state): The same observables written in Legend-State and in Rocket State, what maps to what, and how to move one observable at a time.
 
+## Engine: Recipes
+
+- [What is here](https://rocket-state.com/recipes/): Five apps and twenty patterns built with Rocket State, in the repository, type-checked and tested against the library, to read and to copy.
+- [Five apps to copy from](https://rocket-state.com/recipes/apps): A React app, a reducer-based React app, a Node service, a Next.js app and a React Native app, each using Rocket State with Redux DevTools and the MCP server.
+- [Requests and server data](https://rocket-state.com/recipes/data): Recipes on top of asyncPod, a cache of requests by key, polling and retry, endless lists, optimistic updates, and Suspense.
+- [Shaping and writing state](https://rocket-state.com/recipes/state): Recipes for writing to a draft, a draft that saves itself, records by id with a selection, a pod per id, class-based stores, derived values you can write, and undo and redo.
+- [Structure and tooling](https://rocket-state.com/recipes/structure): Recipes for a log of every change, middleware that intercepts actions, a persisted reducer, storage migrations, scoped state, deferred readers, Show and Switch, and an observer wrapper.
+
 ## Reference: Reference
 
 - [Every export on one page](https://rocket-state.com/reference/cheat-sheet): Every function, hook, component, option and pod method of Rocket State, one line each, with where to learn it.
@@ -90,21 +274,8 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 - [rocket-state/async](https://rocket-state.com/reference/async): Reference for asyncPod and onCancel - remembered arguments, the newest-request guard, and cancellation that works with any request library.
 - [rocket-state/reducer](https://rocket-state.com/reference/reducer): Reference for reducerPod - a Redux-style pod that changes only through dispatch, with structural leaf diffing and middleware.
 - [rocket-state/collections](https://rocket-state.com/reference/collections): Reference for enableMapsAndSets and the members of a pod that holds a Map or a Set, in every kind of pod and in Satellite.Each.
-- [rocket-state/devtools](https://rocket-state.com/reference/devtools): Reference for rocketStateReduxDevTools and broadcast() - the Redux DevTools bridge, its action types and payloads, and events of your own.
-- [The MCP server](https://rocket-state.com/reference/mcp): Reference for enable({ mcp }) and the rocket-state mcp command - its options and flags, who may reach it, and what each tool takes and returns.
+- [rocket-state/devtools](https://rocket-state.com/reference/devtools): Reference for rocketStateReduxDevTools, broadcast() and defaultRedactedKeys - the Redux DevTools bridge, its action types and payloads, events of your own, and what the MCP server is never sent.
+- [The MCP server](https://rocket-state.com/reference/mcp): Reference for enable({ mcp }) and the rocket-state mcp command - its options and flags, who may reach it, what never leaves the app, and what each of the eight tools takes and returns.
+- [rocket-state/adapters](https://rocket-state.com/reference/adapters): Reference for what every adapter shares - rocketStateMcp, broadcast(), reportStore(), reportErrors(), redaction, the rules every adapter keeps and recipes for stores with no adapter - and a link to each library's own reference.
 - [Types](https://rocket-state.com/reference/types): Every exported type of Rocket State, grouped, with its definition.
 - [Caveats](https://rocket-state.com/reference/caveats): The details of Rocket State that are easy to trip over, grouped, each with its reason and what to write instead.
-
-## Recipes: Recipes
-
-- [What is here](https://rocket-state.com/recipes/): Five apps and twenty patterns built with Rocket State, in the repository, type-checked and tested against the library, to read and to copy.
-
-## Recipes: Apps
-
-- [Five apps to copy from](https://rocket-state.com/recipes/apps): A React app, a reducer-based React app, a Node service, a Next.js app and a React Native app, each using Rocket State with Redux DevTools and the MCP server.
-
-## Recipes: Patterns
-
-- [Requests and server data](https://rocket-state.com/recipes/data): Recipes on top of asyncPod, a cache of requests by key, polling and retry, endless lists, optimistic updates, and Suspense.
-- [Shaping and writing state](https://rocket-state.com/recipes/state): Recipes for writing to a draft, a draft that saves itself, records by id with a selection, a pod per id, class-based stores, derived values you can write, and undo and redo.
-- [Structure and tooling](https://rocket-state.com/recipes/structure): Recipes for a log of every change, middleware that intercepts actions, a persisted reducer, storage migrations, scoped state, deferred readers, Show and Switch, and an observer wrapper.

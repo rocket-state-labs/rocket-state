@@ -291,6 +291,6 @@ Pass it as `pod(value, { persist: persist({ key: 'settings', storage: createMemo
 - **Let your agent watch a failing test.** A test process reports like any other: with
   `enable({ mcp: {} })` in the setup file and labels on the pods, a coding agent reads every change
   the test made and what woke each reaction. See
-  [Let a coding agent see your state](/learn/practice/mcp#server).
+  [On a server, on a phone](/agent/session#server).
 
 <p class="next">Next <a href="/learn/practice/modules">Share state across modules</a></p>

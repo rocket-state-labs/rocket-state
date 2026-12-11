@@ -9,7 +9,9 @@ description: Which React versions Rocket State supports, how one build covers th
 
 <ReactVersions />
 
-The whole test suite passes on 16.8.0, 17.0.2, 18.3.1 and 19.0.0, and each new 19.x release is checked the day it appears; the dated list is in the project README.
+Not a sample of React's versions: every stable release from 16.8.0 to the newest has run the whole test suite, with its coverage thresholds, in a container of its own. Each new release is run the day it appears. Every release verified so far is below, and the project README counts them by major.
+
+<VerifiedReleases lines="react" />
 
 The core (`rocket-state`), `rocket-state/async`, `rocket-state/reducer` and `rocket-state/devtools` do not depend on React at all. Only `rocket-state/react` does.
 
@@ -62,11 +64,13 @@ These checks use React 19 and version 1.0 of the compiler. The compiler can also
 A scheduled workflow runs every day:
 
 1. It lists every stable React release from 16.8.0 on and compares it with the versions already verified.
-2. For each new one it installs that `react` and `react-dom` and runs the full test suite, with the coverage thresholds.
-3. If the suite passes, it prepares the version and the date for the table in the README, and a maintainer merges the change.
-4. If it fails, it opens an issue titled `Compatibility failure with React <version>`.
+2. For each new one it installs that `react` and `react-dom` on their own, with install scripts switched off, and runs the full test suite, with the coverage thresholds.
+3. If the suite passes, it opens a pull request that adds the version and the date to the record this page and the README's table are made from, and a maintainer merges it.
+4. If it fails, it opens an issue titled `Compatibility failure with React <version>`, and closes it once a later run passes. (A run opens five such issues at most, and lists any others in one summary.)
 
-Every pull request also runs the suite against 16.8.0, 17.0.2, 18.3.1 and 19.0.0, runs the React Compiler checks, and builds the Next.js app.
+The release is tested inside a container with no network, in a job that can only read the repository. The pull request and the issue are written by a second job, which installs nothing and runs no test, so the code of a new release never runs next to a token that can write.
+
+Every pull request also runs the suite against 16.8.0, 17.0.2, 18.3.1 and 19.0.0, runs the React Compiler checks, and builds the Next.js app. The state libraries the adapters support are checked the same way: a second daily workflow runs each new release of Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, XState Store and TanStack Query against its adapter's tests, and every pull request runs the adapters against pinned releases of each library. See [Every release of every library, tested](/why/adapter-compatibility).
 
 ## Good to know
 

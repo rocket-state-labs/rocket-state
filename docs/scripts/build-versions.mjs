@@ -28,8 +28,9 @@
 // version is a release of an earlier major, as always.
 //
 // Environment: `DOCS_BASE` is the root of the whole site (`/`, or `/rocket-state/` for a
-// fork); `DOCS_VERSIONS_CACHE` is where finished older builds are kept between runs (CI
-// restores and saves that folder), by default `node_modules/.cache/rocket-state-docs`.
+// fork); `DOCS_VERSIONS_CACHE` is where finished older builds are kept between runs on a
+// developer's machine, by default `node_modules/.cache/rocket-state-docs`. (CI keeps none:
+// the deploy job restores no cache, since a cache is something another job could plant.)
 import { execFileSync } from 'node:child_process';
 import {
   cpSync,
@@ -182,9 +183,13 @@ function buildFromTag(version, outDir) {
   }
 }
 
-/** What only the newest version carries: the index for agents, the sitemap */
+/**
+ * What only the newest version carries: the index for agents, the sitemap, the list of versions,
+ * and `_redirects`, which Cloudflare Pages reads from the root alone: an old tag's copy under
+ * `v/<major>/` would only be a stale list of the old addresses of its time.
+ */
 function stripLatestOnlyFiles(outDir) {
-  for (const name of ['llms.txt', 'sitemap.xml', 'versions.json']) {
+  for (const name of ['llms.txt', 'sitemap.xml', 'versions.json', '_redirects']) {
     rmSync(join(outDir, name), { force: true });
   }
 }
@@ -304,6 +309,8 @@ function main() {
     rmSync(target, { recursive: true, force: true });
     mkdirSync(dirname(target), { recursive: true });
     cpSync(cached, target, { recursive: true });
+    // (Again on the copy, for a build cached before a name was added to that list)
+    stripLatestOnlyFiles(target);
     versions.push({ label: version.label, path: version.path, pages: listPages(cached) });
   }
   // The cache keeps what this run used and nothing else, so it does not grow for ever

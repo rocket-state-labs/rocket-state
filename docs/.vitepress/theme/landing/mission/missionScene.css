@@ -1,0 +1,731 @@
+/* The styles of `MissionScene.vue` (scoped to it), in a file of their own for their length */
+
+.rs-mission {
+  --mission-shadow:
+    0 1px 2px rgba(22, 24, 28, 0.06), 0 14px 30px -10px rgba(22, 24, 28, 0.22),
+    0 40px 70px -30px rgba(22, 24, 28, 0.3);
+  width: 100%;
+}
+
+.dark .rs-mission {
+  --mission-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03), 0 18px 40px -12px rgba(0, 0, 0, 0.7),
+    0 40px 80px -30px rgba(0, 0, 0, 0.8);
+}
+
+/* Stores, session, agent: left to right, each as tall as the column of stores */
+.rs-mission-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 260px) minmax(0, 1fr);
+  column-gap: 76px;
+  align-items: stretch;
+}
+
+.rs-mission-stage > .rs-mission-console {
+  margin-left: -16px;
+}
+
+/* ------------------------------------------------------------------- the stores */
+
+.rs-mission-stores {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row of the board: the library and its event type, then the path it shows and the value */
+.rs-mission-store {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 5px 12px 5px 11px;
+  border: 1px solid var(--rs-border);
+  border-radius: 11px;
+  background: var(--rs-paper);
+  box-shadow:
+    0 1px 2px rgba(22, 24, 28, 0.05),
+    0 8px 18px -14px rgba(22, 24, 28, 0.3);
+  transition: border-color 0.4s ease;
+}
+
+.dark .rs-mission-store {
+  box-shadow: 0 10px 22px -16px rgba(0, 0, 0, 0.8);
+}
+
+.rs-mission-store.is-changed {
+  border-color: rgba(246, 130, 31, 0.45);
+}
+
+/* The engine's own row: a hint of the logo's warmth */
+.rs-mission-store.is-ours {
+  background: linear-gradient(90deg, rgba(246, 130, 31, 0.07), transparent 60%), var(--rs-paper);
+}
+
+.rs-mission-store :deep(.rs-library-logo) {
+  margin: 0;
+}
+
+.rs-mission-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.rs-mission-who b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--rs-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--rs-text);
+}
+
+.rs-mission-who code,
+.rs-mission-value code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  color: var(--rs-text-ghost);
+  background: none;
+  padding: 0;
+}
+
+.rs-mission-store.is-changed .rs-mission-who code {
+  color: var(--rs-orange-deep);
+}
+
+.rs-mission-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  max-width: 150px;
+  line-height: 1.25;
+}
+
+.rs-mission-value b {
+  padding: 0 4px;
+  margin-right: -4px;
+  border-radius: 4px;
+  font-family: var(--rs-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--rs-text);
+}
+
+.rs-mission-store.is-changed .rs-mission-value b {
+  animation: rs-mission-flash 1.3s ease;
+}
+
+/* A new value arrives lit, and settles */
+@keyframes rs-mission-flash {
+  0%,
+  35% {
+    background: var(--rs-orange-soft);
+    color: var(--rs-orange-deep);
+  }
+}
+
+/* The card lights as it reports, and the light runs down its wire */
+.rs-mission-glow {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--rs-orange);
+  border-radius: 11px;
+  box-shadow: 0 0 0 4px rgba(246, 130, 31, 0.16);
+  pointer-events: none;
+  animation: rs-mission-glow 1.1s ease both;
+}
+
+@keyframes rs-mission-glow {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The action (or the origin) of the change, pinned to the card that made it */
+.rs-mission-action {
+  position: absolute;
+  top: -8px;
+  right: 10px;
+  padding: 0 7px;
+  border: 1px solid rgba(246, 130, 31, 0.55);
+  border-radius: 999px;
+  background: var(--rs-paper);
+  font-family: var(--rs-font-mono);
+  font-size: 10px;
+  line-height: 15px;
+  color: var(--rs-orange-deep);
+  white-space: nowrap;
+}
+
+.rs-mission-pop-enter-active {
+  transition:
+    opacity 0.3s ease,
+    transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.rs-mission-pop-enter-from {
+  opacity: 0;
+  transform: translateY(5px) scale(0.85);
+}
+
+.rs-mission-pop-leave-active {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ the session */
+
+.rs-mission-session {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--rs-panel-border);
+  border-radius: 14px;
+  background: var(--rs-panel);
+  box-shadow: var(--mission-shadow);
+  font-family: var(--rs-font-mono);
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--rs-panel-label);
+  overflow: hidden;
+}
+
+/* A faint grid behind the session: the console of a control room */
+.rs-mission-session::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 18px 18px;
+  pointer-events: none;
+}
+
+.rs-mission-session > * {
+  position: relative;
+}
+
+.rs-mission-session-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.rs-mission-server {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--rs-panel-bright);
+}
+
+.rs-mission-server i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2f9e62;
+  box-shadow: 0 0 0 3px rgba(47, 158, 98, 0.22);
+}
+
+.rs-mission-app {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--rs-panel-text);
+  transition: color 0.3s ease;
+}
+
+.rs-mission-session:not(.is-connected) .rs-mission-app {
+  color: var(--rs-panel-label);
+}
+
+.rs-mission-app i,
+.rs-mission-counts i {
+  font-style: normal;
+  color: var(--rs-panel-label);
+}
+
+.rs-mission-counts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.rs-mission-counts span {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border: 1px solid var(--rs-panel-border);
+  border-radius: 10px;
+  background: var(--rs-panel-soft);
+}
+
+.rs-mission-counts b {
+  display: inline-block;
+  font-family: var(--rs-font-display);
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--rs-orange-light);
+}
+
+/* Each event held turns the count over */
+.rs-mission-counts b.is-counting {
+  animation: rs-mission-count 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes rs-mission-count {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+
+/* The newest event on top; the older ones go down, and out under a fade */
+.rs-mission-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 5px;
+  min-height: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+
+.rs-mission-log:empty::before {
+  content: 'no events yet';
+  opacity: 0.7;
+}
+
+.rs-mission-event {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--rs-panel-border);
+  border-radius: 7px;
+  background: var(--rs-panel-soft);
+  color: var(--rs-panel-bright);
+  animation: rs-mission-arrive 1.4s ease;
+}
+
+.rs-mission-event i {
+  flex: none;
+  min-width: 24px;
+  font-style: normal;
+  color: var(--rs-panel-label);
+}
+
+.rs-mission-event > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-mission-event :deep(.rs-library-logo) {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+.rs-mission-event :deep(.rs-library-logo img) {
+  max-width: 13px;
+  max-height: 13px;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55));
+}
+
+.rs-mission-event :deep(.rs-library-logo .rs-mark) {
+  width: 15px;
+  color: #ffffff;
+}
+
+.rs-mission-event :deep(.rs-react-atom) {
+  width: 13px;
+  color: #58c4dc;
+}
+
+/* An event lands lit, in the colour of the light that brought it */
+@keyframes rs-mission-arrive {
+  0%,
+  30% {
+    border-color: rgba(246, 130, 31, 0.8);
+    box-shadow: 0 0 10px rgba(246, 130, 31, 0.35);
+  }
+}
+
+.rs-mission-tick-enter-active {
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rs-mission-tick-move {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rs-mission-tick-enter-from {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.rs-mission-tick-leave-active {
+  display: none !important;
+}
+
+/* What the agent asks the session: the tool it called last */
+.rs-mission-tool {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--rs-panel-border);
+  border-radius: 999px;
+  color: var(--rs-panel-label);
+  white-space: nowrap;
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.rs-mission-tool i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rs-panel-label);
+  transition: background-color 0.3s ease;
+}
+
+.rs-mission-tool.is-calling {
+  border-color: rgba(246, 130, 31, 0.5);
+  color: var(--rs-panel-bright);
+}
+
+.rs-mission-tool.is-calling i {
+  background: var(--rs-orange);
+  box-shadow: 0 0 0 3px rgba(246, 130, 31, 0.22);
+}
+
+.rs-mission-swap-enter-active,
+.rs-mission-swap-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.rs-mission-swap-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.rs-mission-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* ------------------------------------------------------------------- the agent */
+
+.rs-mission-console {
+  min-width: 0;
+  min-height: 420px;
+  border-radius: 14px;
+  box-shadow: var(--mission-shadow);
+}
+
+/* The finished session dims for a moment before it starts again */
+.rs-mission-console :deep(.rs-console-lines),
+.rs-mission-stores,
+.rs-mission-log {
+  transition: opacity 0.35s ease;
+}
+
+.rs-mission.is-handing-over .rs-mission-console :deep(.rs-console-lines),
+.rs-mission.is-handing-over .rs-mission-log {
+  opacity: 0;
+}
+
+.rs-mission.is-handing-over .rs-mission-stores {
+  opacity: 0.4;
+}
+
+/* -------------------------------------------------------------------- the wires */
+
+.rs-mission-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--rs-text-ghost);
+}
+
+.rs-mission-wires marker path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rs-mission-wire {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+  opacity: 0.8;
+  animation: rs-mission-march 0.9s linear infinite;
+}
+
+.rs-mission.is-paused .rs-mission-wire {
+  animation: none;
+}
+
+/* The dashes walk the way the wire points */
+@keyframes rs-mission-march {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+
+/* The edge of the session every store's wire plugs into */
+.rs-mission-port {
+  fill: var(--rs-panel-soft);
+  stroke: var(--rs-text-ghost);
+  stroke-width: 1.2;
+  transition:
+    fill 0.4s ease,
+    stroke 0.4s ease;
+}
+
+.rs-mission-port.is-live {
+  fill: var(--rs-orange);
+  stroke: var(--rs-orange);
+  filter: drop-shadow(0 0 4px rgba(246, 130, 31, 0.55));
+}
+
+/* A report travelling down a wire: one bright stroke, start to end */
+.rs-mission-comet {
+  fill: none;
+  stroke: var(--rs-orange);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 18 200;
+  stroke-dashoffset: 18;
+  filter: drop-shadow(0 0 5px rgba(246, 130, 31, 0.7));
+  animation: rs-mission-travel 0.62s cubic-bezier(0.45, 0.05, 0.3, 1) both;
+}
+
+.rs-mission-comet.is-agent {
+  animation-duration: 0.8s;
+}
+
+@keyframes rs-mission-travel {
+  0% {
+    stroke-dashoffset: 18;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- the controls */
+
+.rs-mission-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.rs-mission-caption {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px 11px;
+  border: 1px solid var(--rs-border-strong);
+  border-radius: 10px;
+  background: var(--rs-paper);
+  color: var(--rs-text-faint);
+  font-family: var(--rs-font-body);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow: hidden;
+}
+
+.rs-mission-caption b {
+  margin-right: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--rs-text);
+}
+
+.rs-mission-caption a {
+  color: var(--rs-text-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--rs-border-strong);
+  text-underline-offset: 3px;
+}
+
+.rs-mission-caption a:hover {
+  color: var(--rs-text);
+  text-decoration-color: var(--rs-text);
+}
+
+.rs-mission-caption code {
+  font-family: var(--rs-font-mono);
+  font-size: 11.5px;
+}
+
+.rs-mission-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--rs-border);
+}
+
+.rs-mission-progress i {
+  display: block;
+  height: 100%;
+  background: var(--rs-orange);
+  transform-origin: left center;
+  transform: scaleX(var(--rs-mission-progress, 0));
+}
+
+.rs-mission-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--rs-border);
+  border-radius: 10px;
+  background: var(--rs-paper);
+  color: var(--rs-text-muted);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.rs-mission-toggle:hover {
+  border-color: var(--rs-ink);
+  color: var(--rs-text);
+}
+
+.rs-mission-toggle svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.rs-mission-toggle:focus-visible,
+.rs-mission-caption a:focus-visible {
+  outline: 2px solid var(--rs-orange);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------- a narrow stage */
+
+/* The stores in a grid, the session under them, the agent under that */
+.rs-mission.is-narrow .rs-mission-stage {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 56px;
+}
+
+.rs-mission.is-narrow .rs-mission-stage > .rs-mission-console {
+  margin-left: 0;
+}
+
+.rs-mission.is-narrow .rs-mission-stores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 8px;
+  margin-bottom: -16px;
+}
+
+/* A card here: the library and its value; the event type is in the session's log */
+.rs-mission.is-narrow .rs-mission-store {
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 3px 8px;
+  padding: 7px 10px;
+}
+
+.rs-mission.is-narrow .rs-mission-who code {
+  display: none;
+}
+
+.rs-mission.is-narrow .rs-mission-value {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  max-width: none;
+}
+
+.rs-mission.is-narrow .rs-mission-log {
+  flex: none;
+  flex-direction: column-reverse;
+}
+
+.rs-mission.is-narrow .rs-mission-console {
+  height: 360px;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-mission-comet,
+  .rs-mission-glow {
+    display: none;
+  }
+
+  .rs-mission-wire,
+  .rs-mission-value b,
+  .rs-mission-counts b,
+  .rs-mission-event {
+    animation: none;
+  }
+}

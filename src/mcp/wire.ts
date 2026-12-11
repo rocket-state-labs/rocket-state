@@ -47,6 +47,37 @@ export function carriesState(source: InstrumentationSource): boolean {
   }
 }
 
+/**
+ * `true` for the report of an adapter (`src/adapters/`): what a store of another library
+ * holds, or a React hook. Every one of them carries state. Asked by the server alone,
+ * and kept apart from `carriesState` so that the DevTools bridge, which asks that one
+ * for every report of a pod, does not carry these names.
+ */
+export function isAdapterSource(source: InstrumentationSource): boolean {
+  return ADAPTER_SOURCES.includes(source);
+}
+
+/** Every source an adapter reports under. The server's `source` filter must know each. */
+export const ADAPTER_SOURCES: ReadonlyArray<InstrumentationSource> = [
+  'redux',
+  'zustand',
+  'mobx',
+  'valtio',
+  'jotai',
+  'recoil',
+  'legend',
+  'xstate',
+  'xstateStore',
+  'useState',
+  'useReducer',
+  'useMemo',
+  'useActionState',
+  'useOptimistic',
+  'useReport',
+  'tanstackQuery',
+  'store',
+];
+
 /** One `enable({ mcp })` call: a new session makes the server forget the one before. */
 export interface WireSession {
   /** Made up by the app when `enable()` is called; another id is another session. */
@@ -71,6 +102,22 @@ export interface WireEvent {
   action?: unknown;
   /** The pod's new value, or what a reaction produced. Absent when there is none. */
   value?: unknown;
+  /**
+   * The last event of a label whose report was stopped (a store disconnected, a component
+   * unmounted): it carries no value, and the server stops showing the label's state.
+   */
+  ended?: true;
+  /**
+   * Something threw, as `"<name>: <message>"`. On an event of a label, which carries no
+   * value, that store's action failed; on one of the source `error`, `identify` is the
+   * kind (`uncaught`, `unhandled rejection`, `mobx reaction`). It never changes state.
+   */
+  error?: string;
+  /**
+   * The store's state after the action is the very object it was before (or holds the
+   * same top-level values): content that changed all the same was changed in place.
+   */
+  sameObject?: true;
 }
 
 /** The body of one `POST /events`. */

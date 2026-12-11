@@ -34,7 +34,32 @@ import { fileURLToPath } from 'node:url';
 
 const repositoryFolder = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const manifest = JSON.parse(readFileSync(join(repositoryFolder, 'package.json'), 'utf8'));
-const ENTRY_NAMES = ['', 'react', 'reducer', 'async', 'devtools', 'collections', 'collections/react'];
+const ENTRY_NAMES = [
+  '',
+  'react',
+  'reducer',
+  'async',
+  'devtools',
+  'collections',
+  'collections/react',
+  'adapters',
+  'adapters/redux',
+  'adapters/zustand',
+  'adapters/mobx',
+  'adapters/valtio',
+  'adapters/jotai',
+  'adapters/recoil',
+  'adapters/legend-state',
+  'adapters/xstate',
+  'adapters/react',
+  'adapters/tanstack-query',
+];
+
+/**
+ * The adapters whose library Node gives an `import` and a `require` two builds of
+ * (`ENTRIES_WITH_A_LIBRARY` in `scripts/write-node-entries.mjs`).
+ */
+const ENTRIES_WITH_A_LIBRARY = ['adapters/valtio'];
 
 // --- every file the manifest points at exists ---
 /** Every file named anywhere below one entry of `exports`, whatever conditions it is under. */
@@ -68,6 +93,11 @@ for (const name of ENTRY_NAMES) {
     Object.keys(builtForBundlers).sort(),
     `${specifier}: Node's import has other exports than the ES module build`,
   );
+  if (ENTRIES_WITH_A_LIBRARY.includes(name)) {
+    // (Its `import` is a function of its own on purpose, which hands the copy of the
+    // library the app imports to the same CommonJS build: `adaptersStripped.mjs` runs it)
+    continue;
+  }
   for (const exportName of Object.keys(required)) {
     assert.equal(
       imported[exportName],
@@ -244,7 +274,9 @@ for (const name of ENTRY_NAMES) {
 // (The React bindings are built as more than one file: a chunk both React entries share, and
 // each entry's own. An app's bundler makes one namespace object of React for every built file
 // that imports it, 4.4 KB of heap at load each with esbuild, so every source file takes the
-// namespace from `src/react/reactNamespace.ts`, which ends up in one file per format.)
+// namespace from `src/react/reactNamespace.ts`, which ends up in one file per format.
+// The adapters of Recoil and of React's hooks import React in a file of their own: they
+// must not load the bindings' chunk, which is the engine's, and an app has one of them.)
 const builtFiles = readdirSync(join(repositoryFolder, 'dist'), { recursive: true });
 for (const [extension, importsReact] of [
   ['.js', /\bfrom\s*['"]react['"]/],
@@ -253,6 +285,7 @@ for (const [extension, importsReact] of [
   const filesThatImportReact = builtFiles.filter(
     (file) =>
       file.endsWith(extension) &&
+      !file.startsWith('adapters/') &&
       importsReact.test(readFileSync(join(repositoryFolder, 'dist', file), 'utf8')),
   );
   assert.equal(

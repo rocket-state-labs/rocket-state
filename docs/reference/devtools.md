@@ -1,12 +1,12 @@
 ---
 title: rocket-state/devtools
-description: Reference for rocketStateReduxDevTools and broadcast() - the Redux DevTools bridge, its action types and payloads, and events of your own.
+description: Reference for rocketStateReduxDevTools, broadcast() and defaultRedactedKeys - the Redux DevTools bridge, its action types and payloads, events of your own, and what the MCP server is never sent.
 ---
 
 # `rocket-state/devtools`
 
 ```ts
-import { rocketStateReduxDevTools, broadcast } from 'rocket-state/devtools';
+import { rocketStateReduxDevTools, broadcast, defaultRedactedKeys } from 'rocket-state/devtools';
 import type {
   RocketStateReduxDevTools,
   ReduxDevToolsOptions,
@@ -39,6 +39,7 @@ interface McpConnectionOptions {
   port?: number | undefined;
   host?: string | undefined;
   lru?: number | undefined;
+  redact?: false | ReadonlyArray<string | RegExp> | undefined;
 }
 
 type McpOptions = McpConnectionOptions &
@@ -53,6 +54,29 @@ type McpOptions = McpConnectionOptions &
 | `enable(options?)` | Connects to the Redux DevTools extension under `options.name` (default `"Rocket State"`) and sends an empty initial state. With `options.mcp` it also sends every report to the MCP server. Does nothing when already enabled, or when there is neither an extension nor an `mcp` option |
 | `disable()` | Stops reporting, clears the state tree, and disconnects (calls the extension's `disconnect()` when it has one) |
 | `isEnabled()` | `true` from a call to `enable()` that connected to the extension, the MCP server or both, until `disable()` |
+
+`McpConnectionOptions` says where the MCP server is (`port`, `host`), how many events it keeps
+(`lru`), and which keys' values never leave the app (`redact`): [the options](/reference/mcp#mcp).
+
+### `defaultRedactedKeys` {#defaultredactedkeys}
+
+```ts
+const defaultRedactedKeys: ReadonlyArray<string | RegExp>;
+```
+
+```ts
+import { defaultRedactedKeys, rocketStateReduxDevTools } from 'rocket-state/devtools';
+
+rocketStateReduxDevTools.enable({
+  mcp: { redact: [...defaultRedactedKeys, 'iban', /^card/] },
+});
+```
+
+The keys whose values the MCP server is sent as `{ "__type": "Redacted" }` when `redact` is not
+given: `'password'`, `'passwd'`, `'pwd'`, `'secret'`, `'credential'`, `'authorization'`,
+`'api_key'`, `'private_key'`, `'jwt'`, `/token$/` and `/^(set-)?cookies?$/`. A list given as
+`redact` replaces it, so spread it to add to it. Also exported by `rocket-state/adapters`. The
+rules: [What is never sent](/reference/mcp#redact).
 
 - The extension (`__REDUX_DEVTOOLS_EXTENSION__`) is looked up inside `enable()`, never at import,
   so the module is safe on a server and in React Native.
@@ -110,6 +134,9 @@ interface InstrumentationEvent {
   action?: unknown;
   triggeredBy?: ReadonlyArray<string>;
   origin?: string;
+  ended?: true;
+  error?: string;
+  sameObject?: true;
 }
 
 type InstrumentationSource =
@@ -129,11 +156,39 @@ type InstrumentationSource =
   | 'onChange'
   | 'usePodValue'
   | 'Satellite'
-  | 'broadcast';
+  | 'broadcast'
+  // Something that threw and belongs to no label: `identify` says what kind
+  | 'error'
+  | AdapterSource;
+
+// A store of another library, reported by an adapter
+type AdapterSource =
+  | 'redux'
+  | 'zustand'
+  | 'mobx'
+  | 'valtio'
+  | 'jotai'
+  | 'recoil'
+  | 'legend'
+  | 'xstate'
+  | 'xstateStore'
+  | 'useState'
+  | 'useReducer'
+  | 'useMemo'
+  | 'useActionState'
+  | 'useOptimistic'
+  | 'useReport'
+  | 'tanstackQuery'
+  | 'store';
 ```
 
 A `broadcast` event has `identify` (its name), `action` (its payload, absent when none was given)
-and `origin`; never `value` or `triggeredBy`.
+and `origin`; never `value` or `triggeredBy`. The `error` source and the `AdapterSource` ones are
+those of [the adapters](/reference/adapters#every-adapter), which report to the MCP server only,
+and so are the last three fields: `ended` (the label's report stopped, and it holds nothing
+now), `error` (something threw, `"<name>: <message>"`) and `sameObject` (a store's state is the
+very object it was before the action). What the server makes of each:
+[What an event says](/reference/mcp#events).
 
 Learn: [Debug with Redux DevTools](/learn/practice/devtools#rocketstatereduxdevtools),
 [`identify`](/learn/practice/devtools#identify), [What triggered it](/learn/practice/devtools#what-triggered-it).
@@ -175,7 +230,7 @@ Returns nothing.
 | Where | What it shows |
 | :-- | :-- |
 | Redux DevTools | One action, `{ type: 'broadcast/checkout started [origin] CheckoutButton', payload: { cartId: 'c1' } }`, with the state tree as it was. Without a payload, no `payload` key: `{ type: 'broadcast/page shown' }` |
-| The MCP server | One event of the type `broadcast/<name>`, with `origin` and the payload as `action`. `list_events` and `wait_for_event` show `action` two levels deep, `get_event` whole. It changes nothing `get_state` returns. See [the tools](/reference/mcp#tools) |
+| The MCP server | One event of the type `broadcast/<name>`, with `origin` and the payload as `action`. `list_events` and `wait_for_event` show `action` three levels deep, `get_event` whole. It changes nothing `get_state` returns. See [the tools](/reference/mcp#tools) |
 
 - **It does nothing until `enable()`.** While the bridge is off a call is one comparison, and
   nothing is kept for later: what was broadcast before `enable()` is never sent.
@@ -188,8 +243,10 @@ Returns nothing.
   fetcher. Anywhere else, an unlabelled satellite included, it has no origin.
 - **Pass a value, not a pod.** `broadcast('cart', cart$.peek())`. Redux DevTools is given the very
   object; the MCP server gets it as JSON, with the [`{ __type, value }` tags](/reference/mcp#mcp)
-  for a `Map`, a `Set`, a `Date`, a `bigint`, a function or a value that contains itself. A pod
-  given in its place arrives as `{ "__type": "Unserializable" }`.
+  for a `Map`, a `Set`, a `Date`, a `bigint`, a function, a promise, a file, a React element or a
+  value that contains itself, and the value under a key like `password` or `token`
+  [redacted](/reference/mcp#redact). A pod given in its place arrives as
+  `{ "__type": "Unserializable" }`.
 - **It is never seen by the code that calls it.** It reads no pod, adds no dependency to the
   satellite, computed pod or component it runs in, writes nothing and wakes nothing. It never
   throws into its caller, also when the extension throws or the payload cannot be read.
@@ -202,6 +259,6 @@ Returns nothing.
   comparison; Rollup and Vite remove the calls as well.
 
 Learn: [Debug with Redux DevTools](/learn/practice/devtools#broadcast),
-[Let a coding agent see your state](/learn/practice/mcp#broadcast).
+[Events of your own](/agent/broadcast#broadcast).
 
 <p class="next">Next <a href="/reference/mcp">The MCP server</a></p>

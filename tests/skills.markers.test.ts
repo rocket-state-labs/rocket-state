@@ -423,6 +423,15 @@ const textLines = (text: string) => linesWithEndings(text).filter((line) => line
 /** The endings in `text`. */
 const endingsIn = (text: string) => text.match(/\r\n|\r|\n/g) ?? [];
 
+/**
+ * `true` for a line the command may add to end the guide's last block: a closing fence, or
+ * the text that ends an HTML block, behind any quote markers.
+ */
+function endsABlock(line: string): boolean {
+  const text = line.replace(/^[> ]*/, '').trimEnd();
+  return text === '-->' || text === '</script>' || /^(?:`{3,}|~{3,})$/.test(text);
+}
+
 /** Endings of one kind, or of each kind at random ("mixed"), one per line feed of `text`. */
 function withEndings(text: string, kind: string, random: () => number): string {
   const kinds = ['\n', '\r\n', '\r'];
@@ -493,10 +502,7 @@ async function checkRandomGuide(seed: number): Promise<void> {
     // and the section
     expect(updated.startsWith(guide), failure).toBe(true);
     const added = textLines(updated.slice(guide.length, begin));
-    expect(
-      added.every((line) => /^[> ]*(?:`{3,}|~{3,}|-->|<\/script>)\s*$/.test(line)),
-      `${failure}: ${JSON.stringify(added)}`,
-    ).toBe(true);
+    expect(added.every(endsABlock), `${failure}: ${JSON.stringify(added)}`).toBe(true);
     expect([added.length <= 1, keptSections.length], failure).toEqual([true, 0]);
     expect(updated.slice(end), failure).toBe(expectedEnding);
     return;

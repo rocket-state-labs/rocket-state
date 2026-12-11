@@ -1,12 +1,15 @@
 import { boundValue } from './bounded';
 import type { EventStore, StoredEvent } from './eventStore';
+import { carriesState, isAdapterSource } from './wire';
 
 /** What a tool says when no app has reported to this server yet. */
 export const NOT_CONNECTED_HINT =
-  'No app has reported to this server yet. The app must call ' +
-  "rocketStateReduxDevTools.enable({ mcp: { port } }) with this server's port, and only things " +
-  'created with { identify } report (a pod reports from its first write). Reload the page if the ' +
-  'server was started after the app.';
+  "No app has reported to this server yet. The app turns reporting on with this server's " +
+  'port: rocketStateMcp.enable({ port }) of rocket-state/adapters when its state is in other ' +
+  'libraries, or rocketStateReduxDevTools.enable({ mcp: { port } }) of rocket-state/devtools ' +
+  'when it has Rocket State pods. Then a store reports once an adapter is given it, and a pod ' +
+  'created with { identify } from its first write. Reload the page if the server was started ' +
+  'after the app.';
 
 /**
  * A place in the stream of events: the session it belongs to and the number of an
@@ -49,14 +52,31 @@ export function boundNames(
   };
 }
 
+/** What `get_event` says of an event marked `changedInPlace`. */
+const CHANGED_IN_PLACE_HINT =
+  "The store's state is the same object as before the action, and its content changed: it " +
+  'was mutated in place, so subscribers that compare the object were not told.';
+
 /** `get_event` is asked for one event, and names ten times as many of what woke it. */
 const MOST_NAMES_OF_ONE_EVENT = 200;
 
-/** After this long without a report, `status` says so: the app may be gone. */
-const QUIET_AFTER_MS = 30000;
+/** How many levels of an action a list of events shows: `meta.arg` of a request keeps its fields. */
+export const LIST_DEPTH = 3;
 
-/** One event in a few lines: what it was, where it came from, what woke it, which paths it changed. */
-export function summarizeEvent(event: StoredEvent, store: EventStore): Record<string, unknown> {
+/** What a list of events shows of each: the paths it changed, or each change with its values. */
+export type EventDetail = 'paths' | 'changes';
+
+/**
+ * One event in a few lines: what it was, where it came from, what woke it, which paths
+ * it changed (with `detail: 'changes'`, each change with the values before and after),
+ * shown `depth` levels deep.
+ */
+export function summarizeEvent(
+  event: StoredEvent,
+  store: EventStore,
+  depth: number = LIST_DEPTH,
+  detail: EventDetail = 'paths',
+): Record<string, unknown> {
   const summary: Record<string, unknown> = {
     id: event.id,
     msSinceSessionStart: event.at - (store.session?.startedAt ?? event.at),
@@ -73,9 +93,22 @@ export function summarizeEvent(event: StoredEvent, store: EventStore): Record<st
     }
   }
   if (event.action !== undefined) {
-    summary.action = boundValue(event.action, 2);
+    summary.action = boundValue(event.action, depth);
   }
-  if (event.changes.length > 0) {
+  if (event.ended === true) {
+    summary.ended = true;
+  }
+  if (event.error !== undefined) {
+    // (A text, cut as any long text is)
+    summary.error = boundValue(event.error, 0);
+  }
+  if (event.changedInPlace === true) {
+    summary.changedInPlace = true;
+  }
+  if (event.changes.length > 0 && detail === 'changes') {
+    // (A change is one level: its values before and after are shown `depth` levels deep)
+    summary.changes = event.changes.map((change) => boundValue(change, depth + 1));
+  } else if (event.changes.length > 0) {
     summary.changed = event.changes.map((change) => change.path);
   }
   if (event.moreChanges > 0) {
@@ -84,14 +117,21 @@ export function summarizeEvent(event: StoredEvent, store: EventStore): Record<st
   return summary;
 }
 
-/** One event in full: its summary, each changed path with the value before and after, and its value. */
+/**
+ * One event in full: its summary, each changed path with the value before and after,
+ * and what a reaction produced. The whole value a report of state carries, which for a
+ * store is the whole state again, only when `includesValue`.
+ */
 export function describeEvent(
   event: StoredEvent,
   store: EventStore,
   depth: number,
+  includesValue: boolean,
 ): Record<string, unknown> {
-  const description = summarizeEvent(event, store);
-  delete description.changed;
+  const description = summarizeEvent(event, store, depth, 'changes');
+  if (event.changedInPlace === true) {
+    description.hint = CHANGED_IN_PLACE_HINT;
+  }
   if (event.triggeredBy !== undefined) {
     const { shown, moreCount } = boundNames(event.triggeredBy, MOST_NAMES_OF_ONE_EVENT);
     description.triggeredBy = shown;
@@ -100,69 +140,14 @@ export function describeEvent(
       description.moreTriggers = moreCount;
     }
   }
-  if (event.action !== undefined) {
-    // (A list shows two levels of it; one event shows as many as its value)
-    description.action = boundValue(event.action, depth);
+  if (event.value === undefined) {
+    return description;
   }
-  if (event.changes.length > 0) {
-    description.changes = event.changes.map((change) => boundValue(change, depth + 1));
+  const isState = carriesState(event.source) || isAdapterSource(event.source);
+  if (isState && !includesValue) {
+    description.valueNotShown = 'The whole value after this event: include: "value" adds it';
+    return description;
   }
-  if (event.value !== undefined) {
-    description.value = boundValue(event.value, depth);
-  }
+  description.value = boundValue(event.value, depth);
   return description;
-}
-
-/** What `status` says of pages that were turned away, so that a silent app is not a riddle. */
-function describeRefusals(store: EventStore): Record<string, unknown> {
-  if (store.refusedOrigins.size === 0) {
-    return {};
-  }
-  return {
-    refusedReportsFrom: Array.from(store.refusedOrigins),
-    refusedHint:
-      'Pages of these origins tried to report and were refused: only a page served from this ' +
-      'machine or network may. If one is the app, start the server with --allow-origin <origin>.',
-  };
-}
-
-/** Whether an app is connected, and what of it this server holds. */
-export function describeStatus(
-  store: EventStore,
-  now: number = Date.now(),
-): Record<string, unknown> {
-  const session = store.session;
-  if (session === undefined) {
-    return { connected: false, hint: NOT_CONNECTED_HINT, ...describeRefusals(store) };
-  }
-  const labels = boundNames(Array.from(store.state.keys()));
-  const status: Record<string, unknown> = {
-    connected: true,
-    app: session.name,
-    sessionStarted: new Date(session.startedAt).toISOString(),
-    lastReportReceived: new Date(store.lastReceivedAt).toISOString(),
-    cursor: latestCursor(store),
-    eventsHeld: store.events.length,
-    eventLimit: store.eventLimit,
-    eventsDroppedOverLimit: store.droppedCount,
-    eventsNeverReceived: store.missedCount,
-    labelledPods: labels.shown,
-    ...describeRefusals(store),
-  };
-  if (labels.moreCount > 0) {
-    status.moreLabelledPods = labels.moreCount;
-  }
-  const quietForMs = now - store.lastReceivedAt;
-  if (quietForMs > QUIET_AFTER_MS) {
-    // The server hears from the app only when the app reports: it cannot tell an app
-    // that is doing nothing from one that was closed
-    status.quiet = `Nothing has arrived for ${Math.round(quietForMs / 1000)} s: the app is idle, or no longer running`;
-  }
-  if (session.only !== undefined) {
-    status.onlyReporting = session.only;
-  }
-  if (session.except !== undefined) {
-    status.notReporting = session.except;
-  }
-  return status;
 }

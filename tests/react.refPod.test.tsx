@@ -20,13 +20,12 @@ import {
   type SatelliteProps,
 } from '../src/react';
 import { listenForDevToolsEvents } from './helpers/devtoolsEvents';
-import { act, cleanup, countSubscribers, render } from './helpers/reactHarness';
+import { act, actAsync, cleanup, countSubscribers, render } from './helpers/reactHarness';
 
 /** `hydrateRoot` exists from React 18 on (`react-dom/client` is named in a variable: 16 and 17 have no such file). */
 const canHydrateRoot =
   typeof (React as { startTransition?: unknown }).startTransition === 'function';
 type ClientEntry = typeof import('react-dom/client');
-type AsyncAct = (work: () => Promise<void> | void) => Promise<void>;
 
 function readGet(pod$: object): unknown {
   return (pod$ as { get?: unknown }).get;
@@ -251,7 +250,7 @@ describe('useRefPod()', () => {
     it.runIf(canHydrateRoot)('hydrates that HTML without a mismatch', async () => {
       const clientEntry = 'react-dom/client';
       const { hydrateRoot } = (await import(/* @vite-ignore */ clientEntry)) as ClientEntry;
-      const reactAct = (React as unknown as { act: AsyncAct }).act;
+      const reactAct = actAsync;
       const container = document.createElement('main');
       document.body.append(container);
       container.innerHTML = renderToString(<Greeting name="Ada" />);

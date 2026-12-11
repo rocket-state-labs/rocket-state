@@ -447,7 +447,7 @@ export function addItem(sku: string): void {
   (`AddToCartButton`) and **what it woke** (`Log total`, triggered by `Cart.items`).
 - An agent that drives the app reads the same reports: "add an item and tell me what changed"
   comes back as events, not as a guess from a screenshot. See
-  [Let a coding agent see your state](/learn/practice/mcp#first-two-minutes).
+  [Run the server, connect your agent](/agent/connect).
 - A reaction that writes names itself: no `origin()` is needed inside a labelled satellite. See
   [Name where a change came from](/learn/practice/origin#reactions).
 - Behind `process.env.NODE_ENV`, a production bundle carries none of it.

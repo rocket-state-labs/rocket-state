@@ -306,7 +306,7 @@ describe('broadcast() reaching a real MCP server', () => {
       msSinceSessionStart: event.msSinceSessionStart,
       type: 'broadcast/checkout started',
       origin: 'CheckoutButton',
-      action: { cartId: 'c1', items: ['{object with 2 keys}'] },
+      action: { cartId: 'c1', items: [{ id: 7, qty: 1 }] },
     });
   });
 

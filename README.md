@@ -9,24 +9,187 @@
 
 <p align="center">
   <strong>State your AI can actually see.</strong><br>
-  Reactive state for React and TypeScript.
+  For the state library you have, and for our own.
 </p>
 
-Run one command, and the coding agent driving your app reads what every interaction did to your
-state: what changed, who changed it, and what that woke up. Under that is state that updates only
-what read it.
+Keep the state library you have. Run one command, and the coding agent driving your app reads what
+every interaction did to your state: what changed, what changed it, and what threw. Redux, Zustand,
+MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks each report
+with one call per store. And Rocket State's own engine, built from the ground up around the same
+server, also tells your agent who made every write and what it woke up.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/public/readme/agent-dark.svg">
-  <img src="./docs/public/readme/agent-light.svg" alt="A coding agent is told the cart badge stays at 0. It clicks Add to cart in the running app, then asks the Rocket State MCP server what the click did: list_events shows pod/Cart changed Cart.items[0] from AddButton and satellite/SaveCart ran, but no badge component read it. It changes CartBadge.tsx from .peek() to usePodValue, and the badge shows 1." width="880">
+  <img src="./docs/public/readme/agent-light.svg" alt="A coding agent is told the cart badge stays at 0. It reads Cart.items from the Rocket State MCP server with get_state and keeps the cursor, clicks Add to cart in the running app, then calls wait_for_event with that cursor: pod/Cart changed Cart.items[0] from AddButton, and the write woke satellite/SaveCart and computedPod/Total. The state is right and the screen is not, so it changes CartBadge.tsx from .peek() to usePodValue, and the badge shows 1." width="880">
 </picture>
 
-_The replay from [rocket-state.com](https://rocket-state.com): the agent reads what each click did to
-the state, and fixes the component that never read it._
+_The replay from [rocket-state.com](https://rocket-state.com), here with Rocket State's own pods: the
+agent reads what each click did to the state, and fixes the component that never read it. The home
+page plays the same bug for every library._
 
-Put your state in a **pod**. Every field becomes something a component can read on its own. Change
-one field and only the code that read that field runs again: not the list around it, not the
-component above it.
+## Bring your own state
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./docs/public/readme/libraries-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="./docs/public/readme/libraries-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/public/readme/libraries-dark.svg">
+  <img src="./docs/public/readme/libraries-light.svg" alt="The libraries the Rocket State MCP server reads: Rocket State, Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query, React hooks, and any other store." width="880">
+</picture>
+
+Every library has pages of its own, from the first call to every event the agent reads:
+[Redux](https://rocket-state.com/libraries/redux/) ·
+[Zustand](https://rocket-state.com/libraries/zustand/) ·
+[MobX](https://rocket-state.com/libraries/mobx/) ·
+[Valtio](https://rocket-state.com/libraries/valtio/) ·
+[Jotai](https://rocket-state.com/libraries/jotai/) ·
+[Recoil](https://rocket-state.com/libraries/recoil/) ·
+[Legend-State](https://rocket-state.com/libraries/legend-state/) ·
+[XState](https://rocket-state.com/libraries/xstate/) ·
+[TanStack Query](https://rocket-state.com/libraries/tanstack-query/) ·
+[React hooks](https://rocket-state.com/libraries/react/) ·
+[any other store](https://rocket-state.com/agent/any-store).
+
+**1. Give your agent the server.** It ships in the package and needs nothing but Node:
+
+```sh
+npm install rocket-state
+claude mcp add rocket-state -- npx rocket-state mcp
+```
+
+Rocket State is in **alpha** (`0.1.0-alpha`). `npm install rocket-state` installs the newest
+release.
+
+Cursor, Codex and any other MCP client start the same command:
+[Run the server, connect your agent](https://rocket-state.com/agent/connect).
+`npx rocket-state skills` teaches your agent the loop.
+
+**2. Report your store.** One switch in the app's entry file, in development only, and one call per
+store:
+
+```ts
+// main.ts
+import { rocketStateMcp } from 'rocket-state/adapters';
+
+if (process.env.NODE_ENV !== 'production') {
+  rocketStateMcp.enable();
+}
+```
+
+```ts
+// store.ts
+import { configureStore, createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { reduxReporter } from 'rocket-state/adapters/redux';
+
+const cart = createSlice({
+  name: 'cart',
+  initialState: { items: [] as string[] },
+  reducers: {
+    added(state, action: PayloadAction<string>) {
+      state.items.push(action.payload);
+    },
+  },
+});
+
+export const { added } = cart.actions;
+
+export const store = configureStore({
+  reducer: { cart: cart.reducer },
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(reduxReporter({ identify: 'Shop' })),
+});
+```
+
+**3. Ask.** The agent calls `status`, whose cursor marks now, clicks Add to cart, and
+`wait_for_event` with that cursor returns what the click did:
+
+```json
+{
+  "events": [
+    {
+      "id": 55101763446002,
+      "msSinceSessionStart": 411,
+      "type": "redux/Shop",
+      "action": { "type": "cart/added", "payload": "fuel-cell" },
+      "changes": [{ "path": "Shop.cart.items[0]", "after": "fuel-cell" }]
+    }
+  ],
+  "cursor": "55101763447-55101763446002",
+  "timedOut": false
+}
+```
+
+The click reached the state, `cart/added` did it, and if the cart on screen is still empty, the
+fault is in the component that reads it. The agent stops guessing from the screen. Every library
+reports the same way:
+
+| Library | Import | Connect it with | The agent also sees |
+| :-- | :-- | :-- | :-- |
+| [Redux, Redux Toolkit](https://rocket-state.com/libraries/redux/) | `rocket-state/adapters/redux` | `reduxReporter()`, the last middleware | Each action, a reducer that threw, state changed in place |
+| [Zustand](https://rocket-state.com/libraries/zustand/) | `rocket-state/adapters/zustand` | `zustandReporter()` | The action named in `set()`, a `persist` hydration |
+| [MobX](https://rocket-state.com/libraries/mobx/) | `rocket-state/adapters/mobx` | `reportMobxObservable()` | The action by name with its arguments, the reactions that wrote |
+| [Valtio](https://rocket-state.com/libraries/valtio/) | `rocket-state/adapters/valtio` | `reportValtioProxy()` | One event per turn of writes |
+| [Jotai](https://rocket-state.com/libraries/jotai/) | `rocket-state/adapters/jotai` | `reportJotaiAtoms()`, `reportJotaiFamily()` | The atom written, with its arguments |
+| [Recoil](https://rocket-state.com/libraries/recoil/) | `rocket-state/adapters/recoil` | `<ReportRecoilState />` inside the `<RecoilRoot>` | Atoms by key, selectors by their value |
+| [Legend-State 1, 2 and 3](https://rocket-state.com/libraries/legend-state/) | `rocket-state/adapters/legend-state` | `reportLegendObservable()` | `sync` and `persist` origins, the sync state and its pending changes |
+| [XState, XState Store](https://rocket-state.com/libraries/xstate/) | `rocket-state/adapters/xstate` | `xstateInspector()`, `reportXStateStore()` | Each event and its sender, the events the state handles now |
+| [TanStack Query](https://rocket-state.com/libraries/tanstack-query/) | `rocket-state/adapters/tanstack-query` | `reportQueryClient()` | Every query and mutation, with the cache's action |
+| [React's hooks](https://rocket-state.com/libraries/react/) | `rocket-state/adapters/react` | `useState`, `useReducer`, `useMemo`, `useActionState`, `useOptimistic`, `useReport`, given `{ identify }` | The component that made the call, the actions of a render |
+| [Any other store](https://rocket-state.com/agent/any-store) | `rocket-state/adapters` | `reportStore(subscribe, getSnapshot)` | What changed, and the cause you describe |
+| [What threw](https://rocket-state.com/agent/errors) | `rocket-state/adapters`, `/react` | `reportErrors()`, `reportRootErrors()` | Uncaught errors, rejections, what React caught |
+
+- **Every store, one mission control.** Redux for the cart, TanStack Query for the stock, React's
+  hooks for a form: each store reports under a label of its own into the one session, and the agent
+  reads them all with the same tools, in the order things happened.
+- **Alongside pods.** Turn the session on with `rocketStateReduxDevTools.enable({ mcp: {} })` from
+  `rocket-state/devtools` instead, and your pods and your other stores appear side by side.
+- **Nothing that sends in production.** The adapters load none of Rocket State's engine and do
+  nothing until the session is on; behind a development check, a production build carries none
+  of them but React's hooks, which your components call and which send nothing there.
+- **Secrets stay in the app.** A value under a key such as `password` or `accessToken` is sent as
+  `{ "__type": "Redacted" }`.
+
+The whole loop, every tool and every field of an event:
+**[Give your agent your state](https://rocket-state.com/agent/)**.
+
+## Flight-tested on every release
+
+Whichever version your app is on, its adapter has run against it. Every published release of each
+library an adapter supports is installed in a container of its own and put through that adapter's
+tests. This table counts the releases that passed.
+
+<!-- ADAPTER_COMPAT_START -->
+
+| Library | Package | Verified releases | Releases | Newest verified | Verified Date |
+| :--- | :--- | :--- | ---: | :--- | :--- |
+| Redux | `redux` | `1.0.0` to `5.0.1` | 43 | `5.0.1` | 2026-12-11 |
+| Redux Toolkit | `@reduxjs/toolkit` | `1.0.3` to `2.16.0` | 75 | `2.16.0` | 2026-12-11 |
+| Zustand | `zustand` | `0.0.1` to `5.1.0` | 124 | `5.1.0` | 2026-12-11 |
+| MobX | `mobx` | `6.0.0` to `7.1.8` | 81 | `7.1.8` | 2026-12-11 |
+| Valtio | `valtio` | `1.0.0` to `2.3.2` | 74 | `2.3.2` | 2026-12-11 |
+| Jotai | `jotai` | `2.0.0` to `3.1.0` | 75 | `3.1.0` | 2026-12-11 |
+| Recoil | `recoil` | `0.0.11` to `0.7.7` | 24 | `0.7.7` | 2026-12-11 |
+| Legend-State 1 and 2 | `@legendapp/state` | `1.2.0` to `2.1.15` | 62 | `2.1.15` | 2026-12-11 |
+| Legend-State 3 (pre-releases) | `@legendapp/state` | `3.0.0-alpha.35` to `3.0.0-next.1` | 57 | `3.0.0-next.1` | 2026-12-11 |
+| XState | `xstate` | `5.0.0` to `5.33.5` | 75 | `5.33.5` | 2026-12-11 |
+| XState Store | `@xstate/store` | `1.0.0` to `4.3.0` | 60 | `4.3.0` | 2026-12-11 |
+| TanStack Query | `@tanstack/query-core` | `4.0.0` to `5.108.7` | 384 | `5.108.7` | 2026-12-11 |
+<!-- ADAPTER_COMPAT_END -->
+
+A daily workflow tests each new release of these libraries the day it appears, and records it the
+same way: when it passes, a pull request adds it to this table, and a maintainer merges it; when one
+fails, it opens an issue. Every pull request runs the adapters against pinned releases of each
+library, spread across its major versions. The table is generated from
+[`compatibility/verified.json`](./compatibility/verified.json). See
+[every release of every library, tested](https://rocket-state.com/why/adapter-compatibility).
+
+## The engine: reactive state for React and TypeScript
+
+_Adapters see your state from outside. We also built an engine that shows it from inside._
+
+Rocket State's own engine is built from the ground up around the MCP server: every write says who
+made it and what it woke up, with no adapter to add. Put your state in a **pod**. Every field
+becomes something a component can read on its own. Change one field and only the code that read
+that field runs again: not the list around it, not the component above it.
 
 ```tsx
 import React from 'react';
@@ -54,17 +217,10 @@ export function Coupon() {
 cart$.items.push({ name: 'Fuel cell', price: 40 }); // from anywhere: no provider, no action
 ```
 
-```sh
-npm install rocket-state
-```
-
-Rocket State is in **alpha** (`0.1.0-alpha`). `npm install rocket-state` installs the newest
-release.
-
 No provider, no store to configure, no selector to write for a field. React 16.8 through 19, and
-React Native. **Docs: [rocket-state.com](https://rocket-state.com)**
+React Native. **[Build something in 5 minutes](https://rocket-state.com/learn/quickstart)**
 
-## Why
+### Why the engine
 
 | | |
 | :-- | :-- |
@@ -75,7 +231,7 @@ React Native. **Docs: [rocket-state.com](https://rocket-state.com)**
 | **React values in the same render** | `useSyncedPod()` mirrors a prop, or a hook you do not control, into a pod during the render that received it. |
 | **Requests that cancel with any library** | `asyncPod()` remembers its arguments, lets only the newest request write, and `onCancel()` aborts the real request with any request library. |
 | **DevTools that say why and where** | Label something with `identify` and Redux DevTools names the API you called and the pods that triggered it. Pass `origin('CheckoutButton')` to a write and it names the place that made the change. `broadcast('checkout started', { cartId })` puts an event that changes no state in the same list. |
-| **State a coding agent can read** | `enable({ mcp: {} })` in the app and `npx rocket-state mcp` on your machine: an LLM that drives your app sees every write, its origin and what it triggered, and every event the app broadcasts, not only the screen. No browser extension needed, so it works in React Native too. |
+| **Built around the MCP server** | Pods report to it natively: every write with its origin, every reaction with the change that woke it (`triggeredBy`), and every event the app broadcasts. Turn it on with `enable({ mcp: {} })`. No browser extension needed, so it works in React Native too, and the stores your app keeps in other libraries report into the same session. |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/public/readme/devtools-dark.svg">
@@ -219,26 +375,44 @@ export function Posts() {
 | `rocket-state/devtools` | `rocketStateReduxDevTools`, `broadcast` |
 | `rocket-state/collections` | `enableMapsAndSets`: a pod per entry of a `Map` or a `Set` |
 | `rocket-state/collections/react` | `enableMapsAndSets`, which also lists a `Map` or a `Set` in `Satellite.Each` |
+| `rocket-state/adapters` | `rocketStateMcp`, `broadcast`, `reportStore`, `reportErrors`: the MCP session of an app whose state is in another library |
+| `rocket-state/adapters/redux`, `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/xstate`, `/tanstack-query`, `/react` | One adapter per library, which reports its state to the MCP server |
 | `npx rocket-state mcp` | A command, not an import: the MCP server a coding agent reads your state from |
 
-The core is under 6.35 kB gzipped, under 4.95 kB for an app that imports neither `persist` nor `refPod`, and never
-imports React. The package declares `"sideEffects": false`, so you ship only what you import.
-React (`>=16.8.0`) is an optional peer dependency, needed only for `rocket-state/react` and `rocket-state/collections/react`.
+The core never imports React, and the package declares `"sideEffects": false`, so you ship only
+what you import. Every entry point has a gzip budget in [`.size-limit.json`](./.size-limit.json)
+that every pull request is held to, and the core has a smaller one still for an app that imports
+neither `persist` nor `refPod`: [Bundle size](https://rocket-state.com/why/bundle-size).
+React (`>=16.8.0`) is an optional peer dependency, needed only for `rocket-state/react`,
+`rocket-state/collections/react` and the React and Recoil adapters. The MobX, Valtio and Recoil
+adapters use the copy of that library your app already installs.
 
 ## Documentation
 
 **[rocket-state.com](https://rocket-state.com)**, or `pnpm docs:dev` to browse it locally.
 
-- **Start:** [Build something in 5 minutes](https://rocket-state.com/learn/quickstart) ·
-  [How it works, in one picture](https://rocket-state.com/learn/how-it-works) · [Install](https://rocket-state.com/learn/install)
-- **Why:** [The pitch](https://rocket-state.com/why/) · [Speed, memory and startup](https://rocket-state.com/why/speed) ·
-  [Bundle size](https://rocket-state.com/why/bundle-size) · [Feature comparison](https://rocket-state.com/why/comparison) ·
-  [Questions people ask](https://rocket-state.com/why/faq)
+- **Agent:** [Give your agent your state](https://rocket-state.com/agent/) ·
+  [Run the server, connect your agent](https://rocket-state.com/agent/connect) ·
+  [Turn a session on](https://rocket-state.com/agent/session) · [The loop and the tools](https://rocket-state.com/agent/loop) ·
+  [What the agent reads back](https://rocket-state.com/agent/events) · [Out of your production build](https://rocket-state.com/agent/production)
+- **Libraries:** [Every library your agent can read](https://rocket-state.com/libraries/) ·
+  [Redux](https://rocket-state.com/libraries/redux/) · [Zustand](https://rocket-state.com/libraries/zustand/) · [MobX](https://rocket-state.com/libraries/mobx/) ·
+  [Valtio](https://rocket-state.com/libraries/valtio/) · [Jotai](https://rocket-state.com/libraries/jotai/) · [Recoil](https://rocket-state.com/libraries/recoil/) ·
+  [Legend-State](https://rocket-state.com/libraries/legend-state/) · [XState](https://rocket-state.com/libraries/xstate/) ·
+  [TanStack Query](https://rocket-state.com/libraries/tanstack-query/) · [React hooks](https://rocket-state.com/libraries/react/)
+- **Why:** [The case for it](https://rocket-state.com/why/) ·
+  [Every release of every library, tested](https://rocket-state.com/why/adapter-compatibility) ·
+  [Speed, memory and startup](https://rocket-state.com/why/speed) · [Bundle size](https://rocket-state.com/why/bundle-size) ·
+  [Feature comparison](https://rocket-state.com/why/comparison) · [Questions people ask](https://rocket-state.com/why/faq)
+- **Engine:** [Build something in 5 minutes](https://rocket-state.com/learn/quickstart) ·
+  [How it works, in one picture](https://rocket-state.com/learn/how-it-works) · [Install](https://rocket-state.com/learn/install) ·
+  [Recipes](https://rocket-state.com/recipes/)
 - **Coming from:** [Redux Toolkit](https://rocket-state.com/from/redux-toolkit) · [Zustand](https://rocket-state.com/from/zustand) ·
   [Jotai](https://rocket-state.com/from/jotai) · [MobX](https://rocket-state.com/from/mobx) · [Valtio](https://rocket-state.com/from/valtio) ·
   [Recoil](https://rocket-state.com/from/recoil) · [Context and useState](https://rocket-state.com/from/context) ·
   [Legend-State](https://rocket-state.com/from/legend-state)
 - **Reference:** [Every export on one page](https://rocket-state.com/reference/cheat-sheet) ·
+  [The MCP server](https://rocket-state.com/reference/mcp) · [rocket-state/adapters](https://rocket-state.com/reference/adapters) ·
   [Errors and what they mean](https://rocket-state.com/learn/practice/errors) · [Caveats](https://rocket-state.com/reference/caveats)
 
 ## Trade-offs, and why
@@ -251,18 +425,20 @@ practice: **[Trade-offs, and why we made them](https://rocket-state.com/why/trad
 
 <!-- REACT_COMPAT_START -->
 
-| React Version | Status | Verified Date |
-| :--- | :--- | :--- |
-| `16.8.0` | ✅ Verified | 2026-11-22 | <!-- react-verified:16.8.0 -->
-| `17.0.2` | ✅ Verified | 2026-11-22 | <!-- react-verified:17.0.2 -->
-| `18.3.1` | ✅ Verified | 2026-11-22 | <!-- react-verified:18.3.1 -->
-| `19.0.0` | ✅ Verified | 2026-11-22 | <!-- react-verified:19.0.0 -->
-| `19.3.1` | ✅ Verified | 2026-11-22 | <!-- react-verified:19.3.1 -->
+| React | Verified releases | Releases | Newest verified | Verified Date |
+| :--- | :--- | ---: | :--- | :--- |
+| React 16 | `16.8.0` to `16.14.0` | 16 | `16.14.0` | 2026-12-11 |
+| React 17 | `17.0.0` to `17.0.2` | 3 | `17.0.2` | 2026-11-22 |
+| React 18 | `18.0.0` to `18.3.1` | 5 | `18.3.1` | 2026-11-22 |
+| React 19 | `19.0.0` to `19.3.1` | 33 | `19.3.1` | 2026-11-22 |
 <!-- REACT_COMPAT_END -->
 
-A daily workflow tests every new stable React release. When one passes, it prepares the row for
-this table and a maintainer merges it. See the
-[compatibility policy](https://rocket-state.com/why/react-compatibility).
+Every stable release of React from 16.8.0 on has run the whole test suite with its coverage
+thresholds, in a container of its own with no network, and this table counts them. A daily
+workflow runs each new release the same way: when it passes, the workflow opens a pull request
+that adds it to this table, and a maintainer merges it; when one fails, it opens an issue. Every
+pull request also runs the suite against React 16.8.0, 17.0.2, 18.3.1 and 19.0.0. See
+[every release, with the day it passed](https://rocket-state.com/why/react-compatibility).
 
 ## Contributing
 

@@ -35,7 +35,7 @@
     "path": "dist/devtools/index.js",
     "import": "*",
     "ignore": ["react", "react-dom"],
-    "limit": "3.4 kB",
+    "limit": "4.1 kB",
     "gzip": true
   },
   {
@@ -45,7 +45,7 @@
       "dist/index.js": "{ pod, satellite, liftoff, launchPods, restorePods }",
       "dist/devtools/index.js": "{ rocketStateReduxDevTools }"
     },
-    "limit": "7.3 kB",
+    "limit": "8.0 kB",
     "gzip": true
   },
   {
@@ -69,6 +69,87 @@
     "import": "*",
     "ignore": ["react", "react-dom"],
     "limit": "10.25 kB",
+    "gzip": true
+  },
+  {
+    "name": "adapters: the switch, broadcast and reportStore (rocket-state/adapters), with the sender and none of the engine",
+    "path": "dist/adapters/index.js",
+    "import": "*",
+    "limit": "3.6 kB",
+    "gzip": true
+  },
+  {
+    "name": "adapters: redux (Redux and Redux Toolkit) (rocket-state/adapters/redux)",
+    "path": "dist/adapters/redux/index.js",
+    "import": "*",
+    "limit": "1.5 kB",
+    "gzip": true
+  },
+  {
+    "name": "adapters: zustand (rocket-state/adapters/zustand)",
+    "path": "dist/adapters/zustand/index.js",
+    "import": "*",
+    "limit": "1.05 kB",
+    "gzip": true
+  },
+  {
+    "name": "adapters: mobx (rocket-state/adapters/mobx)",
+    "path": "dist/adapters/mobx/index.js",
+    "import": "*",
+    "limit": "2.0 kB",
+    "gzip": true,
+    "ignore": ["mobx"]
+  },
+  {
+    "name": "adapters: valtio (rocket-state/adapters/valtio)",
+    "path": "dist/adapters/valtio/index.js",
+    "import": "*",
+    "limit": "0.9 kB",
+    "gzip": true,
+    "ignore": ["valtio"]
+  },
+  {
+    "name": "adapters: jotai (rocket-state/adapters/jotai)",
+    "path": "dist/adapters/jotai/index.js",
+    "import": "*",
+    "limit": "2.1 kB",
+    "gzip": true
+  },
+  {
+    "name": "adapters: recoil (rocket-state/adapters/recoil)",
+    "path": "dist/adapters/recoil/index.js",
+    "import": "*",
+    "limit": "1.85 kB",
+    "gzip": true,
+    "ignore": ["react", "react-dom", "recoil"]
+  },
+  {
+    "name": "adapters: legend-state (Legend-State 1, 2 and 3) (rocket-state/adapters/legend-state)",
+    "path": "dist/adapters/legend-state/index.js",
+    "import": "*",
+    "limit": "1.0 kB",
+    "gzip": true
+  },
+  {
+    "name": "adapters: xstate (XState 5 and XState Store) (rocket-state/adapters/xstate)",
+    "path": "dist/adapters/xstate/index.js",
+    "import": "*",
+    "limit": "2.0 kB",
+    "gzip": true
+  },
+  {
+    "name": "adapters: react (useState, useReducer, useMemo) (rocket-state/adapters/react)",
+    "path": "dist/adapters/react/index.js",
+    "import": "*",
+    "limit": "2.65 kB",
+    "gzip": true,
+    "ignore": ["react", "react-dom"]
+  },
+  {
+    "name": "adapters: tanstack-query (TanStack Query 4 and 5) (rocket-state/adapters/tanstack-query)",
+    "path": "dist/adapters/tanstack-query/index.js",
+    "import": "*",
+    "limit": "2.5 kB",
     "gzip": true
   }
 ]

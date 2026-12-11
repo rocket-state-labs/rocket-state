@@ -150,7 +150,7 @@ Where the server is, seen from the app:
 | The Android emulator | `10.0.2.2`, the emulator's name for your computer | `npx rocket-state mcp` |
 | A phone on your Wi-Fi | Your computer's address on that network | `npx rocket-state mcp --host 0.0.0.0` |
 
-[Let a coding agent see your state](/learn/practice/mcp#first-two-minutes) has the rest: giving your agent the server, and what it can ask. Redux DevTools itself is reached only where your debugging setup provides a `__REDUX_DEVTOOLS_EXTENSION__` global; without one, `enable()` with no `mcp` does nothing.
+[Run the server, connect your agent](/agent/connect) has the rest: giving your agent the server, and what it can ask. Redux DevTools itself is reached only where your debugging setup provides a `__REDUX_DEVTOOLS_EXTENSION__` global; without one, `enable()` with no `mcp` does nothing.
 
 ## Good to know
 

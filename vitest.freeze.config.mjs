@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { packageAliases } from './vitest.aliases.ts';
 
 /**
  * Runs the whole test suite with the freeze check on (`pnpm test:freeze`).
@@ -73,6 +74,7 @@ function addFreezeCheck() {
 }
 
 export default defineConfig({
+  resolve: { alias: packageAliases },
   plugins: [addFreezeCheck()],
   oxc: { jsx: { runtime: 'classic' } },
   cacheDir: 'node_modules/.vite-freeze-check',

@@ -1,0 +1,189 @@
+{
+  "library": "legend-state",
+  "capturedWith": {
+    "@legendapp/state": "2.1.15",
+    "react": "19.3.1"
+  },
+  "screen": {
+    "badgeAfterClick": "0",
+    "badgeAfterFix": "1",
+    "totalBefore": "$40.00",
+    "totalAfter": "$36.00"
+  },
+  "steps": {
+    "boot": {
+      "events": [
+        {
+          "id": 68454623700001,
+          "msSinceSessionStart": 1,
+          "type": "legend/Cart",
+          "changed": [
+            "Cart"
+          ]
+        },
+        {
+          "id": 68454623700002,
+          "msSinceSessionStart": 1,
+          "type": "legend/Total",
+          "changed": [
+            "Total"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "click": {
+      "events": [
+        {
+          "id": 68454623700003,
+          "msSinceSessionStart": 340,
+          "type": "legend/Total",
+          "changed": [
+            "Total"
+          ]
+        },
+        {
+          "id": 68454623700004,
+          "msSinceSessionStart": 340,
+          "type": "legend/Cart",
+          "changed": [
+            "Cart.items[0]"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "fix": {
+      "events": [],
+      "devtools": []
+    },
+    "form": {
+      "events": [],
+      "devtools": []
+    },
+    "apply": {
+      "events": [
+        {
+          "id": 68454623700005,
+          "msSinceSessionStart": 2466,
+          "type": "legend/Total",
+          "changed": [
+            "Total"
+          ]
+        },
+        {
+          "id": 68454623700006,
+          "msSinceSessionStart": 2466,
+          "type": "legend/Cart",
+          "changed": [
+            "Cart.coupon"
+          ]
+        }
+      ],
+      "devtools": []
+    }
+  },
+  "triage": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "Cart.items"
+      },
+      "result": {
+        "cursor": "68454623701-68454623700002",
+        "path": "Cart.items",
+        "state": []
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "68454623701-68454623700002",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 68454623700003,
+            "msSinceSessionStart": 340,
+            "type": "legend/Total",
+            "changed": [
+              "Total"
+            ]
+          },
+          {
+            "id": 68454623700004,
+            "msSinceSessionStart": 340,
+            "type": "legend/Cart",
+            "changed": [
+              "Cart.items[0]"
+            ]
+          }
+        ],
+        "cursor": "68454623701-68454623700004",
+        "timedOut": false
+      }
+    }
+  },
+  "feature": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "Cart.coupon"
+      },
+      "result": {
+        "cursor": "68454623701-68454623700004",
+        "path": "Cart.coupon",
+        "state": null
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "68454623701-68454623700004",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 68454623700005,
+            "msSinceSessionStart": 2466,
+            "type": "legend/Total",
+            "changed": [
+              "Total"
+            ]
+          },
+          {
+            "id": 68454623700006,
+            "msSinceSessionStart": 2466,
+            "type": "legend/Cart",
+            "changed": [
+              "Cart.coupon"
+            ]
+          }
+        ],
+        "cursor": "68454623701-68454623700006",
+        "timedOut": false
+      }
+    },
+    "event": {
+      "tool": "get_event",
+      "arguments": {
+        "id": 68454623700005
+      },
+      "result": {
+        "id": 68454623700005,
+        "msSinceSessionStart": 2466,
+        "type": "legend/Total",
+        "changes": [
+          {
+            "path": "Total",
+            "before": 40,
+            "after": 36
+          }
+        ],
+        "valueNotShown": "The whole value after this event: include: \"value\" adds it"
+      }
+    }
+  }
+}

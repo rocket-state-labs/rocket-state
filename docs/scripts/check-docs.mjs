@@ -5,13 +5,17 @@
 //   3. No sample or sentence uses an API name that no longer exists.
 //   4. Every internal link, and every chip in the sidebar, points at a page AND a
 //      heading that exist. (VitePress checks pages; it does not check `#anchors`.)
+//   5. Every recorded run the home page's scenes are drawn from was made on the releases
+//      that are installed. (The tests of the site step aside when another React is
+//      installed, for the compatibility runs: this is what notices a recording gone stale.)
 //
 //   node docs/scripts/check-docs.mjs        exits 1 and lists every problem it finds
-import { mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { loadSidebar } from './load-sidebar.mjs';
 
 const docsDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(docsDir, '..');
@@ -33,6 +37,17 @@ const ENTRY_POINTS = {
   'rocket-state/devtools': 'src/devtools/index.ts',
   'rocket-state/collections': 'src/collections/index.ts',
   'rocket-state/collections/react': 'src/collections/react/index.ts',
+  'rocket-state/adapters': 'src/adapters/index.ts',
+  'rocket-state/adapters/redux': 'src/adapters/redux/index.ts',
+  'rocket-state/adapters/zustand': 'src/adapters/zustand/index.ts',
+  'rocket-state/adapters/mobx': 'src/adapters/mobx/index.ts',
+  'rocket-state/adapters/valtio': 'src/adapters/valtio/index.ts',
+  'rocket-state/adapters/jotai': 'src/adapters/jotai/index.ts',
+  'rocket-state/adapters/recoil': 'src/adapters/recoil/index.ts',
+  'rocket-state/adapters/legend-state': 'src/adapters/legend-state/index.ts',
+  'rocket-state/adapters/xstate': 'src/adapters/xstate/index.ts',
+  'rocket-state/adapters/react': 'src/adapters/react/index.ts',
+  'rocket-state/adapters/tanstack-query': 'src/adapters/tanstack-query/index.ts',
 };
 
 function readExportedNames() {
@@ -81,10 +96,25 @@ function routeOf(file) {
   return route.replace(/\/index$/, '/').replace(/^\/index$/, '/');
 }
 
+/**
+ * A heading's text without its tags, taken out until a pass changes nothing. The code scanner
+ * asks for that of every removal of markup, since some patterns leave markup made of what was
+ * around the piece removed. This one does not (a `<` that one pass leaves has no `>` after
+ * it), so the second pass finds nothing.
+ */
+function withoutTags(text) {
+  let remaining = text;
+  let before;
+  do {
+    before = remaining;
+    remaining = remaining.replace(/<[^>]+>/g, '');
+  } while (remaining !== before);
+  return remaining;
+}
+
 /** The id VitePress gives a heading that has no explicit `{#id}`. */
 function slugify(heading) {
-  return heading
-    .replace(/<[^>]+>/g, '')
+  return withoutTags(heading)
     .replace(/`/g, '')
     .trim()
     .toLowerCase()
@@ -222,16 +252,6 @@ function checkLink(file, target, headingIdsByRoute, description) {
   }
 }
 
-async function loadSidebar() {
-  const sidebarPath = join(docsDir, '.vitepress/sidebar.ts');
-  const javascript = ts.transpileModule(readFileSync(sidebarPath, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-  }).outputText;
-  const outFile = join(mkdtempSync(join(tmpdir(), 'rocket-docs-')), 'sidebar.mjs');
-  writeFileSync(outFile, javascript);
-  return { sidebarPath, ...(await import(pathToFileURL(outFile).href)) };
-}
-
 function collectSidebarLinks(items, links = []) {
   for (const item of items ?? []) {
     if (item.link !== undefined) links.push(item.link);
@@ -273,10 +293,32 @@ for (const page of pages) {
 const { sidebarPath, sidebar, nav } = await loadSidebar();
 const sidebarLinks = [
   ...Object.values(sidebar).flatMap((groups) => collectSidebarLinks(groups)),
-  ...nav.map((item) => item.link),
+  // (A menu of the header has no link of its own: its entries do)
+  ...collectSidebarLinks(nav),
 ];
 for (const link of sidebarLinks) {
   checkLink(sidebarPath, link, headingIdsByRoute, 'sidebar entry');
+}
+
+// ---------------------------------------------------------------------------
+// The recorded runs of the home page's scenes, and the releases installed
+// ---------------------------------------------------------------------------
+
+const fixturesDir = join(docsDir, '.vitepress/theme/landing/scene/fixtures');
+const installedRequire = createRequire(join(repoRoot, 'package.json'));
+for (const name of readdirSync(fixturesDir).filter((file) => file.endsWith('.json'))) {
+  const fixtureFile = join(fixturesDir, name);
+  const { capturedWith } = JSON.parse(readFileSync(fixtureFile, 'utf8'));
+  for (const [packageName, capturedVersion] of Object.entries(capturedWith)) {
+    const installedVersion = installedRequire(`${packageName}/package.json`).version;
+    if (installedVersion !== capturedVersion) {
+      report(
+        fixtureFile,
+        `recorded with ${packageName}@${capturedVersion}, and ${installedVersion} is installed: ` +
+          'record it again with `pnpm docs:hero-scenes`',
+      );
+    }
+  }
 }
 
 if (problems.length > 0) {

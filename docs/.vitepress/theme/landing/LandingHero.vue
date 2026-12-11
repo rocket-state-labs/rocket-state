@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * The top of the home page: the claim, how to install, where to go next, and the
- * claim shown working (an agent driving an app and reading its state).
+ * claim shown working (an agent driving an app and reading its state), in every state
+ * library the adapters serve and in Rocket State's own.
  */
 import { withBase } from 'vitepress';
 import { ref } from 'vue';
@@ -29,13 +30,12 @@ const { hasArrived, wasSeenBefore } = useReveal('hero', root, { isAtTop: true })
           </span>
         </h1>
         <p class="rs-lhero-lede">
-          Reactive state for React and TypeScript. Run one command, and the coding agent driving
-          your app reads what every interaction did to your state: what changed, who changed it,
-          and what that woke up.
+          Keep the state library you have. Run one command, and the coding agent driving your app
+          reads what every interaction did to your state: what changed, and why.
         </p>
         <InstallTabs />
         <div class="rs-lhero-actions">
-          <a class="rs-cta is-primary" :href="withBase('/learn/install')">
+          <a class="rs-cta is-primary" :href="withBase('/agent/')">
             Read the Docs
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.4M8.6 4l4 4-4 4" /></svg>
           </a>

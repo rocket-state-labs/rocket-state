@@ -1,6 +1,9 @@
 import React, { type ReactElement, type ReactNode } from 'react';
 import ReactDom from 'react-dom';
 import { getPodNode } from '../../src/handle';
+import { actAsync, actImplementation, type AsyncAct } from './reactAct';
+
+export { actAsync, type AsyncAct };
 
 /**
  * A tiny, React-version-agnostic test harness (React 16.8 through 19).
@@ -15,7 +18,6 @@ import { getPodNode } from '../../src/handle';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 type ActCallback = () => void;
-type ActFunction = (callback: ActCallback) => unknown;
 
 interface ConcurrentRoot {
   render(element: ReactElement): void;
@@ -30,10 +32,6 @@ interface ClientModule {
 interface LegacyDomModule {
   render(element: ReactElement, container: Element): void;
   unmountComponentAtNode(container: Element): boolean;
-}
-
-interface ActModule {
-  act?: ActFunction;
 }
 
 /**
@@ -53,21 +51,6 @@ async function importOptionalModule<Module>(specifier: string): Promise<Module |
   }
 }
 
-async function loadAct(): Promise<ActFunction> {
-  // React 18.3+ and 19 export `act` from `react` itself
-  const reactAct = (React as unknown as ActModule).act;
-  if (reactAct !== undefined) {
-    return reactAct;
-  }
-  // React 16.8 – 18.2 export it from `react-dom/test-utils`
-  const testUtilsModule = await importOptionalModule<ActModule>('react-dom/test-utils');
-  if (testUtilsModule?.act !== undefined) {
-    return testUtilsModule.act;
-  }
-  throw new Error('reactHarness: this React version provides no act()');
-}
-
-const actImplementation = await loadAct();
 const clientModule = await importOptionalModule<ClientModule>('react-dom/client');
 
 /**

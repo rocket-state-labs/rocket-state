@@ -65,6 +65,24 @@ export default defineConfig({
     // that lists them (decided 2026-12-04: the core entry's size stays the core's). In this one build, so that they shorten the engine's names as the core does.
     'collections/index': 'src/collections/index.ts',
     'collections/react/index': 'src/collections/react/index.ts',
+    // The adapters: the state of another library, reported to the MCP server. The switch
+    // (`adapters/index`) and one entry per library, none of which reaches the engine. In this
+    // one build, so that they share the sender's chunk with the DevTools bridge: an app that
+    // has pods and adapters has one session.
+    'adapters/index': 'src/adapters/index.ts',
+    'adapters/redux/index': 'src/adapters/redux/index.ts',
+    'adapters/zustand/index': 'src/adapters/zustand/index.ts',
+    'adapters/mobx/index': 'src/adapters/mobx/index.ts',
+    'adapters/valtio/index': 'src/adapters/valtio/index.ts',
+    // Not an entry of `exports`: what the file Node imports for `rocket-state/adapters/valtio`
+    // hands the app's own copy of Valtio to (`scripts/write-node-entries.mjs`).
+    'adapters/valtio/withValtio': 'src/adapters/valtio/reportValtioProxyWith.ts',
+    'adapters/jotai/index': 'src/adapters/jotai/index.ts',
+    'adapters/recoil/index': 'src/adapters/recoil/index.ts',
+    'adapters/legend-state/index': 'src/adapters/legend-state/index.ts',
+    'adapters/xstate/index': 'src/adapters/xstate/index.ts',
+    'adapters/react/index': 'src/adapters/react/index.ts',
+    'adapters/tanstack-query/index': 'src/adapters/tanstack-query/index.ts',
   },
   format: ['esm', 'cjs'],
   dts: true,
@@ -83,7 +101,10 @@ export default defineConfig({
   target: 'es2020',
   minify: false,
   // React stays a peer dependency and must never be inlined into the published bundles.
-  external: ['react', 'react-dom'],
+  // So do the libraries an adapter has to import to watch their state (MobX, Valtio and
+  // Recoil: optional peer dependencies). Every other adapter is handed the store and
+  // imports nothing.
+  external: ['react', 'react-dom', 'mobx', 'valtio', 'recoil'],
   esbuildOptions(options) {
     // Property names survive an app's minifier, so every `node.currentValue` an app
     // ships is twelve characters. The names below belong to the engine's own objects

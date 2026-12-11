@@ -108,10 +108,50 @@ import { rocketStateReduxDevTools, broadcast } from 'rocket-state/devtools';
 | Export | What it is for | Learn |
 | :-- | :-- | :-- |
 | `rocketStateReduxDevTools` | Report everything created with `identify`: `.enable()`, `.disable()`, `.isEnabled()` | [Debug with Redux DevTools](/learn/practice/devtools#rocketstatereduxdevtools) |
-| `enable({ mcp })` | Report to `npx rocket-state mcp`, where a coding agent reads it | [Let a coding agent see your state](/learn/practice/mcp#mcp-option) |
+| `enable({ mcp })` | Report to `npx rocket-state mcp`, where a coding agent reads it | [Turn a session on](/agent/session#mcp-option) |
 | `broadcast(name, payload?, origin?)` | Report an event that changes no state, a checkout started or a socket closed, to both. Does nothing until `.enable()` | [Debug with Redux DevTools](/learn/practice/devtools#broadcast) |
 
 Reference: [`rocket-state/devtools`](/reference/devtools), [the MCP server](/reference/mcp).
+
+## `rocket-state/adapters`
+
+```ts
+import { rocketStateMcp, broadcast, reportStore, reportErrors } from 'rocket-state/adapters';
+import { reduxReporter, reportReduxStore } from 'rocket-state/adapters/redux';
+import { zustandReporter, reportZustandStore } from 'rocket-state/adapters/zustand';
+import { reportMobxObservable } from 'rocket-state/adapters/mobx';
+import { reportValtioProxy } from 'rocket-state/adapters/valtio';
+import { reportJotaiAtoms, reportJotaiFamily } from 'rocket-state/adapters/jotai';
+import { ReportRecoilState, useReportRecoilState } from 'rocket-state/adapters/recoil';
+import { reportLegendObservable } from 'rocket-state/adapters/legend-state';
+import { xstateInspector, reportXStateActor, reportXStateStore } from 'rocket-state/adapters/xstate';
+import { reportQueryClient } from 'rocket-state/adapters/tanstack-query';
+import { useState, useReducer, useMemo, useReport, reportRootErrors } from 'rocket-state/adapters/react';
+```
+
+| Export | What it is for | Learn |
+| :-- | :-- | :-- |
+| `rocketStateMcp` | Turn on the MCP session of an app that keeps its state in other libraries: `.enable()`, `.disable()`, `.isEnabled()` | [Turn a session on](/agent/session#rocketstatemcp) |
+| `broadcast(name, payload?, originName?)` | Report an event that changes no state, in an app without pods | [Events of your own](/agent/broadcast#broadcast) |
+| `reportStore(subscribe, getSnapshot, { identify })` | Report any other store, with the cause of a change where `describeChange` says | [Any other store](/agent/any-store#reportstore) |
+| `reportErrors()` | Report what the app throws and nothing catches | [Tell the agent what threw](/agent/errors#reporterrors) |
+| `reduxReporter({ identify })` | A Redux middleware that reports the store and every action. Put it last | [Redux](/libraries/redux/) |
+| `reportReduxStore(store, { identify })` | Report a Redux store you cannot add a middleware to | [Reference](/libraries/redux/reference#reportreduxstore) |
+| `zustandReporter({ identify })` | A Zustand middleware that reports the store and the action of each change | [Zustand](/libraries/zustand/) |
+| `reportZustandStore(store, { identify })` | Report a Zustand store you cannot add a middleware to | [Zustand](/libraries/zustand/) |
+| `reportMobxObservable(observable, { identify })` | Report a MobX observable or store, with the name of each action | [MobX](/libraries/mobx/) |
+| `reportValtioProxy(proxy, { identify })` | Report a Valtio `proxy()` | [Valtio](/libraries/valtio/) |
+| `reportJotaiAtoms(store, { Label: atom })`, `reportJotaiFamily()` | Report Jotai atoms, each under its key, or every member of a family | [Jotai](/libraries/jotai/) |
+| `<ReportRecoilState />`, `useReportRecoilState()` | Report the atoms of a `<RecoilRoot>`, and its selectors, from inside it | [Recoil](/libraries/recoil/) |
+| `reportLegendObservable(observable, { identify })` | Report a Legend-State observable, and its sync state | [Legend-State](/libraries/legend-state/) |
+| `xstateInspector({ identify })`, `reportXStateActor()` | Report an XState actor and its children, and every event of its system | [XState](/libraries/xstate/) |
+| `reportXStateStore(store, { identify })` | Report a store or an atom of XState Store | [XState](/libraries/xstate/) |
+| `reportQueryClient(client, { identify })` | Report every query and mutation of a TanStack Query client | [TanStack Query](/libraries/tanstack-query/) |
+| `useState`, `useReducer`, `useMemo`, `useActionState`, `useOptimistic` | React's hooks, which report their value given `{ identify }` as one more, last argument | [React's own hooks](/libraries/react/) |
+| `useReport(value, { identify })`, `<Report />` | Report any value a component has committed | [React's own hooks](/libraries/react/) |
+| `reportRootErrors()` | The error callbacks of a React root, which report what React caught | [Tell the agent what threw](/agent/errors#reporterrors) |
+
+Reference: [`rocket-state/adapters`](/reference/adapters).
 
 ## Pod methods
 

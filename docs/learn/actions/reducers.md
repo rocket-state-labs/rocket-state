@@ -271,7 +271,7 @@ const logged$ = reducerPod(counterReducer, { count: 0 }, {
 });
 ```
 
-With `identify`, each dispatch has a name your [coding agent](/learn/practice/mcp#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify) see: `reducerPod/Counter`, with the action as its payload and the next state under `Counter`. `devtools: false` keeps a labelled reducer pod quiet.
+With `identify`, each dispatch has a name your [coding agent](/agent/session#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify) see: `reducerPod/Counter`, with the action as its payload and the next state under `Counter`. `devtools: false` keeps a labelled reducer pod quiet.
 
 ## Good to know
 
@@ -283,4 +283,4 @@ With `identify`, each dispatch has a name your [coding agent](/learn/practice/mc
 
 **Recipes for reducer pods:** [a reducer pod that persists](/recipes/structure#persisted-reducer), [middleware that can change, delay or stop an action](/recipes/structure#intercepting-middleware), and [an app driven by a reducer](/recipes/apps#react-reducers).
 
-<p class="next">Next <a href="/learn/practice/typescript">TypeScript</a></p>
+<p class="next">Next <a href="/learn/practice/devtools">Debug with Redux DevTools</a></p>

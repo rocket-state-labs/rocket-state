@@ -54,7 +54,7 @@ A **pod** is a reactive value. `usePod()` returns one that belongs to this compo
 - **Same options as `pod()`.** A comparator, `{ shouldUpdate, identify }` and `{ persist: persist('key') }` all work. A function creates a computed pod: `usePod(() => draft$.text.get().trim().length > 0)`.
 - **Never reset by a bare `restorePods()`.** Component-scoped pods are created with [`restorable: false`](/learn/state/restore-pods#restorable), because resetting global state in a test or on log out must not reset a component that is still on screen. Reset one on purpose with `draft$.reset()` or `restorePods({ only: [draft$] })`.
 - **No cleanup needed.** The pod is ordinary memory. Subscriptions made by `usePodValue()` and `<Satellite>` end when those components unmount, and the pod is garbage collected with the component.
-- **A name, if you give it one.** With `identify`, your [coding agent](/learn/practice/mcp#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify) see its changes as `usePod/<identify>`.
+- **A name, if you give it one.** With `identify`, your [coding agent](/agent/session#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify) see its changes as `usePod/<identify>`.
 
 Pass a local pod to children like any other value. Children read it with `usePodValue()` or `<Satellite>`, and only they re-render when it changes.
 

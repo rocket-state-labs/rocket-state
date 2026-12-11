@@ -1,0 +1,278 @@
+{
+  "library": "rocket",
+  "capturedWith": {
+    "react": "19.3.1"
+  },
+  "screen": {
+    "badgeAfterClick": "0",
+    "badgeAfterFix": "1",
+    "totalBefore": "$40.00",
+    "totalAfter": "$36.00"
+  },
+  "steps": {
+    "boot": {
+      "events": [
+        {
+          "id": 29513528037001,
+          "msSinceSessionStart": 1,
+          "type": "satellite/SaveCart",
+          "triggeredBy": []
+        },
+        {
+          "id": 29513528037002,
+          "msSinceSessionStart": 1,
+          "type": "pod/Cart",
+          "origin": "Boot",
+          "changed": [
+            "Cart"
+          ]
+        },
+        {
+          "id": 29513528037003,
+          "msSinceSessionStart": 2,
+          "type": "satellite/SaveCart",
+          "triggeredBy": [
+            "Cart.items"
+          ]
+        },
+        {
+          "id": 29513528037004,
+          "msSinceSessionStart": 9,
+          "type": "computedPod/Total",
+          "triggeredBy": [],
+          "changed": [
+            "Total"
+          ]
+        }
+      ],
+      "devtools": [
+        {
+          "instance": "Orbit Supply",
+          "type": "satellite/SaveCart"
+        },
+        {
+          "instance": "Orbit Supply",
+          "type": "pod/Cart [origin] Boot"
+        },
+        {
+          "instance": "Orbit Supply",
+          "type": "satellite/SaveCart"
+        },
+        {
+          "instance": "Orbit Supply",
+          "type": "computedPod/Total"
+        }
+      ]
+    },
+    "click": {
+      "events": [
+        {
+          "id": 29513528037005,
+          "msSinceSessionStart": 330,
+          "type": "pod/Cart",
+          "origin": "AddButton",
+          "changed": [
+            "Cart.items[0]"
+          ]
+        },
+        {
+          "id": 29513528037006,
+          "msSinceSessionStart": 331,
+          "type": "satellite/SaveCart",
+          "triggeredBy": [
+            "Cart.items"
+          ]
+        },
+        {
+          "id": 29513528037007,
+          "msSinceSessionStart": 331,
+          "type": "computedPod/Total",
+          "triggeredBy": [
+            "Cart.items"
+          ],
+          "changed": [
+            "Total"
+          ]
+        }
+      ],
+      "devtools": [
+        {
+          "instance": "Orbit Supply",
+          "type": "pod/Cart [origin] AddButton"
+        },
+        {
+          "instance": "Orbit Supply",
+          "type": "satellite/SaveCart"
+        },
+        {
+          "instance": "Orbit Supply",
+          "type": "computedPod/Total"
+        }
+      ]
+    },
+    "fix": {
+      "events": [],
+      "devtools": []
+    },
+    "form": {
+      "events": [],
+      "devtools": []
+    },
+    "apply": {
+      "events": [
+        {
+          "id": 29513528037008,
+          "msSinceSessionStart": 2467,
+          "type": "pod/Cart",
+          "origin": "CouponForm",
+          "changed": [
+            "Cart.coupon"
+          ]
+        },
+        {
+          "id": 29513528037009,
+          "msSinceSessionStart": 2467,
+          "type": "computedPod/Total",
+          "triggeredBy": [
+            "Cart.coupon"
+          ],
+          "changed": [
+            "Total"
+          ]
+        }
+      ],
+      "devtools": [
+        {
+          "instance": "Orbit Supply",
+          "type": "pod/Cart [origin] CouponForm"
+        },
+        {
+          "instance": "Orbit Supply",
+          "type": "computedPod/Total"
+        }
+      ]
+    }
+  },
+  "triage": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "Cart.items"
+      },
+      "result": {
+        "cursor": "29513528038-29513528037004",
+        "path": "Cart.items",
+        "state": []
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "29513528038-29513528037004",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 29513528037005,
+            "msSinceSessionStart": 330,
+            "type": "pod/Cart",
+            "origin": "AddButton",
+            "changed": [
+              "Cart.items[0]"
+            ]
+          },
+          {
+            "id": 29513528037006,
+            "msSinceSessionStart": 331,
+            "type": "satellite/SaveCart",
+            "triggeredBy": [
+              "Cart.items"
+            ]
+          },
+          {
+            "id": 29513528037007,
+            "msSinceSessionStart": 331,
+            "type": "computedPod/Total",
+            "triggeredBy": [
+              "Cart.items"
+            ],
+            "changed": [
+              "Total"
+            ]
+          }
+        ],
+        "cursor": "29513528038-29513528037007",
+        "timedOut": false
+      }
+    }
+  },
+  "feature": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "Cart.coupon"
+      },
+      "result": {
+        "cursor": "29513528038-29513528037007",
+        "path": "Cart.coupon",
+        "state": null
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "29513528038-29513528037007",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 29513528037008,
+            "msSinceSessionStart": 2467,
+            "type": "pod/Cart",
+            "origin": "CouponForm",
+            "changed": [
+              "Cart.coupon"
+            ]
+          },
+          {
+            "id": 29513528037009,
+            "msSinceSessionStart": 2467,
+            "type": "computedPod/Total",
+            "triggeredBy": [
+              "Cart.coupon"
+            ],
+            "changed": [
+              "Total"
+            ]
+          }
+        ],
+        "cursor": "29513528038-29513528037009",
+        "timedOut": false
+      }
+    },
+    "event": {
+      "tool": "get_event",
+      "arguments": {
+        "id": 29513528037009
+      },
+      "result": {
+        "id": 29513528037009,
+        "msSinceSessionStart": 2467,
+        "type": "computedPod/Total",
+        "triggeredBy": [
+          "Cart.coupon"
+        ],
+        "changes": [
+          {
+            "path": "Total",
+            "before": 40,
+            "after": 36
+          }
+        ],
+        "valueNotShown": "The whole value after this event: include: \"value\" adds it"
+      }
+    }
+  }
+}

@@ -65,7 +65,7 @@ Each cell describes the library's own recommended way of doing the thing, in the
 
 ## What the tables do not show {#beyond}
 
-- **Your coding agent.** Rocket State ships an MCP server in the package: run `npx rocket-state mcp` and the agent driving your app reads each change, who made it and what it woke. See [Let a coding agent see your state](/learn/practice/mcp).
+- **Your coding agent.** Rocket State ships an MCP server in the package: run `npx rocket-state mcp` and the agent driving your app reads each change, who made it and what it woke. See [Give your agent your state](/agent/). It works for every library in these tables too: keep the one you chose, connect each store with one line, and the agent reads it the same way. See [Every library your agent can read](/libraries/).
 - **Speed and memory.** Those are measured, not described: [Speed, memory and startup](/why/speed).
 - **What runs beside it.** Redux has RTK Query; Jotai and Recoil lean on Suspense; Legend-State has sync plugins. Rocket State keeps to state and works next to whichever data-fetching or sync layer you already use. See [Trade-offs](/why/trade-offs#requests).
 

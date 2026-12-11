@@ -76,7 +76,7 @@ rocketStateReduxDevTools.disable(); // stop reporting and disconnect
 
 | Method | What it does |
 | :-- | :-- |
-| `enable(options?)` | Connects to the extension under `options.name` (default `"Rocket State"`). Does nothing when the extension is not installed, on a server, or when already enabled. With [`mcp`](/learn/practice/mcp#mcp-option) it also reports to an MCP server, extension or not |
+| `enable(options?)` | Connects to the extension under `options.name` (default `"Rocket State"`). Does nothing when the extension is not installed, on a server, or when already enabled. With [`mcp`](/agent/session#mcp-option) it also reports to an MCP server, extension or not |
 | `disable()` | Stops reporting, clears the state tree, and disconnects |
 | `isEnabled()` | `true` while it reports: to the extension, to the MCP server, or to both |
 
@@ -84,7 +84,7 @@ The extension is looked up when `enable()` is called, never when the module is i
 import is safe on a server and in React Native. React Native has no browser extension, so there
 `enable()` connects only if your debugging setup provides the Redux DevTools global; otherwise it
 does nothing. (To see your state from React Native, or to let a coding agent see it, use
-[`enable({ mcp })`](/learn/practice/mcp), which needs no extension.) Guard it with `__DEV__`:
+[`enable({ mcp })`](/agent/session#mcp-option), which needs no extension.) Guard it with `__DEV__`:
 
 ```ts
 if (__DEV__) rocketStateReduxDevTools.enable();
@@ -279,7 +279,7 @@ inspector lists it.
 - **Pass a value, not a pod**: `broadcast('cart checked', cart$.peek())`.
 
 Every rule is on [`broadcast()`](/reference/devtools#broadcast). Your coding agent reads the same
-events: [Let a coding agent see your state](/learn/practice/mcp#broadcast).
+events: [Events of your own](/agent/broadcast#broadcast).
 
 ## `reducerPod`'s `devtools` option
 

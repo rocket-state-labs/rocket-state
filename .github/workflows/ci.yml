@@ -4,6 +4,7 @@ name: CI
 #   typecheck, test:coverage, size-limit,
 #   react (16.8.0), react (17.0.2), react (18.3.1), react (19.0.0),
 #   react compiler, next.js app router
+# (and optionally the `adapters (<line> <version>)` checks, and `review branch`).
 # Keep these names stable; renaming a job silently un-requires its check.
 
 on:
@@ -11,15 +12,19 @@ on:
   push:
     branches:
       - main
+  # The compatibility checks start this workflow on their review branch: a pull request they
+  # open with the job's token starts no `pull_request` run, and these checks then report on
+  # the branch's head commit, which is the pull request's.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  # One run per PR (or per ref for pushes). A new push to a PR cancels the
-  # superseded run; runs on `main` are never cancelled.
+  # One run per PR (or per ref for pushes and dispatches). A new push to a PR, or a new
+  # dispatch on a branch, cancels the superseded run; runs on `main` are never cancelled.
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name != 'push' && github.ref != 'refs/heads/main' }}
 
 env:
   # Node 26 is the lowest LTS line that satisfies semantic-release 26
@@ -151,6 +156,169 @@ jobs:
       - name: Run full test suite against React ${{ matrix.react }}
         run: pnpm test
 
+  # The pinned versions of each adapter's library, installed as the daily check installs a
+  # release (.github/scripts/compatibility/run-pinned.ts). The list is the `pinned` of
+  # .github/scripts/compatibility/supported-versions.ts; tests/compatibility.workflows.test.ts
+  # fails when the two differ. The adapter of React's hooks runs in the `react` jobs above.
+  adapters:
+    name: adapters (${{ matrix.line }} ${{ matrix.version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - line: redux
+            version: '1.0.0'
+          - line: redux
+            version: '2.0.0'
+          - line: redux
+            version: '3.7.2'
+          - line: redux
+            version: '4.2.1'
+          - line: redux
+            version: '5.0.1'
+          - line: redux-toolkit
+            version: '1.0.3'
+          - line: redux-toolkit
+            version: '1.9.7'
+          - line: redux-toolkit
+            version: '2.16.0'
+          - line: zustand
+            version: '0.0.1'
+          - line: zustand
+            version: '0.2.2'
+          - line: zustand
+            version: '1.0.7'
+          - line: zustand
+            version: '2.2.4'
+          - line: zustand
+            version: '3.7.2'
+          - line: zustand
+            version: '4.2.0'
+          - line: zustand
+            version: '4.5.7'
+          - line: zustand
+            version: '5.1.0'
+          - line: mobx
+            version: '6.0.0'
+          - line: mobx
+            version: '6.16.1'
+          - line: mobx
+            version: '7.0.0'
+          - line: mobx
+            version: '7.0.1'
+          - line: mobx
+            version: '7.1.8'
+          - line: valtio
+            version: '1.0.0'
+          - line: valtio
+            version: '1.13.2'
+          - line: valtio
+            version: '2.3.2'
+          - line: jotai
+            version: '2.0.0'
+          - line: jotai
+            version: '2.7.2'
+          - line: jotai
+            version: '2.8.4'
+          - line: jotai
+            version: '2.9.0'
+          - line: jotai
+            version: '2.9.3'
+          - line: jotai
+            version: '2.20.3'
+          - line: jotai
+            version: '3.1.0'
+          - line: recoil
+            version: '0.0.11'
+          - line: recoil
+            version: '0.7.7'
+          - line: legend-state-2
+            version: '1.2.0'
+          - line: legend-state-2
+            version: '1.11.3'
+          - line: legend-state-2
+            version: '2.0.0'
+          - line: legend-state-2
+            version: '2.0.3'
+          - line: legend-state-2
+            version: '2.1.2'
+          - line: legend-state-2
+            version: '2.1.15'
+          - line: legend-state-3
+            version: '3.0.0-alpha.35'
+          - line: legend-state-3
+            version: '3.0.0-beta.0'
+          - line: legend-state-3
+            version: '3.0.0-beta.48'
+          - line: legend-state-3
+            version: '3.0.0-next.1'
+          - line: xstate
+            version: '5.0.0'
+          - line: xstate
+            version: '5.13.2'
+          - line: xstate
+            version: '5.14.0'
+          - line: xstate
+            version: '5.33.5'
+          - line: xstate-store
+            version: '1.0.0'
+          - line: xstate-store
+            version: '2.0.0'
+          - line: xstate-store
+            version: '2.2.0'
+          - line: xstate-store
+            version: '2.6.2'
+          - line: xstate-store
+            version: '3.0.0'
+          - line: xstate-store
+            version: '3.17.5'
+          - line: xstate-store
+            version: '4.0.0'
+          - line: xstate-store
+            version: '4.3.0'
+          - line: tanstack-query
+            version: '4.0.0'
+          - line: tanstack-query
+            version: '4.13.0'
+          - line: tanstack-query
+            version: '4.44.0'
+          - line: tanstack-query
+            version: '5.0.0'
+          - line: tanstack-query
+            version: '5.85.1'
+          - line: tanstack-query
+            version: '5.85.2'
+          - line: tanstack-query
+            version: '5.85.6'
+          - line: tanstack-query
+            version: '5.108.7'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Rewrites package.json / pnpm-lock.yaml inside this runner only.
+      - name: Install ${{ matrix.line }} ${{ matrix.version }} and run its adapter's tests
+        env:
+          LINE: ${{ matrix.line }}
+          VERSION: ${{ matrix.version }}
+        run: >-
+          node .github/scripts/compatibility/run-pinned.ts --line "$LINE" --version "$VERSION"
+          --no-restore
+
   react-compiler:
     name: react compiler
     runs-on: ubuntu-latest
@@ -236,6 +404,35 @@ jobs:
       # Mac with Xcode and is not part of this job.
       - name: Bundle a React Native app against the packed library and compile it with Hermes
         run: pnpm test:native
+
+  # A branch the compatibility watchdogs push (`automation/...`) may change
+  # compatibility/verified.json and README.md alone, so that its pull request is reviewed as
+  # data. Any other branch, and a fork's, passes. Runs everywhere, so that it can be required.
+  review-branch:
+    name: review branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # The branch's head, not the merge commit of a pull request, and `main` beside it.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The check is TypeScript that Node runs as it is: nothing to install.
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Check that a review branch changes the record alone
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          REPOSITORY: ${{ github.repository }}
+        run: node .github/scripts/compatibility/check-review-branch.ts
 
   commitlint:
     name: commitlint

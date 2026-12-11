@@ -97,7 +97,7 @@ export function AppTitle({ appName }: { appName: string }) {
 
 [`useSyncedPod()`](/learn/react/synced-pod#usesyncedpod) is the next page. Without it, `${appName}` in the effect is right at the next route change and stale until then.
 
-With `{ identify: 'Title sync' }`, each run has a name your [coding agent](/learn/practice/mcp#mcp-option) and [Redux DevTools](/learn/practice/devtools#what-triggered-it) see, `useSatellite/Title sync`, with the pods that triggered it. The options are read once, when the satellite starts.
+With `{ identify: 'Title sync' }`, each run has a name your [coding agent](/agent/session#mcp-option) and [Redux DevTools](/learn/practice/devtools#what-triggered-it) see, `useSatellite/Title sync`, with the pods that triggered it. The options are read once, when the satellite starts.
 
 ## Good to know
 

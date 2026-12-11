@@ -16,6 +16,7 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["node"],
     "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "rocket-state": ["./src/index.ts"],
       "rocket-state/react": ["./src/react/index.ts"],
@@ -24,12 +25,24 @@
       "rocket-state/devtools": ["./src/devtools/index.ts"],
       "rocket-state/collections": ["./src/collections/index.ts"],
       "rocket-state/collections/react": ["./src/collections/react/index.ts"],
+      "rocket-state/adapters": ["./src/adapters/index.ts"],
+      "rocket-state/adapters/redux": ["./src/adapters/redux/index.ts"],
+      "rocket-state/adapters/zustand": ["./src/adapters/zustand/index.ts"],
+      "rocket-state/adapters/mobx": ["./src/adapters/mobx/index.ts"],
+      "rocket-state/adapters/valtio": ["./src/adapters/valtio/index.ts"],
+      "rocket-state/adapters/jotai": ["./src/adapters/jotai/index.ts"],
+      "rocket-state/adapters/recoil": ["./src/adapters/recoil/index.ts"],
+      "rocket-state/adapters/legend-state": ["./src/adapters/legend-state/index.ts"],
+      "rocket-state/adapters/xstate": ["./src/adapters/xstate/index.ts"],
+      "rocket-state/adapters/react": ["./src/adapters/react/index.ts"],
+      "rocket-state/adapters/tanstack-query": ["./src/adapters/tanstack-query/index.ts"],
       "@rocket-internal/*": ["./src/*"],
       "@benchmarks/*": ["./benchmarks/*"]
     }
   },
   "include": [
     "src",
+    ".github/scripts/**/*.ts",
     "tests",
     "benchmarks",
     "*.config.ts",

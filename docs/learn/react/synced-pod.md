@@ -113,7 +113,7 @@ export function Screen({ user, filters, isNewProfile }: { user: User; filters: F
 | Option | What it does |
 | :-- | :-- |
 | `shouldUpdate` | Same meaning as on [`pod()`](/learn/state/should-update#shouldupdate): return `true` to apply, `false` to keep the pod's current value and its reference. It compares the new value with the one React last committed, and is never asked about an identical value (`Object.is`). The function of the render that is running is used, so it may read current props |
-| `identify` | Names every change for your [coding agent](/learn/practice/mcp#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify): `useSyncedPod/<identify>`. A change is reported when React commits it, so a value from a render that is never committed is never in the history. Read on the first render only: a pod keeps one name |
+| `identify` | Names every change for your [coding agent](/agent/session#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify): `useSyncedPod/<identify>`. A change is reported when React commits it, so a value from a render that is never committed is never in the history. Read on the first render only: a pod keeps one name |
 
 ### Objects become fine-grained
 

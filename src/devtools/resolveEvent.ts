@@ -6,6 +6,7 @@ import { Satellite } from '../satellite';
 import { readActiveOrigin, type TrackableSource } from '../tracking';
 import { collectionHooks } from '../values';
 import type { InstrumentationEvent, InstrumentationSource } from '../types';
+import { triggerLabels } from './mcpSender';
 
 const UNLABELLED_POD = '(unlabelled pod)';
 
@@ -121,13 +122,6 @@ function describeTriggers(
 function readLabelText(label: InstrumentationLabel): string | undefined {
   return typeof label === 'object' ? label.identify : label;
 }
-
-/**
- * The label of the root pod each name in a list of triggers starts with: `only` and
- * `except` match a label exactly, and a label may contain dots (`Catalog.preview`),
- * so that cannot be read back from the name.
- */
-export const triggerLabels = new WeakMap<ReadonlyArray<string>, string[]>();
 
 /**
  * Names every pod the reaction had read that holds a new value now. A computed pod is

@@ -716,6 +716,28 @@ a.rs-card:hover .rs-card-title svg {
   overflow: visible;
 }
 
+/* React's atom, in the blues React's own site draws it in */
+.rs-library-logo .rs-react-atom {
+  display: block;
+  width: 17px;
+  height: auto;
+  color: #087ea4;
+}
+
+.dark .rs-library-logo .rs-react-atom {
+  color: #58c4dc;
+}
+
+.rs-react-atom circle {
+  fill: currentColor;
+}
+
+.rs-react-atom g {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+}
+
 .dark .rs-library-logo.is-zustand img,
 .dark .rs-library-logo.is-valtio img {
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.7));

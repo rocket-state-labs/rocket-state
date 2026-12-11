@@ -6,7 +6,7 @@
 // its size and first-paint measurement.
 import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { extname, join, normalize, sep } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 import { brotliCompressSync } from 'node:zlib';
 
 const CONTENT_TYPES = {
@@ -16,10 +16,19 @@ const CONTENT_TYPES = {
   '.css': 'text/css; charset=utf-8',
 };
 
+/**
+ * The file a request asks for, or `undefined` when it names none below the folder served.
+ * The path is made absolute first and then held to the folder: `..` in a request cannot
+ * leave it.
+ */
 async function resolveFile(rootDir, urlPath) {
+  const servedFolder = resolve(rootDir);
   const decodedPath = decodeURIComponent(urlPath.split('?')[0]);
-  const filePath = normalize(join(rootDir, decodedPath));
-  if (filePath !== rootDir && !filePath.startsWith(rootDir + sep)) {
+  const filePath = resolve(servedFolder, `.${sep}${decodedPath}`);
+  if (filePath === servedFolder) {
+    return join(servedFolder, 'index.html');
+  }
+  if (!filePath.startsWith(servedFolder + sep)) {
     return undefined;
   }
   const fileStat = await stat(filePath).catch(() => undefined);

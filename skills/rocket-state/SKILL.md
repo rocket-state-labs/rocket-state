@@ -1,12 +1,26 @@
 ---
 name: rocket-state
-description: Write, review, debug or migrate code that uses rocket-state, the fine-grained reactive state library for TypeScript and React (pod, satellite, launchPods, usePodValue, Satellite.Each, asyncPod, reducerPod). Use whenever a file imports from 'rocket-state' or the user asks for state management in a project that has it installed.
+description: Write, review, debug or migrate code that uses Rocket State's own reactive state engine for TypeScript and React (pod, satellite, launchPods, usePodValue, Satellite.Each, asyncPod, reducerPod). Use whenever a file imports from 'rocket-state' or its engine entries, or the user asks for state management in a project that has it installed. Rocket State is first an MCP server that shows a coding agent the state of any library, so a project whose only imports are 'rocket-state/adapters...' keeps its state in Redux, Zustand, MobX or another library and needs only the rocket-state-mcp skill.
 ---
 
 # Rocket State
 
-State lives in **pods**. Code that reads a pod with `.get()` is re-run when that pod changes, and
-only then. There are no selectors to memoize, no dependency arrays, no providers and no store.
+Rocket State is two things in one package. First, an MCP server (`npx rocket-state mcp`) that
+shows a coding agent the state of a running app, whatever library holds it: Redux, Zustand, MobX,
+Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks each report to it
+through an adapter of one call. Second, its own state engine, built around that server, which this
+file is about.
+
+In the engine, state lives in **pods**. Code that reads a pod with `.get()` is re-run when that pod
+changes, and only then. There are no selectors to memoize, no dependency arrays, no providers and
+no store. Every write says who made it and what it woke up, to Redux DevTools and to the server.
+
+**No pods in the project?** If its only imports are `rocket-state/adapters` and
+`rocket-state/adapters/<library>`, its state lives in that library and Rocket State only shows it
+to the MCP server. Keep the state there and write it as that library expects: do not move it into
+pods unless the user asks. Connecting a store and reading it are in the `rocket-state-mcp` skill,
+and each library's own pages are under <https://rocket-state.com/libraries/>; the rest of this file
+is about pods. An app may have both: a store of another library and pods, reporting to one session.
 
 Every sample below type-checks against the library. When this file and the installed version
 disagree, the installed types win: `node_modules/rocket-state/dist/*.d.ts`.
@@ -22,6 +36,7 @@ disagree, the installed types win: `node_modules/rocket-state/dist/*.d.ts`.
 | `rocket-state/devtools` | `rocketStateReduxDevTools`, `broadcast` | no |
 | `rocket-state/collections` | `enableMapsAndSets`: the pod of a `Map` or a `Set` becomes a pod of its entries | no |
 | `rocket-state/collections/react` | `enableMapsAndSets`, which also lets `<Satellite.Each>` list a `Map` or a `Set` | yes |
+| `rocket-state/adapters`, and `/redux`, `/zustand`, `/mobx`, `/valtio`, `/jotai`, `/recoil`, `/legend-state`, `/xstate`, `/tanstack-query`, `/react` under it | `rocketStateMcp`, `reportStore`, `reportErrors` and one adapter per library: state kept in another library, shown to the MCP server (see the `rocket-state-mcp` skill) | `/recoil` and `/react` only |
 
 There is no default export and no provider component. Name pod variables with a trailing `$`.
 
@@ -518,7 +533,8 @@ Fetch the page for the area you are working in. Start at the index: <https://roc
 | Server rendering, Next.js, React Native | <https://rocket-state.com/learn/react/server-rendering>, <https://rocket-state.com/learn/react/react-native> |
 | Fetch data | <https://rocket-state.com/learn/async/fetch-data> |
 | Use reducers | <https://rocket-state.com/learn/actions/reducers> |
-| Debug: DevTools, the MCP server, errors | <https://rocket-state.com/learn/practice/devtools>, <https://rocket-state.com/learn/practice/mcp>, <https://rocket-state.com/learn/practice/errors> |
+| Keep a store in another library, and have the agent read it | <https://rocket-state.com/libraries/>, <https://rocket-state.com/agent/session#alongside-pods> |
+| Debug: DevTools, the MCP server, errors | <https://rocket-state.com/learn/practice/devtools>, <https://rocket-state.com/agent/>, <https://rocket-state.com/learn/practice/errors> |
 | Test | <https://rocket-state.com/learn/practice/testing> |
 | Type things | <https://rocket-state.com/learn/practice/typescript>, <https://rocket-state.com/reference/types> |
 | Look up exact signatures | <https://rocket-state.com/reference/core>, <https://rocket-state.com/reference/react>, <https://rocket-state.com/reference/async>, <https://rocket-state.com/reference/reducer>, <https://rocket-state.com/reference/collections>, <https://rocket-state.com/reference/devtools> |

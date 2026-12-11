@@ -26,11 +26,11 @@ Run these before opening a pull request. CI runs the same gates.
 | `pnpm typecheck` | `tsc --noEmit` under `"strict": true` with zero errors. This also compiles `tests/example-use.typecheck.tsx`, the type-checked tour of the public API, so a change that breaks documented usage fails here. |
 | `pnpm test` | The full Vitest suite: `tests/**/*.test.ts` in Node (`core` project) and `tests/**/*.test.tsx` in jsdom (`react` project). |
 | `pnpm test:coverage` | The suite with V8 coverage. Thresholds: **more than 98%** of statements, branches, functions, and lines across `src/`. |
-| `pnpm build` | tsup builds ESM, CommonJS, and `.d.ts` output for all seven entry points into `dist/`. |
+| `pnpm build` | tsup builds ESM, CommonJS, and `.d.ts` output for all eighteen entry points into `dist/`. |
 | `pnpm size` | `size-limit` budgets for every entry point (run `pnpm build` first). The core must stay under 6.35 kB gzipped (4.95 kB for what an app that does not import `persist` ships), the React entry under 11.9 kB. |
 | `pnpm test:dist` | Checks that no internal property name shortened by the build is also public or external, then loads the built ESM and CommonJS files and checks that `rocket-state/async` and `rocket-state/react` share one request tracker (run `pnpm build` first). |
 | `pnpm test:shortnames` | The whole suite again with the engine's internal property names shortened exactly as the published build shortens them (`INTERNAL_PROPERTY_NAMES` in `tsup.config.ts`). |
-| `pnpm gates` | Every check in this table except the benchmarks, side by side where that cannot change a result (about 20 seconds). `pnpm gates -- --matrix` also runs the suite on React 16.8.0, 17.0.2, 18.3.1 and 19.0.0. |
+| `pnpm gates` | Every check in this table except the benchmarks, side by side where that cannot change a result (about 20 seconds). `pnpm gates -- --matrix` also runs the suite on React 16.8.0, 17.0.2, 18.3.1 and 19.0.0, then each adapter's tests on its library's pinned versions. |
 | `pnpm test:compiler` | The React tests again with the React Compiler switched on: once with the test components compiled, once with `src/react` compiled as well. Prints how many components were really compiled. |
 | `pnpm test:next` | Builds the Next.js App Router app in `tests/next-app` against the packed library, with and without the React Compiler, and checks server HTML, hydration and interaction in Chrome (needs a local Chrome and network access for the first install). |
 | `pnpm test:native` | Installs the packed library into the React Native app in `tests/native-app` (Expo), runs its engine checks in Node, bundles it with Metro for iOS and Android and compiles both bundles with Hermes (needs network access for the first install). `pnpm test:native -- --device` also runs the app in the iOS Simulator and reads back its results (needs a Mac with Xcode). |
@@ -86,7 +86,10 @@ section).
 Pull requests are squash-merged, so a pull request's **title** is the commit that counts: write it as
 a Conventional Commit. Only a maintainer merges, once the project owner has approved the pull request
 (`.github/CODEOWNERS`); no pull request is merged automatically, Dependabot's
-included.
+included, nor those of the two compatibility watchdogs: when new React releases, or new releases
+of an adapter's library, pass their tests, a workflow opens a pull request titled
+`docs: verify compatibility with ...` from its own branch (`automation/react-compatibility`,
+`automation/adapter-compatibility`), which a maintainer reviews and merges like any other.
 
 The package is in its alpha series: the first release is `0.1.0-alpha.0`, and every release after it
 adds one to the last number until the package moves to beta, and then to the real release.
@@ -177,12 +180,57 @@ Then restore the default versions, and do not commit the changed `package.json` 
 git checkout -- package.json pnpm-lock.yaml && pnpm install
 ```
 
+The adapters' libraries have pinned versions of their own, which CI runs as `adapters (<line>
+<version>)`. One of them, with `package.json`, the lockfile and `node_modules` put back afterwards:
+
+```sh
+node .github/scripts/compatibility/run-pinned.ts --line jotai --version 3.0.2
+```
+
+The lines, and the versions each supports (`minimum`, `excluded`, `pinned`), are in
+`.github/scripts/compatibility/supported-versions.ts`. A change to `pinned` is a change to the
+matrices in `ci.yml` as well; `tests/compatibility.workflows.test.ts` fails until both agree.
+
+### Recording releases from your own machine
+
+The daily watchdogs test a few releases of each line per run. To test many at once (every release
+of a library, for instance) and record them, run the same two steps locally. Both work from the
+repository's root, on Node 24.2 or later (the scripts are TypeScript that Node runs as it is), and
+the first needs Docker running:
+
+```sh
+# Tests every release of jotai and recoil not recorded yet, newest first, each in Docker
+# containers of its own, and appends each result to compatibility-results.jsonl. Stop it with
+# Ctrl-C and run it again to resume.
+node .github/scripts/compatibility/test-releases.ts --line jotai,recoil --cap 1000
+
+# Records the passes in compatibility/verified.json and regenerates the README's tables.
+# No git, no GitHub: review the two files and commit them.
+node .github/scripts/compatibility/record-results.ts
+```
+
+**This runs code nobody has reviewed: every new release of a library, the day it is published.**
+In the containers it has no network, and sees neither your files nor your credentials: only a copy
+of the repository at `HEAD` (commit what you want tested; uncommitted changes are not). With
+`--no-container` each release is installed into your working tree instead and its tests run on your
+machine as you, with your SSH keys, tokens and browser sessions within reach: use it only for a
+release you trust. It refuses to start while `package.json` or `pnpm-lock.yaml` differ from `HEAD`
+(a run that was killed leaves a release in them); `git checkout HEAD -- package.json
+pnpm-lock.yaml && pnpm install --frozen-lockfile` puts them back.
+
+`--watchdog adapters` (or `react`) takes every line of one watchdog; `--date YYYY-MM-DD` records the
+day the releases were tested when that was not today.
+
 ## Documentation
 
 The docs are a VitePress site in `docs/`, published at rocket-state.com.
 
-- **Structure.** Five sections, each with its own sidebar in `docs/.vitepress/sidebar.ts`: `why/`,
-  `learn/`, `from/`, `reference/` and `recipes/`. A page title names the problem it solves. The chips under it
+- **Structure.** Five arms in the header, each with its sidebar in `docs/.vitepress/sidebar.ts`:
+  Why (`why/`), Agent (`agent/`: the MCP server, for whatever library holds the state), Libraries
+  (`libraries/`: a page that lists them all, and each library's own pages), Engine (Rocket State's
+  own state: `learn/`, `from/` and `recipes/`, which share one sidebar) and Reference
+  (`reference/`). A page you move keeps its old address: add a line to `docs/public/_redirects`.
+  A page title names the problem it solves. The chips under it
   in the sidebar are the things a developer types, and each links to a heading id on the page
   (`` ## `pod()` {#pod} ``). If you rename a heading, keep its id.
 - **Every sample must be real.** `pnpm docs:check` parses every TypeScript sample, checks that every
@@ -197,8 +245,8 @@ The docs are a VitePress site in `docs/`, published at rocket-state.com.
   screen, a pause button, and no automatic movement for readers who asked for reduced motion.
 - **Voice.** Plain, confident, concrete. Say what something does before naming it, and be honest
   about limits. The rules are under "Writing a docs page" below.
-- The React compatibility table in `README.md` is updated by a workflow; keep its markers and row
-  format intact.
+- The two compatibility tables in `README.md` (React's and the adapters') are generated from
+  `compatibility/verified.json`; never edit them by hand, and keep their markers.
 
 ### Writing a docs page
 
@@ -213,7 +261,7 @@ The docs are a VitePress site in `docs/`, published at rocket-state.com.
   reactive value), **satellite** (a function that re-runs when the pods it read change),
   **liftoff** (wait until something is true, then run once), **launch** (a batch: many updates,
   one reaction).
-- A page title names the problem in plain words. A Learn page opens with
+- A page title names the problem in plain words. A guide of the Agent or the Engine opens with
   `<p class="lede">` (what the reader will be able to do), shows a complete, runnable sample
   within the first screen, and ends with one `<p class="next">` link.
 - Code first, then explanation. Every sample is real: correct imports, correct API, would
@@ -237,8 +285,9 @@ its figures and samples are that release's.
 **Cutting a version: nothing to do.** semantic-release tags every release (`v2.0.0`), and
 `release.yml` then runs `deploy-docs.yml`, whose `pnpm docs:build:versions` reads the tags. When
 `2.0.0` is released, the root shows 2.0 and the newest `v1.*` tag is built into `v/1/`. A later
-`v1.*` release (from a maintenance branch) replaces that build. An older version's build never
-changes, so CI makes it once and keeps it in the Actions cache.
+`v1.*` release (from a maintenance branch) replaces that build. CI builds every older version from
+its tag at every deploy: the deploy holds the Cloudflare token, so it restores no Actions cache,
+which any job of `main` could have written (`ARCHITECTURE.md`, "Release compatibility checks").
 
 **Pre-releases** (`v0.1.0-alpha.3`, `v0.1.0-beta.1`) are never kept as an older version: each is
 replaced by the next, at the root, where the header names its stage (`v0.1 alpha`, then
@@ -253,13 +302,12 @@ What decides the versions is `docs/.vitepress/versions.config.json`:
 | :--- | :--- |
 | `granularity` | `"major"`: one older version per major (`v/1/`, built from the newest `v1.*` tag). `"minor"`: one per minor (`v/1.4/`). Every `feat:` commit releases a minor, so minors would come quickly. |
 | `removed` | Versions to take off the site, as their path names them: `["1"]`, or `["1.4"]` with minors. The build is deleted at the next deploy and the menu stops listing it. |
-| `rebuild` | A number. Raise it by one to build every older version again from its tag, instead of taking it from the cache (after a change to how versions are built, say). |
+| `rebuild` | A number. Raise it by one to build every older version again from its tag, instead of taking it from the local cache (after a change to how versions are built, say). CI keeps no cache and always builds them. |
 
 - **Removing a version:** add it to `removed`, commit (`docs: ...`), and the next deploy leaves it
   out. Links to it then reach the site's 404 page.
-- **Rebuilding:** raise `rebuild`, commit. To rebuild once without a commit, run the
-  `Deploy Docs to Cloudflare Pages` workflow by hand after deleting its `docs-versions-*` caches
-  (Actions -> Caches).
+- **Rebuilding:** run the `Deploy Docs to Cloudflare Pages` workflow by hand: CI builds every
+  older version afresh. Locally, raise `rebuild` or delete `node_modules/.cache/rocket-state-docs`.
 - **Trying it locally:** `pnpm docs:build:versions` builds the newest version and every older one
   into `docs/.vitepress/dist` (each older one in a `git worktree` of its tag, with its own
   `pnpm install`; finished builds are kept in `node_modules/.cache/rocket-state-docs`), and
@@ -273,4 +321,4 @@ list every build reads from the site root at run time: builds are never rebuilt,
 may be added but never renamed or given another meaning. An older version is kept out of search
 results (`noindex`, no sitemap, no canonical link), has no home page of its own (its root and its
 site title lead to its first doc page), and does not carry `llms.txt`, which describes the newest
-version only.
+version only, or `_redirects`, which Cloudflare Pages reads from the root alone.

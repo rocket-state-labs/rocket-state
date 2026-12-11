@@ -224,13 +224,18 @@ try {
   );
 
   // No built file of another entry holds `broadcast()`: an app that never imports
-  // rocket-state/devtools cannot ship it
+  // rocket-state/devtools cannot ship it. (`rocket-state/adapters` has one of its own, for
+  // an app without pods, which goes to the session and not through the core's hook:
+  // `tests/dist/adaptersStripped.mjs` checks what that entry carries)
   for (const path of await builtModules()) {
-    if (path.startsWith('dist/devtools/')) {
+    if (path.startsWith('dist/devtools/') || path.startsWith('dist/adapters/index.')) {
       continue;
     }
     const code = await readFile(join(repositoryFolder, path), 'utf8');
-    assert.ok(!code.includes('broadcast'), `${path} holds broadcast(): only rocket-state/devtools may`);
+    assert.ok(
+      !code.includes('broadcast'),
+      `${path} holds broadcast(): only rocket-state/devtools and rocket-state/adapters may`,
+    );
   }
 
   // One engine across entries: ESM, CommonJS, and Node's own resolution, where an

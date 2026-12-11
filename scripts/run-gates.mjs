@@ -8,8 +8,9 @@
 //            reads a file another one writes.
 //   Stage 2  test:dist, size and test:next. They only read `dist/`, which stage 1 built
 //            (`tsup` empties `dist/` first, so nothing may read it while it builds).
-//   --matrix The React version matrix, alone: it reinstalls `react` in `node_modules`,
-//            which every other gate reads. Versions run one after another.
+//   --matrix The React version matrix, then each adapter's pinned versions, alone: they
+//            reinstall packages in `node_modules`, which every other gate reads. Versions run
+//            one after another.
 //   --bench  `pnpm bench:report`, alone, last: it measures time, and any other process
 //            on the machine would change what it measures.
 //
@@ -20,6 +21,7 @@ import { spawn } from 'node:child_process';
 import { copyFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { LINES } from '../.github/scripts/compatibility/lines.ts';
 
 const repositoryFolder = resolve(import.meta.dirname, '..');
 const requested = new Set(process.argv.slice(2));
@@ -52,7 +54,19 @@ const STAGE_2 = [
  */
 const STAGE_3 = [{ name: 'recipes:check', command: 'pnpm recipes:check' }];
 
+// The `pinned` of the React line in .github/scripts/compatibility/supported-versions.ts, written
+// out because the docs site reads this list from this file's text (`eraData.ts`).
+// tests/compatibility.workflows.test.ts fails when the two differ.
 const REACT_VERSIONS = ['16.8.0', '17.0.2', '18.3.1', '19.0.0'];
+
+/** Each adapter line's pinned versions, installed and tested as the `adapters` jobs of ci.yml do. */
+const ADAPTER_GATES = LINES.filter((line) => line.watchdog === 'adapters').flatMap((line) =>
+  line.pinned.map((version) => ({
+    name: `adapters ${line.id} ${version}`,
+    // run-pinned.ts puts package.json, the lockfile and node_modules back after each one.
+    command: `node .github/scripts/compatibility/run-pinned.ts --line ${line.id} --version ${version}`,
+  })),
+);
 
 function run(gate) {
   return new Promise((resolveRun) => {
@@ -115,24 +129,42 @@ async function runAlone(title, gates) {
   return failures;
 }
 
-/** Installs each React version for real, runs the full suite, and puts the lockfile back exactly. */
-async function runReactMatrix() {
+function restorePackageFiles(backupFolder) {
+  for (const fileName of ['package.json', 'pnpm-lock.yaml']) {
+    copyFileSync(join(backupFolder, fileName), resolve(repositoryFolder, fileName));
+  }
+}
+
+/**
+ * Installs each React version for real and runs the full suite, then each adapter's pinned
+ * versions and their tests, and puts package.json and the lockfile back exactly.
+ */
+async function runVersionMatrix() {
   const backupFolder = mkdtempSync(join(tmpdir(), 'rocket-state-gates-'));
   for (const fileName of ['package.json', 'pnpm-lock.yaml']) {
     copyFileSync(resolve(repositoryFolder, fileName), join(backupFolder, fileName));
   }
   try {
-    return await runAlone(
+    const reactFailures = await runAlone(
       'React versions (alone: each one is installed into node_modules)',
       REACT_VERSIONS.map((version) => ({
         name: `react ${version}`,
         command: `pnpm add -D react@${version} react-dom@${version} && pnpm test`,
       })),
     );
-  } finally {
-    for (const fileName of ['package.json', 'pnpm-lock.yaml']) {
-      copyFileSync(join(backupFolder, fileName), resolve(repositoryFolder, fileName));
+    // The adapters' tests run on the locked React, as in ci.yml.
+    restorePackageFiles(backupFolder);
+    const restored = await run({ name: 'restore', command: 'pnpm install --frozen-lockfile' });
+    if (!restored.passed) {
+      return [...reactFailures, restored];
     }
+    const adapterFailures = await runAlone(
+      "Adapters' pinned versions (alone: each one is installed into node_modules)",
+      ADAPTER_GATES,
+    );
+    return [...reactFailures, ...adapterFailures];
+  } finally {
+    restorePackageFiles(backupFolder);
     const restored = await run({ name: 'restore', command: 'pnpm install --frozen-lockfile' });
     console.log(
       `  package.json and pnpm-lock.yaml restored${restored.passed ? '' : ' (INSTALL FAILED)'}`,
@@ -150,7 +182,7 @@ if (failures.some((failure) => failure.name === 'build')) {
 }
 failures.push(...(await runAlone('Stage 3 (the recipes)', STAGE_3)));
 if (requested.has('--matrix')) {
-  failures.push(...(await runReactMatrix()));
+  failures.push(...(await runVersionMatrix()));
 }
 if (requested.has('--bench')) {
   failures.push(

@@ -197,7 +197,7 @@ if (import.meta.env.DEV) {
 }
 ```
 
-The line under the panel at the top of this page ("Reported") is what they receive. [Let a coding agent see your state](/learn/practice/mcp) connects the agent in one command.
+The line under the panel at the top of this page ("Reported") is what they receive. [Give your agent your state](/agent/) connects the agent in one command.
 
 ## What you used
 
@@ -208,6 +208,6 @@ The line under the panel at the top of this page ("Reported") is what they recei
 | Satellite | A function that re-runs when the pods it read change | [Run code when state changes](/learn/state/react-to-changes) |
 | Launch | A batch: many updates, one reaction | [Update many things, react once](/learn/state/launch-pods) |
 | `usePodValue()`, `<Satellite>` | Reading pods in React | [Read state in a component](/learn/react/use-pod-value) |
-| `identify`, `enable({ mcp })` | Showing your agent what the state does | [Let a coding agent see your state](/learn/practice/mcp) |
+| `identify`, `enable({ mcp })` | Showing your agent what the state does | [Give your agent your state](/agent/) |
 
 <p class="next">Next <a href="/learn/how-it-works">How it works, in one picture</a></p>

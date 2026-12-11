@@ -144,7 +144,7 @@ When `isEqual` says "equal", `usePodValue()` keeps returning the **previous** ob
 | `isEqual(next, previous)` | Same value, skip the re-render | `usePodValue()` |
 | `shouldUpdate(next, previous)` | Different value, apply the update | `pod()`, `usePod()`, `useSyncedPod()` |
 
-With `identify`, each change of the hook's value has a name your [coding agent](/learn/practice/mcp#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify) see: `usePodValue/Row selection`, with the pods that triggered it. The name is the one of the render on screen: a render that proposes another and is never committed changes nothing in the reports.
+With `identify`, each change of the hook's value has a name your [coding agent](/agent/session#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify) see: `usePodValue/Row selection`, with the pods that triggered it. The name is the one of the render on screen: a render that proposes another and is never committed changes nothing in the reports.
 
 ## `usePodValue()` or `<Satellite>`
 

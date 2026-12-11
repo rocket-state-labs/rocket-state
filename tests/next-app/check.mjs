@@ -79,11 +79,32 @@ async function startServer(port) {
   throw new Error(`next start did not answer on port ${port}:\n${serverOutput.join('')}`);
 }
 
+/**
+ * What is left of a piece of HTML without its comments and its tags. Comments are taken out
+ * until none is left: one pass over `<!<!-- a -->-- b -->` leaves `<!-- b -->`, a comment made
+ * of what was around the one removed. (A comment may span lines, and ends at `-->` or at
+ * `--!>`.) Tags are taken out the same way, which the code scanner asks for; for this pattern
+ * the second pass finds nothing, because a `<` that one pass leaves has no `>` after it.
+ */
+function textOf(html) {
+  let remaining = html;
+  let before;
+  do {
+    before = remaining;
+    remaining = remaining.replace(/<!--[\s\S]*?--!?>/g, '');
+  } while (remaining !== before);
+  do {
+    before = remaining;
+    remaining = remaining.replace(/<[^>]+>/g, '');
+  } while (remaining !== before);
+  return remaining;
+}
+
 /** The text inside the element with this id, without React's comment markers. */
 function readServerText(html, elementId) {
   const match = new RegExp(`id="${elementId}"[^>]*>(.*?)</(?:p|span|ul)>`, 's').exec(html);
   assert.ok(match, `the server HTML has no #${elementId}`);
-  return match[1].replace(/<!--.*?-->/g, '').replace(/<[^>]+>/g, '');
+  return textOf(match[1]);
 }
 
 async function checkServerHtml(origin) {

@@ -33,6 +33,7 @@ import type { Pod, ReadonlyPod, ComputedPod, PodOptions, StorageAdapter } from '
 | [Reducer](#reducer) | `Reducer`, `ReducerMiddleware`, `ReducerPodOptions`, `ReducerPod`, `StrictReducerPod`, `DispatchMethod` |
 | [Async](#async) | `AsyncFetcher`, `AsyncPodOptions`, `AsyncPodState`, `AsyncPod`, `CancelReason`, `CancelRequest` |
 | [DevTools](#devtools) | `InstrumentationSource`, `InstrumentationEvent`, `ReduxDevToolsOptions`, `McpOptions`, `McpConnectionOptions`, `RocketStateReduxDevTools` |
+| [Adapters](#adapters) | `RocketStateMcp`, `McpSessionOptions`, and the options and store shapes of each adapter, exported by its own import path |
 
 ## Values {#values}
 
@@ -595,7 +596,26 @@ type CancelRequest = (reason: CancelReason) => void;
 | Type | What it is | Defined on |
 | :-- | :-- | :-- |
 | `RocketStateReduxDevTools`, `ReduxDevToolsOptions` | The type of `rocketStateReduxDevTools`, and the options of `enable()`: `name`, `mcp` | [`rocketStateReduxDevTools`](/reference/devtools#rocketstatereduxdevtools) |
-| `McpOptions`, `McpConnectionOptions` | The `mcp` option; the part of it that says where the server is and how much it keeps | [`rocketStateReduxDevTools`](/reference/devtools#rocketstatereduxdevtools), [`enable({ mcp })`](/reference/mcp#mcp) |
-| `InstrumentationEvent`, `InstrumentationSource` | One report before it becomes an action (`source`, `identify`, `value`, `action`, `triggeredBy`, `origin`), and the API that made the thing reported, `'broadcast'` for an event sent with `broadcast()`, whose payload is `action` | [`InstrumentationEvent`](/reference/devtools#instrumentationevent) |
+| `McpOptions`, `McpConnectionOptions` | The `mcp` option; the part of it that says where the server is, how much it keeps and which keys are redacted (`redact`) | [`rocketStateReduxDevTools`](/reference/devtools#rocketstatereduxdevtools), [`enable({ mcp })`](/reference/mcp#mcp) |
+| `InstrumentationEvent`, `InstrumentationSource` | One report before it becomes an action (`source`, `identify`, `value`, `action`, `triggeredBy`, `origin`, and from an adapter `ended`, `error` and `sameObject`), and the API that made the thing reported, `'broadcast'` for an event sent with `broadcast()`, whose payload is `action`, `'error'` for an error that belongs to no label, and the library or React hook of a store an adapter reports (`'redux'`, `'useState'`, `'store'`) | [`InstrumentationEvent`](/reference/devtools#instrumentationevent) |
+
+## Adapters {#adapters}
+
+Exported by the import path of each adapter, not by `rocket-state`.
+
+| Type | What it is | Defined on |
+| :-- | :-- | :-- |
+| `RocketStateMcp`, `McpSessionOptions` | The type of `rocketStateMcp`, and the options of its `enable()`: the `mcp` options and `name` | [`rocketStateMcp`](/reference/adapters#rocketstatemcp) |
+| `ReportStoreOptions`, `StoreChangeCause`, `StoreSubscription` | The options of `reportStore()`, what `describeChange` returns, and what `subscribe` may return | [`reportStore()`](/reference/adapters#reportstore) |
+| `ReportErrorsOptions` | Which errors `reportErrors()` reports | [`reportErrors()`](/reference/adapters#reporterrors) |
+| `ReduxReporter`, `ReduxReporterOptions`, `ReduxStateOptions`, `ReduxAction`, `ReduxMiddlewareApi`, `ReduxStore`, `ReportReduxStoreOptions` | The middleware `reduxReporter()` makes, its options and those both functions take, an action as the options are handed it, and the parts of a Redux store each function uses | [`rocket-state/adapters/redux`](/libraries/redux/reference#types) |
+| `ZustandReporter`, `ZustandReporterOptions`, `ZustandStore`, `ReportZustandStoreOptions` | The middleware `zustandReporter()` makes and its options, and the part of a Zustand store `reportZustandStore()` uses | [`rocket-state/adapters/zustand`](/libraries/zustand/reference#types) |
+| `ReportMobxObservableOptions`, `ReportValtioProxyOptions` | The options of the MobX and Valtio adapters | [MobX](/libraries/mobx/reference#types), [Valtio](/libraries/valtio/reference#types) |
+| `JotaiAtom`, `JotaiWritableAtom`, `JotaiStore`, `ReportedJotaiAtoms`, `ReportJotaiAtomsOptions`, `JotaiFamily`, `JotaiFamilyEvent`, `ReportJotaiFamilyOptions` | An atom, one that can be written, and a store as the Jotai adapter uses them, the object of atoms by label, the `actions` option, and a family that lists its members | [`rocket-state/adapters/jotai`](/libraries/jotai/reference#types) |
+| `ReportRecoilStateOptions`, `ReportRecoilStateProps`, `RecoilNodeDescription`, `RecoilFamilyMember` | The options of `useReportRecoilState()`, the props of `<ReportRecoilState />`, and what `identify` is told of a node | [`rocket-state/adapters/recoil`](/libraries/recoil/reference#types) |
+| `LegendObservable`, `LegendChange`, `LegendLoadingState`, `ReportLegendObservableOptions` | The part of a Legend-State observable the adapter uses, what a change hands it, `internal.globalState` as `loadingState` reads it, and its options | [`rocket-state/adapters/legend-state`](/libraries/legend-state/reference#types) |
+| `XStateInspector`, `ReportXStateOptions`, `ReportXStateActorOptions`, `ReportXStateStoreOptions`, `ReportXStateAtomOptions`, `XStateActor`, `XStateActorState`, `XStateSystem`, `XStateEvent`, `XStateInspectionEvent`, `XStateInspectionObserver`, `XStateStore`, `XStateAtom`, `XStateStoreState`, `XStateSubscribable`, `XStateSubscription` | The inspector, the options of each function, what an agent is shown of an actor and of a store, and the parts of XState and XState Store the adapter uses | [`rocket-state/adapters/xstate`](/libraries/xstate/reference#types) |
+| `ReportQueryClientOptions`, `TanStackQueryClient`, `TanStackQuery`, `TanStackQueryState`, `TanStackMutation`, `TanStackMutationState` | The options of `reportQueryClient()`, and the parts of a client, a query and a mutation it reads | [`rocket-state/adapters/tanstack-query`](/libraries/tanstack-query/reference#types) |
+| `ReportedHookOptions`, `ReducerActionArguments`, `ReportProps`, `RootErrorHandlers`, `RootErrorCallbacks`, `RootErrorInfo`, `CaughtErrorInfo` | The last argument of the hooks of `rocket-state/adapters/react`, what their `dispatch` takes, the props of `<Report>`, and the handlers, callbacks and details of `reportRootErrors()` | [`rocket-state/adapters/react`](/libraries/react/reference#types) |
 
 <p class="next">Next <a href="/reference/caveats">Caveats</a></p>

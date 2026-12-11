@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { EventStore } from '../src/mcp/eventStore';
-import { describeStatus, formatCursor, parseCursor } from '../src/mcp/eventViews';
+import { formatCursor, parseCursor } from '../src/mcp/eventViews';
+import { describeStatus } from '../src/mcp/statusView';
 import { TOOL_DEFINITIONS } from '../src/mcp/toolDefinitions';
 import type { ServerControl } from '../src/mcp/serverControl';
 import { callTool, ToolInputError } from '../src/mcp/tools';
@@ -72,12 +73,13 @@ function createControl(state: 'running' | 'stopped' = 'running') {
 }
 
 describe('the tools as a client lists them', () => {
-  it('are seven, each with a description and a schema for its arguments', () => {
+  it('are eight, each with a description and a schema for its arguments', () => {
     expect(TOOL_DEFINITIONS.map((tool) => tool.name)).toEqual([
       'status',
       'start_server',
       'stop_server',
       'get_state',
+      'find_in_state',
       'list_events',
       'get_event',
       'wait_for_event',
@@ -134,6 +136,12 @@ describe('status', () => {
       eventLimit: 100,
       eventsDroppedOverLimit: 0,
       eventsNeverReceived: 0,
+      unchangedReportsNotStored: 0,
+      errorEvents: 0,
+      labels: [
+        { label: 'Cart', source: 'pod', events: 2, msSinceLastChange: 498 },
+        { label: 'SaveRequest', source: 'asyncPod', events: 1, msSinceLastChange: 498 },
+      ],
       labelledPods: ['Cart', 'SaveRequest'],
     });
   });
@@ -375,10 +383,10 @@ describe('get_state', () => {
     });
   });
 
-  it('says which pods there are when nothing is at the path', async () => {
+  it('says which labels there are when nothing is at the path', async () => {
     await expect(
       callTool(createStoreAfterAClick(), 'get_state', { path: 'Basket' }),
-    ).rejects.toThrow('Nothing at "Basket". Labelled pods: Cart, SaveRequest');
+    ).rejects.toThrow('Nothing at "Basket". Labels: Cart, SaveRequest');
   });
 
   it('says that no app has reported, when none has', async () => {
@@ -694,8 +702,24 @@ describe('get_event', () => {
         { path: 'Cart.items[0]', after: { id: 7, qty: 1 } },
         { path: 'Cart.total', before: 0, after: 12 },
       ],
-      value: { items: [{ id: 7, qty: 1 }], total: 12 },
+      valueNotShown: 'The whole value after this event: include: "value" adds it',
     });
+  });
+
+  it('adds the whole value after the event when asked to', async () => {
+    const result = await callTool(createStoreAfterAClick(), 'get_event', {
+      id: 2,
+      include: 'value',
+    });
+
+    expect(result.value).toEqual({ items: [{ id: 7, qty: 1 }], total: 12 });
+    expect(result.valueNotShown).toBeUndefined();
+  });
+
+  it('refuses to include anything but the value', async () => {
+    await expect(
+      callTool(createStoreAfterAClick(), 'get_event', { id: 2, include: 'state' }),
+    ).rejects.toThrow('"include" can only be "value"');
   });
 
   it('returns a reaction with what triggered it', async () => {
@@ -728,26 +752,34 @@ describe('get_event', () => {
     }
 
     it('shows as many levels of the action as the depth asked for', async () => {
-      const result = await callTool(createStoreWithADispatch(), 'get_event', { id: 1, depth: 12 });
+      const result = await callTool(createStoreWithADispatch(), 'get_event', {
+        id: 1,
+        depth: 12,
+        include: 'value',
+      });
 
       expect(result.action).toEqual({ type: 'SELECT', payload: { selected } });
       expect(result.value).toEqual({ selected });
     });
 
     it('cuts the action at the depth asked for, as it cuts the value', async () => {
-      const result = await callTool(createStoreWithADispatch(), 'get_event', { id: 1, depth: 1 });
+      const result = await callTool(createStoreWithADispatch(), 'get_event', {
+        id: 1,
+        depth: 1,
+        include: 'value',
+      });
 
       expect(result.action).toEqual({ type: 'SELECT', payload: '{object with 1 keys}' });
       expect(result.value).toEqual({ selected: '{object with 2 keys}' });
     });
 
-    it('shows two levels of it in a list of events, whatever one event shows', async () => {
+    it('shows three levels of it in a list of events, whatever one event shows', async () => {
       const result = await callTool(createStoreWithADispatch(), 'list_events', {});
 
       const [summary] = result.events as Array<{ action: unknown }>;
       expect(summary.action).toEqual({
         type: 'SELECT',
-        payload: { selected: '{object with 2 keys}' },
+        payload: { selected: { sku: 'B-7', bin: '{object with 2 keys}' } },
       });
     });
   });

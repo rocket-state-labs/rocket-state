@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { packageAliases } from './vitest.aliases.ts';
 import { INTERNAL_PROPERTY_NAMES, PINNED_PROPERTY_NAMES } from './tsup.config.ts';
 
 /**
@@ -42,6 +43,12 @@ function shortenInternalNames() {
       if (path.includes('/src/mcp/') || /\/tests\/mcp\.[^/]*$/.test(path)) {
         return null;
       }
+      // The release-compatibility scripts (`.github/scripts/compatibility/`) are no part of
+      // the published build and are never shortened: their tests are left as written, so
+      // that a field such as `version` is the same name on both sides
+      if (/\/tests\/(helpers\/)?compatibility[^/]*$/i.test(path)) {
+        return null;
+      }
       const result = await transform(code, {
         loader: path.endsWith('.tsx') ? 'tsx' : 'ts',
         jsx: 'transform',
@@ -57,6 +64,7 @@ function shortenInternalNames() {
 }
 
 export default defineConfig({
+  resolve: { alias: packageAliases },
   plugins: [shortenInternalNames()],
   oxc: { jsx: { runtime: 'classic' } },
   cacheDir: 'node_modules/.vite-short-names',

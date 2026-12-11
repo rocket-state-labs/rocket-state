@@ -49,7 +49,7 @@ useRefPod(initialValue, { shouldUpdate, identify, persist })
 - **Written like any pod.** `.set()`, a child pod for each key to any depth (`draft$.message.set(text)`), `.push()` and `.remove()` on a list, `.reset()`, `.snapshot()` and `.restore()`. A write makes new objects, as on every pod, so a value read earlier never changes under you.
 - **Heard when you ask.** `ref$.onChange(listener)` is called after each change, once per [launch](/learn/state/launch-pods#launchpods) (a batch: many updates, one reaction). A listener is something you attach on purpose; a read never attaches one for you.
 - **A function is the value it holds.** `useRefPod(onSave)` keeps the function. It never becomes a computed pod.
-- **Owned by the component.** A bare `restorePods()` leaves it out; `ref$.reset()` and `restorePods({ only: [ref$] })` reset it. With `identify`, your [coding agent](/learn/practice/mcp#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify) see its changes as `useRefPod/<identify>` while the component is on screen.
+- **Owned by the component.** A bare `restorePods()` leaves it out; `ref$.reset()` and `restorePods({ only: [ref$] })` reset it. With `identify`, your [coding agent](/agent/session#mcp-option) and [Redux DevTools](/learn/practice/devtools#identify) see its changes as `useRefPod/<identify>` while the component is on screen.
 
 ### Beside `useRef` {#beside-useref}
 

@@ -1,0 +1,168 @@
+{
+  "library": "valtio",
+  "capturedWith": {
+    "valtio": "2.3.2",
+    "react": "19.3.1"
+  },
+  "screen": {
+    "badgeAfterClick": "0",
+    "badgeAfterFix": "1",
+    "totalBefore": "$40.00",
+    "totalAfter": "$36.00"
+  },
+  "steps": {
+    "boot": {
+      "events": [
+        {
+          "id": 10068954590001,
+          "msSinceSessionStart": 1,
+          "type": "valtio/Cart",
+          "changed": [
+            "Cart"
+          ]
+        }
+      ],
+      "devtools": []
+    },
+    "click": {
+      "events": [
+        {
+          "id": 10068954590002,
+          "msSinceSessionStart": 355,
+          "type": "valtio/Cart",
+          "changed": [
+            "Cart.items[0]",
+            "Cart.total"
+          ]
+        }
+      ],
+      "devtools": [
+        {
+          "instance": "Orbit Supply",
+          "type": "set:items.0"
+        }
+      ]
+    },
+    "fix": {
+      "events": [],
+      "devtools": []
+    },
+    "form": {
+      "events": [],
+      "devtools": []
+    },
+    "apply": {
+      "events": [
+        {
+          "id": 10068954590003,
+          "msSinceSessionStart": 2515,
+          "type": "valtio/Cart",
+          "changed": [
+            "Cart.coupon",
+            "Cart.total"
+          ]
+        }
+      ],
+      "devtools": [
+        {
+          "instance": "Orbit Supply",
+          "type": "set:coupon"
+        }
+      ]
+    }
+  },
+  "triage": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "Cart.items"
+      },
+      "result": {
+        "cursor": "10068954591-10068954590001",
+        "path": "Cart.items",
+        "state": []
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "10068954591-10068954590001",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 10068954590002,
+            "msSinceSessionStart": 355,
+            "type": "valtio/Cart",
+            "changed": [
+              "Cart.items[0]",
+              "Cart.total"
+            ]
+          }
+        ],
+        "cursor": "10068954591-10068954590002",
+        "timedOut": false
+      }
+    }
+  },
+  "feature": {
+    "read": {
+      "tool": "get_state",
+      "arguments": {
+        "path": "Cart.coupon"
+      },
+      "result": {
+        "cursor": "10068954591-10068954590002",
+        "path": "Cart.coupon",
+        "state": null
+      }
+    },
+    "wait": {
+      "tool": "wait_for_event",
+      "arguments": {
+        "since": "10068954591-10068954590002",
+        "settleMs": 300
+      },
+      "result": {
+        "events": [
+          {
+            "id": 10068954590003,
+            "msSinceSessionStart": 2515,
+            "type": "valtio/Cart",
+            "changed": [
+              "Cart.coupon",
+              "Cart.total"
+            ]
+          }
+        ],
+        "cursor": "10068954591-10068954590003",
+        "timedOut": false
+      }
+    },
+    "event": {
+      "tool": "get_event",
+      "arguments": {
+        "id": 10068954590003
+      },
+      "result": {
+        "id": 10068954590003,
+        "msSinceSessionStart": 2515,
+        "type": "valtio/Cart",
+        "changes": [
+          {
+            "path": "Cart.coupon",
+            "before": null,
+            "after": "ORBIT10"
+          },
+          {
+            "path": "Cart.total",
+            "before": 40,
+            "after": 36
+          }
+        ],
+        "valueNotShown": "The whole value after this event: include: \"value\" adds it"
+      }
+    }
+  }
+}

@@ -1000,7 +1000,37 @@ export type InstrumentationSource =
   | 'onChange'
   | 'usePodValue'
   | 'Satellite'
-  | 'broadcast';
+  | 'broadcast'
+  /**
+   * Something that threw and belongs to no label: `identify` says what kind
+   * (`uncaught`, `unhandled rejection`, `mobx reaction`), and `error` what it was.
+   */
+  | 'error'
+  | AdapterSource;
+
+/**
+ * The state of another library, reported by an adapter (`rocket-state/adapters/...`):
+ * the library the store belongs to, the React hook that holds the value, or `store` for
+ * any store handed over with a `subscribe` and a `getSnapshot` (`reportStore()`).
+ */
+export type AdapterSource =
+  | 'redux'
+  | 'zustand'
+  | 'mobx'
+  | 'valtio'
+  | 'jotai'
+  | 'recoil'
+  | 'legend'
+  | 'xstate'
+  | 'xstateStore'
+  | 'useState'
+  | 'useReducer'
+  | 'useMemo'
+  | 'useActionState'
+  | 'useOptimistic'
+  | 'useReport'
+  | 'tanstackQuery'
+  | 'store';
 
 /**
  * What the DevTools bridge reports — only for things created with `{ identify }`,
@@ -1028,6 +1058,23 @@ export interface InstrumentationEvent {
    * `origin(...)`, or the labelled reaction that made it (`satellite/Recalculate total`).
    */
   origin?: string;
+  /**
+   * For a report an adapter stopped: the label holds nothing any more. Sent once, with
+   * no `value`, and the server shows the label no more until something reports it again.
+   */
+  ended?: true;
+  /**
+   * Something threw: `"<name>: <message>"`, never the stack or the error itself. On an
+   * event of a label (no `value`), that store's action failed, with `action` the one it
+   * was given; on an event of the source `error`, `identify` says what kind of error.
+   */
+  error?: string;
+  /**
+   * For a report of a store's state: the state is the very object it was before the
+   * action (or holds the very same top-level values). If its content changed all the
+   * same, it was changed in place, and a subscriber that compares the object missed it.
+   */
+  sameObject?: true;
 }
 
 /** What every form of the `mcp` option may hold. */
@@ -1038,6 +1085,23 @@ export interface McpConnectionOptions {
   host?: string | undefined;
   /** How many events the server keeps before it drops the oldest. Default: `100`. */
   lru?: number | undefined;
+  /**
+   * The keys whose values never leave the app. The value of a field, of a `Map` entry or
+   * of a `FormData` field whose key matches is sent as `{ "__type": "Redacted" }`,
+   * whatever it holds: in the state, in an action and in a `broadcast()` payload. A
+   * string matches every key it is part of, in any case, and a `_` or `-` in it matches
+   * either one or none (`'api_key'` matches `apiKey` and `x-api-key`); a `RegExp` is
+   * tested against the key, in any case.
+   *
+   * Default: `defaultRedactedKeys` (passwords, secrets, credentials, `Authorization`, API
+   * and private keys, JWTs, keys that end in `token`, cookies). A list replaces it:
+   * `[...defaultRedactedKeys, 'iban']` adds to it, and `false` sends every value.
+   *
+   * A guard by the name of a key, not a guarantee: a secret under another name, or inside
+   * a string (a URL, a request body), is sent as it is. Labels, paths and the names of
+   * events are never redacted.
+   */
+  redact?: false | ReadonlyArray<string | RegExp> | undefined;
 }
 
 /**
@@ -1056,6 +1120,33 @@ export interface ReduxDevToolsOptions {
   name?: string | undefined;
   /** Also send every report to the MCP server. Works without the browser extension. */
   mcp?: McpOptions | undefined;
+}
+
+/**
+ * What `rocketStateMcp.enable()` takes: where the MCP server is, what is sent to it
+ * (`only` or `except`, which take `identify` labels), and the session's name.
+ */
+export type McpSessionOptions = McpOptions & {
+  /** The name the MCP server shows for the session. Default: `"Rocket State"`. */
+  name?: string | undefined;
+};
+
+/**
+ * The switch of an app that keeps its state in other libraries and reports it through
+ * adapters (`rocket-state/adapters`). An app that has pods as well uses
+ * `rocketStateReduxDevTools.enable({ mcp })`, which the adapters report to just the same.
+ */
+export interface RocketStateMcp {
+  /**
+   * Starts reporting to the MCP server (`npx rocket-state mcp`). Does nothing when a
+   * session is already on: one the DevTools bridge started is joined, and ends when the
+   * bridge is disabled, not when this switch is.
+   */
+  enable(options?: McpSessionOptions): void;
+  /** Ends the session this switch started. One the DevTools bridge started is left on. */
+  disable(): void;
+  /** `true` while a session is on, whichever switch started it. */
+  isEnabled(): boolean;
 }
 
 export interface RocketStateReduxDevTools {

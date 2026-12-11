@@ -1,0 +1,13 @@
+# Old addresses of the site, and where those pages are now. Cloudflare Pages reads this file
+# from the root of the build (https://developers.cloudflare.com/pages/configuration/redirects/).
+# A fragment (#tools) is kept by the browser across the redirect, and the page it lands on sends
+# the reader on to the page that holds that heading now (`MovedAnchors.vue`).
+#
+# Only the newest version of the docs is at the root: an older version's pages are under
+# /v/<major>/, built from its own tag, and no rule here reaches them.
+
+# The pages about the MCP server and the adapters moved from Learn to the Agent arm (2026-12-11)
+/learn/practice/mcp /agent/ 301
+/learn/practice/mcp.html /agent/ 301
+/learn/practice/adapters /libraries/ 301
+/learn/practice/adapters.html /libraries/ 301

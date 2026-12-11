@@ -8,7 +8,7 @@ import { getPodNode } from '../src/handle';
 import { Satellite, startHydration } from '../src/react';
 import { storeFor } from '../src/react/readerStore';
 import * as tracking from '../src/tracking';
-import { act, cleanup, render } from './helpers/reactHarness';
+import { act, actAsync, cleanup, render } from './helpers/reactHarness';
 
 // The switch is global and is never switched off: this file has a module registry of its own
 enableMapsAndSets();
@@ -22,7 +22,6 @@ const Activity = (
 const canHydrateInParts =
   typeof (React as { startTransition?: unknown }).startTransition === 'function';
 type ClientEntry = typeof import('react-dom/client');
-type AsyncAct = (work: () => Promise<void> | void) => Promise<void>;
 
 /** A promise that never settles: a render that reads it is never committed. */
 const NEVER = new Promise<never>(() => {});
@@ -213,7 +212,7 @@ describe('<Satellite.Each> over a Map, and the rules React keeps for every list'
     async function hydrateList(tasks$: Pod<Map<string, Task>>) {
       const clientEntry = 'react-dom/client';
       const { hydrateRoot } = (await import(/* @vite-ignore */ clientEntry)) as ClientEntry;
-      const asyncAct = (React as unknown as { act: AsyncAct }).act;
+      const asyncAct = actAsync;
       const List = (): ReactElement => (
         <ul>
           <Satellite.Each pod={tasks$}>{(task$) => <li>{task$.title.get()}</li>}</Satellite.Each>

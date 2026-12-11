@@ -6,6 +6,7 @@ import { launchPods, pod, restorePods, satellite, type Pod, type ReadonlyPod } f
 import { Satellite, startHydration, usePodValue } from '../src/react';
 import {
   act,
+  actAsync,
   cleanup,
   countSubscribers,
   ErrorBoundary,
@@ -741,9 +742,7 @@ describe.runIf(hasTransitions)('<Satellite.Each>: a row told while the page hydr
     type ClientEntry = typeof import('react-dom/client');
     const clientEntry = 'react-dom/client';
     const { hydrateRoot } = (await import(/* @vite-ignore */ clientEntry)) as ClientEntry;
-    const asyncAct = (
-      React as unknown as { act: (work: () => Promise<void> | void) => Promise<void> }
-    ).act;
+    const asyncAct = actAsync;
     const messages$ = pod(createMessages());
     let isLoaded = true;
     let finish: () => void = () => {};

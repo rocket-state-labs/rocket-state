@@ -214,8 +214,10 @@ function drawPointer({ motion, scene, palette, page, addButton }) {
 
 function drawDevtools({ motion, scene, palette, box, loopFade }) {
   const { x, y, width, height } = box;
+  // As on the home page, the panel keeps the newest lines: the earlier ones that fit beside the session's
+  const room = Math.floor((height - DEVTOOLS_HEAD) / DEVTOOLS_ROW) - scene.reports.length;
   const actions = [
-    ...scene.initialActions.map((action) => ({ ...action, at: 0 })),
+    ...scene.initialActions.slice(-Math.max(0, room)).map((action) => ({ ...action, at: 0 })),
     ...scene.reports.map((report) => ({ ...report.action, at: report.at })),
   ];
   const counts = actions
@@ -251,7 +253,7 @@ function drawDevtools({ motion, scene, palette, box, loopFade }) {
   return (
     `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${palette.panel}"/>` +
     `<line x1="${x + 0.5}" y1="${y}" x2="${x + 0.5}" y2="${y + height}" stroke="${palette['panel-border']}"/>` +
-    `<text x="${x + 12}" y="${y + 18}" font-family="${MONO}" font-size="10.5" letter-spacing="0.6" fill="${palette['panel-label']}">REDUX DEVTOOLS</text>` +
+    `<text x="${x + 12}" y="${y + 18}" font-family="${MONO}" font-size="10.5" letter-spacing="0.6" fill="${palette['panel-label']}">${escapeXml(scene.panelTitle.toUpperCase())}</text>` +
     `<line x1="${x}" y1="${y + DEVTOOLS_HEAD - 0.5}" x2="${x + width}" y2="${y + DEVTOOLS_HEAD - 0.5}" stroke="${palette['panel-border']}"/>` +
     `<g${loopFade}><rect x="${x + width - 27}" y="${y + 6}" width="22" height="17" rx="4" fill="${palette['panel-soft']}"/>${counts}${rows}</g>`
   );

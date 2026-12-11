@@ -70,7 +70,7 @@ Give a pod, a satellite or a hook a label, and each change is reported with who 
 
 <LiveStage chapter="why" />
 
-The lines under the panel are what both receive. See [Let a coding agent see your state](/learn/practice/mcp) and [Debug with Redux DevTools](/learn/practice/devtools).
+The lines under the panel are what both receive. See [Give your agent your state](/agent/) and [Debug with Redux DevTools](/learn/practice/devtools).
 
 ## Good to know
 
@@ -78,4 +78,4 @@ The lines under the panel are what both receive. See [Let a coding agent see you
 - The values you read are never Proxies. `.get()` returns the plain object, array or primitive stored in the pod.
 - Nothing is reported unless you label it with `identify`, and with reporting off each report costs one comparison. See [Debug with Redux DevTools](/learn/practice/devtools#identify).
 
-<p class="next">Next <a href="/learn/practice/mcp">Let a coding agent see your state</a></p>
+<p class="next">Next <a href="/learn/state/hold-a-value">Hold a value</a></p>
