@@ -1,7 +1,8 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { EventStore } from '../src/mcp/eventStore';
 import { callTool } from '../src/mcp/tools';
-import type { WireEvent } from '../src/mcp/wire';
+import { EVENT_SOURCES } from '../src/mcp/eventFilters';
+import { ADAPTER_SOURCES, type WireEvent } from '../src/mcp/wire';
 
 const SESSION = { id: 'session-1', name: 'Shop', startedAt: 0 };
 
@@ -68,6 +69,10 @@ describe('the filters of list_events', () => {
     await expect(callTool(store, 'list_events', { source: 'vuex' })).rejects.toThrow(
       '"source" "vuex" is no source. The sources: pod, computedPod',
     );
+  });
+
+  it('know every source an adapter reports under, so none of them is refused', () => {
+    expect(ADAPTER_SOURCES.filter((source) => !EVENT_SOURCES.includes(source))).toEqual([]);
   });
 
   it('take the events of one label, exactly', async () => {

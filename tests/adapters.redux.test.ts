@@ -1387,11 +1387,11 @@ describe('reduxReporter, and an action that fails', () => {
     reporters.push(reporter);
     const store = createStoreWith(counterReducer, reporter);
 
-    expect(() => store.dispatch({ type: 'counter/broken', secret: 1 })).toThrow(
+    expect(() => store.dispatch({ type: 'counter/broken', step: 1 })).toThrow(
       'The counter cannot take that',
     );
     await untilSent();
-    expect(sentEvents(requests)[1].action).toEqual({ type: 'counter/broken', secret: 1 });
+    expect(sentEvents(requests)[1].action).toEqual({ type: 'counter/broken', step: 1 });
   });
 
   it('hands something that is not an action to no actionSanitizer', async () => {

@@ -57,7 +57,8 @@ export function isAdapterSource(source: InstrumentationSource): boolean {
   return ADAPTER_SOURCES.includes(source);
 }
 
-const ADAPTER_SOURCES: ReadonlyArray<InstrumentationSource> = [
+/** Every source an adapter reports under. The server's `source` filter must know each. */
+export const ADAPTER_SOURCES: ReadonlyArray<InstrumentationSource> = [
   'redux',
   'zustand',
   'mobx',

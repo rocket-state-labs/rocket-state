@@ -63,6 +63,9 @@ export const EVENT_SOURCES: ReadonlyArray<string> = [
   'useOptimistic',
   'useReport',
   'store',
+  'xstate',
+  'xstateStore',
+  'tanstackQuery',
 ];
 
 /** A step as text, so that two paths compare step by step: `Cart.items.0` is `Cart.items[0]`. */
