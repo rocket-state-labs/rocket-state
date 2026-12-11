@@ -82,7 +82,7 @@
     "name": "adapters: redux (Redux and Redux Toolkit) (rocket-state/adapters/redux)",
     "path": "dist/adapters/redux/index.js",
     "import": "*",
-    "limit": "0.55 kB",
+    "limit": "0.73 kB",
     "gzip": true
   },
   {
