@@ -183,9 +183,13 @@ function buildFromTag(version, outDir) {
   }
 }
 
-/** What only the newest version carries: the index for agents, the sitemap */
+/**
+ * What only the newest version carries: the index for agents, the sitemap, the list of versions,
+ * and `_redirects`, which Cloudflare Pages reads from the root alone: an old tag's copy under
+ * `v/<major>/` would only be a stale list of the old addresses of its time.
+ */
 function stripLatestOnlyFiles(outDir) {
-  for (const name of ['llms.txt', 'sitemap.xml', 'versions.json']) {
+  for (const name of ['llms.txt', 'sitemap.xml', 'versions.json', '_redirects']) {
     rmSync(join(outDir, name), { force: true });
   }
 }
@@ -305,6 +309,8 @@ function main() {
     rmSync(target, { recursive: true, force: true });
     mkdirSync(dirname(target), { recursive: true });
     cpSync(cached, target, { recursive: true });
+    // (Again on the copy, for a build cached before a name was added to that list)
+    stripLatestOnlyFiles(target);
     versions.push({ label: version.label, path: version.path, pages: listPages(cached) });
   }
   // The cache keeps what this run used and nothing else, so it does not grow for ever

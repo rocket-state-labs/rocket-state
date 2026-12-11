@@ -560,6 +560,7 @@
     "recipes:check": "tsc -p recipes/tsconfig.json && tsc -p recipes/tsconfig.nextjs.json && tsc -p recipes/tsconfig.react-native.json && vitest run --config recipes/vitest.config.ts",
     "docs:check": "node docs/scripts/check-docs.mjs && node docs/scripts/build-llms.mjs --check",
     "docs:images": "node docs/scripts/build-readme-charts.mjs && node docs/scripts/build-readme-devtools.mjs && node docs/scripts/build-readme-agent.mjs && node docs/scripts/build-logo.mjs && node docs/scripts/build-og-image.mjs",
+    "docs:hero-scenes": "node docs/scripts/capture-hero-scenes.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "pnpm docs:check && vitepress build docs",
     "docs:preview": "vitepress preview docs",

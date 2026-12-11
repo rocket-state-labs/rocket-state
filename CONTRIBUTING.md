@@ -261,7 +261,7 @@ The docs are a VitePress site in `docs/`, published at rocket-state.com.
   reactive value), **satellite** (a function that re-runs when the pods it read change),
   **liftoff** (wait until something is true, then run once), **launch** (a batch: many updates,
   one reaction).
-- A page title names the problem in plain words. A Learn page opens with
+- A page title names the problem in plain words. A guide of the Agent or the Engine opens with
   `<p class="lede">` (what the reader will be able to do), shows a complete, runnable sample
   within the first screen, and ends with one `<p class="next">` link.
 - Code first, then explanation. Every sample is real: correct imports, correct API, would
@@ -321,4 +321,4 @@ list every build reads from the site root at run time: builds are never rebuilt,
 may be added but never renamed or given another meaning. An older version is kept out of search
 results (`noindex`, no sitemap, no canonical link), has no home page of its own (its root and its
 site title lead to its first doc page), and does not carry `llms.txt`, which describes the newest
-version only.
+version only, or `_redirects`, which Cloudflare Pages reads from the root alone.

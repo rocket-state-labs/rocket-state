@@ -2740,11 +2740,11 @@ next library never does. What differs per library is an entry of `libraryScenes.
 (`scene/libraries/<id>.ts`): the lines of code the agent changes, what it concludes, and a
 fixture, `scene/fixtures/<id>.json`, from which every row of a tool's result and every line of the
 developer panel is read (`fixtureRows.ts` picks and shortens, and writes nothing of its own). A
-fixture is written by `node docs/scripts/capture-hero-scenes.mjs [<id>...]`: each library's shop
-(`docs/scripts/hero-scenes/<id>.capture.tsx`, the installed release with its React binding, in
-jsdom) is reported by its adapter from `src/` to a real server, and both stories are played with
-the server's own loop (`get_state` and its cursor, the click, `wait_for_event`, `get_event`); the
-capture fails unless the page shows what the story says (the badge at 0, then 1; the total from
+fixture is written by `pnpm docs:hero-scenes [<id>...]` (`docs/scripts/capture-hero-scenes.mjs`):
+each library's shop (`docs/scripts/hero-scenes/<id>.capture.tsx`, the installed release with its
+React binding, in jsdom) is reported by its adapter from `src/` to a real server, and both stories
+are played with the server's own loop (`get_state` and its cursor, the click, `wait_for_event`,
+`get_event`); the capture fails unless the page shows what the story says (the badge at 0, then 1; the total from
 $40.00 to $36.00), and a stand-in for the Redux DevTools extension records what a library sends it.
 `tests/docs.heroScenes.test.ts` replays every scene and fails on a row, a panel line, an argument,
 a quoted name or a changed line that the fixture or the captured shop does not hold, on a
@@ -2773,8 +2773,8 @@ on an older version's pages (`OldVersionNotice.vue`) read `versions.json` from t
 run time, so a build that is never made again lists versions newer than itself: **a field of
 that file may be added, never renamed or given another meaning** (`theme/versions.ts`). An older
 version has no home page (its root and its title lead to its first doc page), no sitemap, no
-canonical link, no `llms.txt`, and `noindex`. A link the theme builds from the page's path must
-take the build's base off first (`DocEyebrow.vue` did not, and was empty under any base).
+canonical link, no `llms.txt`, no `_redirects`, and `noindex`. A link the theme builds from the
+page's path must take the build's base off first (`DocEyebrow.vue` did not, and was empty under any base).
 `CONTRIBUTING.md`, "Versions of the docs", is the maintainer's page. Proven on 2026-12-04 with
 two tagged commits in a scratch repository; real tags and Cloudflare Pages have not run. CI keeps
 no cache of the older builds (2026-12-10: see "Release compatibility checks", no job that holds a
