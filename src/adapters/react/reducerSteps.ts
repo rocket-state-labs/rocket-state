@@ -50,7 +50,19 @@ export type ReducerHookSteps = [
 ];
 
 /** How many actions one report lists at most. */
-const MOST_ACTIONS_LISTED = 100;
+export const MOST_ACTIONS_LISTED = 100;
+
+/**
+ * The action of a report that lists `actions`: the one action, or `{ batched }` with all
+ * of them in order, and `actionsNotListed` when that many more were left out.
+ * `undefined` when there are none.
+ */
+export function describeActions(actions: unknown[], actionsNotListed: number): unknown {
+  if (actionsNotListed > 0) {
+    return { batched: actions, actionsNotListed };
+  }
+  return actions.length > 1 ? { batched: actions } : actions[0];
+}
 
 export function createHookSteps(): ReducerHookSteps {
   let generation = 0;
@@ -115,12 +127,7 @@ export function createHookSteps(): ReducerHookSteps {
       }
     };
 
-    const describe = (): unknown => {
-      if (actionsNotListed > 0) {
-        return { batched: actions, actionsNotListed };
-      }
-      return actions.length > 1 ? { batched: actions } : actions[0];
-    };
+    const describe = (): unknown => describeActions(actions, actionsNotListed);
 
     const finish = (state: unknown, isCommitted: boolean): void => {
       noteOfThisRender = undefined;

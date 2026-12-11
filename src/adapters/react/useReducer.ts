@@ -16,7 +16,8 @@ type ReactUseReducer = <State>(
  * React's `useReducer`, which also reports the state it holds, and the actions that
  * changed it, to the MCP session (`npx rocket-state mcp`) when it is given a label:
  * `const [form, dispatch] = useReducer(formReducer, initialForm, { identify: 'Checkout form' })`.
- * With an `init` function the label comes after it, as the fourth argument.
+ * With an `init` function the label comes after it, as the fourth argument, and so it may
+ * after an `init` of `undefined`.
  *
  * It returns what React's hook returns: the state, and the same stable `dispatch`. The
  * state is reported when the component mounts, then once for every commit that changed
@@ -38,6 +39,10 @@ type ReactUseReducer = <State>(
  * The reducer is called exactly as often as React calls it, never more. Without the
  * label it is React's hook and reports nothing; give the label on every render of a
  * component or on none.
+ *
+ * Inside a hidden `<Activity>` (React 19.2), which cleans effects up, it reports as if
+ * unmounted: the server keeps the last value shown, a session that starts meanwhile is not
+ * told of it, and on reveal the value shown then is reported, with no action.
  */
 export function useReducer<State, Arguments extends ReducerActionArguments>(
   reducer: (previousState: State, ...actionArguments: Arguments) => State,
@@ -50,15 +55,22 @@ export function useReducer<State, Initial, Arguments extends ReducerActionArgume
   init: (initialArgument: Initial) => State,
   options?: ReportedHookOptions,
 ): [State, (...actionArguments: Arguments) => void];
+export function useReducer<State, Arguments extends ReducerActionArguments>(
+  reducer: (previousState: State, ...actionArguments: Arguments) => State,
+  initialState: State,
+  init: undefined,
+  options?: ReportedHookOptions,
+): [State, (...actionArguments: Arguments) => void];
 export function useReducer<State>(
   reducer: Reducer<State>,
   initialArgument: unknown,
   initOrOptions?: ((initialArgument: unknown) => State) | ReportedHookOptions,
   optionsAfterInit?: ReportedHookOptions,
 ): [State, (action: unknown) => void] {
-  // `init` is a function and the options an object, so the one never passes for the other
+  // `init` is a function (or `undefined`, before options) and the options an object, so
+  // the one never passes for the other
   const init = typeof initOrOptions === 'function' ? initOrOptions : undefined;
-  const options = typeof initOrOptions === 'function' ? optionsAfterInit : initOrOptions;
+  const options = typeof initOrOptions === 'object' ? initOrOptions : optionsAfterInit;
   if (options === undefined) {
     return useReactReducer(reducer, initialArgument, init);
   }

@@ -250,6 +250,27 @@ describe('useReducer with an init function', () => {
     ]);
   });
 
+  it('finds the label after an init of undefined', async () => {
+    const requests = captureRequests();
+    rocketStateMcp.enable();
+    let dispatch: (action: CartAction) => void = () => {};
+    function UndefinedInit() {
+      const [cart, dispatchAction] = useReducer(cartReducer, { items: ['tea'] }, undefined, {
+        identify: 'Cart',
+      });
+      dispatch = dispatchAction;
+      return <p>{cart.items.join()}</p>;
+    }
+    render(<UndefinedInit />);
+    act(() => dispatch(ADD_MILK));
+    await untilSent();
+
+    expect(sentEvents(requests).map(({ value, action }) => ({ value, action }))).toEqual([
+      { value: { items: ['tea'] }, action: undefined },
+      { value: { items: ['tea', 'milk'] }, action: ADD_MILK },
+    ]);
+  });
+
   it('is React’s hook with init and no label', async () => {
     const requests = captureRequests();
     rocketStateMcp.enable();

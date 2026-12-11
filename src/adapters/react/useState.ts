@@ -14,6 +14,10 @@ import { useCommittedReport } from './useCommittedReport';
  * asked for it. Without the label it is React's hook and reports nothing; give the
  * label on every render of a component or on none, as the hooks it calls must be the
  * same on every render.
+ *
+ * Inside a hidden `<Activity>` (React 19.2), which cleans effects up, it reports as if
+ * unmounted: the server keeps the last value shown, a session that starts meanwhile is not
+ * told of it, and on reveal the value shown then is reported, with no action.
  */
 export function useState<State>(
   initialState: State | (() => State),

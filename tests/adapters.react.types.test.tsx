@@ -1,6 +1,15 @@
 import React from 'react';
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { useMemo, useReducer, useState, type ReportedHookOptions } from '../src/adapters/react';
+import {
+  Report,
+  useActionState,
+  useMemo,
+  useOptimistic,
+  useReducer,
+  useReport,
+  useState,
+  type ReportedHookOptions,
+} from '../src/adapters/react';
 
 /**
  * The types of the hooks, against React's own as installed. `typesOnly` is type-checked
@@ -19,6 +28,10 @@ type FormAction = { type: 'type'; email: string } | { type: 'reset' };
 declare function formReducer(form: Form, action: FormAction): Form;
 declare function toggleReducer(isOn: boolean): boolean;
 declare function initForm(email: string): Form;
+declare function signUp(message: string, form: FormData): Promise<string>;
+declare function increment(count: number): number;
+declare function saveAsync(saved: number, payload: { id: string }): Promise<number>;
+declare function appendMessage(messages: string[], text: string): string[];
 
 const LABEL: ReportedHookOptions = { identify: 'Form' };
 
@@ -66,6 +79,31 @@ function typesOnly() {
   const reactMemo = React.useMemo(() => 4, []);
   expectTypeOf(useMemo(() => 4, [], LABEL)).toEqualTypeOf(reactMemo);
   expectTypeOf(useMemo(() => ({ total: 1 }), undefined)).toEqualTypeOf<{ total: number }>();
+
+  // useReducer with an init of undefined: the label fourth
+  expectTypeOf(useReducer(formReducer, { email: '' }, undefined, LABEL)).toEqualTypeOf(reactForm);
+
+  // useActionState: what React's returns, with a payload or none, with a permalink or none
+  const reactSignUp = React.useActionState(signUp, '');
+  const reactIncrement = React.useActionState(increment, 0);
+  const reactAsync = React.useActionState(saveAsync, 0, '/save');
+  expectTypeOf(useActionState(signUp, '')).toEqualTypeOf(reactSignUp);
+  expectTypeOf(useActionState(signUp, '', LABEL)).toEqualTypeOf(reactSignUp);
+  expectTypeOf(useActionState(signUp, '', '/sign-up', LABEL)).toEqualTypeOf(reactSignUp);
+  expectTypeOf(useActionState(signUp, '', undefined, LABEL)).toEqualTypeOf(reactSignUp);
+  expectTypeOf(useActionState(increment, 0, LABEL)).toEqualTypeOf(reactIncrement);
+  expectTypeOf(useActionState(saveAsync, 0, '/save', LABEL)).toEqualTypeOf(reactAsync);
+
+  // useOptimistic: what React's returns, with a reducer or none
+  const reactShown = React.useOptimistic(['hi'], appendMessage);
+  const reactName = React.useOptimistic('Ada');
+  expectTypeOf(useOptimistic(['hi'], appendMessage, LABEL)).toEqualTypeOf(reactShown);
+  expectTypeOf(useOptimistic(['hi'], appendMessage)).toEqualTypeOf(reactShown);
+  expectTypeOf(useOptimistic('Ada', LABEL)).toEqualTypeOf(reactName);
+
+  // useReport: the value it is given
+  expectTypeOf(useReport(reactForm[0], LABEL)).toEqualTypeOf<Form>();
+  expectTypeOf(Report).toBeCallableWith({ value: 1, identify: 'Count' });
 }
 
 describe('the types of the hooks', () => {
@@ -99,6 +137,13 @@ describe('the types of the hooks', () => {
     expectTypeOf<
       Accepts<MemoOfNumber, [() => number, ReportedHookOptions]>
     >().toEqualTypeOf<false>();
+  });
+
+  it('require the label of useReport', () => {
+    expectTypeOf<Accepts<typeof useReport<number>, [number]>>().toEqualTypeOf<false>();
+    expectTypeOf<
+      Accepts<typeof useReport<number>, [number, ReportedHookOptions]>
+    >().toEqualTypeOf<true>();
   });
 
   it('take a label that is an object with a name, and nothing else', () => {

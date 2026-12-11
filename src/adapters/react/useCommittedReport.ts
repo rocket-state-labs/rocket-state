@@ -18,6 +18,9 @@ interface HookReport {
  */
 export type DescribeChange = () => unknown;
 
+/** Names where the change just committed came from (`settled`), or `undefined`. Called after `DescribeChange`. */
+export type NameOrigin = () => string | undefined;
+
 /**
  * Reports the value a hook holds, as React commits it: from effects, never during a
  * render, which React may throw away (a render that suspends, a transition that is
@@ -30,6 +33,7 @@ export function useCommittedReport(
   identify: string,
   committedValue: unknown,
   describeChange?: DescribeChange,
+  nameOrigin?: NameOrigin,
 ): void {
   const hookReportHolder = React.useRef<HookReport | undefined>(undefined);
 
@@ -54,7 +58,7 @@ export function useCommittedReport(
     }
     const action = describeChange?.();
     hookReport.reportedValue = committedValue;
-    hookReport.stateReport.reportChange(action);
+    hookReport.stateReport.reportChange(action, nameOrigin?.());
   }, [committedValue]);
 }
 

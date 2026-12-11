@@ -1,7 +1,13 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { rocketStateMcp } from '../src/adapters';
-import { useMemo, useReducer } from '../src/adapters/react';
+import {
+  useActionState,
+  useMemo,
+  useOptimistic,
+  useReducer,
+  useReport,
+} from '../src/adapters/react';
 import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
 import { act, cleanup, render } from './helpers/reactHarness';
 
@@ -80,4 +86,137 @@ describe('an app that keeps its state in React’s hooks, reporting to the MCP s
     expect((await server.callTool('get_state', { path: 'Cart count' })).state).toBe(2);
     expect(container.textContent).toBe('2');
   });
+});
+
+/** React 19 only: forms with actions, and optimistic state. */
+const hasActions = typeof (React as { useActionState?: unknown }).useActionState === 'function';
+type AsyncAct = (work: () => Promise<void>) => Promise<void>;
+
+/** Runs `work` inside React's `act` that awaits, so async actions settle. */
+async function actAndWait(work: () => void | Promise<void>): Promise<void> {
+  await (React as unknown as { act: AsyncAct }).act(async () => {
+    await work();
+  });
+}
+
+describe('what a client sees of the hooks that report other values', () => {
+  it('reads a context’s value reported with useReport, and its change', async () => {
+    const ThemeContext = React.createContext('light');
+    function Toolbar() {
+      const theme = useReport(React.useContext(ThemeContext), { identify: 'Theme' });
+      return <p>{theme}</p>;
+    }
+    rocketStateMcp.enable({ name: 'Shop', port: server.port });
+    const { rerender } = render(
+      <ThemeContext.Provider value="light">
+        <Toolbar />
+      </ThemeContext.Provider>,
+    );
+    await server.callTool('wait_for_event', { since: '0-0', match: 'useReport/Theme' });
+    const { cursor } = await server.callTool('get_state');
+    rerender(
+      <ThemeContext.Provider value="dark">
+        <Toolbar />
+      </ThemeContext.Provider>,
+    );
+    await server.callTool('wait_for_event', { since: cursor, match: 'useReport/Theme' });
+    const listed = await server.callTool('list_events', { since: cursor });
+    const [event] = listed.events as Array<Record<string, unknown>>;
+    const detail = await server.callTool('get_event', { id: event.id });
+
+    expect(detail.changes).toEqual([{ path: 'Theme', before: 'light', after: 'dark' }]);
+    expect((await server.callTool('get_state', { path: 'Theme' })).state).toBe('dark');
+  });
+
+  it.skipIf(!hasActions)(
+    'reads which form entries a submission sent, that it was pending, and the state it led to',
+    async () => {
+      let answer: () => void = () => {};
+      async function signUp(_previous: string, form: FormData): Promise<string> {
+        await new Promise<void>((resolve) => {
+          answer = resolve;
+        });
+        return `Welcome ${String(form.get('email'))}`;
+      }
+      function SignUp() {
+        const [message, submit] = useActionState(signUp, '', { identify: 'Sign-up' });
+        return (
+          <form action={submit}>
+            <input name="email" defaultValue="ada@example.com" />
+            <output>{message}</output>
+          </form>
+        );
+      }
+      rocketStateMcp.enable({ name: 'Shop', port: server.port });
+      const { container } = render(<SignUp />);
+      await server.callTool('wait_for_event', { since: '0-0', match: 'useActionState/Sign-up' });
+      const { cursor } = await server.callTool('get_state');
+      await actAndWait(() => container.querySelector('form')?.requestSubmit());
+      await actAndWait(() => answer());
+      await server.callTool('wait_for_event', { since: cursor, match: 'useActionState/Sign-up' });
+      const listed = await server.callTool('list_events', { since: cursor });
+      const events = listed.events as Array<Record<string, unknown>>;
+      const details = await Promise.all(
+        events.map((event) => server.callTool('get_event', { id: event.id })),
+      );
+
+      expect(details.map((detail) => [detail.action, detail.changes])).toEqual([
+        [{ email: 'ada@example.com' }, [{ path: 'Sign-up.isPending', before: false, after: true }]],
+        [
+          { email: 'ada@example.com' },
+          [
+            { path: 'Sign-up.state', before: '', after: 'Welcome ada@example.com' },
+            { path: 'Sign-up.isPending', before: true, after: false },
+          ],
+        ],
+      ]);
+    },
+  );
+
+  it.skipIf(!hasActions)(
+    'reads the optimistic state with what the setter was given, then the settled one',
+    async () => {
+      let send: (text: string) => Promise<void> = async () => {};
+      function Thread() {
+        const [messages, setMessages] = React.useState<string[]>([]);
+        const [shown, addShown] = useOptimistic(
+          messages,
+          (list: string[], text: string) => [...list, `${text} (sending)`],
+          { identify: 'Messages shown' },
+        );
+        send = async (text) => {
+          addShown(text);
+          await Promise.resolve();
+          React.startTransition(() => setMessages((saved) => [...saved, text]));
+        };
+        return <p>{shown.join()}</p>;
+      }
+      rocketStateMcp.enable({ name: 'Shop', port: server.port });
+      render(<Thread />);
+      await server.callTool('wait_for_event', {
+        since: '0-0',
+        match: 'useOptimistic/Messages shown',
+      });
+      const { cursor } = await server.callTool('get_state');
+      await actAndWait(() => React.startTransition(() => send('hi')));
+      await server.callTool('wait_for_event', {
+        since: cursor,
+        match: 'useOptimistic/Messages shown',
+      });
+      const listed = await server.callTool('list_events', { since: cursor });
+      const events = listed.events as Array<Record<string, unknown>>;
+      const details = await Promise.all(
+        events.map((event) => server.callTool('get_event', { id: event.id })),
+      );
+
+      expect(details.map((detail) => [detail.action, detail.origin])).toEqual([
+        ['hi', undefined],
+        [undefined, 'settled'],
+      ]);
+      expect((await server.callTool('get_state', { path: 'Messages shown' })).state).toEqual({
+        state: ['hi'],
+        isOptimistic: false,
+      });
+    },
+  );
 });
