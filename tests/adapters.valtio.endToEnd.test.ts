@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { proxy } from 'valtio/vanilla';
+import { proxy, ref } from 'valtio/vanilla';
 import { rocketStateMcp } from '../src/adapters';
 import { reportValtioProxy } from '../src/adapters/valtio';
 import { startMcpServerUnderTest, type McpServerUnderTest } from './helpers/mcpServer';
@@ -48,5 +48,24 @@ describe('a Valtio app reporting to the MCP server', () => {
       { path: 'Cart.total', before: 0, after: 12 },
     ]);
     expect((await server.callTool('get_state', { path: 'Cart.items[0].qty' })).state).toBe(1);
+  });
+
+  it('lets a client see what select reports, and what a change did to it', async () => {
+    rocketStateMcp.enable({ name: 'Shop', port: server.port });
+    const editor = proxy({ value: { text: '' }, history: ref({ steps: [] as string[] }) });
+    stops.push(reportValtioProxy(editor, { identify: 'Editor', select: (state) => state.value }));
+    await server.callTool('wait_for_event', { since: '0-0', match: 'valtio/Editor' });
+    const { cursor, state } = await server.callTool('get_state');
+    expect(state).toEqual({ Editor: { text: '' } });
+
+    editor.value.text = 'draft';
+    editor.history.steps.push('draft');
+
+    await server.callTool('wait_for_event', { since: cursor, timeoutMs: 10_000 });
+    const listed = await server.callTool('list_events', { since: cursor });
+    const events = listed.events as Array<Record<string, unknown>>;
+    expect(events.map((event) => [event.type, event.action, event.changed])).toEqual([
+      ['valtio/Editor', undefined, ['Editor.text']],
+    ]);
   });
 });

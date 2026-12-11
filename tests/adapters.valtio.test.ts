@@ -117,10 +117,12 @@ describe('reportValtioProxy', () => {
       'valtio/Shop',
       'valtio/Cart',
     ]);
-    expect(requests[requests.length - 1].batch.state).toEqual({
-      Shop: { cart: { items: [], total: 4 }, open: true },
-      Cart: { items: [], total: 4 },
-    });
+    expect(sentEvents(requests).map((event) => event.value)).toEqual([
+      { cart: { items: [], total: 0 }, open: true },
+      { items: [], total: 0 },
+      { cart: { items: [], total: 4 }, open: true },
+      { items: [], total: 4 },
+    ]);
   });
 
   it('reads the snapshot without changing it, and the app gets the same one', async () => {

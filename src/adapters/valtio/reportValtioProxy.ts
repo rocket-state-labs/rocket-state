@@ -5,33 +5,48 @@ import { reportValtioProxyWith, type ReportValtioProxyOptions } from './reportVa
 /**
  * Reports what a Valtio `proxy()` state holds, and every change of it, to the MCP
  * session that is on: `reportValtioProxy(cart, { identify: 'Cart' })`. Returns the
- * function that ends it.
+ * function that ends it. Report the proxy made with `proxy()`, not one inside it:
+ * `reportValtioProxy(state.items)` hears nothing more once `state.items = []` puts
+ * another proxy there.
  *
  * It does nothing until a session is on (`rocketStateMcp.enable()`, or
  * `rocketStateReduxDevTools.enable({ mcp })` in an app that has pods as well), and it
- * never throws into the app. What is reported is Valtio's `snapshot()`: nested objects
- * and arrays as plain data, a getter as the value it gives, a `proxyMap()` or a
- * `proxySet()` as a `Map` or a `Set` (as `{}` on Valtio 1.2.9 to 1.7.2, whose own JSON
- * of them is that). A `ref()` value is written as it is when a change
- * is reported: Valtio announces no change made inside it. A promise is written as a
- * promise (`{ __type: 'Promise' }`) with Valtio 2, which keeps it in the snapshot as it is
- * and announces nothing as it settles. Valtio 1 announces a change as it settles: the promise is left out while it
- * is pending and after it was rejected, and is written as the value it was fulfilled
- * with (but on Valtio 1.7.3 to 1.10.0, whose snapshot hides that value from JSON, it
- * stays left out). Valtio names no action for a change, so the server shows what
- * changed and not who asked for it.
+ * never throws into the app. What is reported is Valtio's `snapshot()`, or what
+ * `select` makes of it (`select: (snapshot) => ({ value: snapshot.value })`): nested
+ * objects and arrays as plain data, a getter of an object as the value it gives (a
+ * getter of a class is on its prototype, and is not reported: `select` can read it),
+ * one that throws as `{ getterThrew: error }`, a `proxyMap()` or a `proxySet()` as a
+ * `Map` or a `Set` (as `{}` on Valtio 1.2.9 to 1.7.2, whose own JSON of them is that).
+ * A `ref()` value, and a `Map`, a `Set` or a `Date` of the language, is written as it is
+ * when a change is reported: Valtio announces no change made inside one (`select` can
+ * leave out a `ref()` of a DOM node or of a large object).
  *
- * Changes are reported as Valtio tells a component of them: once per turn, after every
- * mutation made in it. Three writes in one click are one event, and `items.push(item)`,
- * which sets an item and the length, is one event too.
+ * A promise: Valtio 2 keeps it in the snapshot as it is, and announces nothing as it
+ * settles. It is written as a promise (`{ __type: 'Promise' }`) while it is pending; while
+ * a session is on, a handler is attached to each promise reported, which reports the
+ * state again as it settles, with the value it was fulfilled with or
+ * `{ promiseRejectedWith: reason }` in its place (and so a rejection is handled: the app
+ * is not told of it as unhandled). Valtio 1 announces a change as it settles: the promise
+ * is left out while it is pending, and is written as the value it was fulfilled with, or
+ * on Valtio 1.7.3 to 1.13 as `{ promiseRejectedWith: reason }` once it was rejected (left
+ * out before 1.7.3; and on 1.7.3 to 1.10.0, whose snapshot hides it from JSON, it stays
+ * left out).
+ *
+ * Changes are reported once per turn, after every mutation made in it: three writes in
+ * one click are one event, and `items.push(item)`, which sets an item and the length, is
+ * one event too. The adapter waits for the end of the turn itself, so this holds however
+ * often Valtio calls it (Valtio 1 and 2 call once, after the turn).
+ *
+ * Valtio names no cause for a change, so a change is reported with no action: the server
+ * shows which paths it changed, and the values before and after.
  *
  * It works with Valtio 1.0.0 and later. (Node cannot `import` Valtio 1.0.7 to 1.2.0 at
  * all, adapter or not: their ES module build asks a CommonJS dependency for named
  * exports. A bundler, or `require`, loads them.)
  */
-export function reportValtioProxy(
-  proxyObject: object,
-  options: ReportValtioProxyOptions,
+export function reportValtioProxy<State extends object>(
+  proxyObject: State,
+  options: ReportValtioProxyOptions<State>,
 ): () => void {
   return reportValtioProxyWith(snapshot, subscribe, proxyObject, options);
 }
