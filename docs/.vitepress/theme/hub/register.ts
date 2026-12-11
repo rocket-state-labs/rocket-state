@@ -6,6 +6,9 @@ import { ReduxLiveStage } from '../libraries/redux/reduxStage';
 // Zustand
 import { ZustandAgentReplay } from '../libraries/zustand/zustandReplay';
 import { ZustandLiveStage } from '../libraries/zustand/zustandStage';
+// MobX
+import { MobxAgentReplay } from '../libraries/mobx/mobxReplay';
+import { MobxLiveStage } from '../libraries/mobx/mobxStage';
 import HubCompare from './HubCompare.vue';
 import HubDoor from './HubDoor.vue';
 import HubHero from './HubHero.vue';
@@ -48,4 +51,8 @@ export function registerHubComponents(app: App): void {
   // Zustand
   app.component('ZustandAgentReplay', ZustandAgentReplay);
   app.component('ZustandLiveStage', ZustandLiveStage);
+
+  // MobX
+  app.component('MobxAgentReplay', MobxAgentReplay);
+  app.component('MobxLiveStage', MobxLiveStage);
 }
