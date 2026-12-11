@@ -53,8 +53,8 @@ async function loadClient(): Promise<ClientModule | undefined> {
 }
 
 const client = await loadClient();
-const reactMajor = Number.parseInt(React.version, 10);
-const reactMinor = Number.parseInt(React.version.split('.')[1], 10);
+// (Named in brackets: the suite of shortened names shortens `version` where it is a property)
+const [reactMajor, reactMinor] = React['version'].split('.').map(Number);
 /** React 18.2 and later hand the component stack to `onRecoverableError`; 18.0 and 18.1 none. */
 const handsOverComponentStack = reactMajor > 18 || reactMinor >= 2;
 /** React 19 and later: caught and uncaught errors are handed to the root. */
