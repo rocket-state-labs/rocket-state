@@ -225,8 +225,12 @@ day the releases were tested when that was not today.
 
 The docs are a VitePress site in `docs/`, published at rocket-state.com.
 
-- **Structure.** Five sections, each with its own sidebar in `docs/.vitepress/sidebar.ts`: `why/`,
-  `learn/`, `from/`, `reference/` and `recipes/`. A page title names the problem it solves. The chips under it
+- **Structure.** Five arms in the header, each with its sidebar in `docs/.vitepress/sidebar.ts`:
+  Why (`why/`), Agent (`agent/`: the MCP server, for whatever library holds the state), Libraries
+  (`libraries/`: a page that lists them all, and each library's own pages), Engine (Rocket State's
+  own state: `learn/`, `from/` and `recipes/`, which share one sidebar) and Reference
+  (`reference/`). A page you move keeps its old address: add a line to `docs/public/_redirects`.
+  A page title names the problem it solves. The chips under it
   in the sidebar are the things a developer types, and each links to a heading id on the page
   (`` ## `pod()` {#pod} ``). If you rename a heading, keep its id.
 - **Every sample must be real.** `pnpm docs:check` parses every TypeScript sample, checks that every

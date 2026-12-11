@@ -2685,9 +2685,15 @@ where the JavaScript time of one row goes; it is a tool, never a source of publi
 
 ## The docs site
 
-`docs/` is the website (VitePress), published at rocket-state.com. Five sections, each with its
-own sidebar (`docs/.vitepress/sidebar.ts`): `why/`, `learn/`, `from/`, `reference/`, `recipes/`.
-The site opens dark for a first visit (`appearance: 'dark'` in `config.ts`). A page
+`docs/` is the website (VitePress), published at rocket-state.com. The header names five arms
+(`nav` in `docs/.vitepress/sidebar.ts`): Why (`why/`), Agent (`agent/`: the MCP server for any
+state library, the way in), Libraries (a menu of `LIBRARIES` in `theme/libraries/libraries.ts`, and
+`libraries/`, one folder and one sidebar file under `sidebar/libraries/` per library), Engine
+(Rocket State's own state: `learn/`, `from/` and `recipes/`, which keep their addresses and share
+one sidebar, the part a reader is in open and the others folded) and Reference (`reference/`). The
+Agent arm's step drawings are data (`components/agentFlows/`, drawn by `AgentFlow.vue`). A page
+that moves keeps its old address alive in `docs/public/_redirects` (Cloudflare Pages), and the page
+it lands on sends an old heading id on (`MovedAnchors.vue`). The site opens dark for a first visit (`appearance: 'dark'` in `config.ts`). A page
 title names the problem; the chips under it in the sidebar are the things a developer types and
 link to heading ids on the page, so keep those ids when you edit a heading. The home page is
 `docs/.vitepress/theme/landing/` (the logo in every page's header is `RocketMark.vue` there;

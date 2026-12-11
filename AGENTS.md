@@ -343,8 +343,11 @@ How the series work (proven in a scratch repository with the real semantic-relea
   `// #region snippet` and `// #endregion snippet`, which `docs/recipes/*.md` import with
   `<<< @/../recipes/...#snippet`, so the site cannot show code the file does not have.
   `<RecipeSource path="..." />` is the link to the file on GitHub.
-- `docs/` is the website (VitePress), published at rocket-state.com: five sections, each with
-  its own sidebar (`docs/.vitepress/sidebar.ts`). A page's heading ids are linked from the
+- `docs/` is the website (VitePress), published at rocket-state.com, in five arms
+  (`docs/.vitepress/sidebar.ts`): Why, Agent (`/agent/`, the MCP server for any state library),
+  Libraries (`/libraries/`, a page per library), Engine (Rocket State's own state: `/learn/`,
+  `/from/` and `/recipes/`, one sidebar) and Reference. A moved page gets a line in
+  `docs/public/_redirects`. A page's heading ids are linked from the
   sidebar, so keep them when you edit a heading. `pnpm docs:check` verifies every sample,
   import, link and anchor, and runs before every docs build. The home page
   (`docs/.vitepress/theme/landing/`) sets the standard every visual on the site must meet.
