@@ -167,8 +167,16 @@ export const STORE_SAMPLES: StoreSample[] = [
       origin: 'invalidateQueries',
       action: { type: 'invalidate' },
       changes: [
-        { path: '["Queries [\\"cart\\"]"].isStale', before: false, after: true },
-        { path: '["Queries [\\"cart\\"]"].isInvalidated', before: false, after: true },
+        {
+          path: '["Queries [\\"cart\\"]"].isStale',
+          before: false,
+          after: true,
+        },
+        {
+          path: '["Queries [\\"cart\\"]"].isInvalidated',
+          before: false,
+          after: true,
+        },
       ],
     },
     sees: "Every query and mutation, with the cache's action.",
@@ -202,5 +210,8 @@ export const STORE_SAMPLES: StoreSample[] = [
 
 /** The sample of a library, or of `other`. */
 export function sampleOf(id: string): StoreSample {
-  return STORE_SAMPLES.find((sample) => sample.id === id) ?? STORE_SAMPLES[STORE_SAMPLES.length - 1];
+  return (
+    STORE_SAMPLES.find((sample) => sample.id === id) ??
+    STORE_SAMPLES[STORE_SAMPLES.length - 1]
+  );
 }

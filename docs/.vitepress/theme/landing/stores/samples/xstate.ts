@@ -10,7 +10,11 @@ const cartMachine = setup({
 }).createMachine({
   context: { items: [] },
   on: {
-    ADD: { actions: assign({ items: ({ context, event }) => [...context.items, event.item] }) },
+    ADD: {
+      actions: assign({
+        items: ({ context, event }) => [...context.items, event.item],
+      }),
+    },
   },
 });
 

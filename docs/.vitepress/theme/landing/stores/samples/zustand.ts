@@ -9,7 +9,8 @@ export const useCart = create<Cart>()(
   devtools(
     zustandReporter({ identify: 'Cart' })((set) => ({
       items: [],
-      add: (item) => set((cart) => ({ items: [...cart.items, item] }), false, 'cart/added'),
+      add: (item) =>
+        set((cart) => ({ items: [...cart.items, item] }), false, 'cart/added'),
     })),
   ),
 );

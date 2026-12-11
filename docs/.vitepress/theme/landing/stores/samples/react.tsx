@@ -4,7 +4,13 @@ import React from 'react';
 import { useState } from 'rocket-state/adapters/react';
 
 export function AddButton() {
-  const [items, setItems] = useState<string[]>([], { identify: 'Cart' });
-  return <button onClick={() => setItems([...items, 'fuel-cell'])}>Add ({items.length})</button>;
+  const [items, setItems] = useState<string[]>([], {
+    identify: 'Cart',
+  });
+  return (
+    <button onClick={() => setItems([...items, 'fuel-cell'])}>
+      Add ({items.length})
+    </button>
+  );
 }
 // #endregion snippet

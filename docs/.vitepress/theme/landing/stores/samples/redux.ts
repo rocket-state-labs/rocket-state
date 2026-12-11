@@ -1,5 +1,9 @@
 // #region snippet
-import { configureStore, createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import {
+  configureStore,
+  createSlice,
+  type PayloadAction,
+} from '@reduxjs/toolkit';
 import { reduxReporter } from 'rocket-state/adapters/redux';
 
 const cart = createSlice({
