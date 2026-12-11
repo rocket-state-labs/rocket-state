@@ -59,11 +59,16 @@ function sidebarOf(link) {
   return prefix === undefined ? [] : sidebar[prefix];
 }
 
-/** Each library's own sidebar, in the order the header's Libraries menu lists them. */
-function librarySidebars() {
-  return Object.keys(sidebar)
-    .filter((prefix) => prefix.startsWith('/libraries/'))
-    .flatMap((prefix) => sidebar[prefix]);
+/**
+ * Each library's own sidebar, in the order the header's Libraries menu lists them (the order of
+ * `LIBRARIES`). A library whose pages are elsewhere (Rocket State's, in the Engine), or that has
+ * no pages yet, has no sidebar here and is left out.
+ */
+function librarySidebars(menuItems) {
+  return menuItems
+    .map((item) => item.props?.id)
+    .map((id) => sidebar[`/libraries/${id}/`] ?? [])
+    .filter((groups) => groups.length > 0);
 }
 
 // A page is listed once, under the first section that links to it
@@ -88,11 +93,13 @@ function addGroup(sectionName, groupName, items, belongs = () => true) {
 
 for (const section of nav) {
   // The Libraries menu has no link of its own: its page lists every library, and each library
-  // has a sidebar of its own
+  // has a sidebar of its own. Every group of a library's sidebar is listed under one heading, the
+  // library's name as its pages write it (the text of its sidebar's first group), so that a
+  // group named alike in every library ("What the agent reads") stays with its own library.
   if (section.link === undefined) {
     addGroup(section.text, 'Every library', [{ text: 'Every library your agent can read', link: '/libraries/' }]);
-    for (const group of librarySidebars()) {
-      addGroup(section.text, group.text, group.items);
+    for (const groups of librarySidebars(section.items)) {
+      addGroup(section.text, groups[0].text, groups);
     }
     continue;
   }
