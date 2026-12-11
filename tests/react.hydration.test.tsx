@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pod, restorePods, type Pod, type ReadonlyPod } from '../src';
 import { Satellite, startHydration, useAsyncPod, usePodValue } from '../src/react';
 import * as tracking from '../src/tracking';
+import { actAsync, type AsyncAct } from './helpers/reactAct';
 
 /**
  * `hydrateRoot` and a `<Suspense>` boundary that is hydrated later exist from React 18
@@ -13,13 +14,12 @@ import * as tracking from '../src/tracking';
  */
 const canHydrateInParts =
   typeof (React as { startTransition?: unknown }).startTransition === 'function';
-type AsyncAct = (work: () => Promise<void> | void) => Promise<void>;
 type ClientEntry = typeof import('react-dom/client');
 
 async function loadClient(): Promise<{ hydrateRoot: ClientEntry['hydrateRoot']; act: AsyncAct }> {
   const clientEntry = 'react-dom/client';
   const { hydrateRoot } = (await import(/* @vite-ignore */ clientEntry)) as ClientEntry;
-  return { hydrateRoot, act: (React as unknown as { act: AsyncAct }).act };
+  return { hydrateRoot, act: actAsync };
 }
 
 /**

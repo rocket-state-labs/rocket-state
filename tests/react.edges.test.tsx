@@ -8,6 +8,7 @@ import { Satellite, useAsyncPod, usePod, usePodValue } from '../src/react';
 import { listenForDevToolsEvents } from './helpers/devtoolsEvents';
 import {
   act,
+  actAsync,
   cleanup,
   countSubscribers,
   ErrorBoundary,
@@ -21,7 +22,6 @@ import {
  */
 const canHydrateInParts =
   typeof (React as { startTransition?: unknown }).startTransition === 'function';
-type AsyncAct = (work: () => Promise<void>) => Promise<void>;
 
 describe('React bindings: errors, hydration and components that are gone', () => {
   afterEach(() => {
@@ -331,7 +331,6 @@ describe('React bindings: errors, hydration and components that are gone', () =>
         const { hydrateRoot } = (await import(
           /* @vite-ignore */ clientEntry
         )) as typeof import('react-dom/client');
-        const actAsync = (React as unknown as { act: AsyncAct }).act;
         let root: ReturnType<typeof hydrateRoot> | undefined;
         await actAsync(async () => {
           root = hydrateRoot(container, app, {
