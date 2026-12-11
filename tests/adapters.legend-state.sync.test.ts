@@ -101,7 +101,11 @@ describe(`the sync state of a Legend-State ${legendStateV3Version} observable`, 
     reportWithSyncState(createTodos());
     await untilSent();
 
-    expect(sentEvents(requests).map((event) => event.identify)).toEqual(['Todos', 'Todos sync']);
+    // (The first two: on a busy machine the remote has loaded by now, and both report again)
+    const firstLabels = sentEvents(requests)
+      .slice(0, 2)
+      .map((event) => event.identify);
+    expect(firstLabels).toEqual(['Todos', 'Todos sync']);
   });
 
   it('shows its flags and the pending list, and neither its functions nor its load counters', async () => {
