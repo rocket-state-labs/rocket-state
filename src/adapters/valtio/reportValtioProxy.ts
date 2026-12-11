@@ -1,11 +1,6 @@
 // (`valtio/vanilla`, not `valtio`: it loads no React. Both functions are there from Valtio 1.0 on)
 import { snapshot, subscribe } from 'valtio/vanilla';
-import { reportState } from '../reportedState';
-
-export interface ReportValtioProxyOptions {
-  /** The name the MCP server shows the state under, as a pod's `identify` is. */
-  identify: string;
-}
+import { reportValtioProxyWith, type ReportValtioProxyOptions } from './reportValtioProxyWith';
 
 /**
  * Reports what a Valtio `proxy()` state holds, and every change of it, to the MCP
@@ -31,18 +26,5 @@ export function reportValtioProxy(
   proxyObject: object,
   options: ReportValtioProxyOptions,
 ): () => void {
-  const stateReport = reportState('valtio', options.identify, () => snapshot(proxyObject));
-  let unsubscribe: () => void;
-  try {
-    unsubscribe = subscribe(proxyObject, () => stateReport.reportChange());
-  } catch {
-    // Not a proxy of the Valtio this module loads (Valtio warns of it in development:
-    // "Please use proxy object"). Reporting never fails the app, so nothing is reported
-    stateReport.stopReporting();
-    return () => {};
-  }
-  return () => {
-    unsubscribe();
-    stateReport.stopReporting();
-  };
+  return reportValtioProxyWith(snapshot, subscribe, proxyObject, options);
 }

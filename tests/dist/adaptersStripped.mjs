@@ -8,11 +8,13 @@
 // to one session, in ESM, in CommonJS, and in Node where an `import` is handed the
 // CommonJS build.
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 import { gzipSync } from 'node:zlib';
 
 const repositoryFolder = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -83,6 +85,8 @@ const ENGINE_MARKS = [
 const BRIDGE_MARKS = ['__REDUX_DEVTOOLS_EXTENSION__', '(unlabelled pod)'];
 /** What the sender contains: the path it reports to and the tag of a value it cannot read. */
 const SENDER_MARKS = ['/events', 'Unserializable'];
+
+const runNode = promisify(execFile);
 
 const workFolder = await mkdtemp(join(tmpdir(), 'rocket-state-adapters-'));
 
@@ -272,11 +276,56 @@ const require = createRequire(import.meta.url);${SHARED_SESSION((path) =>
     }
   }
 
+  // --- Valtio in Node: the adapter watches proxies with the copy of Valtio the app has ---
+  // Valtio is published as ES modules and as CommonJS, and Node gives an `import` one and
+  // a `require` the other. An app that imports both packages, and one that requires
+  // both, must each have one Valtio: with two, the adapter reports nothing.
+  const nodeAppFolder = join(workFolder, 'node-app');
+  await mkdir(join(nodeAppFolder, 'node_modules'), { recursive: true });
+  await symlink(repositoryFolder, join(nodeAppFolder, 'node_modules/rocket-state'));
+  await symlink(
+    await realpath(dirname(rootRequire.resolve('valtio/package.json'))),
+    join(nodeAppFolder, 'node_modules/valtio'),
+  );
+  const NODE_APP = `
+const sent = [];
+globalThis.fetch = async (url, init) => {
+  sent.push(JSON.parse(init.body));
+  return { ok: true, status: 200 };
+};
+rocketStateMcp.enable();
+const cart = proxy({ total: 0 });
+const stop = reportValtioProxy(cart, { identify: 'Cart' });
+cart.total = 4;
+setTimeout(() => {
+  stop();
+  rocketStateMcp.disable();
+  console.log(JSON.stringify(sent.flatMap((batch) => batch.events.map((event) => event.value))));
+}, 20);
+`;
+  const NODE_APPS = {
+    'app.mjs': `import { proxy } from 'valtio/vanilla';
+import { rocketStateMcp } from 'rocket-state/adapters';
+import { reportValtioProxy } from 'rocket-state/adapters/valtio';${NODE_APP}`,
+    'app.cjs': `const { proxy } = require('valtio/vanilla');
+const { rocketStateMcp } = require('rocket-state/adapters');
+const { reportValtioProxy } = require('rocket-state/adapters/valtio');${NODE_APP}`,
+  };
+  for (const [file, source] of Object.entries(NODE_APPS)) {
+    await writeFile(join(nodeAppFolder, file), source);
+    const { stdout } = await runNode(process.execPath, [file], { cwd: nodeAppFolder });
+    assert.deepEqual(
+      JSON.parse(stdout),
+      [{ total: 0 }, { total: 4 }],
+      `Node, ${file}: the Valtio adapter did not report the app's proxy`,
+    );
+  }
+
   const gzipBytes = gzipSync(
     (await bundle(ADAPTER_ONLY, 'adapter-only-minified', { minify: true })).code,
   ).length;
   console.log(
-    `adapters: none of the engine in an app of the switch and one adapter (${gzipBytes} bytes gzipped), nothing in production, one session with the bridge in ESM, CommonJS and Node.`,
+    `adapters: none of the engine in an app of the switch and one adapter (${gzipBytes} bytes gzipped), nothing in production, one session with the bridge in ESM, CommonJS and Node, one Valtio in a Node app.`,
   );
 } finally {
   await rm(workFolder, { recursive: true, force: true });

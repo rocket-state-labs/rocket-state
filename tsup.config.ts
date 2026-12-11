@@ -74,6 +74,9 @@ export default defineConfig({
     'adapters/zustand/index': 'src/adapters/zustand/index.ts',
     'adapters/mobx/index': 'src/adapters/mobx/index.ts',
     'adapters/valtio/index': 'src/adapters/valtio/index.ts',
+    // Not an entry of `exports`: what the file Node imports for `rocket-state/adapters/valtio`
+    // hands the app's own copy of Valtio to (`scripts/write-node-entries.mjs`).
+    'adapters/valtio/withValtio': 'src/adapters/valtio/reportValtioProxyWith.ts',
     'adapters/jotai/index': 'src/adapters/jotai/index.ts',
     'adapters/recoil/index': 'src/adapters/recoil/index.ts',
     'adapters/legend-state/index': 'src/adapters/legend-state/index.ts',

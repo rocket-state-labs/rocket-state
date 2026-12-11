@@ -53,6 +53,12 @@ const ENTRY_NAMES = [
   'adapters/react',
 ];
 
+/**
+ * The adapters whose library Node gives an `import` and a `require` two builds of
+ * (`ENTRIES_WITH_A_LIBRARY` in `scripts/write-node-entries.mjs`).
+ */
+const ENTRIES_WITH_A_LIBRARY = ['adapters/valtio'];
+
 // --- every file the manifest points at exists ---
 /** Every file named anywhere below one entry of `exports`, whatever conditions it is under. */
 function findFiles(target) {
@@ -85,6 +91,11 @@ for (const name of ENTRY_NAMES) {
     Object.keys(builtForBundlers).sort(),
     `${specifier}: Node's import has other exports than the ES module build`,
   );
+  if (ENTRIES_WITH_A_LIBRARY.includes(name)) {
+    // (Its `import` is a function of its own on purpose, which hands the copy of the
+    // library the app imports to the same CommonJS build: `adaptersStripped.mjs` runs it)
+    continue;
+  }
   for (const exportName of Object.keys(required)) {
     assert.equal(
       imported[exportName],

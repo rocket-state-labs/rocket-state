@@ -5,4 +5,4 @@
  * Rocket State's engine.
  */
 export { reportValtioProxy } from './reportValtioProxy';
-export type { ReportValtioProxyOptions } from './reportValtioProxy';
+export type { ReportValtioProxyOptions } from './reportValtioProxyWith';

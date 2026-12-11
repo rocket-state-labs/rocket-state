@@ -56,6 +56,30 @@ const ENTRY_FOLDERS = [
   'adapters/react/',
 ];
 
+/**
+ * An adapter that imports its library asks for the copy the app has. Valtio is published
+ * as ES modules and as CommonJS, and Node gives an `import` the first and a `require` the
+ * second: handed on as above, the adapter would watch proxies with a Valtio that never
+ * made them, and report nothing. Its file imports Valtio as the app does and hands the
+ * two functions to the CommonJS build (`withValtio.cjs`, which shares the session's
+ * chunk with every other entry). MobX and Recoil give Node one build for both, and
+ * need nothing of the kind.
+ */
+const ENTRIES_WITH_A_LIBRARY = {
+  'adapters/valtio/': [
+    '// Hands Valtio, as the app imports it, to the CommonJS build: one copy of each.',
+    "import { createRequire } from 'node:module';",
+    "import { snapshot, subscribe } from 'valtio/vanilla';",
+    '',
+    "const library = createRequire(import.meta.url)('./withValtio.cjs');",
+    '',
+    'export function reportValtioProxy(proxyObject, options) {',
+    '  return library.reportValtioProxyWith(snapshot, subscribe, proxyObject, options);',
+    '}',
+    '',
+  ],
+};
+
 for (const entryFolder of ENTRY_FOLDERS) {
   const exportNames = Object.keys(requireEntry(`${distFolder}${entryFolder}index.cjs`)).sort();
   const lines = [
@@ -68,6 +92,7 @@ for (const entryFolder of ENTRY_FOLDERS) {
     `export const { ${exportNames.join(', ')} } = library;`,
     '',
   ];
-  writeFileSync(`${distFolder}${entryFolder}index.node.mjs`, lines.join('\n'));
+  const linesOfEntry = ENTRIES_WITH_A_LIBRARY[entryFolder] ?? lines;
+  writeFileSync(`${distFolder}${entryFolder}index.node.mjs`, linesOfEntry.join('\n'));
 }
 console.log(`dist: wrote the Node entry of ${ENTRY_FOLDERS.length} entry points.`);
