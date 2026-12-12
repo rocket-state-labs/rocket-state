@@ -264,7 +264,7 @@ These rules hold for every adapter and for `reportStore()`, and are not repeated
   it. A second report connected under a label that is live takes it, and the first goes quiet; a
   quiet report that changes takes it back. So the label shows the report that connected or changed
   last: under React's StrictMode a store made in a `useState` initializer is made twice, and the one
-  the component uses is the one that changes. In development a warning says so, once per label,
+  the component uses is the one that changes. In development, while a session is on, a warning says so, once per label,
   for three labels of a program, then once that more are not listed. Only the report that holds
   the label ends it as it stops.
 - **React's hooks number their instances.** Two mounted components that report under one label

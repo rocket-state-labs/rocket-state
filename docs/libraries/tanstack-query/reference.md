@@ -45,7 +45,7 @@ Every option's function is called only while a session is on, inside a `try`. [E
 - **What it subscribes to**: the two caches, as it is called. Not the focus manager or the online manager. While no session is on, its listeners only ask whether one is on.
 - **The function it returns** stops both listeners, ends every label (each query's, `<identify> mutations`, `<identify> calls`), and puts back the methods `trackCalls` replaced, unless something replaced them since. Calling it again does nothing.
 - **It never throws into the library**, whose listeners run inside its dispatch, at times inside a render. A query that cannot be read now is not reported now.
-- **One label, one live report**, whichever library reports it: two clients under one `identify` share each label, which shows the one made or changed last; in development a warning names each label they share.
+- **One label, one live report**, whichever library reports it: two clients under one `identify` share each label, which shows the one made or changed last; in development, while a session is on, a warning names each label they share.
 
 ## Labels {#labels}
 

@@ -16,7 +16,7 @@ The value under a key that names a secret is written `{ "__type": "Redacted" }` 
 <template #changes>The token is redacted in the context too, before and after: two redacted values are the same, so the agent is not even told it changed. In the charge's input, the same.</template>
 </HubResult>
 
-- **The default list**, `defaultRedactedKeys`: `password`, `passwd`, `pwd`, `secret`, `credential`, `authorization`, `api_key`, `private_key`, `jwt`, any key that ends in `token`, and cookies. A key matches in any case, and `_` or `-` in a name matches either or none: `api_key` takes `apiKey` and `x-api-key`.
+- **The default list**, `defaultRedactedKeys`: `password`, `passwd`, `pwd`, `secret`, `credential`, `authorization`, `api_key`, `private_key`, `jwt`, `card_number`, `cvc`, `cvv`, any key that ends in `token`, and cookies. A key matches in any case, and `_` or `-` in a name matches either or none: `api_key` takes `apiKey` and `x-api-key`.
 - **It covers everything the adapter sends**: every event and its payload (`xstate.init`'s input, `xstate.done.actor.<id>`'s output), the context of the root and of every child, a child's input and output, and the whole actor sent again after a lost request.
 - **Your own list** replaces the default, or adds to it:
 

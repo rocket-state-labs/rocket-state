@@ -47,7 +47,7 @@ The server keeps one value per label. When two stores report under one label, th
 | A `makeStore()` for each request, on a server | Each request's store, in turn. Turn the session on in the browser only: [Next.js](/libraries/redux/setup#where) |
 | A store per test | Nothing at all while no session is on. With one, each test's store takes the label |
 
-In development, the first time a label is taken this way, the console says so:
+In development, the first time a label is taken this way while a session is on, the console says so:
 
 ```text
 Rocket State: two stores are reported as "Shop" (redux, then redux); the server shows the one
@@ -55,7 +55,7 @@ that changed last. Give each its own label, or stop reporting the one not in use
 React's StrictMode, a store made in a useState initializer is made twice.)
 ```
 
-Once per label, for the first three labels of a program, then once that more are not listed. When the two stores come from two different libraries, `status` also warns under the label.
+Once per label, for the first three labels of a program, then once that more are not listed. With no session on it says nothing; if two stores still share the label when a session starts, it says so then. When the two stores come from two different libraries, `status` also warns under the label.
 
 Nothing piles up: the reporter holds no list of the stores it was given, only the one shown. A store your app throws away goes with its subscription, however many are made.
 

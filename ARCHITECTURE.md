@@ -100,8 +100,8 @@ above what the finished feature it was last raised for measured, so the rows hav
 | react (`rocket-state/react`) | 11.9 kB | 11,897 |
 | reducer (`rocket-state/reducer`) | 4.9 kB | 4,874 |
 | async (`rocket-state/async`) | 5.65 kB | 5,610 |
-| devtools alone | 4.1 kB | 4,061 |
-| core + devtools | 8.0 kB | 7,980 |
+| devtools alone | 4.1 kB | 4,075 |
+| core + devtools | 8.0 kB | 7,995 |
 | collections (`rocket-state/collections`) | 7.1 kB | 7,057 |
 | collections + react rows (`rocket-state/collections/react`) | 10.25 kB | 10,225 |
 
@@ -139,7 +139,9 @@ What the rows mean, and what to know before touching them:
   when a dispatch became one write, and every entry lost about 1.0 kB when persistence left
   `pod()`'s reach. On 2026-12-11 the two rows of the bridge went up by 0.7 kB (`devtools alone`
   3.4 to 4.1 kB, `core + devtools` 7.3 to 8.0 kB) for redaction and for the values JSON writes as
-  `{}`, development-only code that no other row carries: see "DevTools instrumentation". A limit
+  `{}`, development-only code that no other row carries: see "DevTools instrumentation". The same
+  day the adapters' switch went from 3.6 to 3.65 kB, for the payment keys of
+  `defaultRedactedKeys` (3,591 to 3,604 bytes): see "The MCP server", "Redaction". A limit
   is raised only by a maintainer's decision, for a measured reason that is written down here.
 
 The published build also shortens the names of the engine's **internal** properties
@@ -1893,7 +1895,13 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   `defaultRedactedKeys`, is kept small so that it hides no ordinary state (`session`, `user`,
   `key`, `id` and `auth` are not on it; `/token$/` takes `accessToken` and leaves `maxTokens`
   and a design system's `tokens`); a list given as `redact` replaces it, and `false` sends
-  everything. An entry of a `Map` is redacted by its key, a position in a list never; labels,
+  everything. It also names a payment card's number and security code (`'card_number'`, `'cvc'`,
+  `'cvv'`, added the same day after a store's `cardNumber` and `cvc` were sent while its
+  `accessToken` was kept): no ordinary word holds one of the three, so `card`, `cardholder`, a
+  card's brand and its last four digits are still shown. `pan` is not on it (how far a map
+  was moved), nor `security_code` (8 bytes more in every row that carries the list). The three
+  cost 13 to 15 bytes: `devtools alone` 4,061 -> 4,075, `core + devtools` 7,980 -> 7,995 and the
+  adapters' switch 3,591 -> 3,604, whose limit was raised for it (3.65 kB). An entry of a `Map` is redacted by its key, a position in a list never; labels,
   paths and names of events are never. Two redacted values are the same tag, so a change
   between them is no change. It is a guard by name: a secret under another name or inside a
   string is sent. The Redux DevTools extension is not redacted: it is the developer's own
@@ -1928,8 +1936,16 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
 - **Every result has a total budget** (2026-12-11, `src/mcp/budget.ts`): `maxChars`, 24,000
   characters by default and 60,000 at most, measured as the text the client is sent. Cutting
   each level is not enough: twenty items of forty keys, four levels deep, are a million values,
-  and nine stores side by side nine times that. Claude Code puts a result above about 25,000
-  tokens in a file instead of showing it, and JSON runs at about three characters a token. A
+  and nine stores side by side nine times that. Claude Code saves a text result to a file
+  instead of showing it once it is longer than 25,000 tokens or than 50,000 characters, and
+  JSON runs at about three characters a token: the default is a third of the tokens. The most a
+  caller may ask for is above the characters, which was missed at first (the comment spoke of
+  the tokens alone, and a result asked for with `maxChars: 60000` came back as a file). So the
+  four tools that take `maxChars` declare `_meta["anthropic/maxResultSizeChars"]`
+  (`LARGEST_RESULT` in `toolDefinitions.ts`, the value of `LARGEST_MOST_CHARACTERS`), which
+  Claude Code takes in place of both limits, up to 500,000; `_meta` is a field of a tool in the
+  protocol, and a client that does not know the key ignores it. Declared and not capped at
+  50,000: a part too large for the default is what a caller raises `maxChars` for. A
   result that does not fit is made again one level shallower until it does (`fitDepth`), and
   says the depth it used (`depthUsed`, `shallower`). A whole state stops at two levels and then
   becomes an outline (`stateOutline.ts`: each label's source, kind, size and first twenty keys),
@@ -2138,6 +2154,15 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   that changes, whichever React kept. In development a warning names the label, once per label,
   for three labels a program, then once that more are not listed (`warnOfTakeOver`): two TanStack
   Query clients under one name share hundreds of labels.
+- **The warning is given only while a session is on** (2026-12-11, `takeOverWarning.ts`). As
+  first written it was printed as the label was taken, session or not: a test suite that makes a
+  store per test, with no session, printed it, of a label nobody is shown. Now a take-over is
+  noted (`noteTakeOver`), the note is dropped when a report under the label stops
+  (`forgetTakeOver`: the two may be one now, and if two still share it the next to take the label
+  is noted again), and the warning is given as a report is made under a noted label
+  (`warnOfTakeOver`, called by the report itself): at once while a session is on, and as a
+  session that starts later is told what the label holds. All three are empty in a production
+  build, and no size row moved.
 - **What the shared layer holds is bounded by labels** (2026-12-11). `liveReports` holds one
   report per label; a quiet report is held only by its library's subscription. A store made per
   request, per render or per test, under one label, goes with its subscription when it is thrown
@@ -2366,7 +2391,9 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   from one module so that an app's bundler makes one namespace object, and that module is in
   the engine's chunk.
 - **Sizes** (gzip, 2026-12-11): the switch with `broadcast`, `reportStore` and `reportErrors`
-  3,591 bytes; `redux` 1,473, `zustand` 1,018, `mobx` 1,980, `valtio` 869, `jotai` 2,095,
+  3,604 bytes (3,591 before the payment keys of `defaultRedactedKeys`, for which its limit went
+  from 3.6 to 3.65 kB: no spelling of the three keys, and no place in the list, fitted the 9
+  bytes the row had); `redux` 1,473, `zustand` 1,018, `mobx` 1,980, `valtio` 869, `jotai` 2,095,
   `recoil` 1,806, `legend-state` 952, `xstate` 1,974, `react` 2,614, `tanstack-query` 2,468,
   each with what `reportedState.ts` and `sessions.ts` cost every adapter. An app of the switch
   and one adapter is 3.5 kB (`zustand`, `valtio`) to 5.1 kB (`tanstack-query`), in development

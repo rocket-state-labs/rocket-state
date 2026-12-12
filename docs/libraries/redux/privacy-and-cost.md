@@ -26,7 +26,7 @@ And `get_state` of `Shop.session` afterwards, where `maxTokens` is ordinary stat
 }
 ```
 
-- **The default list**, `defaultRedactedKeys`: `password`, `passwd`, `pwd`, `secret`, `credential`, `authorization`, `api_key`, `private_key`, `jwt`, any key that ends in `token`, and cookies. A key matches in any case, and `_` or `-` in a name matches either or none: `api_key` takes `apiKey` and `x-api-key`.
+- **The default list**, `defaultRedactedKeys`: `password`, `passwd`, `pwd`, `secret`, `credential`, `authorization`, `api_key`, `private_key`, `jwt`, `card_number`, `cvc`, `cvv`, any key that ends in `token`, and cookies. A key matches in any case, and `_` or `-` in a name matches either or none: `api_key` takes `apiKey` and `x-api-key`.
 - **It covers everything the reporter sends**: the state, every action and its `meta` (a login thunk's `meta.arg`, an RTK Query mutation's arguments), the results of `selectors`, and the whole state sent again after a lost request.
 - **Your own list** replaces the default, or adds to it:
 
