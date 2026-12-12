@@ -120,8 +120,7 @@ const agentConsole: ConsoleData = {
     },
   ],
   steps: [
-    { caption: "The session made every call itself, with the browser tools and the server's tools.", calls: 0 },
-    { caption: 'status: the app is connected, and the cart has reported.', calls: 1 },
+    { caption: 'The session made every call itself. First status: the app is connected, and the cart has reported.', calls: 1 },
     { caption: 'Then it clicked with the browser tools, and waited for what each click did.', calls: 2 },
     { caption: `The last write moved the total from ${brokeFrom} to ${brokeTo}.`, calls: 3, isLit: true },
     { caption: `The page agrees with the store: ${TOTAL_BEFORE}. The store is wrong, not the screen.`, calls: 4 },
