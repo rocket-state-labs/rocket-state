@@ -31,7 +31,7 @@ The label is a hook's name in the session. `get_state` returns every labelled ho
 
 - **A path reads as code writes it**: `Cart[0]`, `Sign-in.isPending`. `get_state` takes one back, `{ path: "Cart" }`, and `paths` for several at once.
 - **A hook is shown from its first commit.** A component that rendered and was thrown away (it suspended, or a transition was overtaken) has no label yet: [Commits, not renders](/libraries/react/lifecycle).
-- **A large state still fits.** Every result has a budget (24,000 characters unless the agent asks for more): long lists are cut and say by how much, and `find_in_state` finds a key or a value anywhere.
+- **A large state still fits.** Every result that returns state or events has a budget (24,000 characters unless the agent asks for more): long lists are cut and say by how much, and `find_in_state` finds a key or a value anywhere.
 
 ## `useState`: what it holds {#usestate}
 

@@ -5,7 +5,7 @@ description: Report a Zustand store to the Rocket State MCP server, so a coding 
 
 # Your Zustand store, read by your coding agent
 
-<p class="lede">Keep Zustand. Add one middleware, and the coding agent driving your app reads your store as you would with Redux DevTools open: the state under a label, every write with the name you gave it, what each one changed, and which change came from <code>persist</code> restoring storage or from a reset. Hook stores and vanilla stores, every release.</p>
+<p class="lede">Keep Zustand. Add one middleware, and the coding agent driving your app reads your store as you would with Redux DevTools open: the state under a label, every write with the name you gave it, what each one changed, and which change came from <code>persist</code> restoring storage or from a reset. Hook stores and vanilla stores, on every release that can be installed.</p>
 
 <HubHero library="zustand" lines="zustand" imports="zustandReporter, reportZustandStore" fact="Imports nothing of Zustand" fact-text="It reads the store you hand it, never changes a write, and never throws into it." />
 

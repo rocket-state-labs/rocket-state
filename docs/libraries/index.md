@@ -5,7 +5,7 @@ description: Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, 
 
 # Every library your agent can read
 
-<p class="lede">Keep the state library you have. One call per store reports it to the MCP server, and your coding agent reads what each store holds, every change with what caused it, and what threw. Every release of every library is tested, and none of Rocket State's engine comes into your app.</p>
+<p class="lede">Keep the state library you have. One call per store reports it to the MCP server, and your coding agent reads what each store holds, every change with what caused it where the library names it, and what threw. Every release of each library is tested, from the oldest its adapter supports, and none of Rocket State's engine comes into your app.</p>
 
 <MovedAnchors from="adapters" />
 
@@ -31,6 +31,6 @@ Any store with a `subscribe` and a `getSnapshot` reports with [`reportStore()`](
 
 ## Tested against every release {#tested}
 
-Each adapter is run against every release of its library, and a daily check tests each new one the day it is published. The releases that passed, library by library: [Every release of every library, tested](/why/adapter-compatibility).
+Each adapter is run against every release of its library from the oldest it supports, and a daily check tests each new one the day it is published. The releases that passed, library by library: [Every release of every library, tested](/why/adapter-compatibility).
 
 <p class="next">Next <a href="/agent/">Give your agent your state</a></p>

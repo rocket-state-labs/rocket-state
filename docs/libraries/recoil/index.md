@@ -81,6 +81,6 @@ Then ask the agent about your app. Cursor, Codex and every other MCP client conn
 
 ## Recoil today {#recoil-today}
 
-Recoil's repository was [archived by its owner on 1 January 2025](https://github.com/facebookexperimental/Recoil), with 0.7.7 its last release, and Recoil renders on React up to 18. Many apps run it, and will for a while: the adapter is tested on every release Recoil published, and needs nothing from you when you upgrade within them. When your team wants React 19, [What the engine adds](/libraries/recoil/engine) is where the way starts.
+Recoil's repository was [archived by its owner on 1 January 2025](https://github.com/facebookexperimental/Recoil), with 0.7.7 its last release, and Recoil renders on React up to 18. Many apps run it, and will for a while: the adapter is tested on every release Recoil published from 0.0.11, and needs nothing from you when you upgrade within them. When your team wants React 19, [What the engine adds](/libraries/recoil/engine) is where the way starts.
 
 <p class="next">Next <a href="/libraries/recoil/setup">Connect your RecoilRoot</a></p>

@@ -31,7 +31,7 @@ app$.user.name.set('Grace');
 
 - **Derived values worked out once.** A getter runs at every read; a computed pod runs when what it read changed and something reads it, and a value derived from two that change together is worked out once. [Derive state](/learn/state/derive#computed).
 - **One way to read, inside React and out.** A component, a `satellite()` and a computed pod all follow exactly the pods they read, with the same `.get()`. [The guide](/from/valtio#what-you-gain).
-- **The agent sees more.** Every write of a pod says where it came from, and every reaction says what woke it: what `origin` and `triggeredBy` add to what you read on these pages, where Valtio names no cause. [What the agent reads back](/agent/events#origin).
+- **The agent sees more.** A write of a pod says where it came from once you name it, and every reaction says what woke it: what `origin` and `triggeredBy` add to what you read on these pages, where Valtio names no cause. [What the agent reads back](/agent/events#origin).
 - **A row per entry.** A pod of a `Map` or a `Set` follows each key, as `proxyMap()` and `proxySet()` do, and a list of them renders the row a change touches. [Look things up by key](/learn/state/maps-and-sets#satellite-each).
 
 ## One app, both {#both}

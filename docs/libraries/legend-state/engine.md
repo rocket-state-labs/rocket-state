@@ -1,15 +1,15 @@
 ---
 title: What Rocket State's engine adds for a Legend-State app
-description: Rocket State's own state engine, for someone who uses Legend-State - the same get, peek and set, an origin on every write and a cause on every reaction, reporting to the same MCP session - and where to start.
+description: Rocket State's own state engine, for someone who uses Legend-State - the same get, peek and set, an origin on each write you name and a cause on every reaction, reporting to the same MCP session - and where to start.
 ---
 
 # What the engine adds
 
 <p class="lede">Everything on these pages works with the Legend-State you have, and keeps working. Rocket State also has a state engine of its own, built around the same session from the start. The two are close relatives: use it for one new screen, or move an observable over when you want to. Both run in one app, and report to one agent.</p>
 
-<HubDoor library="legend-state" guide="/from/legend-state" guide-name="Legend-State" title="The same get, peek and set, with a name on every write">
+<HubDoor library="legend-state" guide="/from/legend-state" guide-name="Legend-State" title="The same get, peek and set, with a name on each write you give one">
 
-A pod is a reactive value with a node for every key, read with `.get()` and `.peek()` and written with `.set()`, as an observable is. What the engine adds is what the agent reads: every write says where it came from, and every reaction says which change woke it.
+A pod is a reactive value with a node for every key, read with `.get()` and `.peek()` and written with `.set()`, as an observable is. What the engine adds is what the agent reads: a write says where it came from once you name it, and every reaction says which change woke it.
 
 </HubDoor>
 

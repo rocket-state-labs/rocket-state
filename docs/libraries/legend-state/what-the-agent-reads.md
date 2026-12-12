@@ -20,7 +20,7 @@ The label you give the adapter, `identify`, is the observable's name in the sess
 - **A path reads as code writes it**: `Shop.cart.items[0].qty`. `get_state` takes one back, `{ path: "Shop.cart" }`, and `paths` for several at once.
 - **The observable is shown as soon as it is connected.** Its first event is what it holds then, and changes the whole label. A session that starts later is told at once what every connected observable holds.
 - **It is read with `peek()`**, which tracks nothing: reporting never makes a component, a `computed()` or an `observe()` depend on the whole observable.
-- **A large value still fits.** Every result has a budget: long lists and strings are cut and say by how much, a value too deep is shown less deep, and one too large comes back as an outline of its labels. `find_in_state` finds a key or a value anywhere in it.
+- **A large value still fits.** Every result that returns state or events has a budget: long lists and strings are cut and say by how much, a value too deep is shown less deep, and one too large comes back as an outline of its labels. `find_in_state` finds a key or a value anywhere in it.
 
 ## Every change, with what it changed {#changes}
 

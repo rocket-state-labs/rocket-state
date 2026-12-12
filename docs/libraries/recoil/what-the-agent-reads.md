@@ -21,7 +21,7 @@ Each atom is a label of its own, its key. `get_state` returns every one of them,
 - **An atom is shown once it has been read.** Recoil knows of an atom from the first time something reads or sets it, and so does the reporter: an atom no component has read yet is not in the state.
 - **A session that starts later** is told at once what every atom holds, even one set while no session was on.
 - **Values JSON cannot hold arrive tagged**: a `Set` is `{ "__type": "Set", "value": ["new"] }`, and so are a `Map`, a `Date`, a function, a promise and an `Error`. [The tags](/reference/mcp#mcp).
-- **A large state still fits.** Every result has a budget (24,000 characters unless the agent asks for more), and `find_in_state` finds a key or a value in every label at once.
+- **A large state still fits.** Every result that returns state or events has a budget (24,000 characters unless the agent asks for more), and `find_in_state` finds a key or a value in every label at once.
 
 ## Every transaction, one event per atom {#transactions}
 

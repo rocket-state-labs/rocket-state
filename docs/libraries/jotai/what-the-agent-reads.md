@@ -19,7 +19,7 @@ Each atom you report is a label of its own: the key you gave it, `Cart` for `{ C
 - **A path starts with the label**: `Cart[0]`, `Session.user`. `get_state` takes one back, `{ path: "Session.user" }`, and `paths` for several at once.
 - **`status` lists every label** with its source, `jotai`, how many events it has, and how long since it changed.
 - **Every atom is shown as soon as it is connected.** Its first event is what it holds then, and changes the whole label. A session that starts later is told at once what every atom holds.
-- **A large value still fits.** Every result has a budget (24,000 characters unless the agent asks for more): long lists and strings are cut and say by how much, and `find_in_state` finds a key or a value anywhere. [Results that fit](/agent/loop#sizes).
+- **A large value still fits.** Every result that returns state or events has a budget (24,000 characters unless the agent asks for more): long lists and strings are cut and say by how much, and `find_in_state` finds a key or a value anywhere. [Results that fit](/agent/loop#sizes).
 
 ## Why you list the atoms {#why-list}
 

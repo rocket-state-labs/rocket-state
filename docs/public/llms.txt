@@ -86,7 +86,7 @@ Every page below is plain documentation with runnable samples, linked at its Mar
 - [A race, found step by step](https://rocket-state.com/libraries/mobx/worked-session.md): A worked session in which a coding agent finds two calls of a MobX flow answering out of order, with status, wait_for_event and get_state, fixes the flow and checks the fix.
 - [rocket-state/adapters/mobx](https://rocket-state.com/libraries/mobx/reference.md): Every export of rocket-state/adapters/mobx - reportMobxObservable() and ReportMobxObservableOptions - with its signature, every option, and what it reads, watches and reports, exactly.
 - [Tested releases](https://rocket-state.com/libraries/mobx/releases.md): Every release of MobX from 6.0.0 is run against the adapter's tests, and each new one the day it is published; what differs between MobX 6 and 7.
-- [What the engine adds](https://rocket-state.com/libraries/mobx/engine.md): Rocket State's own state engine, for someone who uses MobX - the same fine-grained reads, with plain immutable values, every write with where it came from, reported to the same MCP session - and where to start.
+- [What the engine adds](https://rocket-state.com/libraries/mobx/engine.md): Rocket State's own state engine, for someone who uses MobX - the same fine-grained reads, with plain immutable values, each write with the origin you give it, reported to the same MCP session - and where to start.
 
 ## Libraries: Valtio
 
@@ -144,7 +144,7 @@ Every page below is plain documentation with runnable samples, linked at its Mar
 - [A lost write, found step by step](https://rocket-state.com/libraries/legend-state/worked-session.md): A worked session in which a coding agent finds an app write overwritten by data a persistence plugin loaded from the device, with status, wait_for_event and get_event, fixes it with when() and checks the fix.
 - [rocket-state/adapters/legend-state](https://rocket-state.com/libraries/legend-state/reference.md): Every export of rocket-state/adapters/legend-state - reportLegendObservable() and its types - with its signature, every option, and what it reports, exactly.
 - [Tested releases](https://rocket-state.com/libraries/legend-state/releases.md): Every release of Legend-State from 1.2.0, and every alpha, beta and next release of version 3 from 3.0.0-alpha.35, is run against the adapter's tests, and each new one the day it is published; what differs between versions.
-- [What the engine adds](https://rocket-state.com/libraries/legend-state/engine.md): Rocket State's own state engine, for someone who uses Legend-State - the same get, peek and set, an origin on every write and a cause on every reaction, reporting to the same MCP session - and where to start.
+- [What the engine adds](https://rocket-state.com/libraries/legend-state/engine.md): Rocket State's own state engine, for someone who uses Legend-State - the same get, peek and set, an origin on each write you name and a cause on every reaction, reporting to the same MCP session - and where to start.
 
 ## Libraries: XState and XState Store
 
@@ -176,7 +176,7 @@ Every page below is plain documentation with runnable samples, linked at its Mar
 - [An optimistic update, found step by step](https://rocket-state.com/libraries/tanstack-query/worked-session.md): A worked session in which a coding agent finds a refetch that answered after an optimistic update and undid it, with status, wait_for_event and list_events, fixes onMutate with cancelQueries and checks the fix.
 - [rocket-state/adapters/tanstack-query](https://rocket-state.com/libraries/tanstack-query/reference.md): Every export of rocket-state/adapters/tanstack-query - reportQueryClient() and its types - with its signature, every option, every label, every field and every action it reports, exactly.
 - [Tested releases](https://rocket-state.com/libraries/tanstack-query/releases.md): Every release of @tanstack/query-core from 4.0.0 is run against the adapter's tests, and each new one the day it is published; the two left out and why, and what differs between versions.
-- [What the engine adds](https://rocket-state.com/libraries/tanstack-query/engine.md): Rocket State's own state engine beside TanStack Query in one app - the state that is not server data in pods, components that hear of the field they read, every write with its origin - both reported to one MCP session.
+- [What the engine adds](https://rocket-state.com/libraries/tanstack-query/engine.md): Rocket State's own state engine beside TanStack Query in one app - the state that is not server data in pods, components that hear of the field they read, each write with the origin you give it - both reported to one MCP session.
 
 ## Libraries: React's own hooks
 

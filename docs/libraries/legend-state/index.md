@@ -5,7 +5,7 @@ description: Report a Legend-State observable of version 1, 2 or 3 to the Rocket
 
 # Your Legend-State observables, read by your coding agent
 
-<p class="lede">Keep Legend-State. Hand an observable to one function, and the coding agent driving your app reads it: the value under a label, every change with the paths it changed, whether loaded data came from the device or the server, and, for a synced observable, the sync state beside it, with the changes still waiting for the server. Versions 1, 2 and 3, every release.</p>
+<p class="lede">Keep Legend-State. Hand an observable to one function, and the coding agent driving your app reads it: the value under a label, every change with the paths it changed, whether loaded data came from the device or the server, and, for a synced observable, the sync state beside it, with the changes still waiting for the server. Versions 1, 2 and 3: every release from 1.2.0, and every pre-release of 3 from 3.0.0-alpha.35.</p>
 
 <HubHero library="legend-state" lines="legend-state-2,legend-state-3" imports="reportLegendObservable" fact="Imports nothing of Legend-State" fact-text="It listens with onChange and reads with peek(). It never writes to an observable, and never throws into one." />
 

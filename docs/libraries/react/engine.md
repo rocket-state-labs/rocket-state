@@ -47,7 +47,7 @@ export function CouponBadge() {
 - **Only readers render.** Every component that calls `useContext()` renders when the provider's value changes; a component that reads `cart$.coupon` renders when the coupon does. No `React.memo` and `useCallback` to hold the rest of the tree still. [The measurements](/why/speed).
 - **No provider.** Shared state lives in a module. Components, event handlers and tests import the pods they read, and there is no missing provider to check for.
 - **Derived values without a list of dependencies.** A computed pod, `pod(() => ...)`, records what it reads: there is no array to keep right. [Derive state](/learn/state/derive#computed).
-- **The agent sees more.** Every write of a pod says where it came from, and every reaction says which write woke it: what `origin` and `triggeredBy` add to what you read on these pages. [What the agent reads back](/agent/events#origin).
+- **The agent sees more.** A write of a pod says where it came from once you name it, and every reaction says which write woke it: what `origin` and `triggeredBy` add to what you read on these pages. [What the agent reads back](/agent/events#origin).
 
 ## One app, both {#both}
 

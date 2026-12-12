@@ -18,7 +18,7 @@ The label you give the reporter, `identify`, is the store's name in the session.
 
 - **A path reads as code writes it**: `Shop.cart.items[0]`. `get_state` takes one back, `{ path: "Shop.cart" }`, and `paths` for several at once.
 - **The store is shown as soon as it is connected.** Its first event is what it holds then, and changes the whole label. A session that starts later is told at once what every connected store holds.
-- **A large state still fits.** Every result has a budget (24,000 characters unless the agent asks for more): long lists and strings are cut and say by how much, a state too deep is shown less deep, and one too large comes back as an outline of its labels. `find_in_state` finds a key or a value anywhere in it.
+- **A large state still fits.** Every result that returns state or events has a budget (24,000 characters unless the agent asks for more): long lists and strings are cut and say by how much, a state too deep is shown less deep, and one too large comes back as an outline of its labels. `find_in_state` finds a key or a value anywhere in it.
 - **Values JSON cannot hold arrive tagged**: a `Map`, a `Set`, a `Date`, a function, a promise, an `Error`. [The tags](/reference/mcp#mcp).
 
 ## Every action, with what it changed {#actions}

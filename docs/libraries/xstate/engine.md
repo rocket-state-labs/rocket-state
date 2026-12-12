@@ -34,7 +34,7 @@ export function addToCart(item: string) {
 ## What you get {#what-you-get}
 
 - **A component hears of the field it reads.** No selector to write and no comparison to run after every change: reading `cart$.items` subscribes to that list, and a write to `cart$.coupon` wakes nobody who reads only the items. [Read state in a component](/learn/react/use-pod-value), and [the measurements](/why/speed).
-- **The agent sees more.** Every write of a pod says where it came from, and every reaction says what woke it: what `origin` and `triggeredBy` add to what you read on these pages. [What the agent reads back](/agent/events#origin).
+- **The agent sees more.** A write of a pod says where it came from once you name it, and every reaction says what woke it: what `origin` and `triggeredBy` add to what you read on these pages. [What the agent reads back](/agent/events#origin).
 - **Requests with a rule built in.** `asyncPod()` remembers a request's arguments, and only the newest request can write: an answer that arrives late never overwrites a newer one. [Fetch data](/learn/async/fetch-data).
 - **Events and a reducer, when a value needs rules and no states.** `reducerPod()` takes a pure reducer, `(state, event) => state`, and still updates its readers one field at a time. [Redux-style reducers](/learn/actions/reducers).
 

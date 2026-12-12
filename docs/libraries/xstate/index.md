@@ -5,7 +5,7 @@ description: Report an XState actor and its children, or an XState Store store, 
 
 # Your XState machines, read by your coding agent
 
-<p class="lede">Keep your machines. Hand the actor one inspector, and the coding agent driving your app reads it the way you read a statechart: the state it is in, its context, every event it processed with the actor that sent it, what each event changed, and, for an event that changed nothing, whether a guard refused it or no state handles it. XState 5 and XState Store, every release.</p>
+<p class="lede">Keep your machines. Hand the actor one inspector, and the coding agent driving your app reads it the way you read a statechart: the state it is in, its context, every event it processed with the actor that sent it, what each event changed, and, for an event that changed nothing, whether a guard refused it or no state handles it. XState 5 and XState Store, on every release that can be installed.</p>
 
 <HubHero library="xstate" lines="xstate,xstate-store" imports="xstateInspector, reportXStateActor, reportXStateStore" fact="Imports nothing of XState" fact-text="It reads what XState's inspection API tells it, never asks a guard, and never throws into send()." />
 

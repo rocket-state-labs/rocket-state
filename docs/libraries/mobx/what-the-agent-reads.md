@@ -19,7 +19,7 @@ The label you give the store, `identify`, is its name in the session. `get_state
 - **A field that is not observable** (one `makeObservable` was not told of, or `makeAutoObservable` was told to leave out) is copied as it is, but a change of it alone is not reported: it shows with the next change of an observable.
 - **Functions in the state.** From MobX 6.2, `toJS` copies the methods of an `observable({ ... })` and the arrow-function fields `makeAutoObservable` makes actions; the server shows each as a function. [`omit`](/libraries/mobx/options#omit) leaves them out.
 - **The store is shown as soon as it is connected**, while a session is on. Its first event is what it holds then, and changes the whole label. A session that starts later is told at once what every connected store holds.
-- **A large state still fits.** Every result has a budget (24,000 characters unless the agent asks for more): long lists and strings are cut and say by how much, and a state too large comes back as an outline of its labels. `find_in_state` finds a key or a value anywhere in it.
+- **A large state still fits.** Every result that returns state or events has a budget (24,000 characters unless the agent asks for more): long lists and strings are cut and say by how much, and a state too large comes back as an outline of its labels. `find_in_state` finds a key or a value anywhere in it.
 
 ### Maps, sets, dates {#values}
 
