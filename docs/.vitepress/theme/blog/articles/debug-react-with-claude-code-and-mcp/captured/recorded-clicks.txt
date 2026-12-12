@@ -1,0 +1,11 @@
+> browser: left_click button "Add fuel cell"
+> rocket-state: wait_for_event {"since":"34899395448-34899395411089","detail":"changes","settleMs":300}
+{"events":[{"id":34899395411090,"msSinceSessionStart":6805,"type":"zustand/Cart","action":{"type":"cart/add"},"changes":[{"path":"Cart.items[0]","after":{"id":"fuel-cell","name":"Fuel cell","priceCents":4000}},{"path":"Cart.totalCents","before":0,"after":4000}]}],"cursor":"34899395448-34899395411090","timedOut":false}
+
+> browser: left_click button "Apply ORBIT10"
+> rocket-state: wait_for_event {"since":"34899395448-34899395411090","detail":"changes","settleMs":300}
+{"events":[{"id":34899395411091,"msSinceSessionStart":10283,"type":"zustand/Cart","action":{"type":"coupon/applied"},"changes":[{"path":"Cart.coupon","before":null,"after":{"code":"ORBIT10","percentOff":10}},{"path":"Cart.totalCents","before":4000,"after":3600}]}],"cursor":"34899395448-34899395411091","timedOut":false}
+
+> browser: left_click button "Add helmet"
+> rocket-state: wait_for_event {"since":"34899395448-34899395411091","detail":"changes","settleMs":300}
+{"events":[{"id":34899395411092,"msSinceSessionStart":13173,"type":"zustand/Cart","action":{"type":"cart/add"},"changes":[{"path":"Cart.items[1]","after":{"id":"helmet","name":"Helmet","priceCents":2500}},{"path":"Cart.totalCents","before":3600,"after":6500}]}],"cursor":"34899395448-34899395411092","timedOut":false}

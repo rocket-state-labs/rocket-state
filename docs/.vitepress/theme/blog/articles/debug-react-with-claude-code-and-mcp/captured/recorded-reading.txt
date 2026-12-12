@@ -1,0 +1,6 @@
+The page shows "ORBIT10 applied" and "Total $65.00". The state agrees with the page: the coupon
+is in the store and `totalCents` is 6500, which is 4000 + 2500 with no discount. So the screen is
+not the fault; the store holds the wrong total. The event that wrote it is the second `cart/add`
+(id ...092): it took `Cart.totalCents` from 3600 to 6500, while the coupon was already in the
+store. The `coupon/applied` event before it priced the cart correctly (4000 to 3600). So the code
+to open is the `add` action, which sets the total from the items alone.

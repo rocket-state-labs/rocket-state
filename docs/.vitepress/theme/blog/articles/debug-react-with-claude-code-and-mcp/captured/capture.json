@@ -1,0 +1,217 @@
+{
+  "article": "debug-react-with-claude-code-and-mcp",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "a136974",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0",
+      "react": "19.3.1",
+      "react-dom": "19.3.1"
+    }
+  },
+  "runs": {
+    "testBefore": {
+      "name": "testBefore",
+      "app": "recipes/blog/debug-react-with-claude-code-and-mcp/app-before/cartStore.spec.ts",
+      "screen": [
+        "▶ the cart total",
+        "  ✔ is the sum of the items when there is no coupon (0.40925ms)",
+        "  ✖ takes the coupon off an item added after the coupon was applied (0.370792ms)",
+        "  ✔ takes the coupon off an item added before the coupon was applied (0.076458ms)",
+        "✖ the cart total (1.206166ms)",
+        "ℹ tests 3",
+        "ℹ suites 1",
+        "ℹ pass 2",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 264.329625",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at app-before/cartStore.spec.ts:18:5",
+        "✖ takes the coupon off an item added after the coupon was applied (0.370792ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  ",
+        "  6500 !== 5850",
+        "  ",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 6500,",
+        "    expected: 5850,",
+        "    operator: 'strictEqual'",
+        "  }"
+      ],
+      "calls": []
+    },
+    "testAfter": {
+      "name": "testAfter",
+      "app": "recipes/blog/debug-react-with-claude-code-and-mcp/app-after/cartStore.spec.ts",
+      "screen": [
+        "▶ the cart total",
+        "  ✔ is the sum of the items when there is no coupon (0.403917ms)",
+        "  ✔ takes the coupon off an item added after the coupon was applied (0.09225ms)",
+        "  ✔ takes the coupon off an item added before the coupon was applied (0.221167ms)",
+        "✔ the cart total (1.061583ms)",
+        "ℹ tests 3",
+        "ℹ suites 1",
+        "ℹ pass 3",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 259.424125"
+      ],
+      "calls": []
+    },
+    "trouble": {
+      "name": "trouble",
+      "app": "recipes/blog/debug-react-with-claude-code-and-mcp/inPlace.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55495",
+            "appsReportTo": "http://127.0.0.1:55495/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:03:49.616Z",
+            "lastReportReceived": "2026-12-12T05:03:49.809Z",
+            "cursor": "11192514841-11192514840001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 601
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "11192514841-11192514840001",
+            "label": "Checkout",
+            "timeoutMs": 1000
+          },
+          "result": {
+            "events": [],
+            "cursor": "11192514841-11192514840002",
+            "timedOut": true,
+            "notMatching": "1 events arrived after the cursor that the filters left out: the app did act"
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55495",
+            "appsReportTo": "http://127.0.0.1:55495/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:03:49.616Z",
+            "lastReportReceived": "2026-12-12T05:03:50.413Z",
+            "cursor": "11192514841-11192514840002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 2,
+                "msSinceLastChange": 1003
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "11192514841-11192514840002",
+            "timeoutMs": 1000
+          },
+          "result": {
+            "events": [],
+            "cursor": "11192514841-11192514840002",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart.items"
+          },
+          "result": {
+            "cursor": "11192514841-11192514840002",
+            "path": "Cart.items",
+            "state": [
+              "fuel-cell"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "11192514841-11192514840002",
+            "detail": "changes",
+            "settleMs": 200
+          },
+          "result": {
+            "events": [
+              {
+                "id": 11192514840003,
+                "msSinceSessionStart": 3607,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/add"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": "helmet"
+                  },
+                  {
+                    "path": "Cart.items[2]",
+                    "after": "antenna"
+                  }
+                ]
+              }
+            ],
+            "cursor": "11192514841-11192514840003",
+            "timedOut": false
+          }
+        }
+      ]
+    },
+    "recorded": {
+      "name": "recorded",
+      "app": "docs/.vitepress/theme/blog/articles/debug-react-with-claude-code-and-mcp/recorded/transcript-before.md",
+      "screen": [],
+      "calls": []
+    }
+  }
+}

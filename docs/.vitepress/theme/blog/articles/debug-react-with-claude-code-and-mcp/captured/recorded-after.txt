@@ -1,0 +1,11 @@
+> browser: left_click button "Add helmet"
+> rocket-state: wait_for_event {"since":"34899395449-34899395411095","detail":"changes","settleMs":300}
+{"events":[{"id":34899395411096,"msSinceSessionStart":14076,"type":"zustand/Cart","action":{"type":"cart/add"},"changes":[{"path":"Cart.items[1]","after":{"id":"helmet","name":"Helmet","priceCents":2500}},{"path":"Cart.totalCents","before":3600,"after":5850}]}],"cursor":"34899395449-34899395411096","timedOut":false}
+> browser: read_page
+main
+ button "Add fuel cell"
+ button "Add helmet"
+ button "Apply ORBIT10"
+ generic "Items: 2"
+ generic "ORBIT10 applied"
+ generic "Total $58.50"
