@@ -1,7 +1,7 @@
 // "Beyond State Management: Building Applications That AI Can Understand": a checkout whose state
 // is in four libraries (Redux Toolkit, Zustand, TanStack Query, XState) and one broadcast(). The
 // shopper presses Pay before the shipping quote is in, then again after. Run with the default
-// redaction list (`default`) and with the card's two keys added to it (`checked`). The agent's
+// redaction list (`default`) and with the bank account's key added to it (`checked`). The agent's
 // side is played by a script with the calls the server tells an agent to make: no model takes part.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -91,8 +91,8 @@ export async function drive(session, startApp) {
   session.say('The first PAY changed nothing: the agent asks for more of that one event');
   const refused = listed.events.find((event) => event.action?.type === 'PAY' && event.changes === undefined);
   await session.call('get_event', { id: refused.id });
-  session.say('The agent looks for a planted synthetic card number anywhere in the reported state');
-  await session.call('find_in_state', { text: '0000 0000 0000 0000', in: 'values' });
+  session.say('The agent looks for a planted synthetic bank account anywhere in the reported state');
+  await session.call('find_in_state', { text: 'synthetic-account-0001', in: 'values' });
   session.say('Then what each store holds now');
   await session.call('get_state', { depth: 3 });
   await session.call('status');

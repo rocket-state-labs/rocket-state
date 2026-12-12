@@ -1,5 +1,9 @@
 {
   "user": "ada",
   "accessToken": { "__type": "Redacted" },
-  "payment": { "cardNumber": "0000 0000 0000 0000", "cvc": "000" }
+  "payment": {
+    "cardNumber": { "__type": "Redacted" },
+    "cvc": { "__type": "Redacted" },
+    "bankAccount": "synthetic-account-0001"
+  }
 }

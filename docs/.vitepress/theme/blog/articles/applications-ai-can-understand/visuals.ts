@@ -93,13 +93,13 @@ const audit: DrawingData = {
   kind: 'drawing',
   component: 'RedactionAudit',
   title: 'Search for the canary',
-  alt: `Two views of an account store, one showing a card number in the clear, one with every secret hidden, with a count of ${canaryLines(DEFAULT)} and ${canaryLines(CHECKED)}.`,
+  alt: `Two views of an account store, one showing a bank account in the clear beside a hidden token and card, one with every secret hidden, with a count of ${canaryLines(DEFAULT)} and ${canaryLines(CHECKED)}.`,
   source: `${FROM_CAPTURE}. The values are synthetic.`,
-  markdown: `With the default list, \`Account\` showed the token as Redacted and the card number and CVC in the clear; the card number was on ${canaryLines(DEFAULT)} lines of tool results. With \`cardNumber\` and \`cvc\` added, all three were Redacted, and the count was ${canaryLines(CHECKED)}.`,
+  markdown: `With the default list, \`Account\` showed the token, the card number and the CVC as Redacted and the bank account in the clear; the bank account was on ${canaryLines(DEFAULT)} lines of tool results. With \`bankAccount\` added, all four were Redacted, and the count was ${canaryLines(CHECKED)}.`,
   steps: [
-    { caption: 'The default list hid the token.' },
-    { caption: 'It did not know cardNumber or cvc.' },
-    { caption: 'Add the names, search again.' },
+    { caption: 'The default list hid the token and the card.' },
+    { caption: 'It did not know bankAccount.' },
+    { caption: 'Add the name, search again.' },
   ],
 };
 

@@ -16,9 +16,9 @@ import { reportQueryClient } from 'rocket-state/adapters/tanstack-query';
 import { xstateInspector } from 'rocket-state/adapters/xstate';
 import { zustandReporter } from 'rocket-state/adapters/zustand';
 
-// REDACT=checked adds the two keys the default list does not know about.
+// REDACT=checked adds the key the default list does not know about.
 const redact =
-  process.env.REDACT === 'checked' ? [...defaultRedactedKeys, 'cardNumber', 'cvc'] : undefined;
+  process.env.REDACT === 'checked' ? [...defaultRedactedKeys, 'bankAccount'] : undefined;
 
 if (process.env.NODE_ENV !== 'production') {
   // the session
@@ -50,10 +50,10 @@ export const account = createStore()(
     zustandReporter({ identify: 'Account' })((set) => ({
       user: null,
       accessToken: null,
-      payment: { cardNumber: '', cvc: '' },
+      payment: { cardNumber: '', cvc: '', bankAccount: '' },
       signIn: (user, accessToken) => set({ user, accessToken }, false, 'account/signedIn'),
-      saveCard: (cardNumber, cvc) =>
-        set({ payment: { cardNumber, cvc } }, false, 'account/cardSaved'),
+      savePayment: (cardNumber, cvc, bankAccount) =>
+        set({ payment: { cardNumber, cvc, bankAccount } }, false, 'account/paymentSaved'),
     })),
   ),
 );
@@ -95,17 +95,18 @@ const checkoutMachine = setup({
     shipping: { on: { PAY: { guard: 'quoteReady', target: 'payment' } } },
     payment: {
       entry: ({ context }) => {
-        // The hand-over changes no state, so the app says it happened.
+        // The hand-over changes no state, so the app says it happened. This order is paid
+        // from the bank account.
         const { total } = context;
-        const { cardNumber } = account.getState().payment;
-        broadcast('payment handed to provider', { total, cardNumber }, 'CheckoutMachine');
+        const { bankAccount } = account.getState().payment;
+        broadcast('payment handed to provider', { total, bankAccount }, 'CheckoutMachine');
       },
       invoke: {
         id: 'charge',
         src: 'charge',
         input: ({ context }) => ({
           total: context.total,
-          cardNumber: account.getState().payment.cardNumber,
+          bankAccount: account.getState().payment.bankAccount,
         }),
         onDone: {
           target: 'paid',
@@ -141,7 +142,7 @@ export async function runShopper() {
   const steps = [
     at(0, () => {
       account.getState().signIn('ada', 'synthetic-token-0001');
-      account.getState().saveCard('0000 0000 0000 0000', '000');
+      account.getState().savePayment('0000 0000 0000 0000', '000', 'synthetic-account-0001');
     }),
     at(100, () => cartStore.dispatch(cartSlice.actions.itemAdded({ sku: 'fuel-cell', price: 40 }))),
     at(200, () => {

@@ -6,7 +6,7 @@ import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
  * What "Beyond State Management: Building Applications That AI Can Understand" says of its capture
  * holds, and this file is the one the capture ran: one ordered list across four libraries, a first
  * PAY that changed nothing while the quote was in flight, a second that moved the flow on, and a
- * redaction list that sent the card number until its name was added. Run as a production build
+ * redaction list that hid the card and sent the bank account until its name was added. Run as a production build
  * would, so nothing reports anywhere.
  */
 interface Event {
@@ -32,7 +32,9 @@ const capture = JSON.parse(
 const resultOf = (run: Run, tool: string) =>
   run.calls.find((call) => call.tool === tool)?.result ?? {};
 const eventsOf = (run: Run) => resultOf(run, 'list_events').events as Event[];
-const CANARY = '0000 0000 0000 0000';
+const CANARY = 'synthetic-account-0001';
+const CARD_NUMBER = '0000 0000 0000 0000';
+const holds = (run: Run, text: string) => JSON.stringify(run.calls).includes(text);
 const canaryLines = (run: Run) =>
   run.calls
     .flatMap((call) => JSON.stringify(call.result, null, 1).split('\n'))
@@ -79,25 +81,32 @@ describe('the capture the article reads', () => {
     expect(resultOf(capture.runs.default, 'get_event').id).toBe(first.id);
   });
 
-  it('sent the card number with the default list, and none of it with the names added', () => {
+  it('sent the bank account with the default list, and none of it with its name added', () => {
     expect(canaryLines(capture.runs.default)).toBeGreaterThan(0);
     expect(canaryLines(capture.runs.checked)).toBe(0);
     expect(resultOf(capture.runs.default, 'find_in_state').matches).toEqual([
-      { path: 'Account.payment.cardNumber', on: 'value', value: CANARY },
+      { path: 'Account.payment.bankAccount', on: 'value', value: CANARY },
     ]);
     expect(resultOf(capture.runs.checked, 'find_in_state').matches).toEqual([]);
   });
 
-  it('hid the token both times, and left the redacted change out of the second run', () => {
+  it('hid the token and the card both times, and left the redacted change out of the second run', () => {
+    const saved = (run: Run) =>
+      eventsOf(run).find((event) => event.action?.type === 'account/paymentSaved') as Event;
     for (const run of [capture.runs.default, capture.runs.checked]) {
       const account = (resultOf(run, 'get_state').state as Record<string, Record<string, unknown>>)
-        .Account;
+        .Account as { accessToken: unknown; payment: Record<string, unknown> };
       expect(account.accessToken).toEqual({ __type: 'Redacted' });
+      expect(account.payment.cardNumber).toEqual({ __type: 'Redacted' });
+      expect(account.payment.cvc).toEqual({ __type: 'Redacted' });
+      expect(holds(run, CARD_NUMBER)).toBe(false);
+      expect(holds(run, 'synthetic-token-0001')).toBe(false);
+      expect(saved(run)).toBeDefined();
     }
-    const saved = eventsOf(capture.runs.checked).find(
-      (event) => event.action?.type === 'account/cardSaved',
-    );
-    expect(saved?.changes).toBeUndefined();
+    expect(saved(capture.runs.default).changes).toEqual([
+      { path: 'Account.payment.bankAccount', before: '', after: CANARY },
+    ]);
+    expect(saved(capture.runs.checked).changes).toBeUndefined();
   });
 });
 

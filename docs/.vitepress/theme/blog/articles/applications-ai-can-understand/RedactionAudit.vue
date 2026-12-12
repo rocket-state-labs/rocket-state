@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * The redaction audit: the `Account` store as `get_state` returned it with the default list and
- * with the card's two keys added, each beside how many lines of tool results held the planted
- * card number. A value the app kept to itself is drawn as the server shows it, `Redacted`. Every
+ * with the bank account's key added, each beside how many lines of tool results held the planted
+ * bank account. A value the app kept to itself is drawn as the server shows it, `Redacted`. Every
  * value is the capture's, and every value is synthetic.
  */
 import { computed } from 'vue';
@@ -22,6 +22,7 @@ function fieldsOf(account: Record<string, unknown>): Array<{ key: string; value:
     ['accessToken', account.accessToken],
     ['payment.cardNumber', payment.cardNumber],
     ['payment.cvc', payment.cvc],
+    ['payment.bankAccount', payment.bankAccount],
   ];
   return entries.map(([key, value]) => {
     const isRedacted = (value as { __type?: string } | null)?.__type === 'Redacted';
@@ -31,15 +32,15 @@ function fieldsOf(account: Record<string, unknown>): Array<{ key: string; value:
 
 const PANELS = [
   { title: 'Default list', fields: fieldsOf(accountOf(DEFAULT)), count: canaryLines(DEFAULT), y: 8 },
-  { title: 'cardNumber and cvc added', fields: fieldsOf(accountOf(CHECKED)), count: canaryLines(CHECKED), y: 150 },
+  { title: 'bankAccount added', fields: fieldsOf(accountOf(CHECKED)), count: canaryLines(CHECKED), y: 172 },
 ];
-const PANEL = { width: 400, height: 128 };
+const PANEL = { width: 400, height: 150 };
 </script>
 
 <template>
   <StepFrame :title="data.title" :steps="steps" v-slot="{ step }">
     <div class="rc-scroll">
-      <svg class="rc-chart" viewBox="0 0 640 300" role="img" :aria-label="data.alt">
+      <svg class="rc-chart" viewBox="0 0 640 344" role="img" :aria-label="data.alt">
         <g
           v-for="(panel, index) in PANELS"
           :key="panel.title"
@@ -57,13 +58,13 @@ const PANEL = { width: 400, height: 128 };
             <text v-else class="ra-value" :class="{ 'is-canary': field.isCanary }" x="170" :y="panel.y + 48 + fieldIndex * 21">{{ field.value }}</text>
           </g>
           <g class="ra-count rc-fade" :class="[panel.count > 0 ? 'is-found' : 'is-clean', { 'is-shown': (index === 0 && step >= 1) || (index === 1 && step >= 2) }]">
-            <rect x="420" :y="panel.y + 20" width="220" height="88" rx="12" />
-            <text class="ra-count-number" x="440" :y="panel.y + 66">{{ inWords(panel.count) }}</text>
-            <text class="ra-count-text" x="440" :y="panel.y + 86">lines of tool results held</text>
-            <text class="ra-count-text" x="440" :y="panel.y + 100">the card number</text>
+            <rect x="420" :y="panel.y + 31" width="220" height="88" rx="12" />
+            <text class="ra-count-number" x="440" :y="panel.y + 77">{{ inWords(panel.count) }}</text>
+            <text class="ra-count-text" x="440" :y="panel.y + 97">lines of tool results held</text>
+            <text class="ra-count-text" x="440" :y="panel.y + 111">the bank account</text>
           </g>
         </g>
-        <text class="rc-note" x="0" y="296">canary: {{ CANARY }}</text>
+        <text class="rc-note" x="0" y="340">canary: {{ CANARY }}</text>
       </svg>
     </div>
     <p v-if="data.source" class="rc-source">{{ data.source }}</p>

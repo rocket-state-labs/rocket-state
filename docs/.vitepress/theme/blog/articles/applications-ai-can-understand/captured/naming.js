@@ -9,4 +9,4 @@ reportQueryClient(queryClient, { identify: 'Queries', trackCalls: true });
 inspect: xstateInspector({ identify: 'Checkout' }),
 // PAY needs the quote
 shipping: { on: { PAY: { guard: 'quoteReady', target: 'payment' } } },
-broadcast('payment handed to provider', { total, cardNumber }, 'CheckoutMachine');
+broadcast('payment handed to provider', { total, bankAccount }, 'CheckoutMachine');

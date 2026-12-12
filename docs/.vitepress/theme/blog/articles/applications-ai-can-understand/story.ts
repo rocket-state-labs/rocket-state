@@ -4,7 +4,7 @@ import { callOf, inWords, shown, type Capture, type CapturedChange, type Capture
 /**
  * The story of "Beyond State Management: Building Applications That AI Can Understand", as its
  * capture tells it: a checkout in four state libraries and a broadcast(), run with the default
- * redaction list (`default`) and with the card's two keys added (`checked`). The shopper presses
+ * redaction list (`default`) and with the bank account's key added (`checked`). The shopper presses
  * Pay before the shipping quote is in, then after. The cover, the visuals and the figures are
  * read here.
  */
@@ -12,8 +12,8 @@ export const CAPTURE = capture as unknown as Capture;
 export const DEFAULT: CapturedRun = CAPTURE.runs.default;
 export const CHECKED: CapturedRun = CAPTURE.runs.checked;
 
-/** The synthetic card number the app was given: the canary the article searches for. */
-export const CANARY = '0000 0000 0000 0000';
+/** The synthetic bank account the app was given: the canary the article searches for. */
+export const CANARY = 'synthetic-account-0001';
 
 /** An event of the list, with the label of the store it came from and its place on the clock. */
 export type CheckoutEvent = CapturedEvent & { origin?: unknown };

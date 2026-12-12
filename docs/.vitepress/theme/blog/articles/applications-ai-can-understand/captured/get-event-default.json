@@ -1,6 +1,6 @@
 {
-  "id": 2413132828012,
-  "msSinceSessionStart": 1120,
+  "id": 2760439687012,
+  "msSinceSessionStart": 1118,
   "type": "xstate/Checkout",
   "action": { "type": "PAY" },
   "valueNotShown": "The whole value after this event: include: \"value\" adds it"

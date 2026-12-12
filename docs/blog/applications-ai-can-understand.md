@@ -16,7 +16,7 @@ takeaways:
   - Logs, traces, snapshots, tests and telemetry answer different questions; the Playwright MCP, Chrome DevTools MCP and Sentry MCP pages we read do not describe returning each store change in order.
   - AI-native state observability, our proposed name, means labelled, ordered, read-only evidence about what an app's state did, written for an agent's tool call.
   - In a checkout built on four state libraries, one ordered event list showed that the first press of Pay changed nothing and that the shipping quote was still in flight.
-  - 'Redaction works by the name of a key: in our run the default list hid the access token and sent a card number and a CVC until we added both names to it.'
+  - 'Redaction works by the name of a key: in our run the default list hid the access token, the card number and the CVC, and sent a bank account until we added its name to it.'
   - 'An event is evidence, not proof, and a team designs for where it stops: unnamed writes, redacted changes, missing labels and a development-only scope.'
 faq:
   - question: Which libraries can an agent read through this?
@@ -81,7 +81,7 @@ A checkout is a good test because its state is rarely in one place. Ours is deli
 | Label | Library | What it holds | What an event carries |
 | :-- | :-- | :-- | :-- |
 | `Cart` | Redux Toolkit | The items and the total | The Redux action with its payload; no origin |
-| `Account` | Zustand | The user, an access token, the saved card | The name given to `set`; no action if the change is unnamed |
+| `Account` | Zustand | The user, an access token, the saved card and bank account | The name given to `set`; no action if the change is unnamed |
 | `Queries ["shippingQuote","90210"]` | TanStack Query | The shipping quote, which the server answers late | The cache's own action: `added`, `fetch`, `success` |
 | `Checkout` | XState | The step of the flow and what each step handles | The event, who sent it, and the events the current step handles |
 | `payment handed to provider` | `broadcast()` | Nothing: it changes no state | The payload and the origin we name |
@@ -120,21 +120,21 @@ For a first project built this way, read [how to build AI-friendly applications 
 
 ## How do labels and redaction keep the checkout private?
 
-The value under a key that names a secret is replaced in the app by `{ "__type": "Redacted" }`, before anything is sent. The server never holds it and no tool can return it. The default list covers passwords, secrets, credentials, `authorization`, API and private keys, JWTs, keys that end in `token`, and cookies. The match is by the name of a key. That is the design to understand before you put real data in a store.
+The value under a key that names a secret is replaced in the app by `{ "__type": "Redacted" }`, before anything is sent. The server never holds it and no tool can return it. The default list covers passwords, secrets, credentials, `authorization`, API and private keys, JWTs, card numbers and their security codes, keys that end in `token`, and cookies. The match is by the name of a key. That is the design to understand before you put real data in a store.
 
-We ran the same app twice with synthetic values: a token `synthetic-token-0001`, a card number of zeros and a CVC of `000`. In the first run `redact` was left at its default. In the second we added the two names the default does not know about, `cardNumber` and `cvc`. This is `Account` as `get_state` returned it, with the two function entries left out:
+We ran the same app twice with synthetic values: a token `synthetic-token-0001`, a card number of zeros, a CVC of `000` and a bank account `synthetic-account-0001`. In the first run `redact` was left at its default. In the second we added the one name the default does not know about, `bankAccount`. This is `Account` as `get_state` returned it, with the two function entries left out:
 
 <<< @/.vitepress/theme/blog/articles/applications-ai-can-understand/captured/account-default.json
 
 <<< @/.vitepress/theme/blog/articles/applications-ai-can-understand/captured/account-checked.json
 
-The first block is the default, the second has the two names added. The token was hidden both times because its key ends in `token`. The card number and the CVC were sent the first time, and not only from the store: they appeared in the `broadcast()` payload and in the charge's input, which XState reports inside the `Checkout` label. One rule covers every way out, and it is a rule about key names.
+The first block is the default, the second has the name added. The token was hidden both times because its key ends in `token`, and the card because the list names a card's number and its security code. The bank account was sent the first time, and not only from the store: it appeared in the `broadcast()` payload and in the charge's input, which XState reports inside the `Checkout` label. One rule covers every way out, and it is a rule about key names.
 
-So do not trust a redaction list you have not tested. Plant a synthetic value and search every tool result for it. `find_in_state` found the card number once in the default run, in <code><Fact name="aiapp.canaryPath" /></code>, and none in the second. It searches the state, not the events, so a count over every tool result is the fuller audit: the card number was on <Fact name="aiapp.canaryDefault" /> lines of tool results in the default run and on none in the run with the names added (counted over every result in the capture). Treat this as a habit independent of any tool: a canary value and a search.
+So do not trust a redaction list you have not tested. Plant a synthetic value and search every tool result for it. `find_in_state` found the bank account once in the default run, in <code><Fact name="aiapp.canaryPath" /></code>, and none in the second. It searches the state, not the events, so a count over every tool result is the fuller audit: the bank account was on <Fact name="aiapp.canaryDefault" /> lines of tool results in the default run and on none in the run with the name added (counted over every result in the capture). Treat this as a habit independent of any tool: a canary value and a search.
 
 <BlogVisual id="aiapp.audit" />
 
-Two more things. In the second run the `account/cardSaved` event had no `changes` at all: two redacted values are the same tag, so a change from one to another is not shown. And redaction goes by the name of a key, so a secret under a name that is not on the list, or inside a string such as a URL, is sent as it is: name secrets as secrets. Leave a store that holds one out with the session's `except` option: nothing of it is sent, no value, no change, no event. The name you list is sent as part of the session, and `status` shows it as `notReporting`.
+Two more things. One `set`, named `account/paymentSaved`, wrote the card and the bank account together. In the first run its `changes` held the bank account alone, and in the second it had no `changes` at all: two redacted values are the same tag, so a change from one to another is not shown. And redaction goes by the name of a key, so a secret under a name that is not on the list, or inside a string such as a URL, is sent as it is: name secrets as secrets. Leave a store that holds one out with the session's `except` option: nothing of it is sent, no value, no change, no event. The name you list is sent as part of the session, and `status` shows it as `notReporting`.
 
 What a tool returns is read by your agent's model. Local reporting means the data goes to your own machine, not that it can never reach a model provider, so the redaction list is the boundary of what the model sees.
 
