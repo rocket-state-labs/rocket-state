@@ -1,0 +1,4 @@
+after mount: {"CartBadge":0,"TotalLabel":0,"CouponField":0,"Shop":1}
+addToCart (fuel cell): {"CartBadge":1,"TotalLabel":1,"CouponField":0,"Shop":1}
+addToCart (antenna): {"CartBadge":2,"TotalLabel":2,"CouponField":0,"Shop":1}
+applyCoupon('ORBIT10'): {"CartBadge":2,"TotalLabel":2,"CouponField":1,"Shop":1}
