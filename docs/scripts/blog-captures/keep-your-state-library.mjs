@@ -2,13 +2,38 @@
 // and a Zustand store, run as it is today (`adapters`), then with a pod for one new feature
 // (`pod`). The user's clicks are made by this script, through the functions the app exports; the
 // agent's side is played by the calls the server tells an agent to make: no model takes part.
+import { createRequire, register } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
 const folder = 'recipes/blog/keep-your-state-library';
+
+// The shown files are TypeScript, as the article's reader writes them. Node runs the files of this
+// article's folder through TypeScript's own transpiler (hooks below), so the capture runs the very
+// files `pnpm recipes:check` type-checks and tests. The hooks run off the main thread
+// (`register`): they read a `.ts` or `.tsx` file of this folder and hand Node what TypeScript's
+// transpiler makes of it. Nothing else is touched.
+const typescript = pathToFileURL(createRequire(import.meta.url).resolve('typescript')).href;
+const hooks = `
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { default: ts } = await import(${JSON.stringify(typescript)});
+export async function load(url, context, nextLoad) {
+  if (!url.includes(${JSON.stringify(`/${folder}/`)}) || !/\\.tsx?$/.test(url)) return nextLoad(url, context);
+  const fileName = fileURLToPath(url);
+  const { outputText } = ts.transpileModule(readFileSync(fileName, 'utf8'), {
+    fileName,
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
+  });
+  return { format: 'module', source: outputText, shortCircuit: true };
+}`;
+const hooksUrl = `data:text/javascript,${encodeURIComponent(hooks)}`;
+register(hooksUrl);
 
 export const libraries = ['@reduxjs/toolkit', 'redux', 'zustand'];
 
 export const runs = [
-  { name: 'adapters', app: `${folder}/shop-adapters-only.mjs` },
-  { name: 'pod', app: `${folder}/shop-with-pod.mjs` },
+  { name: 'adapters', app: `${folder}/shop-adapters-only.ts` },
+  { name: 'pod', app: `${folder}/shop-with-pod.ts` },
 ];
 
 /** A value as JSON on one line, spaced the way a reader writes it. */

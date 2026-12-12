@@ -46,17 +46,17 @@ So the project keeps the two apart. An adapter, the part that reports one librar
 
 A reporter is handed your store, reads it, and sends what it reads to the session. In our documentation it never changes a state or an action and never throws into your code ([Redux](/libraries/redux/), [Zustand](/libraries/zustand/)). For Redux it is a middleware: code that sits between a dispatch (sending an action, a plain object saying what happened) and the reducers (the functions that work out the next state). It goes last in the chain, under a label:
 
-<<< @/../recipes/blog/keep-your-state-library/shop.mjs#reporter
+<<< @/../recipes/blog/keep-your-state-library/shop.ts#reporter
 
 For Zustand it wraps the function that makes your state, inside your other middleware:
 
-<<< @/../recipes/blog/keep-your-state-library/ui.mjs#reporter
+<<< @/../recipes/blog/keep-your-state-library/ui.ts#reporter
 
 The `'cart/opened'` is the name Zustand's `devtools` middleware takes as the third argument of `set` ([Zustand's documentation](https://zustand.docs.pmnd.rs/reference/middlewares/devtools)). The reporter reads the same name, so a write you already named for Redux DevTools is named for the agent too. A write with no name is still reported, with what it changed and no action.
 
 One switch, in development only, turns the session on:
 
-<<< @/../recipes/blog/keep-your-state-library/shop-adapters-only.mjs#switch
+<<< @/../recipes/blog/keep-your-state-library/shop-adapters-only.ts#switch
 
 Until it runs, the reporters send nothing: the Redux reporter passes each action on and compares the state before and after, and the Zustand reporter adds one listener (a function a store calls when it changes) and notes each write's name ([Redux](/libraries/redux/privacy-and-cost#cost), [Zustand](/libraries/zustand/privacy-and-cost#cost)). The adapters load none of Rocket State's engine; our build check bundles each one and looks for a pod, a satellite or tracking code.
 
@@ -68,7 +68,7 @@ The shop is a small app written for this article, not our own Orbit Supply demo.
 
 ## What does an MCP client read after one click?
 
-It reads one event per store the click touched. A coding agent's client makes two calls around an action: `status`, whose cursor marks "now", and, after the action, `wait_for_event` with that cursor. No model ran in our captures. A script of ours started the `rocket-state mcp` server built from this repository and made the tool calls over MCP, as a client does, so the output below is what the server returned. First, a click on "Add to cart" in the app with no pods: it dispatches to Redux and opens the cart drawer in Zustand. This is the whole result of that `wait_for_event` call, from `shop-adapters-only.mjs`:
+It reads one event per store the click touched. A coding agent's client makes two calls around an action: `status`, whose cursor marks "now", and, after the action, `wait_for_event` with that cursor. No model ran in our captures. A script of ours started the `rocket-state mcp` server built from this repository and made the tool calls over MCP, as a client does, so the output below is what the server returned. First, a click on "Add to cart" in the app with no pods: it dispatches to Redux and opens the cart drawer in Zustand. This is the whole result of that `wait_for_event` call, from `shop-adapters-only.ts`:
 
 <<< @/.vitepress/theme/blog/articles/keep-your-state-library/captured/wait-adapters-1.json
 
@@ -76,15 +76,15 @@ It reads one event per store the click touched. A coding agent's client makes tw
 
 ## How does a pod fit in without a migration?
 
-You add a pod only to a feature you are writing anyway, and report it into the same session. Suppose the shop gets a "Saved for later" list. It is new code with no history, so it is the cheapest place to try Rocket State's engine. Its essential lines (`saved.mjs`) create the pod, a satellite (a function that re-runs when the pods it read change) and a write that carries an origin (the name of the code that made the write):
+You add a pod only to a feature you are writing anyway, and report it into the same session. Suppose the shop gets a "Saved for later" list. It is new code with no history, so it is the cheapest place to try Rocket State's engine. Its essential lines (`saved.ts`) create the pod, a satellite (a function that re-runs when the pods it read change) and a write that carries an origin (the name of the code that made the write):
 
-<<< @/../recipes/blog/keep-your-state-library/saved.mjs#pod
+<<< @/../recipes/blog/keep-your-state-library/saved.ts#pod
 
 An app with pods turns the session on with the bridge it would use for Redux DevTools, and the adapters report into that session. One session runs per program, so the app leaves `rocketStateMcp` out ([Turn a session on](/agent/session#alongside-pods)):
 
-<<< @/../recipes/blog/keep-your-state-library/shop-with-pod.mjs#switch
+<<< @/../recipes/blog/keep-your-state-library/shop-with-pod.ts#switch
 
-The two stores are untouched. In `shop-with-pod.mjs`, the first click is "Save for later". This is the result of its `wait_for_event` call:
+The two stores are untouched. In `shop-with-pod.ts`, the first click is "Save for later". This is the result of its `wait_for_event` call:
 
 <<< @/.vitepress/theme/blog/articles/keep-your-state-library/captured/wait-pod-1.json
 

@@ -1,13 +1,13 @@
-// shop.mjs: the shop's Redux Toolkit store, as it was before this article. It reports under the
+// shop.ts: the shop's Redux Toolkit store, as it was before this article. It reports under the
 // label "Shop".
-import { configureStore, createSlice } from '@reduxjs/toolkit';
+import { configureStore, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { reduxReporter } from 'rocket-state/adapters/redux';
 
 const cart = createSlice({
   name: 'cart',
-  initialState: { items: /** @type {string[]} */ ([]), total: 0 },
+  initialState: { items: [] as string[], total: 0 },
   reducers: {
-    added(state, action) {
+    added(state, action: PayloadAction<{ id: string; price: number }>) {
       state.items.push(action.payload.id);
       state.total += action.payload.price;
     },
@@ -16,12 +16,9 @@ const cart = createSlice({
 
 const session = createSlice({
   name: 'session',
-  initialState: {
-    user: /** @type {string | null} */ (null),
-    accessToken: /** @type {string | null} */ (null),
-  },
+  initialState: { user: null as string | null, accessToken: null as string | null },
   reducers: {
-    signedIn(state, action) {
+    signedIn(state, action: PayloadAction<{ user: string; accessToken: string }>) {
       state.user = action.payload.user;
       state.accessToken = action.payload.accessToken;
     },

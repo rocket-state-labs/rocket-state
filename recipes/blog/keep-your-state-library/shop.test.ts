@@ -121,20 +121,20 @@ describe('the shop of the article', () => {
   });
 
   it('puts the item in the Redux cart and opens the Zustand drawer on "Add to cart"', async () => {
-    expect(capture.runs.adapters.app).toMatch(/\/shop-adapters-only\.mjs$/);
-    const app = await import('./shop-adapters-only.mjs');
-    const { shop } = await import('./shop.mjs');
-    const { ui } = await import('./ui.mjs');
+    expect(capture.runs.adapters.app).toMatch(/\/shop-adapters-only\.ts$/);
+    const app = await import('./shop-adapters-only.ts');
+    const { shop } = await import('./shop.ts');
+    const { ui } = await import('./ui.ts');
     app.clickAddToCart();
     expect(shop.getState().cart).toEqual({ items: ['fuel-cell'], total: 40 });
     expect(ui.getState().cartOpen).toBe(true);
   });
 
   it('moves the item from the pod to the Redux cart, and keeps the badge current', async () => {
-    expect(capture.runs.pod.app).toMatch(/\/shop-with-pod\.mjs$/);
-    const app = await import('./shop-with-pod.mjs');
-    const { saved$, badge } = await import('./saved.mjs');
-    const { shop } = await import('./shop.mjs');
+    expect(capture.runs.pod.app).toMatch(/\/shop-with-pod\.ts$/);
+    const app = await import('./shop-with-pod.ts');
+    const { saved$, badge } = await import('./saved.ts');
+    const { shop } = await import('./shop.ts');
     app.clickSaveForLater();
     expect(saved$.items.get()).toEqual(['fuel-cell']);
     expect(badge.count).toBe(1);
