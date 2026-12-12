@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * What the server sees, and what it does not: the shop's memory at the left (the store reported
+ * What the server reads, what you connect: the shop's memory at the left (the store reported
  * under its label, a `visitLog` object nothing connects, and a token kept under a key that names
  * a secret), and at the right what the server answered for each, from the capture. A step only
  * lights or shows a part.

@@ -81,7 +81,7 @@ const ladder: DrawingData = {
 const reported: DrawingData = {
   kind: 'drawing',
   component: 'WhatIsReported',
-  title: 'What the server sees, and what it does not',
+  title: 'What the server reads: what you connect',
   alt: 'A shop store reporting to the server, an unconnected object staying invisible, and a token replaced by Redacted on its way out.',
   source: FROM_CAPTURE,
   markdown: [

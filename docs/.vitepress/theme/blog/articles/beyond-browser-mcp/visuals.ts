@@ -95,7 +95,7 @@ const test: MatrixData = {
 const enough: DrawingData = {
   kind: 'drawing',
   component: 'BrowserEnough',
-  title: 'When the browser is enough',
+  title: 'When the browser answers first',
   alt: `A page counter changing from ${itemsBefore} to ${itemsAfter} beside the matching state event.`,
   source: RECORDED,
   markdown: `The page went from \`${itemsBefore}\` to \`${itemsAfter}\` after the click on "Add fuel cell". The state event, \`${ADDED.action?.type ?? ''}\` with \`${change(ADDED)}\`, confirmed it.`,
@@ -145,7 +145,6 @@ const calls: ConsoleData = {
   title: 'The state calls of the session',
   alt: `The session's state calls: status, a wait after Add fuel cell with the ${ADDED.action?.type ?? ''} event, a wait after Save gift note that timed out, and get_state with giftNote ${emptyNote}.`,
   source: RECORDED,
-  prompt: 'The page says "Gift note saved". Did the note reach the state?',
   note: 'Recorded by hand from a Claude Code session.',
   entries: [
     { tool: 'status', args: '{}', lines: statusLines, trimmed: 'the rest of status left out' },

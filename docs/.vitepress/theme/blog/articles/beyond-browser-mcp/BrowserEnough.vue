@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * When the browser is enough: the page's counter before and after the click on "Add fuel cell",
+ * When the browser answers first: the page's counter before and after the click on "Add fuel cell",
  * as the browser tool read it in the recorded session, beside the state event that confirmed it.
  * A step only swaps, shows or lights a part.
  */
