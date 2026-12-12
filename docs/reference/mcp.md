@@ -5,7 +5,7 @@ description: Reference for enable({ mcp }) and the rocket-state mcp command - it
 
 # The MCP server
 
-The package ships a server that shows a coding agent what your running app's state is doing: the value under every label, every change with who made it and what it woke, every event the app [broadcasts](/reference/devtools#broadcast), and every error it reports. The state may come from Rocket State's pods, from [an adapter](/reference/adapters) of Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query or React's hooks, from `reportStore()` for any other store, or from all of them in one session. An app with pods reports with `enable({ mcp })`, an app without them with [`rocketStateMcp.enable()`](/reference/adapters#rocketstatemcp); an MCP client reads it through eight tools. Learn: [Give your agent your state](/agent/).
+The package ships a server that shows a coding agent what your running app's state is doing: the value under every label, every change with what it woke and, where the app or its library names one, who made it, every event the app [broadcasts](/reference/devtools#broadcast), and every error it reports. The state may come from Rocket State's pods, from [an adapter](/reference/adapters) of Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query or React's hooks, from `reportStore()` for any other store, or from all of them in one session. An app with pods reports with `enable({ mcp })`, an app without them with [`rocketStateMcp.enable()`](/reference/adapters#rocketstatemcp); an MCP client reads it through eight tools. Learn: [Give your agent your state](/agent/).
 
 <div class="rs-visual vp-raw rs-bay">
 <AgentScene />
@@ -283,7 +283,7 @@ left out:
 | `changed`, `changes` | A report of state | The paths that hold another value than before; with `changes`, each with `before` and `after`. A side that is absent did not exist. The first report of a label changes the whole label |
 | `inserted`, `removed`, `reordered` | A change in a list whose items moved | See below |
 | `ended` | A label whose report was stopped: a component unmounted, a store's report was ended | The label leaves the state. `get_state` answers a path of it with `ended`, and `status` marks it. A later report under the label makes it live again |
-| `error` | Something threw: a store's action (a Redux reducer), a MobX reaction, or an error nothing caught that [`reportErrors()`](/reference/adapters) reports | `"<name>: <message>"`, never the stack. It changes no state: the event of a store's action carries the action and no change; one of the source `error` is `error/uncaught`, `error/unhandled rejection` or `error/mobx reaction` |
+| `error` | Something threw: a store's action (a Redux reducer), a MobX reaction, an error nothing caught that [`reportErrors()`](/reference/adapters) reports, or one React caught that [`reportRootErrors()`](/agent/errors#reportrooterrors) reports | `"<name>: <message>"`, never the stack. It changes no state: the event of a store's action carries the action and no change; one of the source `error` is `error/uncaught`, `error/unhandled rejection`, `error/mobx reaction`, `error/react caught`, `error/react uncaught` or `error/react recoverable` |
 | `changedInPlace` | A store whose state is the same object after the action, with other content | The state was mutated in place, and the store's subscribers, which compare the object, were not told. `get_event` adds a `hint` that says so |
 
 A list whose items can be told apart (primitives by their value, objects by an `id` or a `key`
@@ -370,8 +370,8 @@ Called first, and whenever a result is unexpectedly empty. Here, of an app with 
 
 ### Results that fit {#sizes}
 
-Every result fits a total size, `maxChars` (default 24000 characters, from 2000 to 60000), and
-says what it left out:
+Every result of `get_state`, `list_events`, `get_event` and `wait_for_event` fits a total size,
+`maxChars` (default 24000 characters, from 2000 to 60000), and says what it left out:
 
 - Long lists (twenty items), wide objects (forty keys) and long strings (300 characters) are cut
   at every level, and each cut says how much is left: `"… (+2980 more items)"`. A level below
