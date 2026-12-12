@@ -446,7 +446,7 @@ writes it as text (`visualMarkdown.ts`).
 | :-- | :-- | :-- |
 | `matrix` | Rows against columns, filled a column or a row at a time, the row the story is about lit: suspects against what each would leave, tools against what each reads | `corner`, `columns`, `rows` (a label and one cell per column: a `yes` or `no` mark, or a text; backticks mark code), steps of `rows` and `columns` shown, `lit` rows, `isQuiet` |
 | `timeline` | Events on a time axis, a cursor on a spring running to each, what each changed above it and the screen below; several runs stacked on one scale for two versions of a program | `unit`, `from`, `to`, an `origin` marker and an `arrow`, `runs` of events (`at`, `label`, `changes`, `badge`, `isCulprit`), steps of events `reached` per run and a `focus` |
-| `console` | An agent's console: the prompt typed, each tool call and its result, the lines the story is about lit | `prompt`, `note` (who made the calls), `entries` (`tool`, `args`, result `lines`, `lit` lines, `trimmed`: what was left out), steps of `calls` shown and `isLit` |
+| `console` | An agent's console: the prompt typed, each tool call and its result, the lines the story is about lit | `prompt` (left out when nothing was typed: no prompt row is drawn), `note` (who made the calls), `entries` (`tool`, `args`, result `lines`, `lit` lines, `trimmed`: what was left out), steps of `calls` shown and `isLit` |
 | `flow` | Who talks to whom: the app, the reader's machine and the agent in three columns, links drawn one at a time | Built by `whoTalksToWhom({ client, library, store, browserTool })` (`visuals/whoTalksToWhom.ts`), so each tutorial draws it with its own parts |
 
 Every kind also has `title` (the frame's name), `alt` (the whole drawing in one sentence) and

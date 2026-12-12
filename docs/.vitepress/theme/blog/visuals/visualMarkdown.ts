@@ -40,7 +40,8 @@ function consoleMarkdown(data: ConsoleData): string {
     const trimmed = entry.trimmed === undefined ? '' : ` (${entry.trimmed})`;
     return `\`${entry.tool} ${entry.args}\` returned${trimmed}:\n\n\`\`\`json\n${entry.lines.join('\n')}\n\`\`\``;
   });
-  return [`Asked: "${data.prompt}" ${data.note}`, ...calls].join('\n\n');
+  const asked = data.prompt === undefined ? data.note : `Asked: "${data.prompt}" ${data.note}`;
+  return [asked, ...calls].join('\n\n');
 }
 
 function flowMarkdown(data: FlowData): string {

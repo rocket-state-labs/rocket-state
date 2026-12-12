@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * An agent's console, as a designed window: the question typed at the prompt, then each tool call
+ * An agent's console, as a designed window: the question typed at the prompt (if one was), then each tool call
  * and what it returned, then the lines the story is about lit in orange. The calls and their
  * results are a capture's, cut where `trimmed` says. Every call keeps its place from the first
  * frame; a step only shows it.
@@ -28,7 +28,7 @@ function isLitLine(step: number, entry: number, line: number): boolean {
         <span class="bv-console-server"><i />rocket-state</span>
       </div>
       <div class="bv-console-body" aria-hidden="true">
-        <p class="bv-prompt" :class="{ 'is-typing': step === 0 }">
+        <p v-if="data.prompt !== undefined" class="bv-prompt" :class="{ 'is-typing': step === 0 }">
           <span class="bv-prompt-mark">›</span>
           <span class="bv-prompt-text">{{ data.prompt }}</span>
         </p>

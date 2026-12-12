@@ -105,14 +105,15 @@ export interface ConsoleEntry {
 
 export interface ConsoleStep {
   caption: string;
-  /** How many calls are shown. 0 shows the prompt alone. */
+  /** How many calls are shown. 0 shows the prompt alone, or no call at all without one. */
   calls: number;
   isLit?: boolean;
 }
 
 export interface ConsoleData extends VisualBase {
   kind: 'console';
-  prompt: string;
+  /** What was typed at the prompt. Without one (no prompt was typed), the prompt row is not drawn. */
+  prompt?: string;
   /** A note in the corner: who made the calls. */
   note: string;
   entries: ConsoleEntry[];

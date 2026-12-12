@@ -91,7 +91,6 @@ const agentConsole: ConsoleData = {
   title: 'The session, call by call',
   alt: `A Claude Code session's console: a status call, three clicks each followed by wait_for_event, and the last event, which moved the total to ${brokeTo}, lit; then the page, which reads ${TOTAL_BEFORE}.`,
   source: FROM_SESSION,
-  prompt: 'A model chooses and makes every call.',
   note: 'A Claude Code session, built-in browser tools. Recorded by hand.',
   entries: [
     {
