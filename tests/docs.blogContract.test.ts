@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { AUTHORS, initialsOf } from '../docs/.vitepress/theme/blog/authors';
 import { checkArticle } from '../docs/.vitepress/theme/blog/contract';
-import { listArticleFiles, topicsWithArticles } from '../docs/.vitepress/theme/blog/blogFiles';
+import { TOPICS } from '../docs/.vitepress/theme/blog/topics';
+import { listArticleFiles, withArticles } from '../docs/.vitepress/theme/blog/blogFiles';
 import { articleSource, validFrontmatter } from './helpers/blogPosts';
 
 /**
@@ -12,6 +14,7 @@ const components = new Set(['BlogFigure', 'LiveStage', 'Brand']);
 function check(frontmatter: Record<string, unknown>, body?: string, lines?: string[]): string[] {
   const plainLines = lines ?? [
     `topic: ${String(frontmatter.topic)}`,
+    `author: ${String(frontmatter.author)}`,
     ...(frontmatter.draft === true ? ['draft: true'] : []),
   ];
   return checkArticle({
@@ -118,19 +121,22 @@ describe('the contract of a blog article', () => {
   });
 
   it('wants the topic and the draft mark on plain lines, which the configuration reads', () => {
-    expect(check({ ...validFrontmatter(), draft: true }, undefined, ['topic: agents'])).toEqual([
-      '`draft` must be written on one line: `draft: true`',
-    ]);
-    expect(check(validFrontmatter(), undefined, ['topic:', '  agents'])).toEqual([
-      '`topic` must be written on one line: `topic: <id>`',
-    ]);
+    expect(
+      check({ ...validFrontmatter(), draft: true }, undefined, [
+        'topic: agents',
+        'author: rocket-state-team',
+      ]),
+    ).toEqual(['`draft` must be written on one line: `draft: true`']);
+    expect(
+      check(validFrontmatter(), undefined, ['topic:', '  agents', 'author: rocket-state-team']),
+    ).toEqual(['`topic` must be written on one line: `topic: <id>`']);
   });
 
   it('wants the file named after its slug', () => {
     const problems = checkArticle({
       slug: 'Not_A_Slug',
       frontmatter: validFrontmatter(),
-      source: articleSource(['topic: agents']),
+      source: articleSource(['topic: agents', 'author: rocket-state-team']),
       components,
     });
     expect(problems).toEqual([
@@ -146,17 +152,51 @@ describe('the articles as the configuration reads them, before any page is', () 
       slug: 'the-sample-article',
       relativePath: 'blog/the-sample-article.md',
       topic: 'agents',
+      author: 'rocket-state-team',
       isDraft: true,
     });
   });
 
   it('makes a topic page only for a topic with an article this build shows', () => {
     const files = [
-      { slug: 'a', relativePath: 'blog/a.md', topic: 'engine', isDraft: false },
-      { slug: 'b', relativePath: 'blog/b.md', topic: 'agents', isDraft: true },
+      { slug: 'a', relativePath: 'blog/a.md', topic: 'engine', author: 'ada', isDraft: false },
+      { slug: 'b', relativePath: 'blog/b.md', topic: 'agents', author: 'grace', isDraft: true },
     ];
     const ids = ['agents', 'state-libraries', 'engine'];
-    expect(topicsWithArticles(files, ids, { includeDrafts: false })).toEqual(['engine']);
-    expect(topicsWithArticles(files, ids, { includeDrafts: true })).toEqual(['agents', 'engine']);
+    expect(withArticles(files, ids, 'topic', { includeDrafts: false })).toEqual(['engine']);
+    expect(withArticles(files, ids, 'topic', { includeDrafts: true })).toEqual([
+      'agents',
+      'engine',
+    ]);
+    expect(withArticles(files, ['grace', 'ada'], 'author', { includeDrafts: false })).toEqual([
+      'ada',
+    ]);
+  });
+});
+
+describe('the topics and the authors', () => {
+  it('give each topic an address of its own and a description a search result shows whole', () => {
+    expect(new Set(TOPICS.map((topic) => topic.id)).size).toBe(TOPICS.length);
+    for (const topic of TOPICS) {
+      expect(topic.id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      expect(topic.description.length, topic.id).toBeGreaterThanOrEqual(110);
+      expect(topic.description.length, topic.id).toBeLessThanOrEqual(160);
+      expect(topic.nextPages.length, topic.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('give every author an id of their own, a bio, and a person a role', () => {
+    expect(AUTHORS.map((author) => author.id)).toContain('rocket-state-team');
+    expect(new Set(AUTHORS.map((author) => author.id)).size).toBe(AUTHORS.length);
+    for (const author of AUTHORS) {
+      expect(author.bio, author.id).not.toBe('');
+      if (author.kind === 'person') expect(author.role, author.id).toBeDefined();
+    }
+  });
+
+  it('draw a person without a portrait by their initials', () => {
+    expect(initialsOf('Ada Byron')).toBe('AB');
+    expect(initialsOf('Grace Brewster Murray Hopper')).toBe('GH');
+    expect(initialsOf('Plato')).toBe('P');
   });
 });

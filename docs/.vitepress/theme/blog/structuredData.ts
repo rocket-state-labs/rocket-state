@@ -1,8 +1,9 @@
 import type { BlogAuthor } from './authors.ts';
 import type { BlogPost } from './posts.ts';
-import { lastChanged } from './posts.ts';
+import { lastChanged, newestFirst } from './posts.ts';
 import {
   absoluteUrl,
+  authorPath,
   BLOG_DESCRIPTION,
   BLOG_PATH,
   BLOG_TITLE,
@@ -27,6 +28,11 @@ export type JsonLd = Record<string, unknown>;
 
 const CONTEXT = 'https://schema.org';
 
+/** A day as a moment with its time zone (ISO 8601, UTC), as Google asks an article's dates to be. */
+export function isoDateTime(day: string): string {
+  return `${day}T00:00:00+00:00`;
+}
+
 function publisher(): JsonLd {
   return {
     '@type': 'Organization',
@@ -36,15 +42,17 @@ function publisher(): JsonLd {
   };
 }
 
-/** The author as schema.org has them: a person, or the team as an organization. */
+/**
+ * The author as schema.org has them: a person, or the team as an organization. Their `url` is
+ * their page on the blog, and their own profiles are `sameAs`.
+ */
 export function authorData(author: BlogAuthor): JsonLd {
-  const profile = author.links[0]?.url;
   return {
     '@type': author.kind === 'person' ? 'Person' : 'Organization',
     name: author.name,
-    ...(profile === undefined ? {} : { url: profile }),
+    url: absoluteUrl(authorPath(author.id)),
     ...(author.kind === 'person' && author.role !== undefined ? { jobTitle: author.role } : {}),
-    ...(author.links.length > 1 ? { sameAs: author.links.map((link) => link.url) } : {}),
+    ...(author.links.length > 0 ? { sameAs: author.links.map((link) => link.url) } : {}),
   };
 }
 
@@ -55,8 +63,8 @@ export function blogPostingData(post: BlogPost, author: BlogAuthor, topic: BlogT
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.description,
-    datePublished: post.date,
-    dateModified: lastChanged(post),
+    datePublished: isoDateTime(post.date),
+    dateModified: isoDateTime(lastChanged(post)),
     author: authorData(author),
     publisher: publisher(),
     image: {
@@ -109,8 +117,8 @@ function postingSummary(post: BlogPost): JsonLd {
     headline: post.title,
     description: post.description,
     url: absoluteUrl(post.url),
-    datePublished: post.date,
-    dateModified: lastChanged(post),
+    datePublished: isoDateTime(post.date),
+    dateModified: isoDateTime(lastChanged(post)),
     image: absoluteUrl(shareImagePath(post.slug)),
   };
 }
@@ -151,6 +159,30 @@ export function collectionPageData(topic: BlogTopic, posts: BlogPost[]): JsonLd 
         name: post.title,
       })),
     },
+  };
+}
+
+/**
+ * An author's page: a ProfilePage whose main entity is the person or the team, with what the page
+ * shows (their bio, their picture, their profiles) and the dates of their first and latest article.
+ */
+export function profilePageData(author: BlogAuthor, posts: BlogPost[]): JsonLd {
+  const ordered = newestFirst(posts);
+  const first = ordered[ordered.length - 1];
+  const latest = ordered.map(lastChanged).sort().reverse()[0];
+  const image = author.portrait ?? PUBLISHER_LOGO;
+  return {
+    '@context': CONTEXT,
+    '@type': 'ProfilePage',
+    url: absoluteUrl(authorPath(author.id)),
+    ...(first === undefined ? {} : { dateCreated: isoDateTime(first.date) }),
+    ...(latest === undefined ? {} : { dateModified: isoDateTime(latest) }),
+    mainEntity: {
+      ...authorData(author),
+      description: author.bio,
+      image: absoluteUrl(image),
+    },
+    hasPart: ordered.map(postingSummary),
   };
 }
 

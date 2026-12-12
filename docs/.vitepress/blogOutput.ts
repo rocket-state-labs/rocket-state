@@ -3,9 +3,9 @@ import { dirname, join, resolve } from 'node:path';
 import { loadPosts, readArticles } from './blogPosts.ts';
 import { authorOf } from './theme/blog/authors.ts';
 import { jsonFeed, rssFeed } from './theme/blog/feeds.ts';
-import { markdownCopy, readRegion } from './theme/blog/markdownCopy.ts';
+import { readRegion } from './pageMarkdown.ts';
+import { markdownCopy } from './theme/blog/markdownCopy.ts';
 import { slugOf, toBlogPost } from './theme/blog/posts.ts';
-import { bodyOf } from './theme/blog/readingTime.ts';
 import { coverPath, JSON_FEED_PATH, markdownCopyPath, RSS_FEED_PATH, shareImagePath } from './theme/blog/site.ts';
 import { topicOf } from './theme/blog/topics.ts';
 
@@ -45,7 +45,7 @@ export async function writeBlogOutput(srcDir: string, outDir: string): Promise<v
       post,
       author: authorOf(post.author),
       topic: topicOf(post.topic),
-      body: bodyOf(article.src ?? ''),
+      source: article.src ?? '',
       readSnippet,
     });
     writeFile(join(outDir, markdownCopyPath(slugOf(post.url))), copy);

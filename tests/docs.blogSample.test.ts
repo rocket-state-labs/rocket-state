@@ -4,7 +4,8 @@ import { createContentLoader, resolveConfig } from 'vitepress';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { authorOf } from '../docs/.vitepress/theme/blog/authors';
 import { checkArticle } from '../docs/.vitepress/theme/blog/contract';
-import { markdownCopy, readRegion } from '../docs/.vitepress/theme/blog/markdownCopy';
+import { readRegion } from '../docs/.vitepress/pageMarkdown';
+import { markdownCopy } from '../docs/.vitepress/theme/blog/markdownCopy';
 import { toBlogPost, visiblePosts, type RawArticle } from '../docs/.vitepress/theme/blog/posts';
 import { bodyOf } from '../docs/.vitepress/theme/blog/readingTime';
 import { topicOf } from '../docs/.vitepress/theme/blog/topics';
@@ -88,7 +89,7 @@ describe('the sample article', () => {
       post,
       author: authorOf(post.author),
       topic: topicOf(post.topic),
-      body: bodyOf(sample.src ?? ''),
+      source: sample.src ?? '',
       readSnippet: (path, region) =>
         readRegion(readFileSync(new URL(path, `file://${docsDir}`), 'utf8'), region),
     });

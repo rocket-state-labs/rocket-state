@@ -275,8 +275,9 @@ const pages = files.map((file) => {
 const headingIdsByRoute = new Map(
   pages.map((page) => [page.route, readHeadingIds(page.withoutCode)]),
 );
-// A topic's page of the blog is made from one file for every topic with a published article
-// (`blog/topics/[topic].md`); its headings are drawn by `BlogTopicPage.vue`
+// A topic's page and an author's page of the blog are each made from one file, for every one
+// with a published article (`blog/topics/[topic].md`, `blog/authors/[author].md`); their
+// headings are drawn by `BlogTopicPage.vue` and `BlogAuthorPage.vue`
 for (const route of await blogTopicRoutes()) {
   headingIdsByRoute.set(route, new Set(['articles', 'other-topics']));
 }

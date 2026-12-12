@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { cleanBody, pageToMarkdown, readRegion } from '../docs/.vitepress/pageMarkdown';
 import { AUTHORS } from '../docs/.vitepress/theme/blog/authors';
-import { cleanBody, markdownCopy, readRegion } from '../docs/.vitepress/theme/blog/markdownCopy';
+import { markdownCopy } from '../docs/.vitepress/theme/blog/markdownCopy';
 import { TOPICS } from '../docs/.vitepress/theme/blog/topics';
 import { makePost } from './helpers/blogPosts';
 
 /**
- * The copy of an article in plain Markdown (`/blog/<slug>.md`), for a language model: the facts
- * first, the takeaways, the body with nothing only a browser can show, and the FAQ.
+ * A page of the site as clean Markdown (`pageToMarkdown`), and an article's copy at
+ * `/blog/<slug>.md` (`markdownCopy`): the facts first, the takeaways, the body with nothing only a
+ * browser can show, and the questions.
  */
 const noSnippets = () => undefined;
 
@@ -15,38 +17,86 @@ describe('the Markdown copy of an article', () => {
     post: makePost({ updated: '2026-12-04' }),
     author: AUTHORS[0],
     topic: TOPICS[0],
-    body: 'The first paragraph.\n\n## A section {#a-section}\n\nMore.\n',
+    source: '---\ntitle: x\n---\n\nThe first paragraph.\n\n## A section {#a-section}\n\nMore.\n',
     readSnippet: noSnippets,
   });
 
-  it('opens with the title, the description, the address, the dates, the author and the topic', () => {
-    expect(copy.split('\n').slice(0, 10)).toEqual([
+  it('opens with the title, the description, the addresses, the dates, the author and the topic', () => {
+    expect(copy.split('\n').slice(0, 12)).toEqual([
       '# Reading a Redux store from a coding agent',
       '',
       '> How an agent reads what every dispatched action did to a Redux store.',
       '',
       '- Address: https://rocket-state.com/blog/reading-a-redux-store',
+      '- Markdown: https://rocket-state.com/blog/reading-a-redux-store.md',
       '- Published: 2026-12-01',
       '- Updated: 2026-12-04',
-      '- Author: The Rocket State team',
+      '- Author: [The Rocket State team](https://rocket-state.com/blog/authors/rocket-state-team)',
       '- Topic: Coding agents',
       '- Keywords: redux, mcp',
+      '',
     ]);
   });
 
-  it('gives the takeaways, then the body, then the FAQ, then the page it was written from', () => {
+  it('gives the takeaways, then the body, then the questions, then the page it was written from', () => {
     const order = [
       '## Key takeaways',
       '- An agent reads what each action changed.',
       'The first paragraph.',
       '## A section',
-      '## Frequently asked questions',
+      '## Questions people ask',
       '### Does it run in production?',
       'The page this copy was written from: https://rocket-state.com/blog/reading-a-redux-store',
     ];
     const places = order.map((line) => copy.indexOf(line));
     expect(places.every((place) => place >= 0)).toBe(true);
     expect([...places].sort((one, other) => one - other)).toEqual(places);
+  });
+});
+
+describe('any page of the site as Markdown', () => {
+  it('writes a docs page from its own source: one title, its description, its body', () => {
+    const source = [
+      '---',
+      'title: Install',
+      'description: One package, every entry point.',
+      '---',
+      '',
+      '# Install',
+      '',
+      '<p class="lede">What you will be able to do.</p>',
+      '',
+      '<EntryPoints />',
+      '',
+      '## With npm {#npm}',
+      '',
+      'Run it.',
+    ].join('\n');
+    const copy = pageToMarkdown({
+      url: '/learn/install',
+      title: 'Install',
+      description: 'One package, every entry point.',
+      source,
+      readSnippet: noSnippets,
+    });
+    expect(copy).toBe(
+      [
+        '# Install',
+        '',
+        '> One package, every entry point.',
+        '',
+        'What you will be able to do.',
+        '',
+        '## With npm',
+        '',
+        'Run it.',
+        '',
+        '---',
+        '',
+        'The page this copy was written from: https://rocket-state.com/learn/install',
+        '',
+      ].join('\n'),
+    );
   });
 });
 

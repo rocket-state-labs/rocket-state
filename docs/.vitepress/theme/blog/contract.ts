@@ -135,14 +135,21 @@ function checkBody(source: string, problems: string[]): void {
   }
 }
 
+/** The value of a plain one-line field of a frontmatter (`topic: agents`), or ''. */
+export function plainLine(frontmatter: string, field: string): string {
+  return new RegExp(`^${field}:[ \\t]*['"]?([\\w-]+)['"]?[ \\t]*$`, 'm').exec(frontmatter)?.[1] ?? '';
+}
+
 /**
- * `topic:` and `draft:` must each be one plain line, because the configuration reads them before
- * any YAML is parsed (to leave drafts out of a build, and to know which topic pages to make).
+ * `topic:`, `author:` and `draft:` must each be one plain line, because the configuration reads
+ * them before any YAML is parsed (to leave drafts out of a build, and to know which topic and
+ * author pages to make).
  */
 function checkPlainLines({ source, frontmatter }: ArticleFile, problems: string[]): void {
   const head = /^---\r?\n([\s\S]*?)\r?\n---/.exec(source)?.[1] ?? '';
-  const topicLine = /^topic:[ \t]*['"]?([\w-]+)['"]?[ \t]*$/m.exec(head)?.[1];
-  if (topicLine !== frontmatter.topic) problems.push('`topic` must be written on one line: `topic: <id>`');
+  for (const field of ['topic', 'author']) {
+    if (plainLine(head, field) !== String(frontmatter[field] ?? '')) problems.push(`\`${field}\` must be written on one line: \`${field}: <id>\``);
+  }
   const draftLine = /^draft:[ \t]*(true|false)[ \t]*$/m.exec(head)?.[1];
   if ((draftLine === 'true') !== (frontmatter.draft === true))
     problems.push('`draft` must be written on one line: `draft: true`');

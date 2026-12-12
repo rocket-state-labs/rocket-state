@@ -7,7 +7,9 @@ import {
   breadcrumbData,
   collectionPageData,
   faqPageData,
+  isoDateTime,
   jsonLdText,
+  profilePageData,
   type JsonLd,
 } from '../docs/.vitepress/theme/blog/structuredData';
 import { TOPICS } from '../docs/.vitepress/theme/blog/topics';
@@ -62,8 +64,8 @@ describe('the structured data of an article', () => {
     expect(data).toMatchObject({
       headline: post.title,
       description: post.description,
-      datePublished: '2026-12-01',
-      dateModified: '2026-12-04',
+      datePublished: '2026-12-01T00:00:00+00:00',
+      dateModified: '2026-12-04T00:00:00+00:00',
       articleSection: 'Coding agents',
       keywords: 'redux, mcp',
       inLanguage: 'en-US',
@@ -90,7 +92,8 @@ describe('the structured data of an article', () => {
     expect(authorData(team)).toEqual({
       '@type': 'Organization',
       name: 'The Rocket State team',
-      url: 'https://github.com/rocket-state-labs/rocket-state',
+      url: 'https://rocket-state.com/blog/authors/rocket-state-team',
+      sameAs: ['https://github.com/rocket-state-labs/rocket-state'],
     });
     const person: BlogAuthor = {
       id: 'ada',
@@ -106,7 +109,7 @@ describe('the structured data of an article', () => {
     expect(authorData(person)).toEqual({
       '@type': 'Person',
       name: 'Ada Byron',
-      url: 'https://ada.example',
+      url: 'https://rocket-state.com/blog/authors/ada',
       jobTitle: 'Maintainer',
       sameAs: ['https://ada.example', 'https://github.com/ada'],
     });
@@ -114,6 +117,32 @@ describe('the structured data of an article', () => {
 });
 
 describe('the other structured data of the blog', () => {
+  it("describes an author's page as a ProfilePage of the person or the team", () => {
+    const older = makePost({ slug: 'older', url: '/blog/older', date: '2026-10-02' });
+    const data = profilePageData(team, [post, older]);
+    expect(data['@type']).toBe('ProfilePage');
+    expect(data).toMatchObject({
+      url: 'https://rocket-state.com/blog/authors/rocket-state-team',
+      dateCreated: '2026-10-02T00:00:00+00:00',
+      dateModified: '2026-12-04T00:00:00+00:00',
+    });
+    const entity = data['mainEntity'] as JsonLd;
+    expect(missing(entity, ['@type', 'name', 'description', 'image', 'sameAs', 'url'])).toEqual([]);
+    expect(entity['description']).toBe(team.bio);
+    expect((data['hasPart'] as JsonLd[]).map((part) => part['url'])).toEqual([
+      'https://rocket-state.com/blog/reading-a-redux-store',
+      'https://rocket-state.com/blog/older',
+    ]);
+  });
+
+  it('writes every date as a moment with its time zone', () => {
+    expect(isoDateTime('2026-12-11')).toBe('2026-12-11T00:00:00+00:00');
+    const posting = blogPostingData(post, team, agents);
+    for (const key of ['datePublished', 'dateModified']) {
+      expect(posting[key]).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/);
+    }
+  });
+
   it('gives every page a trail of numbered steps, each with a full address', () => {
     const data = breadcrumbData([
       { name: 'Rocket State', path: '/' },

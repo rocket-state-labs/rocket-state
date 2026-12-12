@@ -24,6 +24,7 @@ function meta(attribute: 'property' | 'name', key: string, content: string): Hea
 export function socialHead(page: SocialPage): HeadConfig[] {
   const head: HeadConfig[] = [
     meta('property', 'og:type', page.type),
+    meta('property', 'og:locale', 'en_US'),
     meta('property', 'og:title', page.title),
     meta('property', 'og:description', page.description),
     ...(page.url === undefined ? [] : [meta('property', 'og:url', page.url)]),
@@ -47,9 +48,27 @@ export function socialHead(page: SocialPage): HeadConfig[] {
   return head;
 }
 
+/** The tags every page carries exactly once (the site's `head` adds `og:site_name` and `twitter:card`). */
+export const REQUIRED_TAGS = [
+  'og:type',
+  'og:locale',
+  'og:title',
+  'og:description',
+  'og:image',
+  'og:image:width',
+  'og:image:height',
+  'og:image:alt',
+  'og:site_name',
+  'twitter:card',
+  'twitter:title',
+  'twitter:description',
+  'twitter:image',
+];
+
 /** The keys of the tags a page may carry once only, for the tests and the check of a build. */
 export const SINGLE_TAGS = [
   'og:type',
+  'og:locale',
   'og:title',
   'og:description',
   'og:url',

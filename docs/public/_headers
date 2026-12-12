@@ -1,11 +1,19 @@
 # Response headers of the site, which Cloudflare Pages reads from the root of the build
 # (https://developers.cloudflare.com/pages/configuration/headers/). Only the newest version of the
-# docs is at the root; an older version's build carries no copy of this file.
+# docs is at the root; an older version's build carries no copy of this file. No rule of
+# `_redirects` reaches these addresses (`tests/docs.blogHeaders.test.ts`), so none is shadowed.
 #
-# Every published article of the blog is also written as plain Markdown, at /blog/<slug>.md, for
-# a language model to fetch. It is sent as Markdown, and names the article's page as the canonical
-# one, so a search engine credits the page and never ranks its copy in its place. (`:slug` stops
-# at the dot, so it is the slug alone; no rule of `_redirects` touches these addresses.)
-/blog/:slug.md
+# Every published article of the blog is also written as plain Markdown, at its address plus `.md`
+# (as llmstxt.org has it), for a language model to fetch. It is sent as Markdown, and names the
+# article's page as the canonical one, so a search engine credits the page and never ranks its copy
+# in its place. (`*` is the slug, and `:splat` writes it again.)
+/blog/*.md
   Content-Type: text/markdown; charset=utf-8
-  Link: <https://rocket-state.com/blog/:slug>; rel="canonical"
+  Link: <https://rocket-state.com/blog/:splat>; rel="canonical"
+
+# The blog's feeds, each with its own media type
+/blog/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
+/blog/feed.json
+  Content-Type: application/feed+json; charset=utf-8

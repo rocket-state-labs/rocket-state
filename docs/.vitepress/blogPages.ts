@@ -2,10 +2,12 @@ import type { HeadConfig, PageData } from 'vitepress';
 import { loadPosts } from './blogPosts.ts';
 import type { SocialPage } from './socialHead.ts';
 import { authorOf } from './theme/blog/authors.ts';
+import type { BlogAuthor } from './theme/blog/authors.ts';
 import { lastChanged, slugOf } from './theme/blog/posts.ts';
 import type { BlogPost } from './theme/blog/posts.ts';
 import {
   absoluteUrl,
+  authorPath,
   BLOG_DESCRIPTION,
   BLOG_PATH,
   BLOG_TITLE,
@@ -25,7 +27,9 @@ import {
   breadcrumbData,
   collectionPageData,
   faqPageData,
+  isoDateTime,
   jsonLdText,
+  profilePageData,
 } from './theme/blog/structuredData.ts';
 import { topicOf } from './theme/blog/topics.ts';
 
@@ -35,11 +39,12 @@ import { topicOf } from './theme/blog/topics.ts';
  * Markdown copy, its structured data, and what it tells a link preview (returned, for
  * `socialHead`). A page that is not the blog's is left as it is, and `undefined` is returned.
  */
-export type BlogPageKind = 'index' | 'topic' | 'article';
+export type BlogPageKind = 'index' | 'topic' | 'author' | 'article';
 
 export function blogPageKind(relativePath: string): BlogPageKind | undefined {
   if (relativePath === 'blog/index.md') return 'index';
-  if (relativePath === 'blog/topics/[topic].md' || /^blog\/topics\/[\w-]+\.md$/.test(relativePath)) return 'topic';
+  if (/^blog\/topics\/[\w[\]-]+\.md$/.test(relativePath)) return 'topic';
+  if (/^blog\/authors\/[\w[\]-]+\.md$/.test(relativePath)) return 'author';
   if (/^blog\/[\w-]+\.md$/.test(relativePath)) return 'article';
   return undefined;
 }
@@ -76,8 +81,8 @@ function articleSocial(post: BlogPost, section: string): SocialPage {
       alt: `${post.title}, on the Rocket State blog`,
     },
     article: {
-      publishedTime: post.date,
-      modifiedTime: lastChanged(post),
+      publishedTime: isoDateTime(post.date),
+      modifiedTime: isoDateTime(lastChanged(post)),
       section,
       tags: post.keywords,
     },
@@ -124,6 +129,12 @@ export async function transformBlogPage(pageData: PageData): Promise<SocialPage 
     return { title: `${topic.name}, on the Rocket State blog`, description: topic.description, url: absoluteUrl(topicPath(topic.id)), type: 'website', image: SITE_SHARE };
   }
 
+  if (kind === 'author') {
+    const author = authorOf(String(pageData.params?.author ?? ''));
+    if (author === undefined) return undefined;
+    return authorPage(pageData, author, posts.filter((post) => post.author === author.id));
+  }
+
   const post = posts.find((candidate) => candidate.slug === slugOf(`/${pageData.relativePath}`));
   const topic = topicOf(post?.topic ?? '');
   const author = authorOf(post?.author ?? '');
@@ -137,6 +148,20 @@ export async function transformBlogPage(pageData: PageData): Promise<SocialPage 
   head.push(jsonLd(blogPostingData(post, author, topic)), jsonLd(breadcrumbData(trail)));
   if (post.faq.length > 0) head.push(jsonLd(faqPageData(post)));
   return articleSocial(post, topic.name);
+}
+
+/** An author's page: their name as its title, their bio as its description, a ProfilePage. */
+function authorPage(pageData: PageData, author: BlogAuthor, posts: BlogPost[]): SocialPage {
+  const { frontmatter } = pageData;
+  const description = `${author.bio} Every article ${author.name} wrote on the Rocket State blog.`;
+  pageData.title = author.name;
+  pageData.titleTemplate = ':title · Rocket State blog';
+  pageData.description = description;
+  Object.assign(frontmatter, { title: author.name, description, titleTemplate: ':title · Rocket State blog', aside: false });
+  const head = frontmatter.head as HeadConfig[];
+  const trail = [HOME, BLOG, { name: author.name, path: authorPath(author.id) }];
+  head.push(jsonLd(profilePageData(author, posts)), jsonLd(breadcrumbData(trail)));
+  return { title: `${author.name}, on the Rocket State blog`, description, url: absoluteUrl(authorPath(author.id)), type: 'website', image: SITE_SHARE };
 }
 
 /** What every other page tells a link preview: its own title and description, the site's image. */

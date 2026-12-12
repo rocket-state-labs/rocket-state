@@ -39,6 +39,11 @@ export function topicPath(topicId: string): string {
   return `/blog/topics/${topicId}`;
 }
 
+/** An author's page: who they are, and every article they wrote. */
+export function authorPath(authorId: string): string {
+  return `/blog/authors/${authorId}`;
+}
+
 export const RSS_FEED_PATH = '/blog/feed.xml';
 export const JSON_FEED_PATH = '/blog/feed.json';
 

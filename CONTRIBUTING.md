@@ -229,7 +229,8 @@ The docs are a VitePress site in `docs/`, published at rocket-state.com.
   Why (`why/`), Agent (`agent/`: the MCP server, for whatever library holds the state), Libraries
   (`libraries/`: a page that lists them all, and each library's own pages), Engine (Rocket State's
   own state: `learn/`, `from/` and `recipes/`, which share one sidebar) and Reference
-  (`reference/`). A page you move keeps its old address: add a line to `docs/public/_redirects`.
+  (`reference/`). The blog (`blog/`) comes after them, and is written as "Writing a blog article"
+  below says. A page you move keeps its old address: add a line to `docs/public/_redirects`.
   A page title names the problem it solves. The chips under it
   in the sidebar are the things a developer types, and each links to a heading id on the page
   (`` ## `pod()` {#pod} ``). If you rename a heading, keep its id.
@@ -271,6 +272,98 @@ The docs are a VitePress site in `docs/`, published at rocket-state.com.
 - Links are absolute site paths without `.md` (`/learn/state/lists#push`).
 - A page that sells carries no list of shortcomings: each trade-off lives on `/why/trade-offs`
   with its reason, and other pages link there.
+
+### Writing a blog article
+
+The blog is at `/blog/`, one page per article (`docs/blog/<slug>.md`, served at `/blog/<slug>`) and
+one per topic (`/blog/topics/<topic>`). It is not versioned: only the newest build of the site has it.
+Write an article as you write a docs page (the voice, the samples, the links and the figures follow
+"Writing a docs page" above), against the contract below, which `pnpm docs:check` holds every article
+to, with a sentence for each breach. `docs/blog/the-sample-article.md` uses every part an article may
+use; start from a copy of it.
+
+**The file.** Its name is the slug: lowercase words and hyphens (`why-agents-read-state.md`). The
+slug is the address, and the address never changes once published (a moved article gets a line in
+`docs/public/_redirects`).
+
+**The frontmatter.** Exactly these fields, and no others:
+
+| Field | Required | What it is |
+| :-- | :-- | :-- |
+| `title` | yes | The heading and the `<title>`. 60 characters at most. |
+| `description` | yes | The lede under the title and the meta description: 110 to 160 characters, one or two sentences that answer the title. |
+| `date` | yes | The day it was first published, `YYYY-MM-DD`. Typed, never read from git: pull requests are squashed. |
+| `updated` | no | The day it last changed in substance, `YYYY-MM-DD`, not before `date`. Shown as "Updated", and used as its modified date everywhere. |
+| `author` | yes | An id from `docs/.vitepress/theme/blog/authors.ts`. |
+| `topic` | yes | An id from `docs/.vitepress/theme/blog/topics.ts`, written on one line (`topic: agents`). |
+| `keywords` | no | A list of at most 8 words or short phrases. |
+| `takeaways` | yes | 3 to 5 sentences, each 40 to 240 characters and ending with a full stop, each a complete claim that stands alone when quoted. Drawn as "Key takeaways" before the first paragraph. |
+| `faq` | no | 1 to 8 entries of `question` (ending with `?`) and `answer` (plain text: no Markdown, no HTML). Drawn at the article's end and written into its `FAQPage` structured data, from the same entries. |
+| `draft` | no | `draft: true`, on one line: shown by `pnpm docs:dev` with a "Draft" mark, left out of the production build, the index, the topic pages, the feeds, the sitemap, `llms.txt` and the search. |
+| `cover` | no | `{ variant: 2 }` (1 to 12) draws the topic's cover from another throw of the slug; `{ component: Name }` draws a component the theme registers instead. |
+
+A title or description has no `: ` unless it is quoted (YAML would read a second key). An unquoted
+`date: 2026-12-11` is fine.
+
+**The body.** Markdown, starting at `##` (the title is drawn from `title`), with no heading that
+skips a level. Write a section's heading as the question it answers where it reads naturally
+("What does a coding agent see in a running app?"): the design draws it to be read as one. Tables
+for anything with two or more dimensions; each row should make sense quoted alone. Samples are
+checked by `pnpm docs:check` as a docs page's are, and `<<< @/../recipes/...#snippet` imports a
+tested one.
+
+**Figures.** An article may use any component the docs register: the live stages
+(`<LiveStage chapter="why" />`), the benchmark races and charts (`<BenchRaces>`, `<SizeChart>`), the
+step drawings, `<CodeCompare>`. A component that draws a figure goes inside a `<BlogFigure>`, whose
+`caption` (on its first line) says what it shows; the article's Markdown copy says that sentence in
+its place. A picture is a `<BlogFigure>` too, with its size, so nothing moves as it loads (Markdown's
+`![]()` is refused):
+
+```html
+<BlogFigure caption="One write, and what it woke up." wide>
+  <LiveStage chapter="why" />
+</BlogFigure>
+
+<BlogFigure caption="What the agent read." src="/blog/images/agent-read.png" alt="..." width="1200" height="700" />
+```
+
+A figure in a sentence is a component that reads it from the repository (`<AddedSize />`,
+`<BenchGap />`, `<BenchSampleCount />`), never a typed number; the Markdown copy links to where it
+is measured.
+
+**The pictures.** The cover is drawn by the site from the slug and the topic; nobody draws one by
+hand. After writing an article, and after changing its title, topic or `cover`, run
+`pnpm docs:blog-images` (it needs the Chrome the benchmarks use) and commit what it writes: the cover
+(`docs/public/blog/covers/<slug>.svg`), the share image (`docs/public/blog/share/<slug>.png`) and
+`docs/.vitepress/theme/blog/shareImages.json`, which records what each share image was drawn from.
+`pnpm docs:check` fails, without Chrome, when one is missing or was drawn from an older title,
+topic or cover.
+
+**Previewing.** `pnpm docs:dev`, then `/blog/<slug>`. A draft is shown there, marked. The feeds and
+the Markdown copies are written by the production build only: `pnpm docs:build` and
+`pnpm docs:preview` to see them.
+
+**Publishing.** Remove `draft: true` (or set it to `false`), set `date` to the day it ships, run
+`node docs/scripts/build-llms.mjs` (the blog's section of `llms.txt` lists every published article)
+and `pnpm docs:check`, and commit with a `docs(blog): ...` title, which releases nothing.
+
+**An author or a topic.** Each author with a published article has a page of their own,
+`/blog/authors/<id>`, which the article's byline leads to. A person is one entry in `authors.ts` (`kind: 'person'`, a name, a role, a
+bio of one or two sentences, their links, and a square portrait under `docs/public/blog/authors/` if
+they want one: without it their initials are drawn). A topic is one entry in `topics.ts`: an id that
+becomes its address, a name, a description of 110 to 160 characters (its page's lede and meta
+description), the motif its covers share, and the two or three docs pages its articles lead into. A
+topic's page exists once one of its articles is published.
+
+**The checks.** `pnpm docs:check` (the contract, the components, the pictures, every link, and
+that `llms.txt` and `robots.txt` are up to date), then `pnpm docs:build` (which reads the built
+site for every page's tags, the blog's canonical links and the absence of drafts), and
+`pnpm vitest run tests/docs.blog` for the blog's own parts.
+
+**A crawler.** `robots.txt` names the crawlers of the AI products from one list,
+`docs/.vitepress/crawlers.ts`, each token as its vendor's own documentation gives it. Add one to its
+vendor's line (or a line for a new vendor, with the page that documents it), then run
+`node docs/scripts/build-robots.mjs`.
 
 ### Versions of the docs
 

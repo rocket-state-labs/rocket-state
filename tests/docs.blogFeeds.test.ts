@@ -98,3 +98,31 @@ describe('the JSON feed', () => {
     expect(rssFeed({ ...context, posts: [] })).not.toContain('<item>');
   });
 });
+
+describe('the fields each feed format requires', () => {
+  it('RSS 2.0: a channel with a title, a link and a description; each item a title or description', () => {
+    const xml = rssFeed(context);
+    const channel = xml.slice(xml.indexOf('<channel>'), xml.indexOf('<item>'));
+    for (const field of ['title', 'link', 'description']) {
+      expect(channel, field).toMatch(new RegExp(`<${field}>[^<]+</${field}>`));
+    }
+    const items = xml.split('<item>').slice(1);
+    expect(items).toHaveLength(2);
+    for (const item of items) {
+      expect(item).toMatch(/<title>[^<]+<\/title>|<description>[^<]+<\/description>/);
+    }
+  });
+
+  it('JSON Feed 1.1: a version, a title and items; each item an id and its content', () => {
+    const feed = JSON.parse(jsonFeed(context)) as Record<string, unknown>;
+    expect(typeof feed['version']).toBe('string');
+    expect(typeof feed['title']).toBe('string');
+    expect(Array.isArray(feed['items'])).toBe(true);
+    for (const item of feed['items'] as Array<Record<string, unknown>>) {
+      expect(typeof item['id']).toBe('string');
+      expect(
+        typeof item['content_html'] === 'string' || typeof item['content_text'] === 'string',
+      ).toBe(true);
+    }
+  });
+});

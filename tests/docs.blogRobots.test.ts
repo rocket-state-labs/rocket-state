@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { CONTENT_SIGNAL, CRAWLERS } from '../docs/.vitepress/crawlers';
 
 /**
  * `docs/public/robots.txt`, the file the site serves: every crawler may read every page, the AI
@@ -55,19 +56,8 @@ function isAllowed(agent: string, path: string): boolean {
   return matching[0]?.field !== 'disallow';
 }
 
-const AI_CRAWLERS = [
-  'GPTBot',
-  'OAI-SearchBot',
-  'ChatGPT-User',
-  'ClaudeBot',
-  'Claude-SearchBot',
-  'Claude-User',
-  'PerplexityBot',
-  'Perplexity-User',
-  'Google-Extended',
-  'Applebot-Extended',
-  'CCBot',
-];
+/** Every crawler the list names (`docs/.vitepress/crawlers.ts`), the one place a crawler is added. */
+const AI_CRAWLERS = CRAWLERS.flatMap((vendor) => vendor.tokens);
 
 describe("the site's robots.txt", () => {
   it('disallows no page', () => {
@@ -83,6 +73,19 @@ describe("the site's robots.txt", () => {
     for (const crawler of AI_CRAWLERS) {
       expect(named, crawler).toContain(crawler);
     }
+    for (const crawler of [
+      'GPTBot',
+      'OAI-SearchBot',
+      'ClaudeBot',
+      'Claude-SearchBot',
+      'PerplexityBot',
+      'Google-Extended',
+      'Bingbot',
+      'Applebot-Extended',
+      'CCBot',
+    ]) {
+      expect(AI_CRAWLERS, crawler).toContain(crawler);
+    }
     expect(
       readGroups().every((group) =>
         group.rules.some((rule) => rule.field === 'allow' && rule.value === '/'),
@@ -94,10 +97,19 @@ describe("the site's robots.txt", () => {
     for (const group of readGroups()) {
       expect(group.rules).toContainEqual({
         field: 'content-signal',
-        value: 'search=yes, ai-input=yes, ai-train=yes',
+        value: CONTENT_SIGNAL,
       });
     }
     expect(readGroups().some((group) => group.agents.includes('*'))).toBe(true);
+    expect(CONTENT_SIGNAL).toBe('search=yes, ai-input=yes, ai-train=yes');
+  });
+
+  it('gives each vendor a group of its own, under a comment that says what it is', () => {
+    for (const vendor of CRAWLERS) {
+      const comment = text.indexOf(`# ${vendor.vendor}: `);
+      expect(comment, vendor.vendor).toBeGreaterThan(-1);
+      expect(text.slice(comment).split('\n')[1]).toBe(`User-agent: ${vendor.tokens[0]}`);
+    }
   });
 
   it('lets every crawler reach every address of the blog', () => {

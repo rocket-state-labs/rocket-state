@@ -3,6 +3,7 @@ import { h } from 'vue';
 import BlogArticleEnd from './BlogArticleEnd.vue';
 import BlogArticleFoot from './BlogArticleFoot.vue';
 import BlogArticleHeader from './BlogArticleHeader.vue';
+import BlogAuthorPage from './BlogAuthorPage.vue';
 import BlogFigure from './BlogFigure.vue';
 import BlogFooter from './BlogFooter.vue';
 import BlogIndex from './BlogIndex.vue';
@@ -11,7 +12,8 @@ import BlogTakeaways from './BlogTakeaways.vue';
 import BlogTopicPage from './BlogTopicPage.vue';
 
 /**
- * The blog's parts. Its pages name two of them (`docs/blog/index.md`, `blog/topics/[topic].md`),
+ * The blog's parts. Its pages name three of them (`docs/blog/index.md`, `blog/topics/[topic].md`,
+ * `blog/authors/[author].md`),
  * an article may use `<BlogFigure>`, and the rest go into the slots of VitePress's layout around
  * an article (each draws nothing on a page that is not the blog's):
  *
@@ -25,6 +27,7 @@ import BlogTopicPage from './BlogTopicPage.vue';
 export function registerBlogComponents(app: App): void {
   app.component('BlogIndex', BlogIndex);
   app.component('BlogTopicPage', BlogTopicPage);
+  app.component('BlogAuthorPage', BlogAuthorPage);
   app.component('BlogFigure', BlogFigure);
 }
 

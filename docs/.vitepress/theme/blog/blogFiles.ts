@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { plainLine } from './contract.ts';
 
 /**
  * The articles in `docs/blog/`, as the site's configuration needs them before VitePress has read
@@ -13,6 +14,7 @@ export interface ArticleFileSummary {
   /** The file, relative to `docs/`: what `srcExclude` names. */
   relativePath: string;
   topic: string;
+  author: string;
   isDraft: boolean;
 }
 
@@ -29,21 +31,23 @@ export function listArticleFiles(docsDir: string): ArticleFileSummary[] {
       return {
         slug: name.replace(/\.md$/, ''),
         relativePath: `blog/${name}`,
-        topic: /^topic:[ \t]*['"]?([\w-]+)['"]?[ \t]*$/m.exec(head)?.[1] ?? '',
+        topic: plainLine(head, 'topic'),
+        author: plainLine(head, 'author'),
         isDraft: /^draft:[ \t]*true[ \t]*$/m.test(head),
       };
     });
 }
 
 /**
- * The topics that have an article in this build, in the order of `topics.ts`. In production a
- * draft does not count: a topic whose only article is a draft has no page.
+ * The topics (or the authors) that have an article in this build, in the order of their list. In
+ * production a draft does not count: a topic whose only article is a draft has no page.
  */
-export function topicsWithArticles(
+export function withArticles(
   files: ArticleFileSummary[],
-  topicIds: string[],
+  ids: string[],
+  field: 'topic' | 'author',
   { includeDrafts }: { includeDrafts: boolean },
 ): string[] {
-  const used = new Set(files.filter((file) => includeDrafts || !file.isDraft).map((file) => file.topic));
-  return topicIds.filter((id) => used.has(id));
+  const used = new Set(files.filter((file) => includeDrafts || !file.isDraft).map((file) => file[field]));
+  return ids.filter((id) => used.has(id));
 }

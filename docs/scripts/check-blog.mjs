@@ -100,14 +100,17 @@ export async function checkBlog() {
 }
 
 /**
- * The topic pages a production build makes (a topic with a published article), as routes the
- * link check accepts: `/blog/topics/<id>`.
+ * The topic and author pages a production build makes (one with a published article), as routes
+ * the link check accepts: `/blog/topics/<id>`, `/blog/authors/<id>`.
  */
 export async function blogTopicRoutes() {
-  const { listArticleFiles, topicsWithArticles } = await import(join(themeDir, 'blog/blogFiles.ts'));
+  const { listArticleFiles, withArticles } = await import(join(themeDir, 'blog/blogFiles.ts'));
   const { TOPICS } = await import(join(themeDir, 'blog/topics.ts'));
-  const topicIds = TOPICS.map((topic) => topic.id);
-  return topicsWithArticles(listArticleFiles(docsDir), topicIds, { includeDrafts: false }).map(
-    (id) => `/blog/topics/${id}`,
-  );
+  const { AUTHORS } = await import(join(themeDir, 'blog/authors.ts'));
+  const files = listArticleFiles(docsDir);
+  const published = { includeDrafts: false };
+  return [
+    ...withArticles(files, TOPICS.map((topic) => topic.id), 'topic', published).map((id) => `/blog/topics/${id}`),
+    ...withArticles(files, AUTHORS.map((author) => author.id), 'author', published).map((id) => `/blog/authors/${id}`),
+  ];
 }

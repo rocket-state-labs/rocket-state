@@ -11,7 +11,7 @@ import { readDocsVersion } from './docsVersion';
 import { socialHead } from './socialHead';
 import { listArticleFiles } from './theme/blog/blogFiles';
 import { lastChanged } from './theme/blog/posts';
-import { BLOG_PATH, SITE_URL, topicPath } from './theme/blog/site';
+import { authorPath, BLOG_PATH, SITE_URL, topicPath } from './theme/blog/site';
 import { stageFrames } from './theme/hub/stage/stageFrames';
 import { nav, sidebar } from './sidebar';
 import type { RocketThemeConfig } from './theme/versions';
@@ -98,7 +98,7 @@ const siteAliases = [
 /**
  * The sitemap's date for a page of the blog is the date its articles carry (`updated`, else
  * `date`), never the time of a commit: articles are squash-merged, and a fix of a typo is no news.
- * A topic's date and the index's are those of their newest article.
+ * The date of a topic's page, an author's and the index's is that of their newest article.
  */
 async function datedBlogSitemap<Item extends { url: string; lastmod?: string | number | Date }>(
   items: Item[],
@@ -112,9 +112,12 @@ async function datedBlogSitemap<Item extends { url: string; lastmod?: string | n
       return item;
     }
     const post = posts.find((candidate) => candidate.url === path);
-    const ofTopic = posts.filter((candidate) => topicPath(candidate.topic) === path);
+    // A topic's page and an author's are as new as their newest article
+    const listed = posts.filter(
+      (candidate) => topicPath(candidate.topic) === path || authorPath(candidate.author) === path,
+    );
     const lastmod =
-      post !== undefined ? lastChanged(post) : newestOf(path === BLOG_PATH ? posts : ofTopic);
+      post !== undefined ? lastChanged(post) : newestOf(path === BLOG_PATH ? posts : listed);
     // The blog's index before its first article has no date of its own (not a commit's)
     const dated = { ...item, lastmod };
     if (lastmod === undefined) delete dated.lastmod;
@@ -185,9 +188,10 @@ export default defineConfigWithTheme<RocketThemeConfig>({
       pageData.frontmatter.aside ??= false;
     }
   },
-  // The version menu reads the list of versions from the site root. A build of the newest
-  // alone (`pnpm docs:build`) lists itself; `docs/scripts/build-versions.mjs` writes the full
-  // list over it when it adds the older versions.
+  // The newest build writes the blog's feeds and Markdown copies (`blogOutput.ts`); an older
+  // version's has no blog. The version menu reads the list of versions from the site root. A
+  // build of the newest alone (`pnpm docs:build`) lists itself; `docs/scripts/build-versions.mjs`
+  // writes the full list over it when it adds the older versions.
   async buildEnd(siteConfig) {
     if (!docsVersion.isLatest) {
       removeBlogFromOlderVersion(siteConfig.outDir);

@@ -3,8 +3,10 @@
  * Who wrote the article, at its end: the byline at its top links here. The team is drawn with
  * the logo; a person with their portrait, or their initials, their role, and their own links.
  */
+import { withBase } from 'vitepress';
 import BlogAvatar from './BlogAvatar.vue';
 import type { BlogAuthor } from './authors.ts';
+import { authorPath } from './site.ts';
 
 defineProps<{ author: BlogAuthor }>();
 </script>
@@ -19,7 +21,10 @@ defineProps<{ author: BlogAuthor }>();
         <span v-if="author.role" class="rs-bauthor-role">{{ author.role }}</span>
       </h2>
       <p class="rs-bauthor-bio">{{ author.bio }}</p>
-      <ul v-if="author.links.length > 0" class="rs-bauthor-links">
+      <ul class="rs-bauthor-links">
+        <li>
+          <a :href="withBase(authorPath(author.id))">Every article by {{ author.kind === 'person' ? author.name : 'the team' }}</a>
+        </li>
         <li v-for="link in author.links" :key="link.url">
           <a :href="link.url" target="_blank" rel="noopener me">
             {{ link.label }}

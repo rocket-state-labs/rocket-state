@@ -14,8 +14,20 @@ afterEach(() => {
 });
 
 const files = [
-  { slug: 'published', relativePath: 'blog/published.md', topic: 'agents', isDraft: false },
-  { slug: 'draft', relativePath: 'blog/draft.md', topic: 'agents', isDraft: true },
+  {
+    slug: 'published',
+    relativePath: 'blog/published.md',
+    topic: 'agents',
+    author: 'rocket-state-team',
+    isDraft: false,
+  },
+  {
+    slug: 'draft',
+    relativePath: 'blog/draft.md',
+    topic: 'agents',
+    author: 'rocket-state-team',
+    isDraft: true,
+  },
 ];
 
 describe('the blog in a versioned build of the docs', () => {

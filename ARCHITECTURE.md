@@ -2694,7 +2694,8 @@ where the JavaScript time of one row goes; it is a tool, never a source of publi
 state library, the way in), Libraries (a menu of `LIBRARIES` in `theme/libraries/libraries.ts`, and
 `libraries/`, one folder and one sidebar file under `sidebar/libraries/` per library), Engine
 (Rocket State's own state: `learn/`, `from/` and `recipes/`, which keep their addresses and share
-one sidebar, the part a reader is in open and the others folded) and Reference (`reference/`). The
+one sidebar, the part a reader is in open and the others folded) and Reference (`reference/`), then
+the blog (`blog/`, below). The
 Agent arm's step drawings are data (`components/agentFlows/`, drawn by `AgentFlow.vue`). A page
 that moves keeps its old address alive in `docs/public/_redirects` (Cloudflare Pages), and the page
 it lands on sends an old heading id on (`MovedAnchors.vue`). The site opens dark for a first visit (`appearance: 'dark'` in `config.ts`). A page
@@ -2885,6 +2886,74 @@ read: the release counts from `compatibility/verified.json`, the engine's from t
 report, the size gate and the React record (`engine/engineFigures.ts`). A scoped style never
 starts with `:global(.x) .y`: Vue keeps only `.x`, and `.rs-js` or `.dark` is the page's root
 (a clip path there once blanked the whole page); write `.x .y`, or `:global(.x .y)` whole.
+
+**The blog is the site's, not a version's** (2026-12-11; `docs/blog/`, `theme/blog/`, the
+`blog*.ts` files beside `config.ts`). An article is written once, for the site, so only the newest
+build has `/blog/`: an older version's build excludes `blog/**` (`blogExclusions` in
+`blogVersion.ts`), its header's "Blog" leads to the site root's blog (`blogNavItem`, a full address
+that VitePress does not put under the version's base), its `buildEnd` takes out the blog's public
+files, `robots.txt` and `_headers`, and `build-versions.mjs` strips the same from every older build.
+`tests/docs.blogVersion.test.ts` proves it with the variables the script hands a build. Its pages
+wear the home page's header bar and footer (`pageClass: rs-landing rs-blog`, set in `blogPages.ts`;
+`BlogFooter.vue` draws `LandingFooter.vue`), its headers are the hero's, and an article is
+VitePress's doc layout without the sidebar, its parts in the layout's slots (`blog/register.ts`).
+"On this page" is VitePress's own outline, made to stay in its column (it is pinned to the window
+upstream, which would lay it over the header).
+
+Every part reads an article through one function, `toBlogPost` (`theme/blog/posts.ts`), from what
+VitePress's own content loader parsed (`blogPosts.ts`): the pages' data (`posts.data.ts`), the head
+and structured data of each page (`blogPages.ts`), the feeds and the Markdown copies
+(`blogOutput.ts`, in `buildEnd`), `llms.txt` and the scripts. Two things are read before VitePress
+reads any page, from plain lines of the frontmatter (`blogFiles.ts`): which files are drafts
+(`srcExclude` in production) and which topics have an article (a topic's page is made from
+`blog/topics/[topic].md` only then, so no topic page is ever empty); `docs:check` holds those lines
+equal to the YAML. Dates are typed, never read from git (pull requests are squashed): a blog page
+has no `lastUpdated`, and its sitemap date is `updated ?? date`.
+
+**What a crawler is told is what a reader sees.** The FAQ is drawn on the page and written into
+`FAQPage` from the same `faq` entries (valid schema.org; no rich result is expected of it); the
+takeaways, the dates, the author and the topic likewise feed the page, the feeds, the
+`BlogPosting` and the Markdown copy. The structured data is built by
+pure functions (`structuredData.ts`), each tested for the properties its type needs. Every page of
+the site now gets `og:*` and `twitter:*` once, from `socialHead.ts` in `transformPageData`; the
+site's `head` keeps only what is the same everywhere (`og:site_name`, `twitter:card`), so no page
+carries two of a tag. Each published article is also written as clean Markdown at
+`/blog/<slug>.md` (`markdownCopy.ts`): a figure becomes its caption, an imported sample its code, a
+counted figure a link to where it is measured; `docs/public/_headers` serves it as Markdown and
+names the page as canonical with a `Link` header. (`/blog/*.md` relies on a splat followed by a
+suffix, which Cloudflare's grammar allows and its documentation never shows: check the headers with
+`curl -I` after the first deploy that has an article. No rule of `_redirects` reaches these
+addresses, `llms.txt` or `robots.txt`: `tests/docs.blogHeaders.test.ts`.) `pageToMarkdown`
+(`docs/.vitepress/pageMarkdown.ts`) writes any page of the site this way, from its source, title,
+description and address; the blog adds an article's facts, takeaways and questions around it, and
+writing the docs pages' copies is a loop over their files. `docs/public/robots.txt` is written by
+`docs/scripts/build-robots.mjs` from one list (`docs/.vitepress/crawlers.ts`, each vendor's tokens
+with the page that documents them): every crawler may read everything, each vendor's crawlers are
+a group of their own under a comment, and every group, `*` included, states the Content Signals
+Policy's signals, all allowed, under the policy's text. An author has a page
+(`/blog/authors/<id>`, made as a topic's is, once they have an article): a `ProfilePage` whose
+main entity is the person or the team, which an article's `BlogPosting.author.url` names. Dates in
+the structured data are moments with their time zone (`T00:00:00+00:00`).
+
+**The built site is read as a crawler receives it** (`docs/scripts/check-built-site.mjs`, after
+every `pnpm docs:build`): every page has its `<title>`, its description and each tag of
+`REQUIRED_TAGS` exactly once, every blog page one canonical link and no refused snippet, no draft
+appears anywhere, every published article has its Markdown copy, and `robots.txt` is the
+repository's file. The header bar of the home page is drawn afloat by the server and moves back to
+the page's width as the page runs (VitePress marks it `top` only then); on the blog it is held at
+the top's look until the page has run (`rs-blog-live`, set by `BlogFooter.vue`), so the page does
+not move as it loads.
+
+**A cover is drawn from the slug** (`theme/blog/cover/`). No article has a picture made by hand:
+`drawCover` turns the slug (and a `cover.variant`) into a seed, and the topic into a motif (an
+agent's link, the reactive graph, a race, a launch, a crowd of satellites), over the night every
+cover shares: the home page's globe and its land, its dotted orbits, its dot grid and its orange
+light. The same markup is the header's (in the page, where `blog-article.css` moves it unless the
+reader asked for less motion), the cards' (the file `pnpm docs:blog-images` writes) and the share
+image's background (drawn in Chrome, as `build-og-image.mjs` draws the site's). Dots are drawn as
+zero-length round-capped strokes grouped by size, so a cover is about 10 kB. The share images are
+committed with a manifest of what each was drawn from, which `docs:check` compares with the
+articles without Chrome.
 
 ## Release compatibility checks (`.github/scripts/compatibility/`)
 

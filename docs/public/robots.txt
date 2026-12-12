@@ -1,13 +1,12 @@
-# robots.txt for rocket-state.com
+# robots.txt for rocket-state.com, written by docs/scripts/build-robots.mjs
 #
-# Every page of this site is public documentation, written to be found, read and quoted. Search
-# engines and AI products alike are welcome to crawl all of it, to use it to answer questions,
-# and to learn from it. The crawlers of the AI products are named one by one below, each by the
-# token its own vendor documents, so that no rule written for another crawler can ever apply to
-# them by mistake.
+# Every page of this site is public documentation, written to be found, read and quoted.
+# Search engines and AI products are welcome to crawl all of it, to answer questions with it
+# and to learn from it. The crawlers of the AI products are named group by group, each by the
+# token its vendor documents, so that no rule written for another crawler can reach them.
 #
-# The content signals below are those of the Content Signals Policy (https://contentsignals.org),
-# released by Cloudflare under CC0. Its text follows.
+# The content signals each group states are those of the Content Signals Policy
+# (https://contentsignals.org), released by Cloudflare under CC0. Its text follows.
 #
 # As a condition of accessing this website, you agree to abide by the
 # following content signals:
@@ -33,53 +32,95 @@
 # ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF
 # RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT
 # AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.
-#
-# One group for every crawler: the named ones and everyone else (*) read the same signals and
-# the same rule. The tokens were taken from each vendor's own documentation on 2026-12-11:
-#
-#   OpenAI       GPTBot, OAI-SearchBot, ChatGPT-User
-#   Anthropic    ClaudeBot, Claude-SearchBot, Claude-User
-#   Perplexity   PerplexityBot, Perplexity-User
-#   Google       Googlebot, Google-Extended, GoogleOther, Google-CloudVertexBot
-#   Apple        Applebot, Applebot-Extended
-#   Common Crawl CCBot
-#   Meta         meta-externalagent, meta-webindexer, meta-externalfetcher
-#   Amazon       Amazonbot, Amzn-SearchBot, Amzn-User
-#   Mistral      MistralAI-Training, MistralAI-Index, MistralAI-User
-#   DuckDuckGo   DuckDuckBot, DuckAssistBot
-#   You.com      YouBot
-#   Diffbot      Diffbot
-#   Ai2          AI2Bot
 
-User-agent: GPTBot
+# OpenAI: ChatGPT search, model training, and the pages a ChatGPT user asks for (https://developers.openai.com/api/docs/bots)
 User-agent: OAI-SearchBot
+User-agent: GPTBot
 User-agent: ChatGPT-User
-User-agent: ClaudeBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Anthropic: Claude's search, model training, and the pages a Claude user asks for (https://support.claude.com/en/articles/8896518-robots-txt-controls)
 User-agent: Claude-SearchBot
+User-agent: ClaudeBot
 User-agent: Claude-User
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Perplexity: Perplexity's index, and the pages a Perplexity user asks for (https://docs.perplexity.ai/guides/bots)
 User-agent: PerplexityBot
 User-agent: Perplexity-User
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Google: Search and its AI Overviews, Gemini, and Google's other crawls (https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers)
 User-agent: Googlebot
 User-agent: Google-Extended
 User-agent: GoogleOther
 User-agent: Google-CloudVertexBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Microsoft: Bing, which Copilot answers from (https://www.bing.com/webmasters/help)
+User-agent: Bingbot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Apple: Spotlight, Siri and Safari, and Apple's model training (https://support.apple.com/en-us/119829)
 User-agent: Applebot
 User-agent: Applebot-Extended
-User-agent: CCBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Meta: Meta AI's index and training, and the pages a Meta AI user asks for (https://developers.facebook.com/docs/sharing/webmasters/web-crawlers)
+User-agent: Meta-WebIndexer
 User-agent: meta-externalagent
-User-agent: meta-webindexer
 User-agent: meta-externalfetcher
-User-agent: Amazonbot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Amazon: Alexa's search, Amazon's models, and the pages an Alexa user asks for (https://developer.amazon.com/amazonbot)
 User-agent: Amzn-SearchBot
+User-agent: Amazonbot
 User-agent: Amzn-User
-User-agent: MistralAI-Training
-User-agent: MistralAI-Index
-User-agent: MistralAI-User
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Common Crawl: the open web archive many models are trained on (https://commoncrawl.org/ccbot)
+User-agent: CCBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# DuckDuckGo: search, and the sources DuckAssist answers from (https://duckduckgo.com/duckduckgo-help-pages/results/duckassistbot/)
 User-agent: DuckDuckBot
 User-agent: DuckAssistBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Mistral: Mistral's search index, the pages its users ask for, and its training (https://docs.mistral.ai/robots)
+User-agent: MistralAI-Index
+User-agent: MistralAI-User
+User-agent: MistralAI-Training
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# You.com: the You.com search engine (https://you.com/docs/youbot)
 User-agent: YouBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Diffbot: its Knowledge Graph, and the pages its users ask for (https://www.diffbot.com/docs/crawl/faq/robots-txt)
 User-agent: Diffbot
+User-agent: Diffbot-User
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Ai2: the training of open language models (https://allenai.org/crawler)
 User-agent: AI2Bot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+# Every other crawler
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
