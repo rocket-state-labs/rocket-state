@@ -53,8 +53,7 @@ export function cover(): string {
     // The planet: the state
     layers.push(
       `<circle cx="${side.centre.x}" cy="${side.centre.y}" r="34" fill="${palette.panelBar}" stroke="${palette.textFaint}" stroke-width="2"/><text x="${side.centre.x}" y="${side.centre.y + 5}" text-anchor="middle" font-family="${MONO}" font-size="15" fill="${palette.text}">app$</text>`,
-      `<text x="${side.centre.x}" y="${side.centre.y - 92}" text-anchor="middle" font-family="${SANS}" font-size="22" font-weight="700" fill="${palette.text}">${escapeXml(side.library.replace(/ [\d.]+[\w.-]*$/, ''))}</text>`,
-      `<text x="${side.centre.x}" y="${side.centre.y - 70}" text-anchor="middle" font-family="${MONO}" font-size="14" fill="${palette.textFaint}">${escapeXml(side.library.replace(/^.* /, ''))}</text>`,
+      `<text x="${side.centre.x}" y="${side.centre.y - 78}" text-anchor="middle" font-family="${SANS}" font-size="22" font-weight="700" fill="${palette.text}">${escapeXml(side.library.replace(/ [\d.]+[\w.-]*$/, ''))}</text>`,
     );
     for (const moon of moons) {
       layers.push(
@@ -101,6 +100,19 @@ export function cover(): string {
     pulse('pulse-user', 'user', 0.45);
     pulse('pulse-todos', 'todos', 2.35);
 
+    // What the write did to the value held before it: the same planet, or a new one beside the old
+    const held = move(`held-${sideIndex}`, [[4.4, 'opacity:0'], [4.9, 'opacity:1']]);
+    const isNew = side.caption.startsWith('new');
+    const before: Point = isNew ? { x: side.centre.x - 74, y: side.centre.y - 6 } : side.centre;
+    layers.push(
+      shown(
+        held,
+        [
+          isNew ? `<circle cx="${before.x}" cy="${before.y}" r="30" fill="none" stroke="${palette.textFaint}" stroke-width="1.6" stroke-dasharray="4 5"/>` : '',
+          `<text x="${before.x}" y="${before.y - (isNew ? 40 : 44)}" text-anchor="middle" font-family="${MONO}" font-size="13" fill="${palette.textFaint}">${isNew ? 'before' : 'before = after'}</text>`,
+        ].join(''),
+      ),
+    );
     const caption = move(`caption-${sideIndex}`, [[4.4, 'opacity:0'], [4.9, 'opacity:1']]);
     layers.push(shown(caption, `<text x="${side.centre.x}" y="592" text-anchor="middle" font-family="${MONO}" font-size="18" fill="${sideIndex === 1 ? palette.orangeLight : palette.textMuted}">${escapeXml(side.caption)}</text>`));
   });
