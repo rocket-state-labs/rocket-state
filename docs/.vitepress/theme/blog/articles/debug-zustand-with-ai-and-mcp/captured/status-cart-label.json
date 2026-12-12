@@ -1,0 +1,2 @@
+{ "label": "Cart", "source": "zustand", "events": 1, "msSinceLastChange": 597,
+  "unchangedRepeats": "Reported 1 more times with the same content since its last change, the last 1 s ago (not stored as events): a value made anew on every render, an unstable memo or dependency, reads like this" }

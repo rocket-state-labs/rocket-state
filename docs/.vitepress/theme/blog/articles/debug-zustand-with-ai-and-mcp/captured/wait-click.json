@@ -1,0 +1,12 @@
+{
+ "events": [
+  { "id": 7883597740004, "msSinceSessionStart": 683, "type": "zustand/Ui",
+    "action": { "type": "ui/toggledCart" },
+    "changes": [{ "path": "Ui.cartOpen", "before": false, "after": true }] },
+  { "id": 7883597740005, "msSinceSessionStart": 684, "type": "zustand/Cart",
+    "action": { "type": "cart/add" },
+    "changes": [{ "path": "Cart.items[0]", "after": "fuel-cell" }] }
+ ],
+ "cursor": "7883597741-7883597740005",
+ "timedOut": false
+}
