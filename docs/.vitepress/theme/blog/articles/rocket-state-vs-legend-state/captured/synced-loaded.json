@@ -1,0 +1,2 @@
+{ "type": "legend/Todos", "origin": "sync",
+  "changes": [{ "path": "Todos.items[0]", "after": "Check the fuel" }] }

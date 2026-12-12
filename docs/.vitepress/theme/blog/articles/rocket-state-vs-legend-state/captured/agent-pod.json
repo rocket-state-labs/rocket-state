@@ -1,0 +1,4 @@
+{ "type": "pod/Wishlist (pod)", "origin": "WishlistButton",
+  "changes": [{ "path": "Wishlist (pod).items[1]", "after": "fuel-cell" }] }
+{ "type": "satellite/WishlistBadge",
+  "triggeredBy": ["Wishlist (pod).items"] }

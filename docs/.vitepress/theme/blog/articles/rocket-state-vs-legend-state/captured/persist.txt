@@ -1,0 +1,6 @@
+saved | rocket-settings | {"theme":"light","fontSize":14}
+saved | legend-settings | {"theme":"light","fontSize":14}
+saved | legend3-settings | {"theme":"light","fontSize":14}
+reloaded | rocket-settings | light
+reloaded | legend-settings | light
+reloaded | legend3-settings | light
