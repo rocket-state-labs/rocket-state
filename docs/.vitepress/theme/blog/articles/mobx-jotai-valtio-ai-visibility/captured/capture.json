@@ -1,0 +1,2042 @@
+{
+  "article": "mobx-jotai-valtio-ai-visibility",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "7d3d35e",
+    "node": "24.5.0",
+    "libraries": {
+      "mobx": "7.1.7",
+      "jotai": "3.0.2",
+      "valtio": "2.3.2"
+    }
+  },
+  "runs": {
+    "mobx": {
+      "name": "mobx",
+      "app": "recipes/blog/mobx-jotai-valtio-ai-visibility/wishlist-mobx.mjs",
+      "screen": [
+        "user: add fuel-cell",
+        "user: add antenna",
+        "user: remove fuel-cell",
+        "user: markSeen antenna",
+        "in the app, seen holds [\"antenna\"]",
+        "user: add heat-shield",
+        "in the app, seen holds [\"antenna\"]"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53938",
+            "appsReportTo": "http://127.0.0.1:53938/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:19.895Z",
+            "lastReportReceived": "2026-12-12T04:48:19.911Z",
+            "cursor": "48227351386-48227351385001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "mobx",
+                "events": 1,
+                "msSinceLastChange": 797
+              }
+            ],
+            "labelledPods": [
+              "Wishlist"
+            ]
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "48227351386-48227351385001",
+            "state": {
+              "Wishlist": {
+                "seen": {
+                  "__type": "Set",
+                  "value": []
+                },
+                "items": [],
+                "count": 0
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "48227351386-48227351385001",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 48227351385002,
+                "msSinceSessionStart": 814,
+                "type": "mobx/Wishlist",
+                "action": {
+                  "type": "add",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist.items[0]",
+                    "after": "fuel-cell"
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 0,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "48227351386-48227351385002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "48227351386-48227351385002",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 48227351385003,
+                "msSinceSessionStart": 967,
+                "type": "mobx/Wishlist",
+                "action": {
+                  "type": "add",
+                  "args": [
+                    "antenna"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist.items[1]",
+                    "after": "antenna"
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "48227351386-48227351385003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "48227351386-48227351385003",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 48227351385004,
+                "msSinceSessionStart": 1118,
+                "type": "mobx/Wishlist",
+                "action": {
+                  "type": "remove",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist.items[0]",
+                    "before": "fuel-cell",
+                    "removed": true
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 2,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "48227351386-48227351385004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "48227351386-48227351385004",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [],
+            "cursor": "48227351386-48227351385004",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "48227351386-48227351385004",
+            "state": {
+              "Wishlist": {
+                "seen": {
+                  "__type": "Set",
+                  "value": []
+                },
+                "items": [
+                  "antenna"
+                ],
+                "count": 1
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "48227351386-48227351385004",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 48227351385005,
+                "msSinceSessionStart": 2075,
+                "type": "mobx/Wishlist",
+                "action": {
+                  "type": "add",
+                  "args": [
+                    "heat-shield"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist.seen",
+                    "before": {
+                      "__type": "Set",
+                      "value": []
+                    },
+                    "after": {
+                      "__type": "Set",
+                      "value": [
+                        "antenna"
+                      ]
+                    }
+                  },
+                  {
+                    "path": "Wishlist.items[1]",
+                    "after": "heat-shield"
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "48227351386-48227351385005",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "48227351386-48227351385005",
+            "state": {
+              "Wishlist": {
+                "seen": {
+                  "__type": "Set",
+                  "value": [
+                    "antenna"
+                  ]
+                },
+                "items": [
+                  "antenna",
+                  "heat-shield"
+                ],
+                "count": 2
+              }
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53938",
+            "appsReportTo": "http://127.0.0.1:53938/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:19.895Z",
+            "lastReportReceived": "2026-12-12T04:48:21.971Z",
+            "cursor": "48227351386-48227351385005",
+            "eventsHeld": 5,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "mobx",
+                "events": 5,
+                "msSinceLastChange": 151
+              }
+            ],
+            "labelledPods": [
+              "Wishlist"
+            ]
+          }
+        }
+      ]
+    },
+    "jotai": {
+      "name": "jotai",
+      "app": "recipes/blog/mobx-jotai-valtio-ai-visibility/wishlist-jotai.mjs",
+      "screen": [
+        "user: add fuel-cell",
+        "user: add antenna",
+        "user: remove fuel-cell",
+        "user: markSeen antenna",
+        "in the app, seen holds [\"antenna\"]",
+        "user: add heat-shield",
+        "in the app, seen holds [\"antenna\"]"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53940",
+            "appsReportTo": "http://127.0.0.1:53940/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:22.209Z",
+            "lastReportReceived": "2026-12-12T04:48:22.225Z",
+            "cursor": "17707773820-17707773819003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "jotai",
+                "events": 1,
+                "msSinceLastChange": 800
+              },
+              {
+                "label": "WishlistCount",
+                "source": "jotai",
+                "events": 1,
+                "msSinceLastChange": 800
+              },
+              {
+                "label": "Seen",
+                "source": "jotai",
+                "events": 1,
+                "msSinceLastChange": 800
+              }
+            ],
+            "labelledPods": [
+              "Wishlist",
+              "WishlistCount",
+              "Seen"
+            ]
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "17707773820-17707773819003",
+            "state": {
+              "Wishlist": [],
+              "WishlistCount": 0,
+              "Seen": {
+                "__type": "Set",
+                "value": []
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "17707773820-17707773819003",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 17707773819004,
+                "msSinceSessionStart": 820,
+                "type": "jotai/Wishlist",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 17707773819005,
+                "msSinceSessionStart": 820,
+                "type": "jotai/WishlistCount",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "WishlistCount",
+                    "before": 0,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "17707773820-17707773819005",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "17707773820-17707773819005",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 17707773819006,
+                "msSinceSessionStart": 975,
+                "type": "jotai/Wishlist",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "antenna"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist[1]",
+                    "after": "antenna"
+                  }
+                ]
+              },
+              {
+                "id": 17707773819007,
+                "msSinceSessionStart": 975,
+                "type": "jotai/WishlistCount",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "antenna"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "WishlistCount",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "17707773820-17707773819007",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "17707773820-17707773819007",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 17707773819008,
+                "msSinceSessionStart": 1128,
+                "type": "jotai/Wishlist",
+                "action": {
+                  "type": "Remove",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist[0]",
+                    "before": "fuel-cell",
+                    "removed": true
+                  }
+                ]
+              },
+              {
+                "id": 17707773819009,
+                "msSinceSessionStart": 1128,
+                "type": "jotai/WishlistCount",
+                "action": {
+                  "type": "Remove",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "WishlistCount",
+                    "before": 2,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "17707773820-17707773819009",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "17707773820-17707773819009",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [],
+            "cursor": "17707773820-17707773819009",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "17707773820-17707773819009",
+            "state": {
+              "Wishlist": [
+                "antenna"
+              ],
+              "WishlistCount": 1,
+              "Seen": {
+                "__type": "Set",
+                "value": []
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "17707773820-17707773819009",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 17707773819010,
+                "msSinceSessionStart": 2083,
+                "type": "jotai/Wishlist",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "heat-shield"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist[1]",
+                    "after": "heat-shield"
+                  }
+                ]
+              },
+              {
+                "id": 17707773819011,
+                "msSinceSessionStart": 2083,
+                "type": "jotai/WishlistCount",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "heat-shield"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "WishlistCount",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "17707773820-17707773819011",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "17707773820-17707773819011",
+            "state": {
+              "Wishlist": [
+                "antenna",
+                "heat-shield"
+              ],
+              "WishlistCount": 2,
+              "Seen": {
+                "__type": "Set",
+                "value": []
+              }
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53940",
+            "appsReportTo": "http://127.0.0.1:53940/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:22.209Z",
+            "lastReportReceived": "2026-12-12T04:48:24.294Z",
+            "cursor": "17707773820-17707773819011",
+            "eventsHeld": 11,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "jotai",
+                "events": 5,
+                "msSinceLastChange": 152
+              },
+              {
+                "label": "WishlistCount",
+                "source": "jotai",
+                "events": 5,
+                "msSinceLastChange": 152
+              },
+              {
+                "label": "Seen",
+                "source": "jotai",
+                "events": 1,
+                "msSinceLastChange": 2221
+              }
+            ],
+            "labelledPods": [
+              "Wishlist",
+              "WishlistCount",
+              "Seen"
+            ]
+          }
+        }
+      ]
+    },
+    "valtio": {
+      "name": "valtio",
+      "app": "recipes/blog/mobx-jotai-valtio-ai-visibility/wishlist-valtio.mjs",
+      "screen": [
+        "user: add fuel-cell",
+        "user: add antenna",
+        "user: remove fuel-cell",
+        "user: markSeen antenna",
+        "in the app, seen holds [\"antenna\"]",
+        "user: add heat-shield",
+        "in the app, seen holds [\"antenna\"]"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53945",
+            "appsReportTo": "http://127.0.0.1:53945/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:24.522Z",
+            "lastReportReceived": "2026-12-12T04:48:24.537Z",
+            "cursor": "647552474-647552473001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "valtio",
+                "events": 1,
+                "msSinceLastChange": 798
+              }
+            ],
+            "labelledPods": [
+              "Wishlist"
+            ]
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "647552474-647552473001",
+            "state": {
+              "Wishlist": {
+                "items": [],
+                "seen": {
+                  "__type": "Set",
+                  "value": []
+                },
+                "count": 0
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "647552474-647552473001",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 647552473002,
+                "msSinceSessionStart": 814,
+                "type": "valtio/Wishlist",
+                "changes": [
+                  {
+                    "path": "Wishlist.items[0]",
+                    "after": "fuel-cell"
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 0,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "647552474-647552473002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "647552474-647552473002",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 647552473003,
+                "msSinceSessionStart": 967,
+                "type": "valtio/Wishlist",
+                "changes": [
+                  {
+                    "path": "Wishlist.items[1]",
+                    "after": "antenna"
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "647552474-647552473003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "647552474-647552473003",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 647552473004,
+                "msSinceSessionStart": 1119,
+                "type": "valtio/Wishlist",
+                "changes": [
+                  {
+                    "path": "Wishlist.items[0]",
+                    "before": "fuel-cell",
+                    "removed": true
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 2,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "647552474-647552473004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "647552474-647552473004",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [],
+            "cursor": "647552474-647552473004",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "647552474-647552473004",
+            "state": {
+              "Wishlist": {
+                "items": [
+                  "antenna"
+                ],
+                "seen": {
+                  "__type": "Set",
+                  "value": []
+                },
+                "count": 1
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "647552474-647552473004",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 647552473005,
+                "msSinceSessionStart": 2073,
+                "type": "valtio/Wishlist",
+                "changes": [
+                  {
+                    "path": "Wishlist.items[1]",
+                    "after": "heat-shield"
+                  },
+                  {
+                    "path": "Wishlist.seen",
+                    "before": {
+                      "__type": "Set",
+                      "value": []
+                    },
+                    "after": {
+                      "__type": "Set",
+                      "value": [
+                        "antenna"
+                      ]
+                    }
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "647552474-647552473005",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "647552474-647552473005",
+            "state": {
+              "Wishlist": {
+                "items": [
+                  "antenna",
+                  "heat-shield"
+                ],
+                "seen": {
+                  "__type": "Set",
+                  "value": [
+                    "antenna"
+                  ]
+                },
+                "count": 2
+              }
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53945",
+            "appsReportTo": "http://127.0.0.1:53945/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:24.522Z",
+            "lastReportReceived": "2026-12-12T04:48:26.596Z",
+            "cursor": "647552474-647552473005",
+            "eventsHeld": 5,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "valtio",
+                "events": 5,
+                "msSinceLastChange": 151
+              }
+            ],
+            "labelledPods": [
+              "Wishlist"
+            ]
+          }
+        }
+      ]
+    },
+    "mobx-fixed": {
+      "name": "mobx-fixed",
+      "app": "recipes/blog/mobx-jotai-valtio-ai-visibility/wishlist-mobx-fixed.mjs",
+      "screen": [
+        "user: add fuel-cell",
+        "user: add antenna",
+        "user: remove fuel-cell",
+        "user: markSeen antenna",
+        "in the app, seen holds [\"antenna\"]",
+        "user: add heat-shield",
+        "in the app, seen holds [\"antenna\"]"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53949",
+            "appsReportTo": "http://127.0.0.1:53949/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:26.815Z",
+            "lastReportReceived": "2026-12-12T04:48:26.831Z",
+            "cursor": "20880552763-20880552762001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "mobx",
+                "events": 1,
+                "msSinceLastChange": 798
+              }
+            ],
+            "labelledPods": [
+              "Wishlist"
+            ]
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "20880552763-20880552762001",
+            "state": {
+              "Wishlist": {
+                "items": [],
+                "seen": {
+                  "__type": "Set",
+                  "value": []
+                },
+                "count": 0
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "20880552763-20880552762001",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 20880552762002,
+                "msSinceSessionStart": 816,
+                "type": "mobx/Wishlist",
+                "action": {
+                  "type": "add",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist.items[0]",
+                    "after": "fuel-cell"
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 0,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "20880552763-20880552762002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "20880552763-20880552762002",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 20880552762003,
+                "msSinceSessionStart": 969,
+                "type": "mobx/Wishlist",
+                "action": {
+                  "type": "add",
+                  "args": [
+                    "antenna"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist.items[1]",
+                    "after": "antenna"
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "20880552763-20880552762003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "20880552763-20880552762003",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 20880552762004,
+                "msSinceSessionStart": 1123,
+                "type": "mobx/Wishlist",
+                "action": {
+                  "type": "remove",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist.items[0]",
+                    "before": "fuel-cell",
+                    "removed": true
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 2,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "20880552763-20880552762004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "20880552763-20880552762004",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [
+              {
+                "id": 20880552762005,
+                "msSinceSessionStart": 1277,
+                "type": "mobx/Wishlist",
+                "changes": [
+                  {
+                    "path": "Wishlist.seen",
+                    "before": {
+                      "__type": "Set",
+                      "value": []
+                    },
+                    "after": {
+                      "__type": "Set",
+                      "value": [
+                        "antenna"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "20880552763-20880552762005",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "20880552763-20880552762005",
+            "state": {
+              "Wishlist": {
+                "items": [
+                  "antenna"
+                ],
+                "seen": {
+                  "__type": "Set",
+                  "value": [
+                    "antenna"
+                  ]
+                },
+                "count": 1
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "20880552763-20880552762005",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 20880552762006,
+                "msSinceSessionStart": 1430,
+                "type": "mobx/Wishlist",
+                "action": {
+                  "type": "add",
+                  "args": [
+                    "heat-shield"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist.items[1]",
+                    "after": "heat-shield"
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "20880552763-20880552762006",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "20880552763-20880552762006",
+            "state": {
+              "Wishlist": {
+                "items": [
+                  "antenna",
+                  "heat-shield"
+                ],
+                "seen": {
+                  "__type": "Set",
+                  "value": [
+                    "antenna"
+                  ]
+                },
+                "count": 2
+              }
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53949",
+            "appsReportTo": "http://127.0.0.1:53949/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:26.815Z",
+            "lastReportReceived": "2026-12-12T04:48:28.246Z",
+            "cursor": "20880552763-20880552762006",
+            "eventsHeld": 6,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "mobx",
+                "events": 6,
+                "msSinceLastChange": 151
+              }
+            ],
+            "labelledPods": [
+              "Wishlist"
+            ]
+          }
+        }
+      ]
+    },
+    "jotai-fixed": {
+      "name": "jotai-fixed",
+      "app": "recipes/blog/mobx-jotai-valtio-ai-visibility/wishlist-jotai-fixed.mjs",
+      "screen": [
+        "user: add fuel-cell",
+        "user: add antenna",
+        "user: remove fuel-cell",
+        "user: markSeen antenna",
+        "in the app, seen holds [\"antenna\"]",
+        "user: add heat-shield",
+        "in the app, seen holds [\"antenna\"]"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53953",
+            "appsReportTo": "http://127.0.0.1:53953/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:28.461Z",
+            "lastReportReceived": "2026-12-12T04:48:28.476Z",
+            "cursor": "31630540756-31630540755003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "jotai",
+                "events": 1,
+                "msSinceLastChange": 797
+              },
+              {
+                "label": "WishlistCount",
+                "source": "jotai",
+                "events": 1,
+                "msSinceLastChange": 797
+              },
+              {
+                "label": "Seen",
+                "source": "jotai",
+                "events": 1,
+                "msSinceLastChange": 797
+              }
+            ],
+            "labelledPods": [
+              "Wishlist",
+              "WishlistCount",
+              "Seen"
+            ]
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "31630540756-31630540755003",
+            "state": {
+              "Wishlist": [],
+              "WishlistCount": 0,
+              "Seen": {
+                "__type": "Set",
+                "value": []
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "31630540756-31630540755003",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 31630540755004,
+                "msSinceSessionStart": 813,
+                "type": "jotai/Wishlist",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 31630540755005,
+                "msSinceSessionStart": 814,
+                "type": "jotai/WishlistCount",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "WishlistCount",
+                    "before": 0,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "31630540756-31630540755005",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "31630540756-31630540755005",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 31630540755006,
+                "msSinceSessionStart": 966,
+                "type": "jotai/Wishlist",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "antenna"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist[1]",
+                    "after": "antenna"
+                  }
+                ]
+              },
+              {
+                "id": 31630540755007,
+                "msSinceSessionStart": 966,
+                "type": "jotai/WishlistCount",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "antenna"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "WishlistCount",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "31630540756-31630540755007",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "31630540756-31630540755007",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 31630540755008,
+                "msSinceSessionStart": 1119,
+                "type": "jotai/Wishlist",
+                "action": {
+                  "type": "Remove",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist[0]",
+                    "before": "fuel-cell",
+                    "removed": true
+                  }
+                ]
+              },
+              {
+                "id": 31630540755009,
+                "msSinceSessionStart": 1119,
+                "type": "jotai/WishlistCount",
+                "action": {
+                  "type": "Remove",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "WishlistCount",
+                    "before": 2,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "31630540756-31630540755009",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "31630540756-31630540755009",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [
+              {
+                "id": 31630540755010,
+                "msSinceSessionStart": 1271,
+                "type": "jotai/Seen",
+                "action": {
+                  "type": "Seen"
+                },
+                "changes": [
+                  {
+                    "path": "Seen",
+                    "before": {
+                      "__type": "Set",
+                      "value": []
+                    },
+                    "after": {
+                      "__type": "Set",
+                      "value": [
+                        "antenna"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "31630540756-31630540755010",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "31630540756-31630540755010",
+            "state": {
+              "Wishlist": [
+                "antenna"
+              ],
+              "WishlistCount": 1,
+              "Seen": {
+                "__type": "Set",
+                "value": [
+                  "antenna"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "31630540756-31630540755010",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 31630540755011,
+                "msSinceSessionStart": 1424,
+                "type": "jotai/Wishlist",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "heat-shield"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "Wishlist[1]",
+                    "after": "heat-shield"
+                  }
+                ]
+              },
+              {
+                "id": 31630540755012,
+                "msSinceSessionStart": 1424,
+                "type": "jotai/WishlistCount",
+                "action": {
+                  "type": "Add",
+                  "args": [
+                    "heat-shield"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "WishlistCount",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "31630540756-31630540755012",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "31630540756-31630540755012",
+            "state": {
+              "Wishlist": [
+                "antenna",
+                "heat-shield"
+              ],
+              "WishlistCount": 2,
+              "Seen": {
+                "__type": "Set",
+                "value": [
+                  "antenna"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53953",
+            "appsReportTo": "http://127.0.0.1:53953/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:28.461Z",
+            "lastReportReceived": "2026-12-12T04:48:29.886Z",
+            "cursor": "31630540756-31630540755012",
+            "eventsHeld": 12,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "jotai",
+                "events": 5,
+                "msSinceLastChange": 150
+              },
+              {
+                "label": "WishlistCount",
+                "source": "jotai",
+                "events": 5,
+                "msSinceLastChange": 150
+              },
+              {
+                "label": "Seen",
+                "source": "jotai",
+                "events": 2,
+                "msSinceLastChange": 303
+              }
+            ],
+            "labelledPods": [
+              "Wishlist",
+              "WishlistCount",
+              "Seen"
+            ]
+          }
+        }
+      ]
+    },
+    "valtio-fixed": {
+      "name": "valtio-fixed",
+      "app": "recipes/blog/mobx-jotai-valtio-ai-visibility/wishlist-valtio-fixed.mjs",
+      "screen": [
+        "user: add fuel-cell",
+        "user: add antenna",
+        "user: remove fuel-cell",
+        "user: markSeen antenna",
+        "in the app, seen holds [\"antenna\"]",
+        "user: add heat-shield",
+        "in the app, seen holds [\"antenna\"]"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53959",
+            "appsReportTo": "http://127.0.0.1:53959/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:30.103Z",
+            "lastReportReceived": "2026-12-12T04:48:30.119Z",
+            "cursor": "29980061751-29980061750001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "valtio",
+                "events": 1,
+                "msSinceLastChange": 797
+              }
+            ],
+            "labelledPods": [
+              "Wishlist"
+            ]
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "29980061751-29980061750001",
+            "state": {
+              "Wishlist": {
+                "items": [],
+                "seen": {
+                  "__type": "Set",
+                  "value": []
+                },
+                "count": 0
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "29980061751-29980061750001",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 29980061750002,
+                "msSinceSessionStart": 814,
+                "type": "valtio/Wishlist",
+                "changes": [
+                  {
+                    "path": "Wishlist.items[0]",
+                    "after": "fuel-cell"
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 0,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "29980061751-29980061750002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "29980061751-29980061750002",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 29980061750003,
+                "msSinceSessionStart": 968,
+                "type": "valtio/Wishlist",
+                "changes": [
+                  {
+                    "path": "Wishlist.items[1]",
+                    "after": "antenna"
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "29980061751-29980061750003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "29980061751-29980061750003",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 29980061750004,
+                "msSinceSessionStart": 1120,
+                "type": "valtio/Wishlist",
+                "changes": [
+                  {
+                    "path": "Wishlist.items[0]",
+                    "before": "fuel-cell",
+                    "removed": true
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 2,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "29980061751-29980061750004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "29980061751-29980061750004",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [
+              {
+                "id": 29980061750005,
+                "msSinceSessionStart": 1272,
+                "type": "valtio/Wishlist",
+                "changes": [
+                  {
+                    "path": "Wishlist.seen",
+                    "before": {
+                      "__type": "Set",
+                      "value": []
+                    },
+                    "after": {
+                      "__type": "Set",
+                      "value": [
+                        "antenna"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "29980061751-29980061750005",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "29980061751-29980061750005",
+            "state": {
+              "Wishlist": {
+                "items": [
+                  "antenna"
+                ],
+                "seen": {
+                  "__type": "Set",
+                  "value": [
+                    "antenna"
+                  ]
+                },
+                "count": 1
+              }
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "29980061751-29980061750005",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 29980061750006,
+                "msSinceSessionStart": 1425,
+                "type": "valtio/Wishlist",
+                "changes": [
+                  {
+                    "path": "Wishlist.items[1]",
+                    "after": "heat-shield"
+                  },
+                  {
+                    "path": "Wishlist.count",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "29980061751-29980061750006",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "29980061751-29980061750006",
+            "state": {
+              "Wishlist": {
+                "items": [
+                  "antenna",
+                  "heat-shield"
+                ],
+                "seen": {
+                  "__type": "Set",
+                  "value": [
+                    "antenna"
+                  ]
+                },
+                "count": 2
+              }
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53959",
+            "appsReportTo": "http://127.0.0.1:53959/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:30.103Z",
+            "lastReportReceived": "2026-12-12T04:48:31.528Z",
+            "cursor": "29980061751-29980061750006",
+            "eventsHeld": 6,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "valtio",
+                "events": 6,
+                "msSinceLastChange": 152
+              }
+            ],
+            "labelledPods": [
+              "Wishlist"
+            ]
+          }
+        }
+      ]
+    },
+    "reader": {
+      "name": "reader",
+      "app": "recipes/blog/mobx-jotai-valtio-ai-visibility/reader-runs.mjs",
+      "screen": [
+        "node run.mjs mobx: 5 steps, exit code 0",
+        "node run.mjs jotai: 5 steps, exit code 0",
+        "node run.mjs valtio: 5 steps, exit code 0"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53970",
+            "appsReportTo": "http://127.0.0.1:53970/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:48:35.480Z",
+            "lastReportReceived": "2026-12-12T04:48:37.004Z",
+            "cursor": "60147210957-60147210954021",
+            "eventsHeld": 5,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Wishlist",
+                "source": "valtio",
+                "events": 5,
+                "msSinceLastChange": 1108
+              }
+            ],
+            "labelledPods": [
+              "Wishlist"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
