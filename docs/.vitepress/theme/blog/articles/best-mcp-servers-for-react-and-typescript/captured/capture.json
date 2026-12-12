@@ -1,0 +1,222 @@
+{
+  "article": "best-mcp-servers-for-react-and-typescript",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "844084a",
+    "node": "24.5.0",
+    "libraries": {
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "zustand": "5.1.0",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "stuck": {
+      "name": "stuck",
+      "app": "recipes/blog/best-mcp-servers-for-react-and-typescript/stuck-button.mjs",
+      "screen": [
+        "screen: button \"Add to cart\"",
+        "screen: button \"Saving...\" (disabled)",
+        "network: POST /api/cart {\"item\":\"fuel-cell\"} -> 503"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51834",
+            "appsReportTo": "http://127.0.0.1:51834/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:42:19.187Z",
+            "lastReportReceived": "2026-12-12T04:42:19.206Z",
+            "cursor": "62792441049-62792441048001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 598
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "62792441049-62792441048001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 62792441048002,
+                "msSinceSessionStart": 619,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/saving"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.status",
+                    "before": "idle",
+                    "after": "saving"
+                  }
+                ]
+              }
+            ],
+            "cursor": "62792441049-62792441048002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "62792441049-62792441048002",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [],
+            "cursor": "62792441049-62792441048002",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart.status"
+          },
+          "result": {
+            "cursor": "62792441049-62792441048002",
+            "path": "Cart.status",
+            "state": "saving"
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/best-mcp-servers-for-react-and-typescript/stuck-button-fixed.mjs",
+      "screen": [
+        "screen: button \"Add to cart\"",
+        "screen: button \"Add to cart\"",
+        "network: POST /api/cart {\"item\":\"fuel-cell\"} -> 503"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51838",
+            "appsReportTo": "http://127.0.0.1:51838/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:42:22.119Z",
+            "lastReportReceived": "2026-12-12T04:42:22.137Z",
+            "cursor": "714107493-714107492001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 598
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "714107493-714107492001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 714107492002,
+                "msSinceSessionStart": 620,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/saving"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.status",
+                    "before": "idle",
+                    "after": "saving"
+                  }
+                ]
+              },
+              {
+                "id": 714107492003,
+                "msSinceSessionStart": 671,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/saveFailed"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.status",
+                    "before": "saving",
+                    "after": "idle"
+                  }
+                ]
+              }
+            ],
+            "cursor": "714107493-714107492003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "714107493-714107492003",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [],
+            "cursor": "714107493-714107492003",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart.status"
+          },
+          "result": {
+            "cursor": "714107493-714107492003",
+            "path": "Cart.status",
+            "state": "idle"
+          }
+        }
+      ]
+    }
+  }
+}
