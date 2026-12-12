@@ -8,7 +8,7 @@
 import { computed } from 'vue';
 import StepFrame, { type VisualStep } from '../../../components/StepFrame.vue';
 import type { DrawingData } from '../../visuals/types.ts';
-import { LIBRARIES, METRICS, type Metric, type Verdict } from './story.ts';
+import { LIBRARIES, METRICS, verdictWords, type Metric, type Verdict } from './story.ts';
 
 const props = defineProps<{ data: DrawingData }>();
 const steps = computed<VisualStep[]>(() => props.data.steps.map((step) => ({ caption: step.caption })));
@@ -54,7 +54,7 @@ const placed = computed<{ rows: Placed[]; headings: Array<{ name: string; y: num
       y += ROW;
     }
   }
-  return { rows, headings, height: y + 34 };
+  return { rows, headings, height: y + 52 };
 });
 
 const VERDICT_CLASS: Record<Verdict, string> = {
@@ -65,12 +65,13 @@ const VERDICT_CLASS: Record<Verdict, string> = {
   behind: 'is-behind',
 };
 
-const LEGEND: Array<{ verdict: Verdict; label: string; x: number }> = [
-  { verdict: 'ahead', label: 'ahead', x: 0 },
-  { verdict: 'ahead (within noise)', label: 'ahead, within noise', x: 82 },
-  { verdict: 'tied', label: 'tied', x: 252 },
-  { verdict: 'behind (within noise)', label: 'behind, within noise', x: 326 },
-  { verdict: 'behind', label: 'behind', x: 504 },
+/** The key, in two lines: where Rocket State is ahead or level, then where another library's mean is lower. */
+const LEGEND: Array<{ verdict: Verdict; x: number; line: number }> = [
+  { verdict: 'ahead', x: 0, line: 0 },
+  { verdict: 'ahead (within noise)', x: 82, line: 0 },
+  { verdict: 'tied', x: 252, line: 0 },
+  { verdict: 'behind', x: 0, line: 1 },
+  { verdict: 'behind (within noise)', x: 196, line: 1 },
 ];
 
 const isBehind = (verdict: Verdict) => verdict.startsWith('behind');
@@ -104,12 +105,12 @@ const isBehind = (verdict: Verdict) => verdict.startsWith('behind');
           rx="2.5"
           :style="{ transitionDelay: `${index * 40}ms` }"
         >
-          <title>{{ `${row.metric.name} against ${library.label}: ${row.metric.libraries[library.id].result.verdict}` }}</title>
+          <title>{{ `${row.metric.name} against ${library.label}: ${verdictWords(row.metric.libraries[library.id].result.verdict, library.label)}` }}</title>
         </rect>
       </g>
-      <g v-for="entry in LEGEND" :key="entry.verdict" :transform="`translate(${entry.x} ${placed.height - 14})`">
+      <g v-for="entry in LEGEND" :key="entry.verdict" :transform="`translate(${entry.x} ${placed.height - 32 + entry.line * 18})`">
         <rect class="sc-cell is-key" :class="VERDICT_CLASS[entry.verdict]" x="0" y="-9" width="14" height="10" rx="2" />
-        <text class="sc-key" x="20" y="0">{{ entry.label }}</text>
+        <text class="sc-key" x="20" y="0">{{ verdictWords(entry.verdict) }}</text>
       </g>
     </svg>
     <p v-if="data.source" class="bv-source">{{ data.source }}</p>

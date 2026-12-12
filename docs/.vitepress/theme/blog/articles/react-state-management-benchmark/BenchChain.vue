@@ -31,7 +31,13 @@ const BUILD_X = 112;
 const BUILD_WIDTH = 216;
 const rowY = (index: number) => 20 + index * 30;
 const CHROME = { x: 356, y: 96, width: 130, height: 124 };
-const RULE = { x: 516, y: 74, width: 124, height: 168 };
+const RULE = { x: 516, y: 74, width: 124, height: 176 };
+/** The three verdicts the rule gives, the last said as whose mean is lower, in two lines. */
+const VERDICT_CHIPS = [
+  { verdict: 'ahead', lines: ['ahead'], y: 82 },
+  { verdict: 'tied', lines: ['tied'], y: 106 },
+  { verdict: 'behind', lines: ['another library', 'lower'], y: 130 },
+];
 
 const isOn = (step: number, from: number) => step >= from;
 </script>
@@ -108,9 +114,17 @@ const isOn = (step: number, from: number) => step >= from;
         <text :x="RULE.x + RULE.width / 2" :y="RULE.y + 42" text-anchor="middle" class="bc-small">within 1%: a tie</text>
         <text :x="RULE.x + RULE.width / 2" :y="RULE.y + 56" text-anchor="middle" class="bc-small">intervals overlap:</text>
         <text :x="RULE.x + RULE.width / 2" :y="RULE.y + 68" text-anchor="middle" class="bc-small">within noise</text>
-        <g v-for="(verdict, index) in ['ahead', 'tied', 'behind']" :key="verdict" class="bc-verdict" :class="`is-${verdict}`">
-          <rect :x="RULE.x + 14" :y="RULE.y + 84 + index * 26" :width="RULE.width - 28" height="20" rx="10" />
-          <text :x="RULE.x + RULE.width / 2" :y="RULE.y + 98 + index * 26" text-anchor="middle">{{ verdict }}</text>
+        <g v-for="chip in VERDICT_CHIPS" :key="chip.verdict" class="bc-verdict" :class="`is-${chip.verdict}`">
+          <rect :x="RULE.x + 9" :y="RULE.y + chip.y" :width="RULE.width - 18" :height="chip.lines.length * 12 + 8" rx="10" />
+          <text
+            v-for="(line, index) in chip.lines"
+            :key="line"
+            :x="RULE.x + RULE.width / 2"
+            :y="RULE.y + chip.y + 14 + index * 12"
+            text-anchor="middle"
+          >
+            {{ line }}
+          </text>
         </g>
       </g>
     </svg>

@@ -13,6 +13,17 @@ export const CAPTURE = capture as unknown as Capture;
 
 export type Verdict = 'ahead' | 'ahead (within noise)' | 'tied' | 'behind (within noise)' | 'behind';
 
+/**
+ * A verdict in the words a reader sees. The report's "behind" is said as whose mean is lower:
+ * `another library lower`, or the library's own name where the drawing gives it.
+ */
+export function verdictWords(verdict: Verdict, library = 'another library'): string {
+  if (verdict === 'behind') return `${library} lower`;
+  if (verdict === 'behind (within noise)') return `${library} lower, within noise`;
+  if (verdict === 'ahead (within noise)') return 'ahead, within noise';
+  return verdict;
+}
+
 interface Stat {
   mean: number;
   ci95: number;

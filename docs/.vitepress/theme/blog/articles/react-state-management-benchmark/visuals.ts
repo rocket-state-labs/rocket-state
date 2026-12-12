@@ -12,6 +12,8 @@ import {
   labelOfApp,
   ledOf,
   metricOf,
+  verdictWords,
+  type Verdict,
 } from './story.ts';
 
 /** The article's visuals, by the id its Markdown names them with (`<BlogVisual id="benchmark.scorecard" />`). */
@@ -24,7 +26,7 @@ const chain: DrawingData = {
   alt: 'A flow from one table app to nine library builds, a Chrome click and trace, and a fixed verdict rule.',
   source: 'Conceptual: the versions are those of the stored run',
   markdown:
-    'One table app; a build of it for each library (Rocket State, Jotai, Redux Toolkit and Recoil written by us, Zustand adapted, the others the official apps); one Chrome on one machine taking the builds in turns; a real click and the Chrome trace that times it; and a fixed rule that turns two results into "ahead", "tied" or "behind".',
+    'One table app; a build of it for each library (Rocket State, Jotai, Redux Toolkit and Recoil written by us, Zustand adapted, the others the official apps); one Chrome on one machine taking the builds in turns; a real click and the Chrome trace that times it; and a fixed rule that turns two results into "ahead", "tied" or "another library lower".',
   steps: [
     { caption: 'One app: a table of rows, the same HTML and the same buttons for every library.' },
     { caption: `${FACTS.libraryCount} builds. The ones tagged "ours" were written for this comparison.` },
@@ -66,18 +68,29 @@ const speedTable: DrawingData = {
 };
 
 const ahead = PAIRINGS.filter((verdict) => verdict.startsWith('ahead')).length;
-const behind = PAIRINGS.filter((verdict) => verdict.startsWith('behind')).length;
-const rowsBehind = METRICS.filter((metric) => Object.values(metric.libraries).some((entry) => entry.result.verdict.startsWith('behind')));
+const otherLower = PAIRINGS.filter((verdict) => verdict.startsWith('behind')).length;
+const rowsOtherLower = METRICS.filter((metric) => Object.values(metric.libraries).some((entry) => entry.result.verdict.startsWith('behind')));
+/** The rows where another library's mean is lower, said as the drawing heads them (startup, bytes), any other row by name. */
+const SPENT_KINDS: Record<string, string> = { startup: 'startup', size: 'bytes' };
+const spentOn = [
+  ...new Set(rowsOtherLower.map((metric) => SPENT_KINDS[metric.kind]).filter((kind) => kind !== undefined)),
+  ...rowsOtherLower.filter((metric) => SPENT_KINDS[metric.kind] === undefined).map((metric) => metric.name),
+];
+const spentList = spentOn.length > 1 ? `${spentOn.slice(0, -1).join(', ')} and ${spentOn[spentOn.length - 1]}` : spentOn.join('');
+
+/** A pairing in the Markdown copy: `Zustand ahead`, `Zustand tied`, `Zustand lower`. */
+const pairingWords = (verdict: Verdict, label: string) =>
+  verdict.startsWith('behind') ? verdictWords(verdict, label) : `${label} ${verdictWords(verdict)}`;
 
 const scorecard: DrawingData = {
   kind: 'drawing',
   component: 'Scorecard',
   title: 'The whole scorecard',
-  alt: `A grid of ${METRICS.length} benchmark rows by ${LIBRARIES.length} libraries coloured by whether Rocket State is ahead, tied or behind.`,
+  alt: `A grid of ${METRICS.length} benchmark rows by ${LIBRARIES.length} libraries coloured by whether Rocket State is ahead, tied, or another library has the lower mean.`,
   source: `${FROM_STORED_RUN}, by the report's own rule`,
   markdown: METRICS.map(
     (metric) =>
-      `- **${metric.name}:** ${LIBRARIES.map((library) => `${library.label} ${metric.libraries[library.id].result.verdict}`).join(', ')}`,
+      `- **${metric.name}:** ${LIBRARIES.map((library) => pairingWords(metric.libraries[library.id].result.verdict, library.label)).join(', ')}`,
   ).join('\n'),
   steps: [
     {
@@ -85,7 +98,7 @@ const scorecard: DrawingData = {
     },
     { caption: 'Startup and bytes, drawn at the same size: the rows where the lower mean belongs to a library with fewer bytes.' },
     {
-      caption: `${ahead} pairings ahead, ${FACTS.ties} tied, ${behind} behind, in ${rowsBehind.length} rows where another library has the lower mean.`,
+      caption: `${ahead} pairings ahead and ${FACTS.ties} tied. Another library has the lower mean in ${otherLower}, on ${rowsOtherLower.length} rows: ${spentList}, what per-field tracking spends to buy the rest.`,
     },
   ],
 };
