@@ -1,0 +1,548 @@
+{
+  "article": "mcp-server-for-every-react-state-library",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "eca0229",
+    "node": "24.5.0",
+    "libraries": {
+      "@reduxjs/toolkit": "2.15.0",
+      "redux": "5.0.1",
+      "zustand": "5.1.0",
+      "mobx": "7.1.7",
+      "valtio": "2.3.2",
+      "jotai": "3.0.2",
+      "@legendapp/state": "2.1.15",
+      "xstate": "5.33.5",
+      "@xstate/store": "4.3.0",
+      "@tanstack/query-core": "5.108.7"
+    }
+  },
+  "runs": {
+    "eleven": {
+      "name": "eleven",
+      "app": "recipes/blog/mcp-server-for-every-react-state-library/eleven-stores.mjs",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54499",
+            "appsReportTo": "http://127.0.0.1:54499/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:53:27.883Z",
+            "lastReportReceived": "2026-12-12T04:53:27.905Z",
+            "cursor": "11833311204-11833311203011",
+            "eventsHeld": 11,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Redux",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 597
+              },
+              {
+                "label": "Zustand",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 597
+              },
+              {
+                "label": "MobX",
+                "source": "mobx",
+                "events": 1,
+                "msSinceLastChange": 597
+              },
+              {
+                "label": "Valtio",
+                "source": "valtio",
+                "events": 1,
+                "msSinceLastChange": 597
+              },
+              {
+                "label": "Jotai",
+                "source": "jotai",
+                "events": 1,
+                "msSinceLastChange": 597
+              },
+              {
+                "label": "Legend",
+                "source": "legend",
+                "events": 1,
+                "msSinceLastChange": 597
+              },
+              {
+                "label": "XState",
+                "source": "xstate",
+                "events": 1,
+                "msSinceLastChange": 597
+              },
+              {
+                "label": "XStateStore",
+                "source": "xstateStore",
+                "events": 1,
+                "msSinceLastChange": 597
+              },
+              {
+                "label": "Queries mutations",
+                "source": "tanstackQuery",
+                "events": 1,
+                "msSinceLastChange": 597
+              },
+              {
+                "label": "OwnStore",
+                "source": "store",
+                "events": 1,
+                "msSinceLastChange": 597
+              },
+              {
+                "label": "Pod",
+                "source": "pod",
+                "events": 1,
+                "msSinceLastChange": 597
+              }
+            ],
+            "labelledPods": [
+              "Redux",
+              "Zustand",
+              "MobX",
+              "Valtio",
+              "Jotai",
+              "Legend",
+              "XState",
+              "XStateStore",
+              "Queries mutations",
+              "OwnStore",
+              "Pod"
+            ]
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "11833311204-11833311203011",
+            "detail": "changes",
+            "limit": 40
+          },
+          "result": {
+            "events": [
+              {
+                "id": 11833311203012,
+                "msSinceSessionStart": 620,
+                "type": "redux/Redux",
+                "action": {
+                  "type": "cart/added",
+                  "payload": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "Redux.cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 11833311203013,
+                "msSinceSessionStart": 620,
+                "type": "zustand/Zustand",
+                "action": {
+                  "type": "cart/add"
+                },
+                "changes": [
+                  {
+                    "path": "Zustand.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 11833311203014,
+                "msSinceSessionStart": 621,
+                "type": "mobx/MobX",
+                "action": {
+                  "type": "add",
+                  "args": [
+                    "fuel-cell"
+                  ]
+                },
+                "changes": [
+                  {
+                    "path": "MobX.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 11833311203015,
+                "msSinceSessionStart": 621,
+                "type": "jotai/Jotai",
+                "action": {
+                  "type": "Jotai"
+                },
+                "changes": [
+                  {
+                    "path": "Jotai[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 11833311203016,
+                "msSinceSessionStart": 622,
+                "type": "legend/Legend",
+                "changes": [
+                  {
+                    "path": "Legend.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 11833311203017,
+                "msSinceSessionStart": 622,
+                "type": "xstate/XState",
+                "action": {
+                  "type": "ADD",
+                  "item": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "XState.context.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 11833311203018,
+                "msSinceSessionStart": 622,
+                "type": "xstateStore/XStateStore",
+                "action": {
+                  "item": "fuel-cell",
+                  "type": "add"
+                },
+                "changes": [
+                  {
+                    "path": "XStateStore.context.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 11833311203019,
+                "msSinceSessionStart": 623,
+                "type": "tanstackQuery/Queries [\"cart\"]",
+                "action": {
+                  "type": "added"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"cart\\\"]\"]",
+                    "after": {
+                      "queryKey": [
+                        "cart"
+                      ],
+                      "state": "inactive",
+                      "status": "pending",
+                      "fetchStatus": "idle",
+                      "isStale": true,
+                      "isInvalidated": false,
+                      "observers": 0,
+                      "dataUpdatedAt": 0,
+                      "error": null,
+                      "errorUpdatedAt": 0,
+                      "fetchFailureCount": 0,
+                      "fetchFailureReason": null
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 11833311203020,
+                "msSinceSessionStart": 623,
+                "type": "tanstackQuery/Queries [\"cart\"]",
+                "action": {
+                  "type": "fetch"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"cart\\\"]\"].state",
+                    "before": "inactive",
+                    "after": "fetching"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"cart\\\"]\"].fetchStatus",
+                    "before": "idle",
+                    "after": "fetching"
+                  }
+                ]
+              },
+              {
+                "id": 11833311203021,
+                "msSinceSessionStart": 624,
+                "type": "valtio/Valtio",
+                "changes": [
+                  {
+                    "path": "Valtio.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 11833311203022,
+                "msSinceSessionStart": 624,
+                "type": "tanstackQuery/Queries [\"cart\"]",
+                "action": {
+                  "type": "success"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"cart\\\"]\"].state",
+                    "before": "fetching",
+                    "after": "inactive"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"cart\\\"]\"].status",
+                    "before": "pending",
+                    "after": "success"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"cart\\\"]\"].fetchStatus",
+                    "before": "fetching",
+                    "after": "idle"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"cart\\\"]\"].isStale",
+                    "before": true,
+                    "after": false
+                  },
+                  {
+                    "path": "[\"Queries [\\\"cart\\\"]\"].dataUpdatedAt",
+                    "before": 0,
+                    "after": 1797051208507
+                  },
+                  {
+                    "path": "[\"Queries [\\\"cart\\\"]\"].data",
+                    "after": {
+                      "items": [
+                        "fuel-cell"
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 11833311203023,
+                "msSinceSessionStart": 624,
+                "type": "store/OwnStore",
+                "action": {
+                  "type": "add"
+                },
+                "changes": [
+                  {
+                    "path": "OwnStore.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 11833311203024,
+                "msSinceSessionStart": 624,
+                "type": "pod/Pod",
+                "changes": [
+                  {
+                    "path": "Pod.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "11833311204-11833311203024"
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "fuel-cell",
+            "maxResults": 40
+          },
+          "result": {
+            "cursor": "11833311204-11833311203024",
+            "matches": [
+              {
+                "path": "Redux.cart.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              },
+              {
+                "path": "Zustand.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              },
+              {
+                "path": "MobX.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              },
+              {
+                "path": "Valtio.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              },
+              {
+                "path": "Jotai[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              },
+              {
+                "path": "Legend.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              },
+              {
+                "path": "XState.context.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              },
+              {
+                "path": "XStateStore.context.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              },
+              {
+                "path": "OwnStore.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              },
+              {
+                "path": "Pod.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              },
+              {
+                "path": "[\"Queries [\\\"cart\\\"]\"].data.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54499",
+            "appsReportTo": "http://127.0.0.1:54499/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:53:27.883Z",
+            "lastReportReceived": "2026-12-12T04:53:28.509Z",
+            "cursor": "11833311204-11833311203024",
+            "eventsHeld": 24,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Valtio",
+                "source": "valtio",
+                "events": 2,
+                "msSinceLastChange": 801
+              },
+              {
+                "label": "OwnStore",
+                "source": "store",
+                "events": 2,
+                "msSinceLastChange": 801
+              },
+              {
+                "label": "Pod",
+                "source": "pod",
+                "events": 2,
+                "msSinceLastChange": 801
+              },
+              {
+                "label": "Queries [\"cart\"]",
+                "source": "tanstackQuery",
+                "events": 3,
+                "msSinceLastChange": 801
+              },
+              {
+                "label": "Redux",
+                "source": "redux",
+                "events": 2,
+                "msSinceLastChange": 802
+              },
+              {
+                "label": "Zustand",
+                "source": "zustand",
+                "events": 2,
+                "msSinceLastChange": 802
+              },
+              {
+                "label": "MobX",
+                "source": "mobx",
+                "events": 2,
+                "msSinceLastChange": 802
+              },
+              {
+                "label": "Jotai",
+                "source": "jotai",
+                "events": 2,
+                "msSinceLastChange": 802
+              },
+              {
+                "label": "Legend",
+                "source": "legend",
+                "events": 2,
+                "msSinceLastChange": 802
+              },
+              {
+                "label": "XState",
+                "source": "xstate",
+                "events": 2,
+                "msSinceLastChange": 802
+              },
+              {
+                "label": "XStateStore",
+                "source": "xstateStore",
+                "events": 2,
+                "msSinceLastChange": 802
+              },
+              {
+                "label": "Queries mutations",
+                "source": "tanstackQuery",
+                "events": 1,
+                "msSinceLastChange": 1405
+              }
+            ],
+            "labelledPods": [
+              "Redux",
+              "Zustand",
+              "MobX",
+              "Valtio",
+              "Jotai",
+              "Legend",
+              "XState",
+              "XStateStore",
+              "Queries mutations",
+              "OwnStore",
+              "Pod",
+              "Queries [\"cart\"]"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
