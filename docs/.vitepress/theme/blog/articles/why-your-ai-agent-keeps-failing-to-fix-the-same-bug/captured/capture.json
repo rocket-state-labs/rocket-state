@@ -1,0 +1,906 @@
+{
+  "article": "why-your-ai-agent-keeps-failing-to-fix-the-same-bug",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "c2edd81",
+    "node": "24.5.0",
+    "libraries": {
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "react-redux": "9.3.1",
+      "redux": "5.0.1",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "noDispatch": {
+      "name": "noDispatch",
+      "app": "recipes/blog/why-your-ai-agent-keeps-failing-to-fix-the-same-bug/shop-app.mjs",
+      "screen": [
+        "screen: badge 0",
+        "screen: badge 0"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51176",
+            "appsReportTo": "http://127.0.0.1:51176/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:48.102Z",
+            "lastReportReceived": "2026-12-12T04:33:48.127Z",
+            "cursor": "3047595423-3047595422001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 594
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "3047595423-3047595422001",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [],
+            "cursor": "3047595423-3047595422001",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "3047595423-3047595422001",
+            "path": "Shop.cart",
+            "state": {
+              "items": []
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51176",
+            "appsReportTo": "http://127.0.0.1:51176/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:48.102Z",
+            "lastReportReceived": "2026-12-12T04:33:48.127Z",
+            "cursor": "3047595423-3047595422001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 2121
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        }
+      ]
+    },
+    "wrongType": {
+      "name": "wrongType",
+      "app": "recipes/blog/why-your-ai-agent-keeps-failing-to-fix-the-same-bug/shop-app.mjs",
+      "screen": [
+        "screen: badge 0",
+        "screen: badge 0"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51179",
+            "appsReportTo": "http://127.0.0.1:51179/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:50.553Z",
+            "lastReportReceived": "2026-12-12T04:33:50.581Z",
+            "cursor": "55974436445-55974436444001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 590
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "55974436445-55974436444001",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 55974436444002,
+                "msSinceSessionStart": 620,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/add",
+                  "item": "fuel-cell"
+                }
+              }
+            ],
+            "cursor": "55974436445-55974436444002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "55974436445-55974436444002",
+            "path": "Shop.cart",
+            "state": {
+              "items": []
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51179",
+            "appsReportTo": "http://127.0.0.1:51179/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:50.553Z",
+            "lastReportReceived": "2026-12-12T04:33:51.174Z",
+            "cursor": "55974436445-55974436444002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 2,
+                "msSinceLastChange": 616
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        }
+      ]
+    },
+    "inPlace": {
+      "name": "inPlace",
+      "app": "recipes/blog/why-your-ai-agent-keeps-failing-to-fix-the-same-bug/shop-app.mjs",
+      "screen": [
+        "screen: badge 0",
+        "screen: badge 0"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51182",
+            "appsReportTo": "http://127.0.0.1:51182/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:51.498Z",
+            "lastReportReceived": "2026-12-12T04:33:51.524Z",
+            "cursor": "47526572150-47526572149001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 592
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "47526572150-47526572149001",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 47526572149002,
+                "msSinceSessionStart": 621,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "item": "fuel-cell"
+                },
+                "changedInPlace": true,
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "47526572150-47526572149002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "47526572150-47526572149002",
+            "path": "Shop.cart",
+            "state": {
+              "items": [
+                "fuel-cell"
+              ]
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51182",
+            "appsReportTo": "http://127.0.0.1:51182/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:51.498Z",
+            "lastReportReceived": "2026-12-12T04:33:52.121Z",
+            "cursor": "47526572150-47526572149002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 2,
+                "msSinceLastChange": 22
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        }
+      ]
+    },
+    "staleCount": {
+      "name": "staleCount",
+      "app": "recipes/blog/why-your-ai-agent-keeps-failing-to-fix-the-same-bug/shop-app.mjs",
+      "screen": [
+        "screen: badge 0",
+        "screen: badge 0"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51185",
+            "appsReportTo": "http://127.0.0.1:51185/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:52.459Z",
+            "lastReportReceived": "2026-12-12T04:33:52.484Z",
+            "cursor": "18336765087-18336765086001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 593
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "18336765087-18336765086001",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 18336765086002,
+                "msSinceSessionStart": 620,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "item": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "18336765087-18336765086002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "18336765087-18336765086002",
+            "path": "Shop.cart",
+            "state": {
+              "items": [
+                "fuel-cell"
+              ],
+              "count": 0
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51185",
+            "appsReportTo": "http://127.0.0.1:51185/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:52.459Z",
+            "lastReportReceived": "2026-12-12T04:33:53.080Z",
+            "cursor": "18336765087-18336765086002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 2,
+                "msSinceLastChange": 21
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        }
+      ]
+    },
+    "noSubscribe": {
+      "name": "noSubscribe",
+      "app": "recipes/blog/why-your-ai-agent-keeps-failing-to-fix-the-same-bug/shop-app.mjs",
+      "screen": [
+        "screen: badge 0",
+        "screen: badge 0"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51188",
+            "appsReportTo": "http://127.0.0.1:51188/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:53.402Z",
+            "lastReportReceived": "2026-12-12T04:33:53.427Z",
+            "cursor": "49260760053-49260760052001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 593
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "49260760053-49260760052001",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 49260760052002,
+                "msSinceSessionStart": 620,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "item": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "49260760053-49260760052002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "49260760053-49260760052002",
+            "path": "Shop.cart",
+            "state": {
+              "items": [
+                "fuel-cell"
+              ]
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51188",
+            "appsReportTo": "http://127.0.0.1:51188/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:53.402Z",
+            "lastReportReceived": "2026-12-12T04:33:54.023Z",
+            "cursor": "49260760053-49260760052002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 2,
+                "msSinceLastChange": 22
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        }
+      ]
+    },
+    "round1": {
+      "name": "round1",
+      "app": "recipes/blog/why-your-ai-agent-keeps-failing-to-fix-the-same-bug/shop-app.mjs",
+      "screen": [
+        "screen: badge 0",
+        "screen: badge 0"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51191",
+            "appsReportTo": "http://127.0.0.1:51191/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:54.342Z",
+            "lastReportReceived": "2026-12-12T04:33:54.367Z",
+            "cursor": "59332226236-59332226235001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 592
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "59332226236-59332226235001",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [],
+            "cursor": "59332226236-59332226235001",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "59332226236-59332226235001",
+            "path": "Shop.cart",
+            "state": {
+              "items": [],
+              "count": 0
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51191",
+            "appsReportTo": "http://127.0.0.1:51191/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:54.342Z",
+            "lastReportReceived": "2026-12-12T04:33:54.367Z",
+            "cursor": "59332226236-59332226235001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 2117
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        }
+      ]
+    },
+    "round2": {
+      "name": "round2",
+      "app": "recipes/blog/why-your-ai-agent-keeps-failing-to-fix-the-same-bug/shop-app.mjs",
+      "screen": [
+        "screen: badge 0",
+        "screen: badge 0"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51194",
+            "appsReportTo": "http://127.0.0.1:51194/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:56.785Z",
+            "lastReportReceived": "2026-12-12T04:33:56.812Z",
+            "cursor": "42410319732-42410319731001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 594
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "42410319732-42410319731001",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 42410319731002,
+                "msSinceSessionStart": 623,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "item": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "42410319732-42410319731002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "42410319732-42410319731002",
+            "path": "Shop.cart",
+            "state": {
+              "items": [
+                "fuel-cell"
+              ],
+              "count": 0
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51194",
+            "appsReportTo": "http://127.0.0.1:51194/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:56.785Z",
+            "lastReportReceived": "2026-12-12T04:33:57.409Z",
+            "cursor": "42410319732-42410319731002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 2,
+                "msSinceLastChange": 26
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        }
+      ]
+    },
+    "round3": {
+      "name": "round3",
+      "app": "recipes/blog/why-your-ai-agent-keeps-failing-to-fix-the-same-bug/shop-app.mjs",
+      "screen": [
+        "screen: badge 0",
+        "screen: badge 1"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51197",
+            "appsReportTo": "http://127.0.0.1:51197/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:57.727Z",
+            "lastReportReceived": "2026-12-12T04:33:57.753Z",
+            "cursor": "23287625512-23287625511001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 592
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "23287625512-23287625511001",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 23287625511002,
+                "msSinceSessionStart": 621,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "item": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "23287625512-23287625511002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "23287625512-23287625511002",
+            "path": "Shop.cart",
+            "state": {
+              "items": [
+                "fuel-cell"
+              ]
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51197",
+            "appsReportTo": "http://127.0.0.1:51197/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:33:57.727Z",
+            "lastReportReceived": "2026-12-12T04:33:58.351Z",
+            "cursor": "23287625512-23287625511002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 2,
+                "msSinceLastChange": 21
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

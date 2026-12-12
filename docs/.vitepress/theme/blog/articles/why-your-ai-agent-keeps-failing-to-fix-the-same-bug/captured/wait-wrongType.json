@@ -1,0 +1,15 @@
+{
+  "events": [
+    {
+      "id": 55974436444002,
+      "msSinceSessionStart": 620,
+      "type": "redux/Shop",
+      "action": {
+        "type": "cart/add",
+        "item": "fuel-cell"
+      }
+    }
+  ],
+  "cursor": "55974436445-55974436444002",
+  "timedOut": false
+}
