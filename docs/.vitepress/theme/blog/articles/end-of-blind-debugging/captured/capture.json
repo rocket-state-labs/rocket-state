@@ -1,0 +1,228 @@
+{
+  "article": "end-of-blind-debugging",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "2a172f4",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "before": {
+      "name": "before",
+      "app": "recipes/blog/end-of-blind-debugging/app-before/Checkout.tsx",
+      "screen": [
+        "screen: Review your order.",
+        "screen: Thanks! Your order is confirmed.",
+        "screen: 1 confirmation element(s) on the page"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55357",
+            "appsReportTo": "http://127.0.0.1:55357/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:02:04.386Z",
+            "lastReportReceived": "2026-12-12T05:02:04.405Z",
+            "cursor": "62482197452-62482197451001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Orders",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 397
+              }
+            ],
+            "labelledPods": [
+              "Orders"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "62482197452-62482197451001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 62482197451002,
+                "msSinceSessionStart": 421,
+                "type": "zustand/Orders",
+                "action": {
+                  "type": "order/placed"
+                },
+                "changes": [
+                  {
+                    "path": "Orders.orders[0]",
+                    "after": {
+                      "id": 1,
+                      "total": 65
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 62482197451003,
+                "msSinceSessionStart": 422,
+                "type": "zustand/Orders",
+                "action": {
+                  "type": "order/placed"
+                },
+                "changes": [
+                  {
+                    "path": "Orders.orders[1]",
+                    "after": {
+                      "id": 2,
+                      "total": 65
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "62482197452-62482197451003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Orders"
+          },
+          "result": {
+            "cursor": "62482197452-62482197451003",
+            "path": "Orders",
+            "state": {
+              "orders": [
+                {
+                  "id": 1,
+                  "total": 65
+                },
+                {
+                  "id": 2,
+                  "total": 65
+                }
+              ],
+              "place": {
+                "__type": "Function",
+                "value": "place"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/end-of-blind-debugging/app-fixed/Checkout.tsx",
+      "screen": [
+        "screen: Review your order.",
+        "screen: Thanks! Your order is confirmed.",
+        "screen: 1 confirmation element(s) on the page"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55359",
+            "appsReportTo": "http://127.0.0.1:55359/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:02:05.771Z",
+            "lastReportReceived": "2026-12-12T05:02:05.789Z",
+            "cursor": "59832334078-59832334077001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Orders",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 398
+              }
+            ],
+            "labelledPods": [
+              "Orders"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "59832334078-59832334077001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 59832334077002,
+                "msSinceSessionStart": 420,
+                "type": "zustand/Orders",
+                "action": {
+                  "type": "order/placed"
+                },
+                "changes": [
+                  {
+                    "path": "Orders.orders[0]",
+                    "after": {
+                      "id": 1,
+                      "total": 65
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "59832334078-59832334077002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Orders"
+          },
+          "result": {
+            "cursor": "59832334078-59832334077002",
+            "path": "Orders",
+            "state": {
+              "orders": [
+                {
+                  "id": 1,
+                  "total": 65
+                }
+              ],
+              "place": {
+                "__type": "Function",
+                "value": "place"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
