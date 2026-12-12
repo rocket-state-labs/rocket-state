@@ -145,7 +145,7 @@ const feature: ConsoleData = {
   alt: `A console that reads the state event for a new coupon field and confirms the total drops from ${FEATURE_SCREENS.before.total} to ${FEATURE_SCREENS.after.total}.`,
   source: FROM_CAPTURE,
   prompt: 'Add a coupon field. ORBIT10 takes 10% off.',
-  note: 'Calls made by a script, not by a model.',
+  note: 'Calls made by a script of ours over MCP, as a client makes them.',
   entries: [
     { tool: 'status', args: '{}', lines: statusLines(statusesOf(FEATURE)[0]), trimmed: 'the rest of status left out' },
     {

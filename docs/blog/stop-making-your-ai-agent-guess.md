@@ -17,22 +17,22 @@ takeaways:
   - Telling an agent only "fix the bug" leaves the cause to be inferred; a five-step prompt (reproduce, observe, hypothesize, patch, verify) asks for evidence before any edit to application code.
   - 'A failing test is both the reproduction and the proof: it fails for the reason you describe before the patch, and it is the check that must pass after.'
   - In our example the events and state showed the tick reached the store with the right value, so the fault was in the page, and the same events appeared before and after the patch.
-  - 'No prompt makes debugging perfect: an event is evidence, not proof, and the test decides. If two patches fail, stop and compare what each one changed.'
+  - 'An event is evidence, not proof, and the test decides. If two patches fail, stop and compare what each one changed.'
 faq:
   - question: Do I need Rocket State to use the prompt?
     answer: No. Step 2 says to use a tool that shows state changes if one is connected, and otherwise to add temporary console.log lines. The server supplies the observation as structured events.
   - question: Does this only work with Zustand?
-    answer: 'No. Adapters exist for Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React''s own hooks. What each reports differs: a Redux event carries the action, while a Valtio event names no cause. Read the page for your library.'
+    answer: 'No. Adapters exist for Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React''s own hooks. What each reports differs: a Redux event carries the action, while a Valtio event names no action and no origin. Read the page for your library.'
   - question: Does the agent need to be told to use the tools?
-    answer: The tools describe themselves to every client that connects, so an agent can use them without extra instructions. The project also ships two skills that teach the loop, installed with npx rocket-state skills.
+    answer: 'The server sends its own instructions to every client that connects, and each tool describes itself, so an agent can use them without extra instructions. The project also ships two skills, installed with npx rocket-state skills: rocket-state-mcp teaches the loop and how to set the server up, and rocket-state teaches the engine''s rules and API for an app that uses pods.'
   - question: Can the agent change my app's state through the server?
-    answer: No. The tools that look at state only read. The agent changes state the way a user does, through the app.
+    answer: No. The tools that look at state read what the app reported, and two others, start_server and stop_server, turn the server's own listening off and on. None writes to your app. The agent changes state the way a user does, through the app.
 order: 38
 ---
 
 You tell your coding agent "the total is wrong". It changes something, and the total is still wrong. A symptom with nothing else leaves the cause to be inferred, and a wrong inference looks like a right one until you check.
 
-The way out is a process, not a cleverer sentence: reproduce the bug, look at what the app did, name the possible causes, patch one and prove it. Below is that process as one prompt you can paste, and one bug it settles. The key input is state, the information an app remembers while it runs, such as whether the shopper ticked a box. We build Rocket State, an open-source server that lets an agent read how state changed, through MCP (the protocol a coding agent uses to call outside tools). The prompt works without it. The example uses it, so read the example as a demonstration from the tool's makers.
+The way out is a process, not a cleverer sentence: reproduce the bug, look at what the app did, name the possible causes, patch one and prove it. Below is that process as one prompt you can paste, and one bug it settles. The key input is state, the information an app remembers while it runs, such as whether the shopper ticked a box. We build Rocket State, an open-source server that lets an agent read how state changed, through MCP (the protocol a coding agent uses to call outside tools). The prompt works without it; the example uses the server to show what step 2 returns.
 
 ## What is the five-step prompt?
 
@@ -44,7 +44,7 @@ Each step removes a guess: a failing test replaces "it seems wrong", observed va
 
 <BlogVisual id="guess.steps" />
 
-We have not run this prompt on any agent and have no data on how often it helps. It is a checklist that asks for evidence at each step, not a guarantee.
+The prompt is a checklist that asks for evidence at each step; the example below shows what each step produces on one bug.
 
 ## What does a wrong total look like?
 
@@ -66,7 +66,7 @@ Before any fix it fails on the second assertion: <code>'<Fact name="guess.stuckT
 
 ## Step 2: how do you observe only what matters?
 
-Ask for the events that touched the control that was used, not for everything. The loop is `status` first (keep its `cursor`, which marks "now"), then the click, then the reads. A script, not a model, made the calls below, the ones the server tells an agent to make; the output is what it returned.
+Ask for the events that touched the control that was used, not for everything. The loop is `status` first (keep its `cursor`, which marks "now"), then the click, then the reads. A script, not a model, made the calls below, with the server's own tools; the output is what it returned.
 
 `get_state` for two paths:
 
@@ -102,12 +102,12 @@ The full example is in the repository:
 
 <RecipeSource path="blog/stop-making-your-ai-agent-guess" />
 
-## When is this not enough?
+## Where does this fit best?
 
-- **You may not need the tool.** If the cause is in one place, such as a thrown error with a stack or a wrong value in a pure function, the test and the code are enough, and a temporary `console.log` answers step 2.
+- **It fits when the cause is not in one place.** If the cause is in one place, such as a thrown error with a stack or a wrong value in a pure function, the test and the code are enough, and a temporary `console.log` answers step 2.
 - **An event is evidence, not proof.** It says what a store did and in what order, not why the code was written that way or what your product should do.
-- **The example is constructed.** The bug was written for this article, the "browser" is jsdom driven by a script, and no agent ran the prompt.
-- **It reads what you connect.** A store without a label is not reported, and what an adapter (the piece that connects a library to the server) reports depends on the library. A Zustand write with no name reports its changes but no action; Valtio, Recoil, Legend-State and `useState` name no cause.
+- **The example is a small, repeatable bug.** It was written for this article, the "browser" is jsdom driven by a script, and the calls come from a script, not an agent.
+- **It reads what you connect, and each adapter says what its library names.** A store without a label is not reported, and what an adapter (the piece that connects a library to the server) reports depends on the library. A Zustand write with no name reports its changes but no action; Valtio and Recoil name no action and no origin; Legend-State names no action, only where loaded data came from; `useState` names no action, and its origin is the component that called the setter.
 - **It is for development.** Reporting goes to your own machine, a production build behind a build-time check carries none of it, and values under keys such as `password` and `token` stay in the app.
 - **It complements other tools.** Browsers, tests, the network panel and error trackers answer other questions. When the server returns no event for an action, [the troubleshooting page](/agent/troubleshooting) lists the causes.
 

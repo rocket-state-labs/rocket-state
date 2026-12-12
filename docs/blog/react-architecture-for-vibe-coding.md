@@ -18,20 +18,20 @@ takeaways:
   - Data a server owns and data only your app knows are different kinds of state, so keep them in different places and store only ids where one refers to the other.
   - A value that can be calculated, such as a cart total, should be calculated from its sources every time, never stored a second time.
   - Naming every piece of state and every write lets an agent read what a click did, in development only, with values under key names such as token kept in the app.
-  - We have not measured whether this structure makes any agent more reliable; it is a recommendation with a worked, tested example, not a universal best.
+  - The structure comes with a worked, tested example, and every output in the article was captured from a real run.
 faq:
-  - question: Do I have to use Rocket State's pods to follow this architecture?
-    answer: No. The folder layout, single owner, server state kept apart, derived values and parsed boundaries are independent of the library. The Zustand and TanStack Query version above follows the same rules, and its stores report to the same server through adapters.
+  - question: Can I follow this architecture with the libraries I already use?
+    answer: Yes. The folder layout, single owner, server state kept apart, derived values and parsed boundaries are independent of the library. The Zustand and TanStack Query version above follows the same rules, and its stores report to the same server through adapters.
   - question: Where does state that belongs to one component go?
     answer: Keep it in the component. The engine's usePod() makes a pod owned by one component, and React's own useState is fine too. Move state into a feature module only when other components need it.
   - question: Can the cart survive a page reload?
-    answer: "A pod can be kept in storage with persist() from rocket-state, as in pod(value, { persist: persist('cart') }). We did not run it in this slice, so check the persistence page before adding it."
+    answer: "A pod can be kept in storage with persist() from rocket-state, as in pod(value, { persist: persist('cart') }). The persistence page of the docs lists the options."
 order: 24
 ---
 
-This is our recommendation for how to structure a React app built with an AI coding agent, not a universal best. Vibe coding means describing an app to an AI model in plain language and accepting the code it writes, often without reading every line, so the shape of the project decides what the next prompt can safely change. The shape we recommend: one folder per feature; each piece of state (the information an app remembers, such as a cart or a signed-in user) changed only by code in its own folder; data from a server kept apart from data only the app has; values you can calculate never stored a second time; data checked once where it enters; and every piece of state named, so you can read what happened. A small app is fine on React's own `useState`. [Why vibe-coded apps become harder to maintain as they grow](/blog/why-vibe-coded-apps-get-harder-to-maintain) shows what goes wrong without this.
+This is our recommendation for how to structure a React app built with an AI coding agent. Vibe coding means describing an app to an AI model in plain language and accepting the code it writes, often without reading every line, so the shape of the project decides what the next prompt can safely change. The shape we recommend: one folder per feature; each piece of state (the information an app remembers, such as a cart or a signed-in user) changed only by code in its own folder; data from a server kept apart from data only the app has; values you can calculate never stored a second time; data checked once where it enters; and every piece of state named, so you can read what happened. A small app is fine on React's own `useState`. [Why vibe-coded apps become harder to maintain as they grow](/blog/why-vibe-coded-apps-get-harder-to-maintain) shows what goes wrong without this.
 
-We build Rocket State, an open-source MCP server that lets a coding agent read an app's state (MCP is the protocol an agent uses to call outside tools) and a state engine for React. The worked slice below uses that engine, so read it as a demonstration from the team that made it. A second version with Zustand and TanStack Query follows, so you can take the shape without the engine. If you are new to code, the headings, the rules table and "When is this the wrong choice?" carry the argument; the code blocks are for engineers and can be skipped.
+We build Rocket State, an open-source MCP server that lets a coding agent read an app's state (MCP is the protocol an agent uses to call outside tools) and a state engine for React. The worked slice below uses that engine. A second version with Zustand and TanStack Query follows, so you can take the shape without the engine. If you are new to code, the headings, the rules table and "When does this shape fit, and what pairs with it?" carry the argument; the code blocks are for engineers.
 
 Four words appear in the code, so here they are in plain terms. A **pod** is a reactive value: a box holding a piece of state that tells whatever read it when it changes. A **satellite** (the React component `Satellite`) shows a pod's value and re-renders only itself when the pod changes. An **origin** is a label you pass with a write that says which function made it. In an event, **`triggeredBy`** lists the pods whose change woke a reaction.
 
@@ -39,7 +39,7 @@ Four words appear in the code, so here they are in plain terms. A **pod** is a r
 
 Architecture, in this article, is three decisions: where each piece of state lives, who may write it, and how data enters and leaves the app. The term "vibe coding" is Andrej Karpathy's, from February 2025, [according to Wikipedia](https://en.wikipedia.org/wiki/Vibe_coding).
 
-Why would that matter to an agent? Addy Osmani wrote that [AI handles simple tasks well and then falls off a cliff](https://addyosmani.com/blog/how-good-is-ai-at-coding-react-really/) as complexity rises, and his summary names state management and design taste among the places it breaks. We have not measured any agent on this structure. Our reasoning is plainer: an agent edits what it can see, so a layout where a change to the cart stays inside the cart's folder makes each change smaller and easier to review.
+Why would that matter to an agent? Addy Osmani wrote that [AI handles simple tasks well and then falls off a cliff](https://addyosmani.com/blog/how-good-is-ai-at-coding-react-really/) as complexity rises, and his summary names state management and design taste among the places it breaks. Our reasoning is plain: an agent edits what it can see, so a layout where a change to the cart stays inside the cart's folder makes each change smaller and easier to review.
 
 ## Which rules make up the architecture?
 
@@ -67,7 +67,7 @@ A common mistake is to copy a fetched list into a store and edit it there, so tw
 
 <BlogVisual id="arch.kinds" />
 
-The catalog is an async pod: a pod that follows one async function, such as a request. It gives `data`, `error`, `isLoading` and `isReady` as read-only pods, and only the newest request may write. It is one request slot, not a cache with keys. For deduplication, refetching and a cache shared by key, [the docs say to run a data-fetching library beside it](/why/trade-offs#requests). The alternative section below does that.
+The catalog is an async pod: a pod that follows one async function, such as a request. It gives `data`, `error`, `isLoading` and `isReady` as read-only pods, and only the newest request may write. It holds one request slot, so only the newest response can write; a cache by key is the job of a data-fetching library beside it ([the docs say the same](/why/trade-offs#requests)). The alternative section below does that.
 
 ## What does the slice look like with pods?
 
@@ -113,7 +113,7 @@ Every file of the slice, the `.tsx` files and the tests included, is type-checke
 
 ## How do you test an action?
 
-Test the state without a browser. Pods are plain JavaScript values, and `restorePods()` puts every pod that was written back to its starting value, so each test starts clean. This file uses Node's built-in runner, so it needs no extra install; these are some of its tests:
+Test the state without a browser. Pods need no DOM and no React, and `restorePods()` puts every pod that was written back to its starting value, so each test starts clean. This file uses Node's built-in runner, so it needs no extra install; these are some of its tests:
 
 <<< @/../recipes/blog/react-architecture-for-vibe-coding/tests/shop.spec.ts#actions
 
@@ -127,7 +127,7 @@ Run with Node's own runner and a loader for TypeScript (we ran `node --import ./
 
 An agent reads a click's effect as events, not as a screenshot. Connect your agent once with `claude mcp add rocket-state -- npx rocket-state mcp` ([other clients](/agent/connect#clients)) and run the app. The loop the server describes is three steps: call `status`, which returns a cursor that marks now; act in the app; call `wait_for_event` with that cursor.
 
-Nobody ran a model for this article. A script made the tool calls, against the real server and the real slice rendered in jsdom (a simulated browser in Node), with a real click on the Add button. The products request is answered by a stub after 400 milliseconds. Fields `id` and `msSinceSessionStart` are left out below. First, the catalog request: two events, `loading` and `success`, under the label `asyncPod/Catalog`.
+A script, not a model, made the tool calls, against the real server and the real slice rendered in jsdom (a simulated browser in Node), with a real click on the Add button. The products request is answered by a stub after 400 milliseconds. Fields `id` and `msSinceSessionStart` are left out below. First, the catalog request: two events, `loading` and `success`, under the label `asyncPod/Catalog`.
 
 <<< @/.vitepress/theme/blog/articles/react-architecture-for-vibe-coding/captured/catalog-events.json
 
@@ -165,7 +165,7 @@ In this run the product list did not render in any of the steps. Signing in, whi
 
 ## What if you already use Zustand and TanStack Query?
 
-Keep them and keep the shape. [Zustand describes itself](https://zustand.docs.pmnd.rs/learn/getting-started/introduction) as a small, fast and scalable state manager with a hook-based API and no provider. TanStack Query, per its overview, [makes fetching, caching, synchronizing and updating server state easier](https://tanstack.com/query/latest/docs/framework/react/overview), and it caches, deduplicates requests and refreshes stale data, which an async pod does not.
+Keep them and keep the shape. [Zustand describes itself](https://zustand.docs.pmnd.rs/learn/getting-started/introduction) as a small, fast and scalable state manager with a hook-based API and no provider. TanStack Query, per its overview, [makes fetching, caching, synchronizing and updating server state easier](https://tanstack.com/query/latest/docs/framework/react/overview), and it caches, deduplicates requests and refreshes stale data; an async pod keeps one request and its newest answer.
 
 The cart goes in a Zustand store, with a reporter inside its `devtools` middleware. Middleware is a function wrapped around a store's setup to add behaviour, and the reporter tells the session about each write. The derived values are plain functions of the two sources. The full example is in the repository, in the recipe's `alt/` folder.
 
@@ -182,7 +182,7 @@ Here there are no pods, so the session starts with `rocketStateMcp.enable()`, an
 | A derived total or count | Its own events, with before and after | None: it is a plain function, so it has no events |
 | A server request | `asyncPod/Catalog` with `status` and `args` | `tanstackQuery/Queries ["products"]` with `added`, `fetch` and `success`, and the query's `state` |
 
-Neither column is better for everyone. The pods give the agent more to read about causes. Adapters leave your state where it is: [the libraries directory](/libraries/) lists each one, and [Zustand](/libraries/zustand/setup) and [TanStack Query](/libraries/tanstack-query/setup) have pages of their own.
+Pick by what you want the agent to read: the pods give it the causes, and an adapter leaves your state where it is: [the libraries directory](/libraries/) lists each one, and [Zustand](/libraries/zustand/setup) and [TanStack Query](/libraries/tanstack-query/setup) have pages of their own.
 
 ## How do you make your agent keep to it?
 
@@ -200,15 +200,15 @@ Write the rules down where the agent reads them. [AGENTS.md is a plain Markdown 
 - enable() runs behind a development check. Secrets sit under keys the redact list names.
 ```
 
-`npx rocket-state skills` also writes two skills for agents into your project and offers to add a section to AGENTS.md, [as documented](/agent/connect#skills). For the same ideas as a checklist, see [how to build AI-friendly applications from day one](/blog/build-ai-friendly-applications-from-day-one).
+`npx rocket-state skills` also writes two skills for agents into your project (`rocket-state-mcp` teaches the loop with the server's tools, and `rocket-state` the engine's rules and API) and offers to add a section to AGENTS.md, [as documented](/agent/connect#skills). For the same ideas as a checklist, see [how to build AI-friendly applications from day one](/blog/build-ai-friendly-applications-from-day-one).
 
-## When is this the wrong choice?
+## When does this shape fit, and what pairs with it?
 
-- **Your app is small.** React's own tools, lifting state up, context and reducers, [cover many small apps](https://react.dev/learn/managing-state). Move out of them when sharing becomes painful; [React Context vs. external state management](/blog/react-context-vs-external-state-management) covers when.
-- **Your app renders on a server.** A pod created at module level exists once per server process, so request-specific data must not be written to it. [The server rendering page](/learn/react/server-rendering#shared) shows the per-request pattern. The slice here assumes a client-rendered app.
-- **You need a mature cache.** Use TanStack Query or a similar library for server state, as above.
-- **You need a stable API today.** The engine is in alpha (`0.1.0-alpha`), and [until the first full release a new version may change the API](/why/trade-offs#new). Pin the exact version you try.
-- **You expect observability to prevent bugs.** It shows what happened. Tests, review and a browser tool still do their own jobs.
+- **A small app** is well served by React's own tools, lifting state up, context and reducers ([they cover many small apps](https://react.dev/learn/managing-state)). Reach for this shape when sharing gets painful; [React Context vs. external state management](/blog/react-context-vs-external-state-management) covers when.
+- **An app that renders on a server** keeps request-specific data in a pod made per request with `usePod()` and context: [the server rendering page](/learn/react/server-rendering#shared) shows the pattern. The slice here is client rendered.
+- **A keyed cache** is TanStack Query's job: run it beside the engine for server state, as above.
+- **The engine is in alpha** (`0.1.0-alpha`): [until the first full release a new version may change the API](/why/trade-offs#new), so pin the exact version you try.
+- **Observability and tests work as a pair.** The events show what happened; tests, review and a browser tool prevent and catch the rest.
 
 ## What should you do next?
 

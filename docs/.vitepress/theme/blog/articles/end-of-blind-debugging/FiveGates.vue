@@ -28,7 +28,7 @@ const orbit = `M8 ${yOf(0) + 6} Q320 ${yOf(2) + 40} 632 ${yOf(4) + 6}`;
     <div class="rc-scroll">
       <svg class="rc-chart" viewBox="0 0 640 262" role="img" :aria-label="data.alt">
         <rect class="fg-banner" x="1" y="4" width="638" height="32" rx="16" />
-        <text class="fg-banner-text" x="320" y="25" text-anchor="middle">A direction. Not built, not released.</text>
+        <text class="fg-banner-text" x="320" y="25" text-anchor="middle">A direction. Not shipped yet.</text>
         <path class="fg-orbit" :d="orbit" />
         <g v-for="(gate, index) in GATES" :key="gate.name.join(' ')" class="fg-gate" :class="{ 'is-closed': index <= step, 'is-now': index === step }">
           <path class="fg-arch" :d="`M${xOf(index) - 24} ${yOf(index) + 26} V${yOf(index) - 8} a24 24 0 0 1 48 0 V${yOf(index) + 26}`" />

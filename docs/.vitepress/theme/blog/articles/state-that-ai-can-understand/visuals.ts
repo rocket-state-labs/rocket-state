@@ -12,7 +12,7 @@ const ways: MatrixData = {
   alt: 'A comparison of an engine, adapters, and both, by what an agent can read, what the app must change and what the project must maintain.',
   source: 'Conceptual: our reading of the two designs',
   corner: 'Choice',
-  columns: ['What an agent reads', 'What an app must change first', 'What it costs the project'],
+  columns: ['What an agent reads', 'What an app must change first', 'What the project maintains'],
   rows: [
     {
       label: 'Engine only',
@@ -42,7 +42,7 @@ const ways: MatrixData = {
   steps: [
     { caption: 'An engine alone: the most to read, and the most to change first.', rows: 1, columns: 3 },
     { caption: 'Adapters alone: nothing to migrate, and what the library hands over.', rows: 2, columns: 3 },
-    { caption: 'We chose both, and carry the cost of both.', rows: 3, columns: 3, lit: [2] },
+    { caption: 'We chose both: nothing to change first, and an engine where you want origin and trigger chains.', rows: 3, columns: 3, lit: [2] },
   ],
 };
 
@@ -124,7 +124,7 @@ const agent: ConsoleData = {
   alt: "An agent's console: a status call and a wait_for_event call, and the click's four events, the pod events lit.",
   source: FROM_CAPTURE,
   prompt: 'What did the click on "Save for later" change?',
-  note: 'Calls made by a script, not by a model.',
+  note: 'Calls made by a script of ours over MCP, the way a client makes them.',
   entries: [
     {
       tool: 'status',

@@ -51,7 +51,7 @@ const coupon: DrawingData = {
   component: 'CouponSession',
   title: 'The unobserved coupon, in one session',
   alt: `Five steps in one session: two clicks that produce no event, a call that connects the coupon, and a state reading of ${oneLine(WALK.couponState)} beside a page that still shows ${totalOf(WALK.pageStill)}.`,
-  source: `${FROM_CAPTURE}; the page is our outline of jsdom, not a browser tool's output`,
+  source: `${FROM_CAPTURE}; the page is our outline of jsdom`,
   markdown: [
     `1. **Click Apply LAUNCH15:** the page reads Total ${totalOf(WALK.pageAfter)}; \`wait_for_event\` returns \`${oneLine({ events: WALK.couponWait.events, timedOut: WALK.couponWait.timedOut })}\`.`,
     `2. **Ask where 15 is:** \`find_in_state\` returns \`${oneLine({ matches: WALK.matches })}\`; \`status\` lists ${WALK.labelsBefore.join(', ')}.`,
@@ -100,7 +100,7 @@ const faults: MatrixData = {
   kind: 'matrix',
   title: 'Five runs against three kinds of evidence',
   alt: 'A grid of five faults against tests, the page and state events, where two faults share the same empty state result and a fifth turns it into an event.',
-  source: `${FROM_CAPTURE}, one run for each row; the page is our outline of jsdom, not a browser tool's output`,
+  source: `${FROM_CAPTURE}, one run for each row; the page is our outline of jsdom`,
   corner: 'Fault',
   columns: ['Test written for the case', 'The page after (our outline)', 'State events after'],
   rows: [
@@ -128,7 +128,7 @@ const agentConsole: ConsoleData = {
   alt: `A console with the request, a status call, a wait that timed out with no event, a search for 15 that found nothing, and after one reporting call, get_state returning ${oneLine(WALK.couponState)}.`,
   source: FROM_CAPTURE,
   prompt: `The total stays at ${FACTS.walkTotal} after Apply LAUNCH15 is clicked. Find out why.`,
-  note: 'Calls made by a script, not by a model.',
+  note: 'Calls made by a script of ours over MCP, as a client makes them.',
   entries: [
     {
       tool: 'status',

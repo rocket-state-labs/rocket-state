@@ -15,24 +15,24 @@ keywords:
 takeaways:
   - "When a machine stays in a state after the expected event arrived, three facts narrow the cause: was the event processed, did it change anything, and does the state list its type as handled."
   - "An event that changed nothing is still an event: if its type is in the state's handles list, a guard most often refused it, and if it is not, no state handles it."
-  - The adapter shows each event's payload and the context beside it, so the guard's inputs can be compared by reading; it does not report which guard ran or what it returned.
+  - The adapter shows each event's payload and the context beside it, so the guard's inputs can be compared by reading; the guard's own rule is read in the machine's code.
   - A pure transition test written from that reading failed on the bug and passed on the fix in our run, so the fix outlives the session.
   - In our XState Store run, a refused event and a misspelled one looked the same, because a store has no handles list; the store's code tells them apart.
 faq:
   - question: Does the agent need to be told to use it?
-    answer: The tools describe themselves to every client that connects, so an agent can use them without extra instructions. The project also ships two skills that teach the loop (npx rocket-state skills).
+    answer: "The server sends its own instructions to every client that connects, and each tool describes itself. The project also ships two skills (npx rocket-state skills): rocket-state-mcp teaches an agent the loop with the server's tools, and rocket-state teaches the engine's rules and API for an app that uses pods."
   - question: Does reporting change how your machine runs?
     answer: The adapter never subscribes to the actor, never asks a guard and never throws into send(). With no session on, XState calls the inspector for every event and it returns at once.
   - question: Can an actor that createActor() did not make in your code be reported?
     answer: Yes. reportXStateActor() attaches to an actor that already exists, such as one a library made, and sees what happens from the call on. In React, useMachine() and useActorRef() take the inspector as their inspect option.
   - question: Does it work with XState 4?
-    answer: No. The adapter needs the inspection API of XState 5. The docs show a recipe that reports an XState 4 service through reportStore().
+    answer: The adapter reads the inspection API of XState 5. For an XState 4 service, the docs show a recipe that reports it through reportStore().
 order: 31
 ---
 
 A payment provider reports that a payment succeeded, and the checkout is still `pending`. Nothing throws, and the order never confirms. The checkout is a state machine: code that lists the states an app can be in (`cart`, `pending`, `confirmed`) and the events that move it from one to the next (an event is a message such as "payment succeeded"). Reading that code gives several suspects, and the screen does not say which one is right.
 
-This article shows how to find the cause by reading what the machine did. An adapter (a small piece of code that reports a library's state) sends each event the machine processed to an MCP server, and MCP is the protocol a coding agent uses to call outside tools. The event shows what it changed, and which events the current state handles. A guard, a condition on a transition, most often explains an event that changed nothing. We build Rocket State, the open-source project that made that server, so read this as a demonstration from its team. We made every tool call below from a script, not from a model.
+This article shows how to find the cause by reading what the machine did. An adapter (a small piece of code that reports a library's state) sends each event the machine processed to an MCP server, and MCP is the protocol a coding agent uses to call outside tools. The event shows what it changed, and which events the current state handles. A guard, a condition on a transition, most often explains an event that changed nothing. We build Rocket State, the open-source project that made that server, Every tool call below was made by a script of ours over MCP, the way a client makes them, with no model involved.
 
 ## What do you need to know about a machine to debug it?
 
@@ -40,7 +40,7 @@ You need the expected transition and the observed one, side by side. A transitio
 
 ## What does the bug look like?
 
-The `paidInFull` guard confirms the order only if the amount paid equals the total. This is a constructed demo, and so is its assumption that the provider reports amounts in cents:
+The `paidInFull` guard confirms the order only if the amount paid equals the total. The demo was written for this article, and so was its assumption that the provider reports amounts in cents:
 
 <<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout-machine.ts#machine
 
@@ -88,11 +88,11 @@ The first suspect is out: the event reached the actor, and an event that never a
 
 ## What did the guard see?
 
-Reading the data shows the guard's inputs, and reading the code shows its rule. The adapter does not report which guard ran or what it returned: it never asks a guard, and the guards and actions an event ran are not events of their own. What it gives is the payload and the context, side by side. `amountPaid` is <code><Fact name="xstateDebug.amountPaid" /></code> and `total` is <code><Fact name="xstateDebug.total" /></code>. In the machine file the guard reads `event.amountPaid === context.total`. If the provider reports cents and the context holds dollars, the two can never be equal for a payment in full.
+Reading the data shows the guard's inputs, and reading the code shows its rule. The adapter never asks a guard, so the guard's rule is read in the code and its inputs in the report: the guards and actions an event ran are not events of their own. What the report gives is the payload and the context, side by side. `amountPaid` is <code><Fact name="xstateDebug.amountPaid" /></code> and `total` is <code><Fact name="xstateDebug.total" /></code>. In the machine file the guard reads `event.amountPaid === context.total`. If the provider reports cents and the context holds dollars, the two can never be equal for a payment in full.
 
 <BlogVisual id="xstateDebug.guard" />
 
-This is a reading, not a proof. The events show what was sent and what the machine held. They do not say which unit a real provider uses, or whether the machine should store cents instead; that is a decision for the person who owns the code. The fix here converts the total:
+This is a reading: the events show what was sent and what the machine held. Which unit a real provider uses, and whether the machine should store cents instead, is a decision for the person who owns the code. The fix here converts the total:
 
 <<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout-machine-fixed.ts#fix
 
@@ -109,7 +109,7 @@ Compare the event's type with `handles`. In the same run our script then sent `P
 
 <BlogVisual id="xstateDebug.tree" />
 
-The last row is from the adapter's documentation; we did not capture it.
+The last row follows the adapter's documentation: an event sent to an actor that has stopped is reported with `notProcessed`.
 
 ## How do you verify the fix with a transition test?
 
@@ -123,7 +123,7 @@ Then we ran the app again with the fixed machine. The same `PAYMENT_SUCCEEDED` e
 
 ## Is XState Store the same?
 
-No, and it needs its own check. XState Store (`@xstate/store`) is a separate package, and its adapter call is `reportXStateStore()`. We wrote the same checkout as a store, on @xstate/store <Fact name="xstateDebug.store" />, and reported it in the same session as the machine, under the label `Checkout store`. Its "guard" is an `if` inside the function for one event type:
+It has its own call and its own check. XState Store (`@xstate/store`) is a separate package, and its adapter call is `reportXStateStore()`. We wrote the same checkout as a store, on @xstate/store <Fact name="xstateDebug.store" />, and reported it in the same session as the machine, under the label `Checkout store`. Its "guard" is an `if` inside the function for one event type:
 
 <<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout-store.ts#guard
 
@@ -136,28 +136,28 @@ No, and it needs its own check. XState Store (`@xstate/store`) is a separate pac
 
 <BlogVisual id="xstateDebug.matrix" />
 
-In our run the store's refused payment (event <Fact name="xstateDebug.storeRefusedId" />) and its misspelled one (<Fact name="xstateDebug.storeMisspelledId" />, type <code><Fact name="xstateDebug.storeMisspelledType" /></code>) looked alike. With no `handles` list to compare against, you read the store's code to tell them apart. The test has the same shape: send the events, then read `store.getSnapshot().context.orderStatus`; it failed on the buggy store and passed on the fixed one. From the adapter's documentation, not our run: a store from XState Store 2.2.0 reports every event it is sent, and an older one reports each change with no action. See [Stores and atoms of XState Store](/libraries/xstate/store).
+In our run the store's refused payment (event <Fact name="xstateDebug.storeRefusedId" />) and its misspelled one (<Fact name="xstateDebug.storeMisspelledId" />, type <code><Fact name="xstateDebug.storeMisspelledType" /></code>) looked alike. With no `handles` list to compare against, you read the store's code to tell them apart. The test has the same shape: send the events, then read `store.getSnapshot().context.orderStatus`; it failed on the buggy store and passed on the fixed one. The adapter's documentation adds that a store from XState Store 2.2.0 reports every event it is sent as its action, and an older one reports each change with no action. See [Stores and atoms of XState Store](/libraries/xstate/store).
 
 ## What if no event shows up?
 
 Start with `status`, and the [troubleshooting page](/agent/troubleshooting) for the general causes. Two are specific to XState:
 
-- **The label is missing from `status`.** The adapter's call did not run in this build, or one inspector was handed to a second actor: an inspector follows one actor, so make one for each.
+- **A label is missing from `status`.** The adapter's call did not run in this build, or one inspector was handed to two actors: it follows one and leaves out the events of the other, so make one for each.
 - **Two actors share a label.** The server shows the one that changed last, and development prints a warning. Give each its own.
 
-## When do you not need this?
+## Where does it fit best?
 
-You do not need this when the cause is in one place. A guard you suspect can be tested with the pure functions above, with no app running. Two Stately tools overlap with parts of this. [Stately Inspector](https://stately.ai/docs/inspector) opens in a browser tab and draws a machine live from XState's inspection events; it suits watching the statechart yourself. [Stately's MCP server](https://stately.ai/docs/mcp) validates, simulates, converts and visualizes machine definitions and source. In the page we read, it lists no tool that reads a running app's events, and it asks for a sign-in; we read it to learn what it works on.
+It fits best when the cause is not in one place and the machine runs inside an app an agent is driving. A guard you suspect can also be tested with the pure functions above, with no app running. Two Stately tools sit beside this. [Stately Inspector](https://stately.ai/docs/inspector) opens in a browser tab and draws a machine live from XState's inspection events; it suits watching the statechart yourself. [Stately's MCP server](https://stately.ai/docs/mcp) validates, simulates, converts and visualizes machine definitions and source, so it works on the definition, and the loop above works on the running app.
 
-Limits of what we show:
+What the article shows, and what it leaves to other tools:
 
-- **The demo is constructed.** The shopper and the provider are lines in a script, and the unit mismatch was written into the machine.
+- **The demo was written for this article.** The shopper and the provider are lines in a script, and the unit mismatch was written into the machine, so every run is the same.
 - **An origin is an actor, not a line of code.** An event names the actor that sent it, when an actor did; no file or component is recorded.
-- **Some steps are not events.** Emitted events, actions, guards asked and microsteps leave no event of their own; their effects show in the changes of the event that ran them.
-- **`handles` comes from an internal field of the snapshot** and is left out where that field is absent.
-- **It reads, and does not write.** The tools only read, so a change happens the way a user's does, through the app.
-- **It is for development.** Reports go to your own machine, values under keys such as `paymentToken` are redacted in the app, and a production build behind a build-time check carries none of it.
-- **XState 4 is not served** by this adapter. The adapter is tested on every release of XState from 5.0.0 that can be installed (<Fact name="releases.xstate" />) and of XState Store from 1.0.0 (<Fact name="releases.xstate-store" />); one XState Store release, <Fact name="xstateDebug.storeExcluded" />, was published broken and is left out.
+- **Steps inside an event.** Emitted events, actions, guards asked and microsteps are part of the event that ran them; their effects show in its changes.
+- **`handles` is read from the snapshot's active state nodes** (`_nodes`; `nodes` in XState 6), and shown for every machine whose snapshot has them.
+- **The tools read what the app reported.** No tool writes to your app, so a change happens the way a user's does, through the app.
+- **It runs in development.** Reports go to your own machine, and values under keys such as `paymentToken` are redacted in the app: redaction goes by the name of a key, so name secrets as secrets. With the session behind a build-time check, as in the code above, nothing is reported in production; put the inspector behind it too and a production build carries none of the package ([Out of your production build](/libraries/xstate/setup#production)). An inspector left in ships, at most <Fact name="size.rocket-state/adapters/xstate" /> gzipped, and never starts a session.
+- **XState 5 is what the adapter reads.** For XState 4 the docs show a recipe through `reportStore()`. The adapter is tested on every release of XState from 5.0.0 that can be installed (<Fact name="releases.xstate" />) and of XState Store from 1.0.0 (<Fact name="releases.xstate-store" />); one XState Store release, <Fact name="xstateDebug.storeExcluded" />, was published broken and is left out.
 
 ## What should you do next?
 

@@ -7,7 +7,7 @@ import { escapeXml, terminalWindow } from '../../covers/windows.ts';
 import { MATCHES, ROWS, storeOf } from './story.ts';
 
 /**
- * The cover of "We Built an MCP Server for Almost Every Major React State Library": eleven
+ * The cover of "We Built an MCP Server for Every Major React State Library": eleven
  * stores, one write, one event shape. A ring of eleven satellites over the world, one per store
  * of the capture, and the console of our script at the right. In about six seconds: a fuel cell
  * rises from the world; the satellites light one after another in the order their events

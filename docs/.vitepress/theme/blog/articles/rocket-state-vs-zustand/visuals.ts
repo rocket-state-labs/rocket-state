@@ -95,17 +95,24 @@ const GROUPS: Array<[BenchRow['kind'], string]> = [
   ['size', 'Size'],
 ];
 
+/** The report's verdict, worded as what the row shows: which library's mean is lower. */
+function verdictWords(verdict: string): string {
+  if (verdict === 'behind') return 'Zustand lower';
+  if (verdict === 'behind (within noise)') return 'Zustand lower, within noise';
+  return verdict;
+}
+
 const scorecard: ScorecardData = {
   kind: 'drawing',
   component: 'Scorecard',
   title: 'Every stored row against Zustand',
-  alt: `A chart of ${ROWS.length} benchmark rows comparing Rocket State and Zustand, with Rocket State ahead on speed and most of memory, and behind on startup and size.`,
-  source: 'The repository’s stored benchmark (benchmarks/comparison.json): one machine, the vendor’s own run. Lower is better.',
+  alt: `A chart of ${ROWS.length} benchmark rows comparing Rocket State and Zustand, with Rocket State ahead on speed and most of memory, and Zustand’s mean lower on startup and size.`,
+  source: 'The repository’s stored benchmark (benchmarks/comparison.json): one machine, the project’s own run. Lower is better.',
   markdown: GROUPS.map(([kind, heading]) =>
     [
       `**${heading}** (Rocket State / Zustand, lower is better):`,
       ...ROWS.filter((row) => row.kind === kind).map(
-        (row) => `- ${row.name}: ${meanOf(row.rocket)} / ${meanOf(row.zustand)} ${row.unit}, ${row.verdict}`,
+        (row) => `- ${row.name}: ${meanOf(row.rocket)} / ${meanOf(row.zustand)} ${row.unit}, ${verdictWords(row.verdict)}`,
       ),
     ].join('\n'),
   )
@@ -116,8 +123,8 @@ const scorecard: ScorecardData = {
   steps: [
     { caption: 'Speed: the orange bars, Rocket State’s, end first on every row.' },
     { caption: 'Memory: ahead on all but ready memory, the page before any row exists.' },
-    { caption: 'Startup and size: Zustand’s bars end first. A smaller library starts sooner.' },
-    { caption: 'What each adds to the same app, in gzip. Vendor benchmark, the stored run, one machine.' },
+    { caption: 'Startup and size: Zustand’s bars end first; Rocket State’s extra bytes are its engine.' },
+    { caption: 'What each adds to the same app, in gzip. The project’s own benchmark, the stored run, one machine.' },
   ],
 };
 
@@ -142,7 +149,7 @@ const ways: MatrixData = {
     },
   ],
   steps: [
-    { caption: 'Staying changes nothing, and for many apps that is right.', rows: 1, columns: 2 },
+    { caption: 'Staying changes nothing; the adapter and pods each add one thing.', rows: 1, columns: 2 },
     { caption: 'The adapter adds an agent’s view, and moves nothing.', rows: 2, columns: 2, lit: [1] },
     { caption: 'Pods on one screen sit beside the store, and both report to one session.', rows: 3, columns: 2, lit: [2] },
     { caption: 'Each step works on its own.', rows: 3, columns: 2, isQuiet: true },

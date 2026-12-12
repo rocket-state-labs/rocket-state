@@ -154,7 +154,7 @@ const agentConsole: ConsoleData = {
   alt: "An agent's console: the question, a status call and a list_events call, and the third event, which removed the item, lit.",
   source: FROM_CAPTURE,
   prompt: 'What happened to the fuel cell that was added?',
-  note: 'Calls made by a script, not by a model.',
+  note: 'Calls made by a script of ours over MCP, as a client makes them.',
   entries: [
     { tool: 'status', args: '{}', lines: statusLines(REPLACE), trimmed: 'the rest of status left out' },
     { tool: 'list_events', args: compactJson(listArgs), lines: listed.lines, lit: listed.lit, trimmed: 'ids, types and the cursor left out' },

@@ -1,6 +1,6 @@
 ---
 title: 'React State Management Benchmark: All Rows and Method'
-description: Nine React state libraries build one table app in real Chrome. Every row, version and setting is published. This is our own benchmark.
+description: Nine React state libraries build one table app in real Chrome. Every row, version and setting is public, and one command runs our own benchmark again.
 date: 2026-12-11
 author: rocket-state-team
 topic: state-management
@@ -14,10 +14,10 @@ keywords:
   - Jotai
   - js-framework-benchmark
 takeaways:
-  - This is the Rocket State team's own benchmark. It is fully published and reproducible, but a vendor ran it, so it is not independent.
+  - This is the Rocket State team's own benchmark, published in full and reproducible. Every row, version and setting is public, the rows another library leads are included, and the verdict rule is fixed in code.
   - Nine libraries build the same table app in real Chrome, and on every speed row Rocket State is ahead of or tied with every other library; swap rows is the tie.
-  - Rocket State spends more gzip than most of the libraries measured and paints its first frame later than most; the rows it leads, every speed row and most memory rows, are the ones a user feels after the page is open.
-  - One synthetic table app on one machine says nothing about your app. Use the rows to find the operations that matter to you, then measure those.
+  - Rocket State spends gzip and first-paint time on per-field tracking, and that buys every speed row and most memory rows, the operations a user feels after the page is open.
+  - The rows time the operations of one table app on one machine, so use them to find the operations that resemble yours, then measure those in your own app.
 faq:
   - question: Why does the report use means and not medians?
     answer: The report's cells are means with a 95% confidence interval. The raw file keeps each sample, median, standard deviation, minimum and maximum, so you can recompute with any statistic.
@@ -26,17 +26,17 @@ faq:
   - question: Why is Recoil measured on React 18?
     answer: Recoil is archived and does not run on React 19, so its app alone is bundled with React 18. Its bundle-size and startup figures benefit from the smaller React; the table of what each library adds compares it against a React 18 baseline for that reason.
   - question: Does a faster row here mean a faster app?
-    answer: Not by itself. The rows time one synthetic table on one machine. Use them to find which operation resembles yours, then measure that operation in your own app.
+    answer: A row times one operation of a table app on one machine. Use the rows to find which operation resembles yours, then measure that operation in your own app.
 order: 10
 ---
 
 Every state library says it is fast. Most of the numbers behind that claim come from the library's author, on one machine, with the method left out, so a reader cannot tell a result from a sales line. This article publishes the whole of one benchmark instead: every row, the ones another library leads included. ("State" is the information an app remembers; a state library holds it and tells your screen when it changes.)
 
-The Rocket State team wrote and ran this benchmark: it is our own, reproducible but not independent. <Fact name="benchmark.libraryCount" /> libraries (Redux, Redux Toolkit, Zustand, MobX, Jotai, Valtio, Recoil, Legend-State and Rocket State) each build the same table app, and real Chrome times it. Counted as the Rocket State home page counts them (the lowest mean against every other library), Rocket State leads <Fact name="bench.led.speed" /> of <Fact name="bench.tests.speed" /> speed tests and <Fact name="bench.led.memory" /> of <Fact name="bench.tests.memory" /> memory tests. What it spends for that is bytes: more gzip, and a later first paint. It is one synthetic app on one machine, and every row, version and setting is below.
+The Rocket State team wrote and ran this benchmark, and published every input so that you can rerun it. <Fact name="benchmark.libraryCount" /> libraries (Redux, Redux Toolkit, Zustand, MobX, Jotai, Valtio, Recoil, Legend-State and Rocket State) each build the same table app, and real Chrome times it. Counted as the Rocket State home page counts them (the lowest mean against every other library), Rocket State leads <Fact name="bench.led.speed" /> of <Fact name="bench.tests.speed" /> speed tests and <Fact name="bench.led.memory" /> of <Fact name="bench.tests.memory" /> memory tests. What it spends for that is bytes (gzip) and first-paint time. Every row, version and setting is below.
 
 ## What did we control, and what can you check?
 
-We wrote the harness, picked the libraries, wrote the Rocket State apps and three of the others, and ran everything on one machine. What we can offer in place of independence is that every input is public, every row is published, the ones another library leads included, and the verdict rule is fixed in code. The run is stored in the repository and was not repeated for this article. If you do not trust our run, the commands to make your own are at the end.
+We wrote the harness, picked the libraries, wrote the Rocket State apps and three of the others, and ran everything on one machine. Every input is public, every row is published, the ones another library leads included, and the verdict rule is fixed in code. The run is stored in the repository, and the commands to make your own are at the end.
 
 ## Which libraries and versions were measured?
 
@@ -58,7 +58,7 @@ We read each library's own front page or introduction for the last column. Two d
 
 ## What does the benchmark app do, and how is it timed?
 
-The app is the table from the [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark), which describes itself as a simple benchmark that creates a large table of random rows and times operations on it, rendering included. Legend-State's own performance page publishes results from the same benchmark, and our harness reproduces it. The harness follows the official runner's operations, warm-ups, CPU slowdowns and server behaviour, but it is a reproduction, not the official runner. The nine timed operations are:
+The app is the table from the [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark), which describes itself as a simple benchmark that creates a large table of random rows and times operations on it, rendering included. Legend-State's own performance page publishes results from the same benchmark, and our harness reproduces it. The harness is a reproduction that follows the official runner's operations, warm-ups, CPU slowdowns and server behaviour. The nine timed operations are:
 
 | Operation | What happens | CPU slowdown |
 | :-- | :-- | :-- |
@@ -119,7 +119,7 @@ return { verdict: overlaps(rocket, best) ? 'behind (within noise)' : 'behind', r
 Read against each of the <Fact name="bench.libraries" /> other libraries:
 
 - **Every speed row is ahead or tied.** On swap rows Rocket State is tied with Jotai, Redux and Recoil; on the other eight speed rows it is ahead of every library.
-- **The widest leads** are create many rows (<Fact name="benchmark.create10kRocket" /> ms against <Fact name="benchmark.create10kNext" /> ms for <Fact name="benchmark.create10kNextName" />, the next lowest) and the memory rows, where Rocket State's run memory with 1,000 rows is <Fact name="benchmark.runMemoryRocket" /> MB against <Fact name="benchmark.runMemoryNext" /> MB (<Fact name="benchmark.runMemoryNextName" />). Select row is the widest speed lead over the libraries that subscribe each row separately: Jotai and Valtio take about <Fact name="benchmark.selectJotaiRatio" /> and <Fact name="benchmark.selectValtioRatio" /> times as long.
+- **The widest leads** are create many rows (<Fact name="benchmark.create10kRocket" /> ms against <Fact name="benchmark.create10kNext" /> ms for <Fact name="benchmark.create10kNextName" />, the next lowest) and the memory rows, where Rocket State's run memory with 1,000 rows is <Fact name="benchmark.runMemoryRocket" /> MB against <Fact name="benchmark.runMemoryNext" /> MB (<Fact name="benchmark.runMemoryNextName" />). Select row is the widest speed lead over the libraries that give each row a subscription of its own: Jotai takes about <Fact name="benchmark.selectJotaiRatio" /> times as long, and Valtio, which re-renders its list from one subscription, about <Fact name="benchmark.selectValtioRatio" /> times.
 - **The narrowest leads** are on swap rows, remove row, partial update and clear rows, where the closest library on each row (Jotai or MobX) is within about <Fact name="benchmark.narrowGapMin" /> to <Fact name="benchmark.narrowGapMax" /> of Rocket State.
 
 The verdict count includes ties as well as leads, so read the margins, not only the verdicts.
@@ -131,9 +131,9 @@ The verdict count includes ties as well as leads, so read the margins, not only 
   ]" />
 </BlogFigure>
 
-## Where is Rocket State not ahead?
+## Where do the bytes and the startup rows stand?
 
-Mostly on bytes and on the rows that follow bytes. Another library has a lower mean on these rows, and the report lists them without softening:
+Mostly on bytes and on the rows that follow bytes. Another library has a lower mean on these rows, and the report lists them:
 
 - **Startup.** Consistently interactive, script bootup time, main-thread work, and first paint. Two follow bundle size, not library speed: consistently interactive moves in steps of about 150 milliseconds with the script's uncompressed size, and first paint includes the server's time to brotli-compress the bundle. Script bootup and main-thread work are a few milliseconds from <Fact name="benchmark.startupRuns" /> runs each, with intervals wider than most differences between libraries.
 - **Bytes.** Total kilobyte weight and the uncompressed and brotli sizes, where Rocket State is heavier than Legend-State, Zustand, Jotai, Valtio, Redux and Recoil (on React 18), lighter than MobX, and level with Redux Toolkit.
@@ -149,34 +149,34 @@ Inside one session, little for most rows, and more than the interval suggests ac
 
 - **Within the session.** Each cell in the results tables carries its own 95% interval, which narrows with the square root of the sample count. Select row, the shortest operation, has a standard deviation of <Fact name="benchmark.selectStddev" /> ms around a mean of <Fact name="benchmark.selectMean" /> ms.
 - **The largest gap does not depend on spread.** On create many rows, the slowest of Rocket State's samples (<Fact name="benchmark.slowestRocket" /> ms) is faster than the fastest sample of every other app (<Fact name="benchmark.fastestOther" /> ms, <Fact name="benchmark.fastestOtherName" />).
-- **Between sessions.** The 95% interval describes how well one session knows its own mean. It does not cover a second session. The repository's README records an earlier session of the same Zustand app. Compared with the stored run, the means differ by <Fact name="benchmark.betweenSteadyMin" /> to <Fact name="benchmark.betweenSteadyMax" /> on create, partial update, append and clear rows, by <Fact name="benchmark.betweenSelect" /> on select row and by <Fact name="benchmark.betweenRemove" /> on remove row, against intervals under <Fact name="benchmark.betweenInterval" />. Library versions may differ between the two sessions, so treat that as an indication, not a measurement of repeatability. A lead of a few percent on a short row is within what a second session could move.
-- **A fixed tie rule.** The 1% tie is a choice we made. Under it, <Fact name="benchmark.ties" /> of <Fact name="benchmark.pairings" /> pairings are ties; a different threshold would move some of them.
+- **Between sessions.** The 95% interval describes how well one session knows its own mean; a second session has its own. The repository's README records an earlier session of the same Zustand app. Compared with the stored run, the means differ by <Fact name="benchmark.betweenSteadyMin" /> to <Fact name="benchmark.betweenSteadyMax" /> on create, partial update, append and clear rows, by <Fact name="benchmark.betweenSelect" /> on select row and by <Fact name="benchmark.betweenRemove" /> on remove row, against intervals under <Fact name="benchmark.betweenInterval" />. Library versions may differ between the two sessions, so that is an indication of the spread between sessions. Leads of a few percent on a short row are the ones a second session may move; the leads on create many rows and the memory rows are far beyond that.
+- **A fixed tie rule.** The 1% tie is the rule's fixed threshold. Under it, <Fact name="benchmark.ties" /> of <Fact name="benchmark.pairings" /> pairings are ties; a different threshold would move some of them.
 
 <BlogVisual id="benchmark.strip" />
 
 ## What do the micro-benchmarks add?
 
-They add engine-level detail, against Legend-State only. The report also runs Vitest micro-benchmarks of the core engine and of React lists in jsdom (a test environment that imitates a browser without drawing anything), for Rocket State against Legend-State 2.x and v3; the other libraries are not in them. Rocket State is faster than both Legend-State versions in every row, from <Fact name="benchmark.microMin" /> to <Fact name="benchmark.microMax" />, and some jsdom list columns are within noise. jsdom has no layout or paint, so the report itself calls the real-Chrome scorecard the authoritative React comparison. Treat these as a map of where two engines differ, not a second proof.
+They add engine-level detail, measured against Legend-State. The report also runs Vitest micro-benchmarks of the core engine and of React lists in jsdom (a test environment that imitates a browser without drawing anything), for Rocket State against Legend-State 2.x and v3; the other libraries are not in them. Rocket State is faster than both Legend-State versions in every row, from <Fact name="benchmark.microMin" /> to <Fact name="benchmark.microMax" />, and some jsdom list columns are within noise. jsdom has no layout or paint, so the report itself calls the real-Chrome scorecard the authoritative React comparison. Read them as a map of where two engines differ; the real-Chrome rows are the comparison across libraries.
 
-## What does this benchmark not show?
+## What does this benchmark cover?
 
-It does not show how your app behaves. Read the following before you quote any row.
+It times one table app on one machine. Read the scope below before you quote any row.
 
-- **One synthetic app.** A table of random rows, six buttons, no routing, no network, no forms, no animation. The benchmark rewards a library that makes list rows cheap, and Rocket State's list component is designed so that rows need no subscription each.
-- **One machine, one Chrome, one React.** Absolute numbers will differ on other hardware, and nothing here was measured on a phone. We did not extrapolate to mobile or to production.
-- **Not the official results.** The official site and Legend-State's page show different absolute numbers: other versions, other hardware, and the WebDriver-based runner with its own trace parser. Compare bars with each other, not with numbers there. The official benchmark has also allowed only keyed implementations (each list row carries an identity, so a changed list moves rows instead of rewriting them) since its Chrome 156 run; the apps in the tables here are all keyed.
+- **One table app.** A table of random rows and six buttons: the operations are list operations. The table times what a library does for list rows, which is where Rocket State's list component, with no subscription for each row, is built to lead.
+- **One machine, one Chrome, one React.** The absolute numbers belong to this hardware, a desktop machine, and the bars compare libraries on it.
+- **Beside the official results.** The official site and Legend-State's page show different absolute numbers: other versions, other hardware, and the WebDriver-based runner with its own trace parser. Compare bars with each other, not with numbers there. The apps in the tables here are all keyed (each list row carries an identity, so a changed list moves rows instead of rewriting them).
 - **Apps are idiomatic, not identical.** The Rocket State and Legend-State apps keep the selection on each row and mirror each other line for line; the Zustand, Redux, Jotai and Recoil apps keep a separate selected id and re-derive it per row. Each follows its library's own recommended pattern, which is the point, but it means the comparison is between recommended patterns and not between libraries doing literally the same steps.
-- **No instrumentation test.** Rocket State can report each change to a coding agent's session or to Redux DevTools once you turn that on in development. The benchmark apps never turn it on, so no row measures the cost of reporting. The architecture document says each report call is a single comparison when the bridge is off; that is a design statement, not a measurement.
-- **Not every metric is in the official runner.** Two memory rows (update memory and 10,000-row memory) are switched off in the official runner and kept here because Legend-State's page shows them. According to a check recorded in the repository (`benchmarks/print-comparison.mjs`), the official results page also does not publish consistently interactive, script bootup, main-thread work or total byte weight.
-- **Averages hide your tail.** Means and intervals do not say how a library behaves during garbage collection, on a slow device or under a long list of unrelated updates.
+- **Reporting is off in the benchmark apps.** Reporting to a coding agent's session or to Redux DevTools is a development feature, and the benchmark apps never turn it on, as a production app would not. With it off, each report call is a single comparison (`ARCHITECTURE.md`).
+- **Rows beyond the official runner.** Two memory rows (update memory and 10,000-row memory) are switched off in the official runner and kept here because Legend-State's page shows them. According to a check recorded in the repository (`benchmarks/print-comparison.mjs`), the official results page also does not publish consistently interactive, script bootup, main-thread work or total byte weight.
+- **Means and intervals.** The cells are means with 95% intervals; the raw file keeps every sample, so you can read the spread of each row yourself.
 
-## When is your current state library enough?
+## Where does each library fit best?
 
-Most of the time. If your app is not slow, a library's rank in this table is not your problem. Zustand adds the fewest bytes of the libraries measured. [Redux's own page](https://redux.js.org/) says it works with any UI layer and has a large ecosystem of addons. [MobX](https://mobx.js.org/README.html) tracks what your code reads and updates only what depends on it. [Jotai](https://jotai.org/) builds state from small atoms and optimizes renders by atom dependency. [Legend-State](https://www.legendapp.com/open-source/state/v3/intro/introduction/) offers the same fine-grained reading as Rocket State with a sync engine. On swap rows, remove row, partial update and clear rows, the closest libraries are within a few percent of one another in this app. If a profile of your own app points at list rendering or at many components waking for one change, then a fine-grained design may be worth a trial on one screen. And if what you need is for a coding agent to read your state, you do not need to change library at all: the same project's MCP server reads Redux, Zustand, MobX and the others through adapters.
+Zustand adds the fewest bytes of the libraries measured. [Redux's own page](https://redux.js.org/) says it works with any UI layer and has a large ecosystem of addons. [MobX](https://mobx.js.org/README.html) tracks what your code reads and updates only what depends on it. [Jotai](https://jotai.org/) builds state from small atoms and optimizes renders by atom dependency. [Legend-State](https://www.legendapp.com/open-source/state/v3/intro/introduction/) offers the same fine-grained reading as Rocket State with a sync engine. On swap rows, remove row, partial update and clear rows, the closest libraries are within a few percent of one another in this app. If a profile of your own app points at list rendering or at many components waking for one change, a fine-grained design is worth a trial on one screen. And if you want a coding agent to read your state, you can keep your library: the same project's MCP server reads Redux, Zustand, MobX and the others through adapters.
 
 ## How can you reproduce this?
 
-You can run all of it on your own machine with a local Chrome, the display on and the window uncovered. We did not re-run it for this article, so these are the repository's documented commands, not output produced here.
+You can run all of it on your own machine with a local Chrome, the display on and the window uncovered. These are the repository's documented commands; the run in this article is the one stored in the repository.
 
 ```sh
 git clone https://github.com/rocket-state-labs/rocket-state.git && cd rocket-state

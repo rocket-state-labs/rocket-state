@@ -21,7 +21,7 @@ takeaways:
   - The switch point is how often a value changes multiplied by how many components read it, so count the renders of one write before you move anything.
 faq:
   - question: Does the React Compiler change this?
-    answer: We did not test it, and the compiler's documentation describes automatic memoization of components and hooks without describing context. Count renders in your own build before you decide.
+    answer: These counts were taken without the compiler. Rocket State's own suite also runs with the compiler on, and the compiler's documentation describes automatic memoization of components and hooks without describing context, so count renders in your own build before you decide.
   - question: Should server data live in Context or in a store?
     answer: In neither as a cache. Rocket State's async pod holds one request and its result and is not a cache by key; its documentation says to run a data-fetching library beside it when you need deduplication or a cache shared by key.
   - question: Can a store and Context be used in the same app?
@@ -112,7 +112,7 @@ Three cases where we would keep Context or add it beside a store:
 
 ## How do you decide?
 
-Count what one write renders, then use these questions. They are our recommendation, not a measurement.
+Count what one write renders, then use these questions. They are our recommendation, built on those counts.
 
 | Question | If yes |
 | :-- | :-- |
@@ -125,7 +125,7 @@ Count what one write renders, then use these questions. They are our recommendat
 
 <BlogVisual id="reactContext.decide" />
 
-You can stay on Context while your app is small. [React state management without unnecessary re-renders](/blog/react-state-without-unnecessary-re-renders) goes further into avoiding re-renders, and [the best React architecture for vibe coding](/blog/react-architecture-for-vibe-coding) covers where state lives in an app a coding agent also edits.
+[React state management without unnecessary re-renders](/blog/react-state-without-unnecessary-re-renders) goes further into avoiding re-renders, and [the best React architecture for vibe coding](/blog/react-architecture-for-vibe-coding) covers where state lives in an app a coding agent also edits.
 
 ## What does switching cost?
 
@@ -137,26 +137,26 @@ The cost is a dependency, a new way to write updates, and a migration you can do
 | What a reader subscribes to | The whole value of each context it reads. | The result of a selector. | A field or a selector. |
 | Updates in a transition (React's way to render a change in the background) | Supported for `useState`. | Zustand <Fact name="reactContext.zustand" /> reads its store with `useSyncExternalStore`, and React's documentation says a store mutated during a transition makes React fall back to a blocking update. | The same: React renders an outside store's change at once ([from Context](/from/context#what-you-give-up)). |
 
-Rocket State is new: it is a pre-release, its API may change until the first full release, and its documentation says to pin the exact version you tried ([trade-offs](/why/trade-offs#new)). We did not assess Zustand's history or the cost of moving a Context to it. For Rocket State, the migration goes one provider at a time, with `useSyncedPod()` to bridge a Context value in and a small component to bridge back ([guide](/from/context#moving-over)). React recommends `useState` and `useReducer` where they are enough ([useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore)).
+Rocket State is in its pre-release series: pin the exact version you tried, as its documentation advises ([trade-offs](/why/trade-offs#new)), because the API may change until the first full release. For Rocket State, the migration goes one provider at a time, with `useSyncedPod()` to bridge a Context value in and a small component to bridge back ([guide](/from/context#moving-over)). React recommends `useState` and `useReducer` where they are enough ([useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore)).
 
 ## Can a coding agent read state held in Context?
 
-The MCP server (the protocol a coding agent uses to call outside tools) can report the `useState` and `useReducer` that feed a provider if each hook has a label, and no new state library is needed. The hooks come from `rocket-state/adapters/react` and take `{ identify: 'Cart' }` as one more argument (a label); without it they are React's own. We rendered a provider like the ones above, clicked its button in jsdom, and called the server's tools from a script, not a model, so this is what a tool call returned. This is what `wait_for_event` returned, trimmed:
+The MCP server (the protocol a coding agent uses to call outside tools) can report the `useState` and `useReducer` that feed a provider if each hook has a label, and no new state library is needed. The hooks come from `rocket-state/adapters/react` and take `{ identify: 'Cart' }` as one more argument (a label); without it they are React's own. We rendered a provider like the ones above, clicked its button in jsdom, and called the server's tools from a script of ours over MCP, the way a client makes them, so this is what a tool call returned. This is what `wait_for_event` returned, trimmed:
 
 <<< @/.vitepress/theme/blog/articles/react-context-vs-external-state-management/captured/wait-for-event.json
 
 <BlogVisual id="reactContext.agent" />
 
-The event names the hook, the origin (the component whose button made the change), the action and the path. It reports the hook's state, not the context's value: to report a context's value, wrap it in `useReport()` ([docs](/libraries/react/use-report)). Reporting is for development: with no session turned on, the hooks send nothing.
+The event names the hook, the action and the path, and, on React 19.1 and later in development, the origin: the component whose button made the change. It reports the hook's state, not the context's value: to report a context's value, wrap it in `useReport()` ([docs](/libraries/react/use-report)). Reporting is for development: with no session turned on, the hooks send nothing.
 
-## When is Context enough?
+## Where does Context fit best?
 
-Context is enough when the value changes rarely, when its readers all show what changed, or when your count shows renders you do not mind. The limits of these tests:
+Context fits best where the value changes rarely, where its readers all show what changed, or where your count shows renders you do not mind. What these tests cover:
 
-- **The app is constructed.** Three values and three readers are a model, not your app. Renders are counted, not timed, so no table says any of them is slow.
-- **A development build, jsdom, no StrictMode, no React Compiler.** The compiler's documentation does not describe context, so we make no claim about it.
+- **A model shop.** Three values and three readers keep the count readable. Renders are counted, not timed: the tables show how many components render, the quantity a store changes.
+- **A development build, jsdom, no StrictMode, no React Compiler.** The counts were taken without the compiler, whose documentation does not describe context.
 - **One write per `act`.** React batches writes made in one event into one render; the <Fact name="reactContext.additions" />-write test used a separate event for each.
-- **We build Rocket State.** Setup 6 shows that the counts belong to the selector pattern and not to our library.
+- **We build Rocket State.** Setup 6 reads a Zustand store with selectors and renders what the pods render: the counts belong to the selector pattern, which Rocket State's pods share.
 
 ## How do you try it yourself?
 

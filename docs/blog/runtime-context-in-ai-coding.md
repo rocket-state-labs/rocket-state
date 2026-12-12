@@ -24,9 +24,9 @@ faq:
   - question: Does this only work with Redux?
     answer: No. The server has adapters for Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks, and Rocket State's own engine reports too. What each reports differs, so read the page for your library.
   - question: Does an agent need to be told how to use it?
-    answer: The tools describe themselves to every client that connects, according to the documentation. The package also ships two skills that teach the loop, installed with npx rocket-state skills.
+    answer: "The tools describe themselves to every client that connects. The package also ships two skills, installed with npx rocket-state skills: rocket-state-mcp teaches the loop, and rocket-state teaches the engine for apps that use pods."
   - question: Can the agent change your app's state through it?
-    answer: No. The tools that look at state only read. The agent changes state the way a user does, through the app.
+    answer: "No. No tool writes to your app: six read what the app reported, and two, start_server and stop_server, turn the server's own listening off and on. The agent changes state the way a user does, through the app."
 order: 17
 ---
 
@@ -36,18 +36,18 @@ Runtime context is the second kind of knowledge: the data a running app holds, a
 
 ## What is runtime context in AI coding?
 
-Runtime context is the data a running application holds and the changes made to it, read from the application while it runs. That is the meaning used here, and it is ours to state: in the sources we read there is no standard definition.
+Runtime context is the data a running application holds and the changes made to it, read from the application while it runs. That is the meaning used here: the term has no standard definition yet.
 
 Nearby ideas exist. IBM's page on context awareness in coding describes how codebase indexes find code, and adds that runtime configuration and dynamically loaded components "may need another source to explain their connections" ([IBM, context awareness in coding](https://www.ibm.com/think/topics/context-awareness-in-coding)). An arXiv preprint asks whether retrieved code still applies to a given deployment's configuration; its authors call this "operational context validity" and say their small evaluation shows feasibility, not better agent correctness ([arXiv 2610.38800](https://arxiv.org/abs/2610.38800)). Both point the same way: source code is not the whole picture of a running system.
 
 Four kinds of context differ by where the information comes from. The last is the subject of this article:
 
-| Kind              | The question it answers                              | Where it comes from                                                                           | Why it can be wrong about the running app                  |
+| Kind              | The question it answers                              | Where it comes from                                                                           | What bounds it                                             |
 | :---------------- | :--------------------------------------------------- | :-------------------------------------------------------------------------------------------- | :--------------------------------------------------------- |
 | Prompt context    | What was the agent asked, and told?                  | The model's context window: instructions, the conversation, files you reference, tool results | It holds what someone put there                            |
 | Repository index  | Where in the code is this, and what refers to it?    | A searchable index of the code: meaning-based search, symbols, imports                        | It describes the code, not what the code did               |
 | Runtime execution | What happens when this is run?                       | The output of commands, tests and scripts the agent starts                                    | It is one run, in the agent's environment, not the user's session |
-| Runtime context   | What does the running app hold, and what changed it? | The app itself, reported while it runs                                                        | It covers what the app reports                             |
+| Runtime context   | What does the running app hold, and what changed it? | The app itself, reported while it runs                                                        | What the app reports under a label                         |
 
 <BlogVisual id="runtime.kinds" />
 
@@ -75,7 +75,7 @@ The demo app connects its store to the Rocket State server. A reporter, a functi
 
 <<< @/../recipes/blog/runtime-context-in-ai-coding/shop.mjs#store
 
-A script made every tool call below, not a model. They are the calls the server tells an agent to make: `status` first, whose cursor marks "now", then the click, then `wait_for_event` with that cursor.
+Every tool call below was made by a script of ours over MCP, the way a client makes them. They are the calls the server tells an agent to make: `status` first, whose cursor marks "now", then the click, then `wait_for_event` with that cursor.
 
 <<< @/.vitepress/theme/blog/articles/runtime-context-in-ai-coding/captured/added-coupon.json
 
@@ -125,7 +125,7 @@ A prompt you can paste into an agent's instructions:
 When you report a value, say whether you inferred it from the code, observed it in the running app, or tested it by changing one thing. If you only inferred it, say what you would read to observe it.
 ```
 
-We have not tested this wording with any model. An agent with no runtime source may say "inferred" more often, and that is the point.
+An agent with no runtime source may say "inferred" more often, and that is the point.
 
 ## Is all of an app's state exposed automatically?
 
@@ -136,17 +136,17 @@ No. In this setup nothing is reported unless the store is labelled and connected
 
 <BlogVisual id="runtime.reported" />
 
-- **It is for development.** Reporting starts only when the app turns a session on, goes to `127.0.0.1` on your own machine unless you set a host, and sits behind a build-time check that removes it from a production build ([Out of your production build](/agent/production)). The server keeps the latest value of each label and the newest events (by default <Fact name="mcp.eventLimit" />) in memory, and nothing on disk.
-- **Only the changes the library reports are seen.** Some changes do not produce an event, such as a store mutated in place; [when something does not show up](/agent/troubleshooting) lists the cases.
-- **Libraries report different things.** A Redux event names the action but carries no `origin` (where the change was dispatched from). Valtio, Recoil, Legend-State and `useState` name no cause ([what the agent reads back](/agent/events#action)). Rocket State's own engine can also name the origin of a write. An adapter and the engine do not report the same things.
+- **It runs in development.** Reporting starts only when the app turns a session on, goes to `127.0.0.1` on your own machine unless you set a host, and sits behind a build-time check that removes it from a production build ([Out of your production build](/agent/production)). The server keeps the latest value of each label and the newest events (by default <Fact name="mcp.eventLimit" />) in memory, and nothing on disk.
+- **The changes the library reports are the ones seen.** A Redux store mutated in place is reported and marked `changedInPlace`; in a library whose subscribers are not told of an in-place change, no event follows. [When something does not show up](/agent/troubleshooting) lists the cases.
+- **Each library reports what it names.** A Redux event names the action but carries no `origin` (a name for where the change came from); some adapters give one where their library does (the component behind a React hook, the actor behind an XState event). Valtio, Recoil, Legend-State and `useState` name no action ([what the agent reads back](/agent/events#action)), and Rocket State's own engine adds the origin you pass with `origin()`.
 
 So runtime context is selective by design. Someone decides which stores are labelled, and an agent not told where to look can read the labels `status` lists and nothing else.
 
-## When do you not need runtime context?
+## Where does runtime context fit best?
 
-You do not need it when the cause is in one place the agent can already read. A thrown error comes with a stack and a console line. A wrong value in a pure function is found by reading it or by a test: `static-reading.mjs` is such a test of the code's own behaviour. Layout, a failed request and a disabled button are on the page or in a browser's tools; [what a browser tool shows and what it leaves out](/blog/beyond-browser-mcp) compares them with state evidence.
+Runtime context fits best when the answer depends on what the app remembered; when the cause is in one place the agent can already read, that place answers first. A thrown error comes with a stack and a console line. A wrong value in a pure function is found by reading it or by a test: `static-reading.mjs` is such a test of the code's own behaviour. Layout, a failed request and a disabled button are on the page or in a browser's tools; [what a browser tool shows and what it leaves out](/blog/beyond-browser-mcp) compares them with state evidence.
 
-Runtime context earns its setup cost when the answer depends on what the app remembered: a restored coupon, a stale cache, a request that answered late. It complements tests, a debugger and production monitoring. It replaces none of them.
+Runtime context answers when the cause is what the app remembered: a restored coupon, a stale cache, a request that answered late. It works with all of them: tests, a debugger and production monitoring.
 
 ## How do you run it yourself?
 

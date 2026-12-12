@@ -20,8 +20,8 @@ takeaways:
 faq:
   - question: Is this saying model intelligence does not matter?
     answer: No. In the examples above, a model still has to read the payload, notice the field name and apply the rule for the discount. The argument is that intelligence and visibility are separate limits, and that adding one does not remove the other.
-  - question: Did you test whether an agent with state events fixes more bugs?
-    answer: No. We ran the tool calls from a script, not from a model, so this article claims nothing about any model's success rate.
+  - question: Does this article report how often an agent fixes the bug?
+    answer: It reports what the evidence is, not a success rate. The tool calls came from a script, not from a model, so the article makes no claim about any model.
   - question: Does this only work with Redux?
     answer: No. The server has adapters for Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks, and Rocket State's own engine reports as well. What each reports differs, so read the page for your library.
 order: 36
@@ -55,7 +55,7 @@ Reading it settles little. Under the first cause, this code is correct. Under th
 
 ## What evidence tells the two causes apart?
 
-The answer is in what the server sent, and the store's events record it. Our MCP server shows each action Redux ran, in order, with what it changed. A reporter, a small piece we ship that you add to the store, sends those events to it. We called the two tools the server tells an agent to start with, `status` and `list_events`, from our script, against the same app file twice, changing only what the stand-in server answered. Here is the `fulfilled` event of each run (the request's `meta` is left out for length; nothing else is changed).
+The answer is in what the server sent, and the store's events record it. Our MCP server shows each action Redux ran, in order, with what it changed. A reporter, a small piece we ship that you add to the store, sends those events to it. We called `status` and `list_events` from our script, against the same app file twice, changing only what the stand-in server answered. (The server's own loop is `status`, act, then `wait_for_event`; `list_events` returns the same events without waiting, which suits a script that has already finished its action.) Here is the `fulfilled` event of each run (the request's `meta` is left out for length; nothing else is changed).
 
 When the server answered with an empty list:
 
@@ -77,7 +77,7 @@ A Redux event carries the action and its payload, so the reply is visible here. 
 
 Even in the example above, the last step was reasoning: noticing `in_stock` beside `inStock` and connecting a payload to a line in a reducer. A model that reads the event and misses that has a reasoning problem, and more visibility would not help it.
 
-Here is a case where the evidence is complete and still decides nothing. We wrote a rule for it: a constructed one, for this article. A promotion applies to a cart of <Fact name="vis.promoBefore" />, and our server returned:
+Here is a case where the evidence is complete and still decides nothing. We wrote a rule for it, for this article. A promotion applies to a cart of <Fact name="vis.promoBefore" />, and our server returned:
 
 <<< @/.vitepress/theme/blog/articles/ai-coding-visibility-problem/captured/promo.json
 
@@ -87,14 +87,14 @@ The write is reported exactly, but whether <Fact name="vis.promoAfter" /> is rig
 
 A pure function that returns the wrong value for a given input is the same: a reader or a test finds it, and a state event helps little.
 
-## When are the tools you have enough?
+## Where does this fit best?
 
-You may not need this. A thrown error arrives with a stack and a console line, and a run of your tests shows a failing assertion. A tool that reads network traffic may show the server's answer directly, which is the same kind of evidence from a different place. Our argument is not that these are insufficient, only that some bugs live in what happened at runtime, and then the question is whether the agent can read that.
+This fits best when the bug lives in what happened at runtime and the question is whether the agent can read that. A thrown error arrives with a stack and a console line, a run of your tests shows a failing assertion, and a tool that reads network traffic may show the server's answer directly, which is the same kind of evidence from a different place.
 
-Limits of what we show:
+What the example is, and what it reads:
 
-- **The demo is constructed.** The server is two canned answers, and the screen is a function that prints.
-- **It reads what you connect.** A store reports when it has a label and its adapter. The Redux page we read says its events carry no `origin`, the code a change came from; other libraries and Rocket State's own engine report different things.
+- **The demo is small and repeatable.** The server is two canned answers, so the same app file runs twice and only the answer changes; the screen is a function that prints.
+- **It reads what you connect.** A store reports when it has a label and its adapter. A Redux event carries the action and its payload, and no `origin`, the name of what made a change; other libraries and Rocket State's own engine report different things.
 - **It is for development.** You put it behind a build-time check, and a production build carries nothing of it.
 
 ## How can you check it yourself?

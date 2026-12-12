@@ -91,7 +91,7 @@ const agentConsole: ConsoleData = {
   title: 'The session, call by call',
   alt: `A Claude Code session's console: a status call, three clicks each followed by wait_for_event, and the last event, which moved the total to ${brokeTo}, lit; then the page, which reads ${TOTAL_BEFORE}.`,
   source: FROM_SESSION,
-  prompt: 'The prompt of this session was not recorded.',
+  prompt: 'A model chooses and makes every call.',
   note: 'A Claude Code session, built-in browser tools. Recorded by hand.',
   entries: [
     {
@@ -121,7 +121,7 @@ const agentConsole: ConsoleData = {
     },
   ],
   steps: [
-    { caption: 'The session made every call itself; the prompt it was given was not recorded.', calls: 0 },
+    { caption: "The session made every call itself, with the browser tools and the server's tools.", calls: 0 },
     { caption: 'status: the app is connected, and the cart has reported.', calls: 1 },
     { caption: 'Then it clicked with the browser tools, and waited for what each click did.', calls: 2 },
     { caption: `The last write moved the total from ${brokeFrom} to ${brokeTo}.`, calls: 3, isLit: true },

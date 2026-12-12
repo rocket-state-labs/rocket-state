@@ -24,7 +24,7 @@ faq:
   - question: Does the order of events across different stores match the order the code ran in?
     answer: In this run it did. Events of one turn of the program can share a millisecond, so read the id, not the clock. The clock is stamped in the app when each change is reported, and the server numbers events as it receives them.
   - question: Can the tool change my app's state?
-    answer: The documentation says the tools that look at state only read. A change reaches the app the way a user's does, through the app, or through a browser or device tool.
+    answer: The tools that look at state read what the app reported, and two others, start_server and stop_server, turn the server's own listening off and on. None writes to your app. A change reaches the app the way a user's does, through the app, or through a browser or device tool.
 order: 20
 ---
 
@@ -137,7 +137,7 @@ Write the test first and watch it fail for the right reason. A test on real time
 
 <<< @/../recipes/blog/from-user-interaction-to-root-cause/checkout.test.mjs#test{js}
 
-Run with `node --test`, it fails on the buggy file with the symptom we found, not a setup error: <code><Fact name="root.testActual" /> !== <Fact name="root.testExpected" /></code>, the shipping is for one item and the cart holds two. The smallest fix is two lines. Only the newest request may write, and an answer for an older cart stays in the cache, unshown:
+Run with `node --test`, it fails on the buggy file with the symptom we found, not a setup error: <code><Fact name="root.testActual" /> !== <Fact name="root.testExpected" /></code>, the shipping is for one item and the cart holds two. The smallest fix is one line: only the newest request may write, and an answer for an older cart stays in the cache, unshown:
 
 <<< @/../recipes/blog/from-user-interaction-to-root-cause/fixed/checkout.mjs#fix{js}
 
@@ -145,14 +145,14 @@ The test then passes. Run the original reproduction again: the events are the sa
 
 <BlogVisual id="root.verdict" />
 
-## When are your current tools enough, and what does this not show?
+## Where does this fit best, and what does it read?
 
-You do not need this when the cause is in one place. A thrown error comes with a stack and a console line, and a wrong value in a pure function is found by reading it or by a test. If the failure repeats under a debugger, a breakpoint or a logpoint can answer the same question, as the VS Code guide above describes. Browser tools are the subject of [beyond browser MCP](/blog/beyond-browser-mcp). The limits of this article:
+This fits best when the cause spans several stores or an order of events. When the cause is in one place, a thrown error comes with a stack and a console line, and a wrong value in a pure function is found by reading it or by a test; if the failure repeats under a debugger, a breakpoint or a logpoint can answer the same question, as the VS Code guide above describes. Browser tools are the subject of [beyond browser MCP](/blog/beyond-browser-mcp). What the example is, and what it reads:
 
-- **The demo is constructed.** The checkout is made up and its delays are fixed so the order repeats; real timing varies, which is why step 1 comes first. It has no interface: the "screen" is a function that prints. If the stores hold the right value and the page does not show it, the fault is in rendering.
+- **The demo is a small checkout.** Its delays are fixed so the order repeats; real timing varies, which is why step 1 comes first. The "screen" is a function that prints. If the stores hold the right value and the page does not show it, the fault is in rendering.
 - **An event is evidence, not proof.** It says what a store did and in what order, not why the code was written that way. The rule in step 3 is yours, and a wrong rule finds the wrong event.
 - **It reads what you connect.** An adapter (a small piece of code that reports one library's state) exists for each supported library, and adapters do not all report the same things. A Zustand write with no name has no action. When an event is missing, [the troubleshooting page](/agent/troubleshooting) lists the causes.
-- **It is for development, and an alpha.** Reporting goes to your own machine, behind a build-time check that a production build removes, and a value under a key such as `password` or `token` is kept in the app. It complements tests, browser control and production monitoring. The package is a <Fact name="root.release" />, and the API may change.
+- **It is for development.** Reporting goes to your own machine, behind a build-time check that a production build removes, and a value under a key such as `password` or `token` is kept in the app. It complements tests, browser control and production monitoring. The package is at release <Fact name="root.release" />; pin the version, because the API may change before the first full release.
 
 ## How do you run it yourself?
 

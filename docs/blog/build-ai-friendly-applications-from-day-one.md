@@ -16,15 +16,15 @@ keywords:
 takeaways:
   - An AI-friendly app is one where a coding agent can find who owns each piece of state, change it in one place, and check what happened without guessing.
   - 'Five habits cover it from day one: owned and labelled state, named domain actions, synthetic local data, errors that leave a trace, and a check the agent must run.'
-  - In the pages we read, a session that shows an agent your state reports what you gave a label, so it works on top of this architecture and does not stand in for it.
+  - "In the pages we read, a session that shows an agent your state reports what you gave a label, so it works on top of this architecture: the habits give each label something to say."
   - If your state is already in Zustand, Redux or another supported library, the same habits apply and an adapter reports the store without moving it.
 faq:
-  - question: Do you have to use Rocket State's pods to make an app AI-friendly?
-    answer: No. The habits are about ownership, named actions, safe data, visible errors and a check to run. They apply to Zustand, Redux and other stores, and adapters report those stores to the same server without moving them.
+  - question: Can I make an app AI-friendly with the state library I already use?
+    answer: Yes. The habits are about ownership, named actions, safe data, visible errors and a check to run. They apply to Zustand, Redux and other stores, and adapters report those stores to the same server without moving them.
   - question: Can the agent change my state through the server?
-    answer: In the documentation, the tools that look at state only read. The agent changes state the way a user does, through the app.
+    answer: No. Every tool but two reads what the app reported; the other two, start_server and stop_server, start and stop the server's own listening. No tool writes to your app. The agent changes state the way a user does, through the app.
   - question: Does the session ship in my production app?
-    answer: Behind a build-time check such as process.env.NODE_ENV !== 'production', a production build carries none of the session or its sender; our bundle check above shows the strings gone. In development nothing is read until a session is on.
+    answer: Behind a build-time check such as process.env.NODE_ENV !== 'production', a production build carries no session and no sender; our bundle check above counts the sender's path, the address and the redaction code, and finds none of them. In development nothing is read until a session is on.
   - question: Why synthetic data if secrets are redacted?
     answer: Redaction works by the name of a key. A secret under another name, or inside a string, is sent as it is, and the agent reading it is usually a model. Data that was never real cannot leak.
 order: 25
@@ -34,7 +34,7 @@ A coding agent is an AI that reads your project's files and edits them for you. 
 
 The fix is not a prompt. It is five decisions you make on the first day, while the project is small: who owns each piece of state (state is the information an app remembers, like what is in a cart), what changes it, what stays private, how a failure shows, and what the agent must run before it says it is finished.
 
-We build Rocket State, the open-source tool that produced the output below, so read this as a demonstration from its makers. The habits do not need it, and section 6 shows them on a Zustand store you may already have. For one worked architecture, see [the best React architecture for vibe coding](/blog/react-architecture-for-vibe-coding); this page is the checklist.
+We build Rocket State, the open-source tool that produced the output below. The habits work without it, and section 6 shows them on a Zustand store you may already have. For one worked architecture, see [the best React architecture for vibe coding](/blog/react-architecture-for-vibe-coding); this page is the checklist.
 
 ## What makes an application AI-friendly?
 
@@ -60,7 +60,7 @@ To see what that buys, we ran the same cart grown without them: two places can w
 
 <<< @/.vitepress/theme/blog/articles/build-ai-friendly-applications-from-day-one/captured/events-heart.json
 
-`get_state` then returns `"lines"` as <Fact name="friendly.sprawlLines" /> and `"savedForLater"` as <Fact name="friendly.sprawlSaved" />: the antenna is in both. Reading the events, two things are missing. There is no removal from `lines`, which shows the write was a copy. And there is no `origin`, so nothing says which of the two writers did it. The unlabelled pod was written too, and produced no event and no entry in `status`. The session shows the symptoms of a design. It does not repair one.
+`get_state` then returns `"lines"` as <Fact name="friendly.sprawlLines" /> and `"savedForLater"` as <Fact name="friendly.sprawlSaved" />: the antenna is in both. Reading the events, two things are missing. There is no removal from `lines`, which shows the write was a copy. And there is no `origin`, so nothing says which of the two writers did it. The unlabelled pod was written too, and produced no event and no entry in `status`. The session shows what a design did; the habits are what repair it.
 
 <BlogVisual id="friendly.sprawl" />
 
@@ -80,7 +80,7 @@ Read it as a chain. The first event looks odd because the lines have no `id` or 
 
 <BlogVisual id="friendly.chain" />
 
-Two limits. An origin covers synchronous code: a write after an `await` inside the batch carries none, so pass one to that write. And a computed pod is lazy: one that nothing reads reports nothing. The total appeared because a satellite read it.
+Two things to know. An origin covers synchronous code: a write after an `await` inside the batch carries none, so pass one to that write. And a computed pod is lazy: one that nothing reads reports nothing. The total appeared because a satellite read it.
 
 ## 3. How do you keep local data safe?
 
@@ -104,7 +104,7 @@ We bundled the demo twice with esbuild, as development and as production. The de
 
 ## 4. How should errors show up?
 
-Make a failure visible in the state, in an event of its own, or in the error stream. An error that is only printed to a console the agent does not read leaves no trace: the documentation describes an agent that drives an app in a simulator, or in a browser whose console it does not read, and sees a screen that did not change. (This section is more advanced; skip it on a first read.)
+Make a failure visible in the state, in an event of its own, or in the error stream. An error that is only printed to a console the agent does not read leaves no trace: the documentation describes an agent that drives an app in a simulator, or in a browser whose console it does not read, and sees a screen that did not change.
 
 For a failure the user caused, write the reason into state and say so with an event. `checkout()` on an empty cart does both, and `broadcast()` reports a moment that changes no state:
 
@@ -118,7 +118,7 @@ For what nobody planned, call `reportErrors()` once, beside the session. We ran 
 
 <<< @/.vitepress/theme/blog/articles/build-ai-friendly-applications-from-day-one/captured/events-crash.json
 
-The name and message are sent, not the stack. One limit: that app kept its own last-resort handler, as many servers do. Without it the process exited with code <Fact name="friendly.crashExit" /> before the report left, and no event arrived. Do not count on this alone for fatal errors.
+The name and message are sent, not the stack. That app kept its own last-resort handler, as many servers do, so the process stayed up long enough to report. A process that exits at the crash (code <Fact name="friendly.crashExit" /> in our run) leaves before the report does, so for fatal errors pair `reportErrors()` with your server's own log.
 
 ## 5. What should you tell the agent to check?
 
@@ -130,7 +130,7 @@ Start with tests that read like the behaviour they protect. The cart's <Fact nam
 
 The last test passes because `afterEach` calls `restorePods()`, which puts every pod that was written back to the value it was created with. Without a reset, a pod at module level carries one test's writes into the next.
 
-Then write the prompt once, in `AGENTS.md`, and reuse it. This is our suggestion, and we have not measured how any model follows it:
+Then write the prompt once, in `AGENTS.md`, and reuse it. A prompt for `AGENTS.md`:
 
 ```text
 When you change anything in src/cart/:
@@ -143,7 +143,7 @@ When you change anything in src/cart/:
 4. If a value is Redacted, or an event has no origin, say that. Do not guess.
 ```
 
-Step 2 is the loop the server describes to every client; [the complete guide to debugging vibe-coded applications](/blog/debugging-vibe-coded-applications) walks through it. `npx rocket-state skills` writes two skills that teach it. An event is evidence, not proof: a missing one can mean the action changed nothing observed, or that the field has no label.
+Step 2 is the loop the server describes to every client; [the complete guide to debugging vibe-coded applications](/blog/debugging-vibe-coded-applications) walks through it. `npx rocket-state skills` writes two skills: `rocket-state-mcp` teaches an agent that loop with the server's tools, and `rocket-state` teaches the engine's rules and API for an app that uses pods. An event is evidence of what changed: with no event after an action, the action did not reach the reported state, unless it changed the state in place, the field is not observed, or another instance of the store took it.
 
 ## 6. What if your state is already in Zustand or Redux?
 
@@ -159,18 +159,18 @@ The name given to `set` became the action, so habit 2 holds, and the single `set
 
 <BlogVisual id="friendly.foundations" />
 
-An adapter and the engine do not report the same things. Here the derived count is a function, so it is not an event of its own: you read the lines change and work out the count. A write with no name reports its changes but no action. The engine adds `origin`, labelled derived values and what each reaction was triggered by. Redux, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks have adapters too; each library's pages say what its adapter reports.
+An adapter and the engine do not report the same things. Here the derived count is a function, so it is not an event of its own: you read the lines change and work out the count. A write with no name shows its changes without an action. The engine reports an origin for each write you name, labelled derived values, and what each reaction was triggered by. Redux, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks have adapters too; each library's pages say what its adapter reports.
 
-## When do you not need this?
+## Where does each habit pay most?
 
-Skip most of it for a prototype you will throw away, or an app small enough that one file holds all the state. A thrown error with a stack reaches an agent that reads the console, and a plain test catches a wrong value in a pure function. If your browser tool, debugger and tests already let the agent check its work, add nothing.
+The habits pay most in an app that will grow past one file of state. For a prototype you will throw away, or an app small enough that one file holds all the state, a thrown error with a stack reaches an agent that reads the console, and a plain test catches a wrong value in a pure function; where your browser tool, debugger and tests already let the agent check its work, the session adds what the app did while it ran.
 
-Limits of what we show:
+What the demo covers:
 
-- **It is development tooling**, and it reads what you label. If a label is missing or an event does not arrive, the site's [troubleshooting page](/agent/troubleshooting) lists the causes.
-- **One server shows one app**, and the project is in alpha: until the first full release a version may change the API.
-- **The demo has no interface.** If the state is right and the screen is not, the fault is in rendering.
-- **Architecture comes first.** An event tells you what your code did. It cannot tell you whether the code should own that state.
+- **It runs in development and reads what you label.** If a label is missing or an event does not arrive, the [troubleshooting page](/agent/troubleshooting) lists the causes.
+- **One server shows one app.** The project is in alpha, so pin the version you try: until the first full release a version may change the API.
+- **The demo has no interface.** With one, state that is right and a screen that is not point at rendering.
+- **Architecture decides what the events mean.** An event shows what your code did; the five habits decide who should own that state.
 
 ## Where to start
 

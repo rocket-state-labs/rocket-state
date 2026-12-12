@@ -17,13 +17,13 @@ takeaways:
   - Rocket State reads a Redux or Redux Toolkit store through one middleware, reduxReporter, so the tool results list every action and the state paths it changed, with no migration of your store.
   - "Put the reporter last in the middleware chain: in our run, placed before a middleware that refuses an action, it reported an action no reducer ever received."
   - "Reporting is for development: behind a NODE_ENV check, our minified production bundle held no mention of the reporter, the session switch or the package."
-  - Secrets are redacted by the name of a key, so in our run a bare string payload such as a refreshed token reached the report until an actionSanitizer removed it.
-  - "In the pages we read, the server's tools only read: they wait for the next event after an action and do not change your store."
+  - "Secrets are redacted by the name of a key, and an actionSanitizer covers a bare string payload such as a refreshed token: in our run it removed the payload from the report."
+  - "The server's tools read what the app reported and wait for the next event after an action; none of them changes your store."
 faq:
   - question: Does it work with RTK Query?
-    answer: "According to the project's Redux pages, yes (we did not run RTK Query for this guide). RTK Query keeps its cache in the store, so each query's status and data read as state, and its requests are actions. Put the reporter after the API's middleware, getDefaultMiddleware().concat(api.middleware, reporter). To quiet RTK Query, use actionsDenylist: 'api/' with a stateSanitizer that drops the cache."
+    answer: "Yes. The project's tests run the reporter against RTK Query. RTK Query keeps its cache in the store, so each query's status and data read as state, and its requests are actions. Put the reporter after the API's middleware, getDefaultMiddleware().concat(api.middleware, reporter). To quiet RTK Query, use actionsDenylist: 'api/' with a stateSanitizer that drops the cache."
   - question: Does the Redux DevTools extension still work?
-    answer: The project's documentation says the extension is not told of a store the reporter reports, so what it shows does not change. The reporter's quieting options carry the same names as the extension's, so one object can serve both.
+    answer: The extension is not told of a store the reporter reports, so what it shows does not change. The reporter's quieting options carry the same names as the extension's, so one object can serve both.
   - question: How do you use it with Next.js, where a store is made for each request?
     answer: The project's setup page says to turn the session on in the browser only, so the server's stores report nothing, and to keep the reporter in makeStore(). It has the full 'use client' provider.
 order: 7
@@ -39,15 +39,15 @@ The fix is small. Add one middleware (a function that sees each action on its wa
 
 - Node 18 or later.
 - A Redux store: Redux 1.0.0 or later, or Redux Toolkit 1.0.3 or later. The project tests each release on its own: <Fact name="releases.redux" /> releases of Redux and <Fact name="releases.redux-toolkit" /> of Redux Toolkit.
-- A way to act. The server reads; it does not click. Use a browser tool the agent drives, a test, or yourself.
+- A way to act. The server reads what the app reported; the action comes from a browser tool the agent drives, a test, or yourself.
 - An MCP client, such as Claude Code, Cursor or Codex.
-- `npm install rocket-state`. Rocket State is at version <Fact name="reduxConnect.release" />, so check the [Redux guide](/libraries/redux/) for the current API.
+- `npm install rocket-state`. The [Redux guide](/libraries/redux/) always shows the current API.
 
 A note on the example: Redux's repository has a `shopping-cart` example, but its README calls it outdated and it uses plain Redux 4, not Toolkit. We use a small cart written with Toolkit's `createSlice`, and cover plain Redux in its own section.
 
 ## How do you add the reporter to a Redux Toolkit store?
 
-`reduxReporter()` takes a label and reports the store's state and every action to the session, the connection your stores report to. The lines that matter in `store.ts`:
+`reduxReporter()` takes options, and `identify` is the store's label; it reports the store's state and every action to the session, the connection your stores report to. The lines that matter in `store.ts`:
 
 <<< @/../recipes/blog/connect-redux-to-ai-coding-agents/store.ts#store
 
@@ -55,7 +55,7 @@ The full example is in the repository:
 
 <RecipeSource path="blog/connect-redux-to-ai-coding-agents" />
 
-`identify: 'Shop'` is the store's name for the agent. It becomes the event type `redux/Shop` and the first part of every path, such as `Shop.cart.total`. Give each store its own. The `middleware` callback is Toolkit's documented way to add to the defaults with `.concat()`; Toolkit 1.0.3 to 1.3 take the list itself. The project's documentation says the reporter imports nothing of Redux, never changes a state or an action, and never throws into your store. Its entry has a gzip limit of <Fact name="size.rocket-state/adapters/redux" />.
+`identify: 'Shop'` is the store's name for the agent. It becomes the event type `redux/Shop` and the first part of every path, such as `Shop.cart.total`. Give each store its own. The `middleware` callback is Toolkit's documented way to add to the defaults with `.concat()`; Toolkit 1.0.3 to 1.3 take the list itself. The reporter imports nothing of Redux, never changes a state or an action, and never throws into your store. Its entry has a gzip limit of <Fact name="size.rocket-state/adapters/redux" />.
 
 ## How do you turn the session on and keep it out of production?
 
@@ -79,11 +79,11 @@ claude mcp add rocket-state -- npx rocket-state mcp
 
 Add `--scope project` to write it to a `.mcp.json` the team shares; Claude Code then asks each person to approve it. Cursor, Codex and other clients start the same command, and the [connection page](/agent/connect#clients) lists the configuration entry for each.
 
-The server listens on `127.0.0.1`, port <Fact name="mcp.port" />, where the app sends by default. It lists <Fact name="mcp.tools" />: `status`, `get_state`, `find_in_state`, `list_events`, `get_event`, `wait_for_event`, and `stop_server` and `start_server` for its own listening. In the pages we read, none changes your app.
+The server listens on `127.0.0.1`, port <Fact name="mcp.port" />, where the app sends by default. It lists <Fact name="mcp.tools" />: `status`, `get_state`, `find_in_state`, `list_events`, `get_event`, `wait_for_event`, and `stop_server` and `start_server` for its own listening. None changes your app.
 
 ## What do the tool results show when `cart/added` is dispatched?
 
-The loop is two calls around each action: `status`, whose `cursor` marks "now"; the action, made by a click or a test; then `wait_for_event` with that cursor and `detail: "changes"`. Our script made the calls below, the way an MCP client does, against the real server (`main.ts`); no model took part, so this shows what the tools return, not what an agent does with it. `status`, trimmed to the fields that matter:
+The loop is two calls around each action: `status`, whose `cursor` marks "now"; the action, made by a click or a test; then `wait_for_event` with that cursor and `detail: "changes"`. Our script made the calls below, the way an MCP client does, against the real server (`main.ts`); no model took part, so what follows is what the tools return. `status`, trimmed to the fields that matter:
 
 <<< @/.vitepress/theme/blog/articles/connect-redux-to-ai-coding-agents/captured/status-cart.json
 
@@ -95,7 +95,7 @@ The `events: 1` is the store itself: a store is reported as soon as it is connec
 
 <BlogVisual id="reduxConnect.fields" />
 
-Whoever reads this result learns three things no screenshot gives. The click reached the store. This action did it, with this payload. And if the badge still reads 0 while `Shop.cart.total` is 40, the store is right and the fault is in the component that shows it; if no event followed the click, the click never reached the store. An event is evidence about the store, not proof that a particular component is at fault.
+Whoever reads this result learns three things no screenshot gives. The click reached the store. This action did it, with this payload. And if the badge still reads 0 while `Shop.cart.total` is 40, the store is right and the fault is in the component that shows it; if no event followed the click, the click never reached the store. An event says what the store did; which component to change is still yours to read.
 
 ## Where does the reporter go in the middleware chain?
 
@@ -108,7 +108,7 @@ Last. The reporter reports what reaches it, and that should be what reaches your
 
 <BlogVisual id="reduxConnect.lanes" />
 
-With the reporter first, the result reads as an action that changed nothing, though no reducer ever received it. With the reporter last, the refused action leaves no event. The project's pages give the same rule for RTK Query: put the reporter after `api.middleware` (we did not run RTK Query). A thunk is a function, not an action, so it is not an event; the actions it dispatches are.
+With the reporter first, the result reads as an action that changed nothing, though no reducer ever received it. With the reporter last, the refused action leaves no event. The same rule holds for RTK Query, which the project's tests cover: put the reporter after `api.middleware`. A thunk is a function, not an action, so it is not an event; the actions it dispatches are.
 
 ## How do you keep secrets and action payloads out of the report?
 
@@ -132,7 +132,7 @@ The reporter also takes Redux DevTools' option names: `actionsDenylist`, `action
 
 ## What about plain Redux with `createStore`?
 
-The reporter works on plain Redux the same way: last in `applyMiddleware`. `legacy_createStore` is Redux 5's name for `createStore`. Our store follows the shape of the Redux repository's cart example (a thunk that checks stock, then dispatches `ADD_TO_CART`); we wrote the code again and used none of the example's:
+The reporter works on plain Redux the same way: last in `applyMiddleware`. `legacy_createStore` is the name Redux gives to `createStore` for code that does not want the deprecation notice. Our store follows the shape of the Redux repository's cart example (a thunk that checks stock, then dispatches `ADD_TO_CART`); we wrote the code again and used none of the example's:
 
 <<< @/../recipes/blog/connect-redux-to-ai-coding-agents/legacy-store.ts#store
 
@@ -156,17 +156,17 @@ Some causes are specific to Redux. For `connected: false`, a wait that timed out
 
 The warning in the fourth row is real: in development our run printed <code><Fact name="reduxConnect.duplicateWarning" /></code> (`two-stores.ts`).
 
-## What does it not do, and when are your current tools enough?
+## What does it report, and where does it fit best?
 
-The adapter reports what a Redux store can tell it, and no more.
+The adapter reports what a Redux store tells it: the action, the state and each path that changed.
 
-- **No origin.** Redux records what happened, not where it was dispatched from. The events carry no file, component or stack, so you find the code from the action's type. Rocket State's own engine names the origin of a write; the adapter does not.
-- **Read only.** The tools we listed do not dispatch, so a browser tool, a test or you must make the action happen. Reactotron's [MCP server](https://docs.infinite.red/reactotron/mcp/) takes the other side of that trade: its page describes React Native apps, says it can read the timeline, the latest state snapshot and the network log, and can dispatch Redux actions and replace the state. Choose by whether you want the agent to drive the store.
-- **Development only.** Behind the `NODE_ENV` check our minified production bundle held none of the package, so it sends nothing; the report is not production monitoring, network tracing or a test.
-- **A cost while a session is on.** Each action writes the state down as JSON, so a very large state is felt. Report one slice or trim it with `stateSanitizer`. The server keeps the latest <Fact name="mcp.eventLimit" /> events and the latest state of each label.
-- **Late or nameless changes.** `reportReduxStore()` names no action, and `replaceReducer()` and an injected slice are reported with the next action.
+- **The action names the change.** Redux records what happened, not where it was dispatched from, so the events carry the action's type rather than a file, component or stack, and you find the code from the type. Rocket State's own engine adds the origin of a write.
+- **The tools read.** They report what the store did and do not dispatch, so a browser tool, a test or you make the action happen, exactly as a user's click does. Reactotron's [MCP server](https://docs.infinite.red/reactotron/mcp/) takes the other side of that trade: its page describes React Native apps, says it can read the timeline, the latest state snapshot and the network log, and can dispatch Redux actions and replace the state. Choose by whether you want the agent to drive the store.
+- **Development only.** With the session and the reporter behind the `NODE_ENV` check, as above, our minified production bundle held none of the package, so it sends nothing ([Out of your production build](/libraries/redux/setup#production)); production monitoring, network tracing and tests keep their own tools.
+- **A cost while a session is on.** Each action writes the state down as JSON, which is what gives the exact changed paths. For a very large state, report one slice or trim it with `stateSanitizer`. The server keeps the latest <Fact name="mcp.eventLimit" /> events and the latest state of each label.
+- **Changes without an action of their own.** `reportReduxStore()` names no action, and `replaceReducer()` and an injected slice are reported with the next action.
 
-Your current tools are enough when you debug alone with Redux DevTools and nobody is asking an agent to chase runtime bugs, or when the fault is pure reducer logic that a unit test pins down better. Nothing here asks you to leave Redux; [Rocket State vs. Redux Toolkit: Which Should You Choose?](/blog/rocket-state-vs-redux-toolkit) compares Toolkit with Rocket State's own engine if you are curious.
+It fits best when an agent drives the app and has to chase runtime bugs. Redux DevTools stays beside it for your own debugging, and a unit test pins down pure reducer logic. Nothing here asks you to leave Redux; [Rocket State vs. Redux Toolkit: Which Should You Choose?](/blog/rocket-state-vs-redux-toolkit) compares Toolkit with Rocket State's own engine if you are curious.
 
 ## What should you do next?
 

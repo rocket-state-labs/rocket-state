@@ -96,7 +96,7 @@ const access: MatrixData = {
     { caption: 'Chrome DevTools MCP clicks, navigates and evaluates scripts.', rows: 2, columns: 5 },
     { caption: "Reactotron's MCP server can dispatch actions and replace the state.", rows: 3, columns: 5 },
     { caption: 'GitHub MCP Server writes to GitHub, unless it runs read-only.', rows: 4, columns: 5 },
-    { caption: 'Rocket State MCP only reads. Choose before you install.', rows: 5, columns: 5, lit: [4] },
+    { caption: 'Rocket State MCP reads what the app reported and changes nothing in it. Choose before you install.', rows: 5, columns: 5, lit: [4] },
   ],
 };
 

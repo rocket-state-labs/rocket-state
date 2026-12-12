@@ -2,7 +2,7 @@
 /**
  * Where the line an agent may read can be drawn, three ways: a store with no label is never
  * sent; a value under a key on the default list stays in the app, and one under another name is
- * sent; and a whole domain left out with `except` is not sent at all, its name included.
+ * sent; and a whole domain left out with `except` has none of its values sent.
  * Conceptual: the rules are the documentation's (`docs/agent/redaction.md`), and no data is shown.
  */
 import { computed } from 'vue';
@@ -62,7 +62,7 @@ const AGENT = { x: 520, y: 26, width: 120, height: 248 };
         <text class="pl-detail" x="14" :y="ROWS.payment + 40">labelled</text>
         <rect class="pl-domain" :class="{ 'is-shut': step >= 3 }" :x="STORE.width + 10" :y="ROWS.payment + 6" :width="AGENT.x - STORE.width - 20" height="40" rx="8" />
         <text class="pl-gate-text" :x="(STORE.width + AGENT.x) / 2" :y="ROWS.payment + 30" text-anchor="middle">except: ['Payment']</text>
-        <text class="pl-note" :class="{ 'is-shown': step >= 3 }" :x="AGENT.x + 12" :y="ROWS.payment + 30">not even its name</text>
+        <text class="pl-note" :class="{ 'is-shown': step >= 3 }" :x="AGENT.x + 12" :y="ROWS.payment + 30">no values sent</text>
       </g>
     </svg>
     <p v-if="data.source" class="bv-source">{{ data.source }}</p>

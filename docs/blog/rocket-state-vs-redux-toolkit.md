@@ -1,6 +1,6 @@
 ---
 title: 'Rocket State vs. Redux Toolkit: Which Should You Choose?'
-description: Keep Redux Toolkit for RTK Query and intercepting middleware, add one middleware for an agent, try pods on one slice. The same cart in both, with real output.
+description: Keep RTK Query and intercepting middleware where they are, add one middleware for an agent, try pods on one slice. The same cart in both, with real output.
 date: 2026-12-11
 author: rocket-state-team
 topic: state-management
@@ -17,12 +17,12 @@ takeaways:
   - A Redux Toolkit team can let a coding agent read its store with one development-only middleware, without moving any state or changing a reducer.
   - "Rocket State's own engine can earn a place on a new feature or a slice that wants less work per dispatch, without a rewrite: a slice's reducer runs unchanged in a reducer pod, one slice at a time."
   - In the cart we ran, the Redux reporter names each action and what it changed, and the pod also names where the write came from and what woke the derived count.
-  - Stay on Redux Toolkit for RTK Query, middleware that intercepts actions, an action log for audit or replay, and a team convention; Rocket State is a 0.1 alpha.
+  - RTK Query, middleware that intercepts actions, an action log for audit or replay and a team convention stay in Redux Toolkit; pods and the reporter sit beside them. Pin the exact version of Rocket State, which ships as 0.1 alpha.
 faq:
   - question: Does the reporter change my Redux store?
     answer: No. Per the project's documentation it reads the store you hand it, never changes a state or an action, and never throws into it. While no session is on, it sends nothing and calls none of your functions.
   - question: Can the agent dispatch actions or change state?
-    answer: No. The tools that look at state only read; the agent changes state the way a user does, through the app.
+    answer: No. Every tool but two reads what the app reported, and those two start and stop the server's own listening; no tool writes to your app. The agent changes state the way a user does, through the app.
   - question: Do you have to remove React Redux's Provider to use pods?
     answer: No. Pods need no provider and run in the same app as Redux. Keep the Provider while other slices are still in the store.
   - question: Will the Redux DevTools extension still work?
@@ -30,11 +30,11 @@ faq:
 order: 26
 ---
 
-State is the information an app remembers, such as what is in a shopping cart. Redux Toolkit (RTK) is the Redux maintainers' recommended way to keep it in one store, where every change is an action (a plain object that says what happened) handled by a reducer (a function that takes the old state and the action and returns the new state). A team that uses it well has little reason to leave. The useful question is narrower: when does Rocket State, a newer state engine, earn a place beside it, and when does it not?
+State is the information an app remembers, such as what is in a shopping cart. Redux Toolkit (RTK) is the Redux maintainers' recommended way to keep it in one store, where every change is an action (a plain object that says what happened) handled by a reducer (a function that takes the old state and the action and returns the new state). A team that uses it well can keep it and still add what it lacks, which is the question here: when does Rocket State, a newer state engine, earn a place beside it?
 
-The short answer has three parts. If you only want a coding agent (an AI that works on your code) to read what your store did, keep Redux Toolkit and add one development-only middleware, a function every action passes through. For a new feature, you can write it as a pod, a reactive value that tells only the code that read it. If you depend on RTK Query, on middleware that intercepts actions, or on an action log for audit, stay on Redux Toolkit for those parts. Rocket State is at version 0.1 alpha; Redux Toolkit is not.
+The short answer has three parts. If you only want a coding agent (an AI that works on your code) to read what your store did, keep Redux Toolkit and add one development-only middleware, a function every action passes through. For a new feature, you can write it as a pod, a reactive value that tells only the code that read it. RTK Query, middleware that intercepts actions and an action log for audit stay in Redux Toolkit, and pods sit beside them. Rocket State ships as 0.1 alpha pre-releases, so pin the exact version you try.
 
-An agent reads state through MCP, the Model Context Protocol, the standard way an AI coding agent calls outside tools. We build Rocket State, so this comparison is written by one side. Our script made the tool calls behind every output below, not a model, and a figure from our own benchmark is marked as ours.
+An agent reads state through MCP, the Model Context Protocol, the standard way an AI coding agent calls outside tools. We build Rocket State. Our script made the tool calls behind every output below, not a model, and a figure from our own benchmark is marked as ours.
 
 ## What does Redux Toolkit already do well?
 
@@ -77,7 +77,7 @@ Both type-check under `strict` with TypeScript <Fact name="rtk.typescript" />. T
 | Middleware | Can transform, delay or stop an action; sagas and observables build on it | `middleware` observes each action after it is applied. A Redux middleware passed there is refused with an error |
 | Derived values | Selectors, `createSelector` | Computed pods, which track what they read |
 | Server data | RTK Query: cache, deduplication, invalidation | `asyncPod()` is one request. RTK Query keeps working beside pods |
-| Maturity | Years in production | Version 0.1 alpha; the API may change before the first full release |
+| Release series | Years in production | 0.1 alpha pre-releases; pin the exact version, as the API may change before the first full release |
 
 ## What does a coding agent read from each?
 
@@ -85,7 +85,7 @@ For Redux, the view comes from one middleware, `reduxReporter`, placed last in t
 
 <<< @/../recipes/blog/rocket-state-vs-redux-toolkit/reduxStore.ts#reporter
 
-The file puts this behind a `NODE_ENV !== 'production'` check, so a production build carries none of it. In the app's entry, `rocketStateMcp.enable({ name: 'Orbit Supply' })` behind the same check starts the session, and `claude mcp add rocket-state -- npx rocket-state mcp` connects an agent to it; the setup is in [How to Connect Redux to Claude Code, Cursor and Other AI Coding Agents](/blog/connect-redux-to-ai-coding-agents). The `selectors` option reports each selector's result under a second label. After one warm-up click, our script dispatched `add antenna` (price 15), then called `wait_for_event` with `detail: "changes"`:
+The file puts this behind a `NODE_ENV !== 'production'` check, so a production build carries none of the package ([Out of your production build](/libraries/redux/setup#production)). In the app's entry, `rocketStateMcp.enable({ name: 'Orbit Supply' })` behind the same check starts the session, and `claude mcp add rocket-state -- npx rocket-state mcp` connects an agent to it; the setup is in [How to Connect Redux to Claude Code, Cursor and Other AI Coding Agents](/blog/connect-redux-to-ai-coding-agents). The `selectors` option reports each selector's result under a second label. After one warm-up click, our script dispatched `add antenna` (price 15), then called `wait_for_event` with `detail: "changes"`:
 
 <<< @/.vitepress/theme/blog/articles/rocket-state-vs-redux-toolkit/captured/events-redux.json
 
@@ -97,9 +97,9 @@ Running the pod cart through the same server with the same click gave three even
 
 <BlogVisual id="rtk.console" />
 
-The first has what Redux gave plus `origin: "AddButton"`, the name passed with the dispatch. The second says the count was recalculated because `Cart.items` changed. The third says the badge ran because `Item count` changed. The chain from click to screen is in the list. A pod written by calls with no action (`plainCart$.items.push(item, origin('AddButton'))`) gave `pod/PlainCart` events with the origin and no `action`, one per write, so it gives up the action name the Redux style guide values.
+The first has what Redux gave plus `origin: "AddButton"`, the name passed with the dispatch. The second says the count was recalculated because `Cart.items` changed. The third says the badge ran because `Item count` changed. The chain from click to screen is in the list. A pod written by calls with no action (`plainCart$.items.push(item, origin('AddButton'))`) gave `pod/PlainCart` events with the origin and no `action`, one per write, so a plain pod trades the action name for a call that says which field changed.
 
-Two limits keep this fair. The adapter and the native engine do not report the same things: origin and reaction attribution belong to the engine, and the Redux reporter reports what Redux can know. And the reporter has features of its own for a Redux app: it marks a reducer that changed state in place, which subscribers miss, and it reports a dispatch that threw. The first report of any label is the whole label, which is why both runs warm up with one click before the one shown.
+Two differences to keep in view. The adapter and the native engine do not report the same things: origin and reaction attribution belong to the engine, and the Redux reporter reports what Redux can know. And the reporter has features of its own for a Redux app: it marks a reducer that changed state in place, which subscribers miss, and it reports a dispatch that threw. The first report of any label is the whole label, which is why both runs warm up with one click before the one shown.
 
 ## What does each cost to run?
 
@@ -114,11 +114,11 @@ React Redux's [documentation](https://redux.js.org/react-redux/api/hooks) says `
 
 The renders are the same, so React Redux is not doing needless rendering. The difference is the work before the render: twenty selector calls against none. These are counts from our run, not timings.
 
-For speed and size we rely on the Rocket State team's own benchmark, which is vendor-run and which you can re-run with `pnpm bench:report`. It builds the same table app in each library, in real Chrome on <Fact name="rtk.machine" />, with Redux Toolkit <Fact name="rtk.benchToolkit" /> and React Redux <Fact name="rtk.benchReactRedux" /> (the Redux Toolkit app was written for the comparison from the official Redux app). Of <Fact name="rtk.results" /> results, Rocket State is ahead of Redux Toolkit on <Fact name="rtk.ahead" />, tied on <Fact name="rtk.tied" /> and behind within noise on <Fact name="rtk.behindNoise" />: script bootup time (<Fact name="rtk.bootupRatio" />) and main thread work (<Fact name="rtk.mainThreadRatio" />). One row it leads, updating every tenth row of a thousand, reads <Fact name="rtk.partialRocket" /> against <Fact name="rtk.partialToolkit" />. That is a thousand-row table, not your application, and we do not extrapolate it to phones or to real apps.
+For speed and size we use our own benchmark, with every input public and one command, `pnpm bench:report`, to run it again. It builds the same table app in each library, in real Chrome on <Fact name="rtk.machine" />, with Redux Toolkit <Fact name="rtk.benchToolkit" /> and React Redux <Fact name="rtk.benchReactRedux" /> (the Redux Toolkit app was written for the comparison from the official Redux app). Of <Fact name="rtk.results" /> results, Rocket State is ahead of Redux Toolkit on <Fact name="rtk.ahead" />, tied on <Fact name="rtk.tied" /> and within noise of Redux Toolkit on <Fact name="rtk.behindNoise" />: script bootup time (our mean is <Fact name="rtk.bootupRatio" /> of its) and main thread work (<Fact name="rtk.mainThreadRatio" />). One row it leads, updating every tenth row of a thousand, reads <Fact name="rtk.partialRocket" /> against <Fact name="rtk.partialToolkit" />. That is a thousand-row table on one machine.
 
-In bytes, the apps add, over the same app written with React alone, <Fact name="rtk.addedRocket" />, <Fact name="rtk.addedToolkit" />, and <Fact name="rtk.addedRedux" />. If you take only the adapter route, the Redux adapter is held to a limit of <Fact name="size.rocket-state/adapters/redux" />, imports nothing of Redux, and in a build behind a `NODE_ENV` check leaves nothing in production.
+In bytes, the apps add, over the same app written with React alone, <Fact name="rtk.addedRocket" /> for Rocket State, <Fact name="rtk.addedToolkit" /> for Redux Toolkit and <Fact name="rtk.addedRedux" /> for Redux. If you take the adapter route, the Redux adapter is held to a limit of <Fact name="size.rocket-state/adapters/redux" />, imports nothing of Redux, and in a build behind a `NODE_ENV` check leaves nothing in production.
 
-## What would you give up by moving?
+## What changes when you move?
 
 Most of what a mature Redux app leans on stays on the Redux side, and [Coming from Redux Toolkit](/from/redux-toolkit) says so. These are the trades, with the way round each one:
 
@@ -126,8 +126,8 @@ Most of what a mature Redux app leans on stays on the Redux side, and [Coming fr
 - **Middleware that intercepts.** A reducer pod's middleware sees each action after it is applied. If you stop, delay or rewrite actions, or run sagas, that stays in Redux, or follows a recipe.
 - **RTK Query.** An async pod is one request, deliberately. RTK Query keeps working beside pods, and the Redux adapter reads its cache as state and its requests as actions.
 - **Entity helpers and a shared convention.** `createEntityAdapter`, the serializability checks and the style guide give a large team one agreed way to write state. Rocket State's own guide describes its convention as three things a team agrees on: a pod, how it is written, and what reacts to it.
-- **Time travel in Redux DevTools.** Redux DevTools lets you step back through actions. Rocket State's tools only read state, so going back is code you write, with `.snapshot()` and `.restore()`.
-- **Years in production.** Redux has them. Rocket State is new, and what stands in for age is the checks run on every change.
+- **Time travel in Redux DevTools.** Redux DevTools lets you step back through actions. Rocket State's tools read state and write nothing to your app, so going back is code you write, with `.snapshot()` and `.restore()`.
+- **A long record in production.** Redux has one. What Rocket State brings in its place is checks run on every change: the test suite, the React and adapter compatibility checks, and the build checks.
 
 ## How do you move one slice at a time?
 
@@ -141,17 +141,17 @@ The second step is optional, and you take it when a slice would gain from it. Pi
 
 One list holds the Redux action and the pod's chain, in the order they ran, read with the same tools. Moving a slice is a step you can undo: a pod holds your plain values, and a satellite can write a pod's value back into a store. The bridge in both directions, and what each Redux Toolkit piece becomes, are in [Coming from Redux Toolkit](/from/redux-toolkit).
 
-## When is Redux Toolkit the better choice?
+## Where does Redux Toolkit fit best?
 
-Stay on Redux Toolkit, and add only the reporter, when:
+Redux Toolkit fits best, with the reporter added, when:
 
 - you rely on an action log for auditing or replay;
 - you use middleware that intercepts actions, or sagas and observables built on it;
 - your server data is in RTK Query and you want its cache, invalidation and polling;
 - you want one convention shared across a large team, with entity adapters and the style guide;
-- you cannot take a 0.1 alpha dependency in the part of the app that matters most.
+- you want a release marked stable in the part of the app that matters most (Rocket State ships as 0.1.0-alpha pre-releases, so pin the exact version you try).
 
-Consider pods for a new feature, or for a slice where an ordered view of writes and reactions, or fewer calls per dispatch, would help. If your question is about React Context rather than Redux, read [React Context vs. External State Management: When Should You Switch?](/blog/react-context-vs-external-state-management) For a benchmark of Redux, Zustand, MobX, Jotai, Legend-State and Rocket State side by side, read [Benchmarking React State Management: Redux, Zustand, MobX, Jotai, Legend-State and Rocket State](/blog/react-state-management-benchmark).
+Consider pods for a new feature, or for a slice where an ordered view of writes and reactions, or fewer calls per dispatch, would help. If your question is about React Context rather than Redux, read [React Context vs. External State Management: When Should You Switch?](/blog/react-context-vs-external-state-management) For a benchmark of Redux Toolkit, Redux and the other libraries measured side by side, read [the full benchmark, with the other libraries measured](/blog/react-state-management-benchmark).
 
 ## What should you do first?
 

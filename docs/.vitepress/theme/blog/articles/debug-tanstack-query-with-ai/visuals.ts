@@ -96,7 +96,7 @@ const agentConsole: ConsoleData = {
 
 const flow: FlowData = {
   kind: 'flow',
-  title: 'What the adapter sees, and what it does not',
+  title: 'What the adapter reads, and what a network tool reads',
   alt: 'A diagram in which an adapter listens to the query cache and reports to a local server, while a separate network tool covers the request to the back end.',
   source: 'A diagram of how the parts connect, not a capture',
   columns: ['Your app', 'On your machine', 'Your agent'],
@@ -115,7 +115,7 @@ const flow: FlowData = {
   steps: [
     { caption: 'What the cache did: the adapter reports it to the server on your machine.', links: 1 },
     { caption: 'The agent reads it there, without a screenshot.', links: 2 },
-    { caption: 'What was sent and answered is a different tool: the adapter does not see the request.', links: 3 },
+    { caption: 'The request and its answer are read in a network tool, beside the cache events.', links: 3 },
   ],
 };
 

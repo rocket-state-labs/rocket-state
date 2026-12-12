@@ -19,7 +19,7 @@ takeaways:
   - Hook stores and vanilla stores are reported the same way, and a test written from the symptom is what proves the fix.
 faq:
   - question: Does this change how my Zustand store works?
-    answer: The reporter hands every write to the next set as it was given, the name included, and returns what it returned. It adds one listener of the store and one small object per write while reporting is on, and does nothing until a session is on.
+    answer: The reporter hands every write to the next set as it was given, the name included, and returns what it returned. It adds one listener of the store and, in every write, one more call and one small object. With no session on it reads nothing of the state and sends nothing.
   - question: Does it work with Zustand's persist middleware?
     answer: "Yes. Put the reporter inside persist. A hydration is then an event with origin: \"persist\", so a restored cart can be told from a write of your own."
   - question: Can the agent change my state through the MCP server?
@@ -29,13 +29,13 @@ order: 8
 
 A shop's cart icon says 1 and its cart drawer says "Cart (0)", right after a customer added a fuel cell. Two parts of one page disagree about what is in the cart. The cart's contents are state: the information an app remembers, here kept in a Zustand store (a small library that holds state for React apps). A coding agent that only sees a screenshot has to guess which part is wrong.
 
-You can let it read the state instead. You wrap the store's setup code in a middleware (a function that sits around it and sees each write), here called a reporter. The reporter sends every write to an MCP server, a small local program that exposes tools an agent can call, and the tools only read. The calls return each write by name and what it changed. In this tutorial they show that the item landed in one store while the drawer read a second copy of it. We then fix it and prove the fix with a test.
+You can let it read the state instead. You wrap the store's setup code in a middleware (a function that sits around it and sees each write), here called a reporter. The reporter sends every write to an MCP server, a small local program that exposes tools an agent can call, and no tool writes to your app. The calls return each write by name and what it changed. In this tutorial they show that the item landed in one store while the drawer read a second copy of it. We then fix it and prove the fix with a test.
 
 ## What do you need before you start?
 
 You need a Zustand app, Node 18 or later, and a coding agent whose client can start an MCP server (Claude Code, Cursor, Codex and others).
 
-Everything here ran on `rocket-state` <Fact name="zustandDebug.release" />, Zustand <Fact name="zustandDebug.zustand" />, React <Fact name="zustandDebug.react" /> and Node <Fact name="zustandDebug.node" />. Rocket State is an alpha release (<Fact name="zustandDebug.releaseLabel" />), so check the [Zustand library guide](/libraries/zustand/) for the current API. The adapter is tested against <Fact name="releases.zustand" /> releases of Zustand. We build Rocket State, so this is the maker's account.
+Everything here ran on `rocket-state` <Fact name="zustandDebug.release" />, Zustand <Fact name="zustandDebug.zustand" />, React <Fact name="zustandDebug.react" /> and Node <Fact name="zustandDebug.node" />. Rocket State is a <Fact name="zustandDebug.releaseLabel" />: pin the version you install, and the [Zustand library guide](/libraries/zustand/) always shows the current API. The adapter is tested against <Fact name="releases.zustand" /> releases of Zustand, from the oldest release it supports. We build Rocket State.
 
 ## How do you let an agent read a Zustand store?
 
@@ -99,7 +99,7 @@ Something reported `Cart` a second time with the same content. After the click, 
 
 Each answers one question, and the bug is settled when they agree.
 
-| Evidence | What it says here | What it does not say |
+| Evidence | What it says here | What the next piece settles |
 | :-- | :-- | :-- |
 | The event | A `cart/add` write reached a `Cart` store | Which store the drawer reads |
 | The status line | `Cart` was reported twice with the same content | Where the second report came from |
@@ -143,11 +143,11 @@ For a missing connection, a filter that misses or a stopped server, start with `
 
 **You handed the store over with `reportZustandStore()`.** It takes a hook store or a vanilla store you cannot edit, and in our run both reported changes with no action, even when we passed a name to `setState`: a store tells its listeners that it changed, not who changed it. Use the middleware wherever your code makes the store.
 
-## What does it not do, and when are your current tools enough?
+## What does it report, and where does it fit best?
 
-The reporter reports state and writes. In the pages we read, it names no component, file or stack, and it reports no error, because Zustand's `set` does not throw. A hydration of `persist` that failed sends nothing. A value under a key such as `password` or one ending in `token` is replaced by `{ "__type": "Redacted" }` in the app before it is sent, but a secret inside a string is sent as it is. The server keeps the latest <Fact name="mcp.eventLimit" /> events. Behind a `NODE_ENV` check, a production build carries none of it.
+The reporter reports state and writes. It names no component, file or stack, and it reports no error, because Zustand's `set` does not throw. A hydration of `persist` that failed sends nothing. Redaction goes by the name of a key: a value under a key such as `password` or one ending in `token` is replaced by `{ "__type": "Redacted" }` in the app before it is sent, so name secrets as secrets. The server keeps the latest <Fact name="mcp.eventLimit" /> events. Put the reporter behind the same `NODE_ENV` check as the session and a production build carries none of it ([Out of your production build](/libraries/zustand/setup#production)); a reporter left in ships, at most <Fact name="size.rocket-state/adapters/zustand" /> gzipped, and never starts a session.
 
-An event is evidence, not proof of which component is faulty. Here it showed the write landed and the status and console showed a second store; the source and the test found the line. If you can reproduce a bug yourself, Zustand's `devtools` middleware with the Redux DevTools extension and a failing test may be all you need. The MCP server earns its place when an agent is doing the driving and needs to read what each click did instead of judging a screenshot. It complements browser control and tests; it does not replace them.
+An event says what happened; the line of code that caused it is still yours to read. Here the event showed the write landed and the status and console showed a second store; the source and the test found the line. The adapter fits best when an agent is doing the driving and needs to read what each click did instead of judging a screenshot. It works beside browser control and tests. For your own debugging, Zustand's `devtools` middleware with the Redux DevTools extension and a failing test stay as they are.
 
 ## What should you do next?
 

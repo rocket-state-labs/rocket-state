@@ -54,11 +54,11 @@ const fix: DrawingData = {
 const gates: DrawingData = {
   kind: 'drawing',
   component: 'FiveGates',
-  title: 'A direction, not a product',
-  alt: 'A conceptual diagram of five privacy conditions as gates on an orbit, marked as a direction that is not built.',
-  source: 'Conceptual: a direction. Nothing in it is built or released.',
+  title: 'Where we are taking it',
+  alt: 'A conceptual diagram of five privacy conditions as gates on an orbit, marked as a direction that is not shipped yet.',
+  source: 'Conceptual: where we are taking it. Nothing in it is shipped yet.',
   markdown: [
-    'A direction, not built: five conditions a deployed version would have to meet.',
+    'A direction, not shipped yet: five conditions a deployed version would have to meet.',
     '1. Opt-in, per app and session. Today: reporting starts only after you turn a session on.',
     '2. Redaction where the data starts. Today: values under keys such as password and token are sent as Redacted.',
     '3. A list of what may be reported. Today: a session can send only, or everything but, the labels you name.',

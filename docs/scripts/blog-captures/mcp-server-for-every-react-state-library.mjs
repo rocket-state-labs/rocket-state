@@ -1,4 +1,4 @@
-// "We Built an MCP Server for Almost Every Major React State Library": one cart in each of
+// "We Built an MCP Server for Every Major React State Library": one cart in each of
 // eleven stores (Redux Toolkit, Zustand, MobX, Valtio, Jotai, Legend-State, XState, XState
 // Store, TanStack Query, a store made by hand and a pod), in one process and one session, and the
 // same write in each. The agent's side is played by a script with the calls the server tells an

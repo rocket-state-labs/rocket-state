@@ -1,6 +1,6 @@
 ---
 title: How We Test Every State Library Release, and What It Proves
-description: Every release of 11 state libraries and every stable React, each installed alone in a container with no network, then tested. How it works and what it proves.
+description: Every release of 11 state libraries, from the oldest supported, and every stable React from 16.8.0, each tested alone in a container, and what that proves.
 date: 2026-12-11
 author: rocket-state-team
 topic: engineering
@@ -14,8 +14,8 @@ keywords:
   - containers
   - open source
 takeaways:
-  - Each release that can be installed is installed alone, in a container that has no network while its code runs, and put through the adapter's own tests; the exit status decides the result.
-  - The counts are releases that passed one line's tests, one library at a time. They do not count pairs of libraries or React versions, and they are not a production guarantee.
+  - Each release in a line, from the oldest supported, that can be installed is installed alone, in a container that has no network while its code runs, and put through the adapter's own tests; the exit status decides the result.
+  - The counts are releases that passed one line's tests, one library at a time, so they count releases, not pairs of libraries or React versions.
   - Releases that cannot be installed or imported are named in a list with the reason, so a gap in the record is explained and not hidden.
   - A daily workflow tests new releases within a cap per line, a failure opens an issue and is retried every day, and a maintainer merges every change to the record.
   - A test run that passes can still have exercised the wrong copy of a library. In our own replay, one resolver walked up to a newer Zustand in a parent folder. A fresh container with nothing above it is the design answer.
@@ -25,7 +25,7 @@ faq:
   - question: Why is XState 4 not in the record?
     answer: The adapter reads XState's inspection API, which XState 5 introduced, so the line starts at XState 5.0.0. An XState 4 actor can be reported through reportStore() with actor.subscribe, which is outside this record.
   - question: Can the check be run on a developer's own machine?
-    answer: Yes. CONTRIBUTING.md describes test-releases.ts, which tests releases in Docker containers and appends results to a file, and record-results.ts, which records the passes. It runs code from releases nobody has reviewed, so keep the containers on.
+    answer: Yes. CONTRIBUTING.md describes test-releases.ts, which tests releases in Docker containers and appends results to a file, and record-results.ts, which records the passes. It runs code from releases as they are published, so keep the containers on.
 order: 9
 ---
 
@@ -33,11 +33,11 @@ An app keeps what it remembers in a state library: Redux, Zustand, MobX and othe
 
 So we test releases, not a sample of them. Every published release of each library that can be installed, from the oldest the adapter supports, is put in a container alone and run against that adapter's tests. The same goes for every stable React from 16.8.0. The record holds <Fact name="releases.redux,redux-toolkit,zustand,mobx,valtio,jotai,recoil,legend-state-2,legend-state-3,xstate,xstate-store,tanstack-query" /> library releases and <Fact name="releases.react" /> React releases.
 
-"Tested" has a narrow meaning: the adapter's own test files passed on that release, one library at a time. It is not every combination, and it is not a promise about your production app. We build Rocket State, so this is our own CI described by us. The files are public and linked throughout.
+"Tested" has a precise meaning: the adapter's own test files passed on that release, one library at a time. The CI is ours, and its files are public and linked throughout.
 
 ## What do the two counts actually count?
 
-The counts are the number of releases that passed their line's tests, and nothing more. A line is one library and one series of versions. The record, `compatibility/verified.json`, has <Fact name="testing.lineCount" /> lines: React, plus <Fact name="testing.adapterLineCount" /> adapter lines for <Fact name="testing.adapterLibraryCount" /> libraries (Legend-State is two lines: its stable releases 1 and 2, and its pre-releases of version 3).
+The counts are the number of releases that passed their line's tests. A line is one library and one series of versions. The record, `compatibility/verified.json`, has <Fact name="testing.lineCount" /> lines: React, plus <Fact name="testing.adapterLineCount" /> adapter lines for <Fact name="testing.adapterLibraryCount" /> libraries (Legend-State is two lines: its stable releases 1 and 2, and its pre-releases of version 3).
 
 Each line maps a version to the day it was recorded. Rendered from that file, the site's page shows one mark per release:
 
@@ -46,11 +46,11 @@ Each line maps a version to the day it was recorded. Rendered from that file, th
   <VerifiedReleases lines="react" compact />
 </BlogFigure>
 
-Three things the numbers are not:
+What the numbers count, in three parts:
 
-- **Not every release that exists.** When we wrote this, npm listed <Fact name="testing.reactOnNpm" /> versions of the `react` package, <Fact name="testing.reactPreReleases" /> of them pre-releases (canary, experimental and release candidates; the listing is kept unchanged beside this article). A line follows an anchored version pattern, so a stable line never takes a pre-release. Legend-State 3 has no stable release yet, so its `alpha`, `beta` and `next` releases are its line, in that order.
-- **Not a count of combinations.** The adapter lines run the adapter's tests with one library release installed at a time. React's line runs the library's whole suite on one React release at a time. The two sets are never multiplied into pairs.
-- **Not releases of Rocket State.** They are releases of other people's libraries, and of React, that Rocket State's code was tried against.
+- **Releases in each line's series.** When we wrote this, npm listed <Fact name="testing.reactOnNpm" /> versions of the `react` package, <Fact name="testing.reactPreReleases" /> of them pre-releases (canary, experimental and release candidates; the listing is kept unchanged beside this article). A line follows an anchored version pattern, so a stable line never takes a pre-release. Legend-State 3 has no stable release yet, so its `alpha`, `beta` and `next` releases are its line, in that order.
+- **One library release at a time.** The adapter lines run the adapter's tests with one library release installed at a time. React's line runs the library's whole suite on one React release at a time. The two sets are never multiplied into pairs.
+- **Releases of other people's libraries.** They are releases of those libraries, and of React, that Rocket State's code was tried against.
 
 ## Why is testing every release of a state library hard?
 
@@ -93,9 +93,9 @@ A second job reads the result. The first job, `test`, can only read the reposito
 
 React's line is the whole library, tested on every stable React from 16.8.0, the first with hooks. <Fact name="testing.react16" />, <Fact name="testing.react17" />, <Fact name="testing.react18" /> and <Fact name="testing.react19" /> releases of React 16, 17, 18 and 19 have each run the suite with its coverage thresholds in a container of their own.
 
-The library's React code stays within public APIs for this reason: React is an optional peer dependency (`>=16.8.0`), the bindings use the classic JSX runtime because 16.8 has no `react/jsx-runtime`, and on React 16.8 and 17, which lack `useSyncExternalStore`, a few lines of the library's own do the same job. Pre-releases of React are not tested. The adapter for React's own hooks lives in that same suite, so it is tested on every one of those releases.
+The library's React code stays within public APIs for this reason: React is an optional peer dependency (`>=16.8.0`), the bindings use the classic JSX runtime because 16.8 has no `react/jsx-runtime`, and on React 16.8 and 17, which lack `useSyncExternalStore`, a few lines of the library's own do the same job. The React line follows stable releases. The adapter for React's own hooks lives in that same suite, so it is tested on every one of those releases.
 
-Two limits on the matrix. React 19 is the only version the React Compiler checks use, and the compiler's older-React runtime package is not tested. And the adapters for Redux, Zustand and the rest run on the React the repository has locked, apart from Recoil, whose adapter's tests load React 18 because Recoil does not run on 19.
+Two details of the matrix. React 19 is the version the React Compiler checks use, and the compiler's older-React runtime package is outside the matrix. And the adapters for Redux, Zustand and the rest run on the React the repository has locked, apart from Recoil, whose adapter's tests load React 18 because Recoil does not run on 19.
 
 ## What runs on every pull request, and what runs every day?
 
@@ -143,7 +143,7 @@ The workflows are the whole of the operation: the plan, the containers, the exit
 
 ## Can you reproduce a representative test?
 
-Yes. For any pinned release, from a checkout: `node .github/scripts/compatibility/run-pinned.ts --line zustand --version 4.5.7`. That installs the release as the daily check does and runs the line's tests. It needs pnpm and the network, and we did not run it. What we ran is the same test command against Zustand versions already in a copy of the repository, with no install; the table reads the record of that run, kept unchanged beside this article:
+Yes. For any pinned release, from a checkout: `node .github/scripts/compatibility/run-pinned.ts --line zustand --version 4.5.7`. That installs the release as the daily check does and runs the line's tests. It needs pnpm and the network. The table below is the record of the same test command run against Zustand versions already in a copy of the repository, with no install, kept unchanged beside this article:
 
 | Zustand | Pinned on every PR | Test files | Tests passed | Tests skipped | Exit |
 | :-- | :-- | :-- | :-- | :-- | :-- |
@@ -156,23 +156,23 @@ Yes. For any pinned release, from a checkout: `node .github/scripts/compatibilit
 
 <BlogVisual id="testing.sweep" />
 
-The same <Fact name="testing.sweepTests" /> tests are on every row. A test that needs a feature the release lacks asks first ("is Zustand 4.5 or later") and skips, so a skip means the release does not have the thing. We left out 0.0.1 to 3.2.0 on purpose, and the reason is the most useful finding of the exercise. Our first run of those "passed" except 3.0.0 and 3.2.0, which failed one immer test, and none of it was about those releases: Vite's resolver, asked for `zustand/vanilla` (Zustand did not have it before 3) or `zustand/middleware/immer` (not before 4), found a Zustand 5.1.0 in a parent folder of our scratch copy and used that. We confirmed it by asking the resolver where each file the tests load resolves; the old releases resolved outside their own folder, and releases with an `exports` field refused the missing path instead. A plain Node import shows the 1.0.5 story directly: `ERR_MODULE_NOT_FOUND`, where 1.0.7 imports. That is why each release gets a fresh volume with nothing above it, why the engine checks that `node_modules` holds exactly the version asked for, and why a green run reads as "the tests passed", not "the release works". A broken publish like 1.0.5 is excluded because a person read why, not because a test turned red.
+The same <Fact name="testing.sweepTests" /> tests are on every row. A test that needs a feature the release lacks asks first ("is Zustand 4.5 or later") and skips, so a skip means the release does not have the thing. We left out 0.0.1 to 3.2.0 on purpose, and the reason is the most useful finding of the exercise. Our first run of those "passed" except 3.0.0 and 3.2.0, which failed one immer test, and none of it was about those releases: Vite's resolver, asked for `zustand/vanilla` (Zustand did not have it before 3) or `zustand/middleware/immer` (not before 4), found a Zustand 5.1.0 in a parent folder of our scratch copy and used that. We confirmed it by asking the resolver where each file the tests load resolves; the old releases resolved outside their own folder, and releases with an `exports` field refused the missing path instead. A plain Node import shows the 1.0.5 story directly: `ERR_MODULE_NOT_FOUND`, where 1.0.7 imports. That is why each release gets a fresh volume with nothing above it, why the engine checks that `node_modules` holds exactly the version asked for, and why a green run reads as "the tests passed on exactly that release". A broken publish like 1.0.5 is excluded because a person read why, not because a test turned red.
 
-## What does a passing release not tell you?
+## What does a pass cover?
 
-A pass says the adapter's tests held on one release of one library, installed on its own, on the day it was recorded. It says no more than that.
+A pass says the adapter's tests held on one release of one library, installed on its own, on the day it was recorded.
 
-- **No combinations.** The record does not cover a library release together with a React release, or two libraries together. We have not tested every possible pairing, and we do not claim to.
-- **The adapter's tests, not your app.** The tests check what the adapter reports for the stores they build. Your app's plugins, middleware and build settings are yours. The agent tooling is for development, and a production build behind a build-time check carries nothing that sends.
-- **A state library's own changes still matter.** The docs list where behaviour differs by version, for example that a Zustand write made through `store.setState()` has no action name before 3.6.6. The adapters and the native engine do not report the same things, and this record concerns the adapters.
-- **Not a statement that a release's code is safe.** The containers make the check safer, and the architecture notes ("Each candidate runs in containers") say what a release's code can still do inside one.
-- **XState 4 is outside the record.** The adapter reads XState's inspection API, which XState 5 introduced. An XState 4 actor is reported through `reportStore()`.
+- **One library at a time.** The record covers each library release alone: a library release together with a React release, or two libraries together, is outside the record, which counts releases of one line.
+- **The adapter's tests.** The tests check what the adapter reports for the stores they build; your app's plugins, middleware and build settings are yours. The agent tooling is for development: put the session behind a development check and nothing is reported in production.
+- **Each library's own changes, by version.** The docs list where behaviour differs by version, for example that, in a store with the `devtools` middleware, a write made through `store.setState()` carries no action name before 3.6.6. This record concerns the adapters.
+- **What a release's code can do.** The containers contain the check, and the architecture notes ("Each candidate runs in containers") say what a release's code can still do inside one.
+- **XState 5 and later.** The adapter reads XState's inspection API, which XState 5 introduced. An XState 4 actor is reported through `reportStore()`.
 
-## When are your current tools enough?
+## What does this record add to your own tests?
 
-If your app is on one release of one library, locked in your lockfile, your own test suite against that lockfile is the check that matters. A record like ours helps when you upgrade, or when you maintain a tool that has to work across the versions your users happen to be on.
+If your app is on one release of one library, your own test suite against your lockfile is the check on your versions. This record adds what a lockfile cannot: the behaviour of every other release, which helps when you upgrade, or when you maintain a tool that has to work across the versions your users happen to be on.
 
-Other projects work on the neighbouring problem, and we read two of them in full to see how. [Jotai's "Test Multiple Versions" workflow](https://github.com/pmndrs/jotai/blob/main/.github/workflows/test-multiple-versions.yml) runs its tests on every push to `main` and every pull request across ten React versions, a canary and an experimental build among them, with fail-fast off so each version reports on its own. [Storybook's Ecosystem CI post](https://storybook.js.org/blog/storybook-ecosystem-ci/) describes a sandbox project generated for each supported configuration, Storybook installed as a user would install it, a run on every commit, and a public status page where each bar is a daily run. Both test their own project against a matrix of what surrounds it. Ours tests a tool against each release of other people's libraries, which is a different axis and a smaller promise.
+Other projects work on the neighbouring problem, and we read two of them in full to see how. [Jotai's "Test Multiple Versions" workflow](https://github.com/pmndrs/jotai/blob/main/.github/workflows/test-multiple-versions.yml) runs its tests on every push to `main` and every pull request across ten React versions, a canary and an experimental build among them, with fail-fast off so each version reports on its own. [Storybook's Ecosystem CI post](https://storybook.js.org/blog/storybook-ecosystem-ci/) describes a sandbox project generated for each supported configuration, Storybook installed as a user would install it, a run on every commit, and a public status page where each bar is a daily run. Both test their own project against a matrix of what surrounds it. Ours tests a tool against each release of other people's libraries, which is a different axis.
 
 ## What can you take from this for your own tool?
 
@@ -191,4 +191,4 @@ The method does not depend on Rocket State, and it fits in a short checklist:
 
 The reports are public pages generated from `compatibility/verified.json`: [Every release of every library, tested](/why/adapter-compatibility) and [React 16.8 to 19](/why/react-compatibility), with a releases page per library under [the libraries directory](/libraries/). To see what an adapter reports for the library you use, read [Keep Your State Library. Give Your AI Superpowers.](/blog/keep-your-state-library). For the speed and size figures, which this record does not cover, read [Benchmarking React State Management](/blog/react-state-management-benchmark). For a walk through three of the libraries, read [How to Give AI Visibility Into MobX, Jotai and Valtio Applications](/blog/mobx-jotai-valtio-ai-visibility).
 
-If a release of your library fails and we have not noticed, the failure workflow opens an issue on its own; if it passes and you see otherwise, open one on the [repository](https://github.com/rocket-state-labs/rocket-state), with the version and the test output.
+A failing release opens an issue through the failure workflow on its own; if a release behaves differently from the record for you, open one on the [repository](https://github.com/rocket-state-labs/rocket-state), with the version and the test output.

@@ -17,12 +17,12 @@ takeaways:
   - A stale count on screen can come from at least three faults in a TanStack Query app, and in our run the screen showed the same number for all three.
   - "With call tracking on, an invalidateQueries whose key matches no query is reported as one event with matched: 0, though the cache itself sends nothing for it."
   - When the refetch ran and answered with the old data, the cache events show it ran, and the next check is the request and the server, not the query code.
-  - The adapter reads the query and mutation caches. It does not intercept requests or trace the network, so a network tool still has its place.
+  - The adapter reads the query and mutation caches; the request itself is read in a network tool, and the cache events say which request to open.
 faq:
   - question: Does this work with TanStack Query for Vue, Solid, Svelte or Angular?
     answer: Yes. The adapter reads the QueryClient of @tanstack/query-core, which each binding re-exports, so you report the client where it is made. The setup page lists where the client is in each binding.
   - question: Can the agent invalidate or refetch a query itself through this?
-    answer: No. The server's tools only read, apart from the ones that start and stop its listening. An agent changes the cache the way a user does, through the app.
+    answer: "No. No tool writes to your app: each reads what the app reported, apart from the two that start and stop the server's listening. An agent changes the cache the way a user does, through the app."
   - question: Why does a query show isStale false when I think it should refetch?
     answer: isStale is the library's own answer, and a query with no observer (state inactive) is stale only if it has no data or was invalidated. Read state, observers and isInvalidated together.
   - question: What about TanStack Query 3, published as react-query?
@@ -32,11 +32,11 @@ order: 30
 
 A screen shows what an app's data looks like now, not how it got there. In a shop built on TanStack Query, a library that keeps copies of server data in a cache (a local store of answers, one entry per question, each entry called a query), a person reserves a fuel cell. The server accepts, and the badge still reads "12 in stock". Three different faults give that same screen: the server refused the reservation, the app asked the cache to refresh the wrong entry, or the refresh ran and the server answered with the old number.
 
-This article reads the cache's own events instead of the screen. We build Rocket State, an open-source MCP server (MCP is the protocol a coding agent uses to call outside tools) with an adapter for TanStack Query, and the output below came from it, so read this as a demonstration from the team that made the tool. The short answer: when the app refreshes an entry that does not exist, the adapter reports one event, `invalidateQueries` with `matched: 0`, and the refresh that should have followed is missing from the list.
+This article reads the cache's own events instead of the screen. We build Rocket State, an open-source MCP server (MCP is the protocol a coding agent uses to call outside tools) with an adapter for TanStack Query, and the output below came from it. The short answer: when the app refreshes an entry that does not exist, the adapter reports one event, `invalidateQueries` with `matched: 0`, and the refresh that should have followed is missing from the list.
 
 ## Which stock bug can reading the code not settle?
 
-The demo is a small shop, Orbit Supply. A badge reads the stock with `useQuery`, which asks the cache for the entry under the key `['stock']` and fetches it if needed. A button reserves one fuel cell with `useMutation`, a write to the server. When the write succeeds, `onSuccess` calls `invalidateQueries`, which marks matching entries stale and refetches the ones a component is showing. The shop and its server are a constructed example, and the server is a function in the file, so every run is the same.
+The demo is a small shop, Orbit Supply. A badge reads the stock with `useQuery`, which asks the cache for the entry under the key `['stock']` and fetches it if needed. A button reserves one fuel cell with `useMutation`, a write to the server. When the write succeeds, `onSuccess` calls `invalidateQueries`, which marks matching entries stale and refetches the ones a component is showing. The shop and its server were written for this article, and the server is a function in the file, so every run is the same.
 
 After one click the screen reads:
 
@@ -58,7 +58,7 @@ The second and third faults are the hard ones. A key typo reads as reasonable in
 
 ## How do you set it up?
 
-You need Node, a TanStack Query client (version 4.0.0 or later; we ran <Fact name="tanstackDebug.query" />) and two lines in development. The adapter subscribes to the client's two caches and changes nothing the library does, with one exception: `trackCalls: true` replaces the client's methods that change the cache, `invalidateQueries` among them, with wrappers that note each call and pass it on unchanged. Put both lines behind a development check, and a production build carries none of it.
+You need Node, a TanStack Query client (version 4.0.0 or later; we ran <Fact name="tanstackDebug.query" />) and two lines in development. The adapter subscribes to the client's two caches and changes nothing the library does, with one exception: `trackCalls: true` replaces the client's methods that change the cache, `invalidateQueries` among them, with wrappers that note each call and pass it on unchanged. Put both lines behind a development check, and a production build carries none of it ([Out of your production build](/libraries/tanstack-query/setup#production)).
 
 ```bash
 npm install rocket-state @tanstack/react-query
@@ -108,7 +108,7 @@ The library's default `staleTime` is zero, and we ran that case too: the same ty
 
 <<< @/.vitepress/theme/blog/articles/debug-tanstack-query-with-ai/captured/default-stale-success.json
 
-The badge then read 11. So with the defaults, a focus or a remount can repair the typo by chance, which is how it comes to look intermittent. A fetch with no origin is one the cache started for its own reasons; an invalidation's fetch carries the origin `invalidateQueries`.
+The badge then read 11. So with the defaults, a focus or a remount can repair the typo by chance, which is how it comes to look intermittent. A fetch with no origin did not start inside a tracked call: a mount, a window focus, a reconnect or an interval, for instance. A fetch an invalidation started carries the origin `invalidateQueries`.
 
 The fix is the key, `['stock']`. After it, the same calls returned a different list:
 
@@ -116,7 +116,7 @@ The fix is the key, `['stock']`. After it, the same calls returned a different l
 
 The order in the list is the proof: `invalidateQueries` with `matched: 1`, then `invalidate`, then `fetch`, then this `success`, then the mutation's `success` last. That last position follows TanStack's [guide to invalidating from mutations](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations): the `onSuccess` returned the promise, so the mutation waited for the refetch. The screen log ended on <code><Fact name="tanstackDebug.fixedScreen" /></code>.
 
-An event is evidence, not proof. It says what the cache did and in what order. It does not say which line of your code meant to invalidate what, or whether `['stock']` is the key you want.
+An event says what the cache did and in what order. Which line of your code meant to invalidate what, and whether `['stock']` is the key you want, is still yours to read.
 
 ## What if the key is right and the count is still old?
 
@@ -128,9 +128,9 @@ The invalidation matched one query, the fetch ran, and the `success` changed no 
 
 <BlogVisual id="tanstackDebug.outcomes" />
 
-It does not say why the server answered 12. The adapter reads the two caches. It does not see the request or the response, and it is not a network trace. That is the point to switch tools. [Playwright MCP](https://github.com/microsoft/playwright-mcp) documents `browser_network_requests` to list a page's requests and `browser_network_request` to read one, headers and body; [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md) documents `list_network_requests` and `get_network_request`, which can return response bodies. The cache events say which request to open: the stock fetch that started at <Fact name="tanstackDebug.laggingFetchMs" /> ms.
+Why the server answered 12 is in the request and the response, which a network tool reads; the adapter reads the two caches and says which request to open. [Playwright MCP](https://github.com/microsoft/playwright-mcp) documents `browser_network_requests` to list a page's requests and `browser_network_request` to read one, headers and body; [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md) documents `list_network_requests` and `get_network_request`, which can return response bodies. The cache events say which request to open: the stock fetch that started at <Fact name="tanstackDebug.laggingFetchMs" /> ms.
 
-From there the fix depends on your server. TanStack's [guide to updates from mutation responses](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses) describes another route on the front end: write the response into the cache with `setQueryData` in `onSuccess`. We did not run that option.
+From there the fix depends on your server. TanStack's [guide to updates from mutation responses](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses) describes another route on the front end: write the response into the cache with `setQueryData` in `onSuccess`.
 
 ## What does a failed mutation look like?
 
@@ -138,28 +138,28 @@ A failed mutation is a status change on the mutations' label, with the error as 
 
 In this run `status` reported `errorEvents: 0`: a failed mutation is a normal state of the cache, not something that threw. To find failures, wait for `action: "error"`. A failed query reads the same way, with its retries as `failed` events before the final `error`.
 
-## What does this not show, and when do you not need it?
+## What does it add, and where does it fit best?
 
-You do not need this when TanStack Query's own devtools already answer your question: they run in the browser, in development, and include a data explorer for each query and mutation. What the adapter adds is the order across a whole interaction, in a list a script or an agent can wait on and filter, without a screenshot. A failing test, a console error or a pasted query key can also be enough.
+TanStack Query's own devtools run in the browser, in development, and include a data explorer for each query and mutation. What the adapter adds is the order across a whole interaction, in a list a script or an agent can wait on and filter, without a screenshot. A failing test, a console error or a pasted query key can settle other questions.
 
 TanStack's devtools also have WebMCP tools, which let an agent running in the browser read library internals through the browser's WebMCP interface, and the [documentation page](https://tanstack.com/devtools/latest/docs/webmcp-tools) gives `getQueryCache` as its Query example. That serves an agent inside the page. This article is about a coding agent that drives your app from outside, through a local server.
 
 <BlogVisual id="tanstackDebug.flow" />
 
-Limits, as plain facts:
+What it reads, as plain facts:
 
-- **No requests.** The adapter does not intercept requests and is not a network trace. It sees what the two caches report.
-- **No origin for most fetches.** The cache does not say why a fetch started: a mount, a window focus, a reconnect, an interval and an invalidation each dispatch the same `fetch`. Call tracking adds the origin when the fetch happened inside a tracked call, as above.
-- **Call tracking changes the client.** It is the one option that wraps methods of your client, and the function `reportQueryClient` returns puts them back. Without it, nothing of the client is replaced, and a key that matches nothing leaves no trace at all.
-- **Data is sent as it is.** Values under keys such as `password` and `token` are redacted in the app, and an error leaves as its name and message, never the request it holds. A secret under another name, or inside a string, is sent as it is: trim it with `serializeData`, `shouldReportQuery` or `shouldReportMutation`.
-- **It is for development.** It reports to your own machine, and behind a build-time check a production build carries none of it.
-- **It is the adapter.** Rocket State's own engine reports more, such as the origin of every write, and the adapter does not claim to.
+- **The caches, not the requests.** It reads the query and mutation caches; a network tool reads the requests.
+- **Origin where the app made the call.** The cache does not say why a fetch started: a mount, a window focus, a reconnect, an interval and an invalidation each dispatch the same `fetch`. Call tracking adds the origin when the fetch happened inside a tracked call, as above.
+- **Call tracking wraps the client's methods.** It is the one option that wraps methods of your client, and the function `reportQueryClient` returns puts them back. Without it, nothing of the client is replaced, and a key that matches nothing leaves no trace at all.
+- **Redaction goes by the name of a key.** Values under keys such as `password` and `token` are redacted in the app, and an error leaves as its name and message, never the request it holds. Name secrets as secrets, and trim anything else with `serializeData`, `shouldReportQuery` or `shouldReportMutation`.
+- **It runs in development.** It reports to your own machine, and behind a build-time check a production build carries none of it.
+- **It reports what the caches say.** Rocket State's own engine adds the origin of every write.
 
 If nothing shows up at all, start from [When something does not show up](/agent/troubleshooting).
 
 ## What should you do next?
 
-Connect the client in a development build, click the thing that looks stale, and read what the cache did. The adapter works with TanStack Query 4.0.0 and later in React, Vue, Solid, Svelte and Angular, since each re-exports the same core client. The project runs it against <Fact name="releases.tanstack-query" /> published releases of the core. Releases that could not be installed, <Fact name="tanstackDebug.excludedCount" /> of them (<Fact name="tanstackDebug.excludedVersions" />), are not in it. The adapter entry costs at most <Fact name="size.rocket-state/adapters/tanstack-query" /> gzipped in development, and nothing in a production build.
+Connect the client in a development build, click the thing that looks stale, and read what the cache did. The adapter works with TanStack Query 4.0.0 and later in React, Vue, Solid, Svelte and Angular, since each re-exports the same core client. The project runs it against <Fact name="releases.tanstack-query" /> published releases of the core, from 4.0.0. Releases that could not be installed, <Fact name="tanstackDebug.excludedCount" /> of them (<Fact name="tanstackDebug.excludedVersions" />), are not in it. The adapter entry costs at most <Fact name="size.rocket-state/adapters/tanstack-query" /> gzipped in development, and nothing in a production build.
 
 Start with [the TanStack Query guide](/libraries/tanstack-query/). Two other bugs of this family have a page of their own in it: [an invalidation that matched nothing](/libraries/tanstack-query/calls#matched), and [an optimistic update that an in-flight fetch overwrote](/libraries/tanstack-query/worked-session).
 

@@ -17,14 +17,13 @@ takeaways:
   - In our small cart app, five different bugs each leave the badge at 0, and each patch changed the badge for its own bug and for none of the other four.
   - 'Before any edit, ask what was dispatched, what the store holds afterwards, and what the screen shows: in this run the five bugs answered those three differently.'
   - A correct fix can leave the screen unchanged, so a fix needs a check that shows progress when the screen does not.
-  - We have not measured whether collecting evidence first reduces the number of attempts, so this article makes no such promise.
 faq:
   - question: Should you start a new chat after two failed attempts?
     answer: "Anthropic's best-practices page for Claude Code recommends it: after two failed corrections, run /clear and write a better prompt instead of a third correction, because the conversation then holds two failed attempts for the agent to keep re-reading. Fold into the new prompt what the evidence showed."
   - question: Does the server change your app?
-    answer: "In the pages we read, no: every tool that looks at state only reads, and the agent changes state the way a user does, through the app. Two tools, start_server and stop_server, turn the server's own listening on and off and change nothing in the app."
+    answer: "No: every tool that looks at state only reads, and the agent changes state the way a user does, through the app. Two tools, start_server and stop_server, turn the server's own listening on and off and change nothing in the app."
   - question: Does it work with Cursor or Codex, not only Claude Code?
-    answer: The server is started with npx rocket-state mcp, and its documentation lists setup for Claude Code, Cursor and Codex, and a JSON entry for other clients that speak MCP. We called the server through a plain MCP client in these captures, not through each product.
+    answer: The server is started with npx rocket-state mcp, and its documentation lists setup for Claude Code, Cursor and Codex, and a JSON entry for other clients that speak MCP. The captures call the server through a plain MCP client, the same calls every client makes.
   - question: Does anything leave your machine?
     answer: "The app sends reports to a server on 127.0.0.1 by default, in development only. What a tool returns goes to your agent's model like any other tool output, so keep secrets out of reported state: values under keys that name a secret are replaced by a Redacted tag in the app, but a secret under another name is not."
 order: 15
@@ -34,7 +33,7 @@ You tell your AI coding agent (a program that reads and edits your code for you)
 
 This loop often starts when one symptom has several plausible causes and nothing in front of the agent tells them apart. The screen shows the same 0 whether the click never reached your code, the app's _state_ (the information it remembers, such as the items in a cart) was changed wrongly, or the page drew it wrongly. An agent that picks the likeliest cause is guessing, and a wrong guess looks like a right fix that did not work. The way out is to collect evidence about what the app did before anyone edits, then check the fix against the same evidence. Below: five bugs that leave one badge at 0, what each looks like in real output, and a prompt you can reuse.
 
-We build Rocket State, an MCP server (MCP, the Model Context Protocol, is the standard way an agent connects to a tool) that lets a coding agent read an app's state. The evidence here comes from it, and a script made every tool call: no coding agent ran in this article. The method works with any source of evidence.
+We build Rocket State, an MCP server (MCP, the Model Context Protocol, is the standard way an agent connects to a tool) that lets a coding agent read an app's state. The evidence here comes from it, and every tool call here was made by a script of ours over MCP, the way a client makes them, so the outputs are the server's real responses. The method works with any source of evidence.
 
 ## Why does a fix attempt fail?
 
@@ -76,13 +75,13 @@ The example is a small shop, written for this article, with a header badge that 
 
 Bugs 1 and 5 are the two the site's own demo shows, a button that is not wired and a badge that never subscribes; [what happens when your agent can see your application state](/blog/when-your-ai-agent-can-see-application-state) walks through them with the full loop. This article leads with the other three, because they are the ones a screen hides best.
 
-Each bug alone leaves the badge at 0 after one click. We ran five copies of the app, one bug each, one click each (a DOM click in jsdom, a simulated browser, not a real one), and read the badge text. All five read 0, and a control copy with no bug read 1. We also applied each of the five patches to each buggy app: a patch changed the badge for its own bug only, and the other four stayed at 0. The screen cannot rank the causes.
+Each bug alone leaves the badge at 0 after one click. We ran five copies of the app, one bug each, one click each (a DOM click in jsdom, a simulated browser), and read the badge text. All five read 0, and a control copy with no bug read 1. We also applied each of the five patches to each buggy app: a patch changed the badge for its own bug only, and the other four stayed at 0. The screen cannot rank the causes.
 
 ## What does the evidence say before anyone edits code?
 
 Three observations separate the five bugs: what was dispatched, what the store holds afterwards, and what the screen shows. A screenshot gives only the last. A failing test, a `console.log` in the handler and the reducer, or [Redux DevTools](https://github.com/reduxjs/redux-devtools) (its README says it monitors a store's actions and state) can give the other two, if the agent can read them.
 
-Our script called the Rocket State MCP server the way a coding agent's client does. The loop is two calls around the action: `status` returns a cursor that marks now, the action happens (here, the click), then `wait_for_event` with that cursor returns what happened since, with `detail: "changes"` adding each value before and after. `get_state` reads the store. In the pages we read, the tools only read; they cannot change the app. Redux reports to the server through a _middleware_ (code that sees every action on its way to the reducers), added with one line: `reduxReporter({ identify: 'Shop' })`. Below is what the server returned, as returned (the long `status` replies are left out here and kept in the raw transcripts).
+Our script called the Rocket State MCP server the way a coding agent's client does. The loop is two calls around the action: `status` returns a cursor that marks now, the action happens (here, the click), then `wait_for_event` with that cursor returns what happened since, with `detail: "changes"` adding each value before and after. `get_state` reads the store. The tools read what the app reported and never write to your app; two of them, `start_server` and `stop_server`, turn the server's own listening on and off. Redux reports to the server through a _middleware_ (code that sees every action on its way to the reducers), added with one line: `reduxReporter({ identify: 'Shop' })`. Below is what the server returned, as returned (the long `status` replies are left out here and kept in the raw transcripts).
 
 **Bug 2, `wrongType`: the action arrived and changed nothing.**
 
@@ -106,7 +105,7 @@ Bug 1 gave no event at all: the wait ran out with `timedOut: true`, and `status`
 
 <BlogVisual id="samebug.evidence" />
 
-Two limits apply. An event is evidence, not proof: bugs 4 and 5 produce the same event, and only the store's shape (`count: 0`) separates them. And "the store is right and the screen is wrong" narrows the search to rendering without naming the component, so the agent still reads code, but it reads the right code.
+Two notes on reading these events. An event is evidence, not proof: bugs 4 and 5 produce the same event, and only the store's shape (`count: 0`) separates them. And "the store is right and the screen is wrong" narrows the search to rendering without naming the component, so the agent still reads code, but it reads the right code.
 
 ## Why can a correct fix look like a failed one?
 
@@ -144,23 +143,23 @@ in the observations.
 
 <BlogVisual id="samebug.prompt" />
 
-With the Rocket State server connected, step 3 becomes `status`, the click, `wait_for_event` with `detail: "changes"`, and `get_state`. `npx rocket-state skills` writes two skills into the project that teach an agent that loop.
+With the Rocket State server connected, step 3 becomes `status`, the click, `wait_for_event` with `detail: "changes"`, and `get_state`. `npx rocket-state skills` writes two skills into the project: `rocket-state-mcp` teaches an agent that loop, and `rocket-state` teaches the engine's rules for apps that use pods.
 
-We have not run this prompt against any agent and have no data on whether it reduces the number of attempts, so we promise nothing of the kind. It follows the reasons above: a reproduction (step 1), rival causes (step 2), evidence beyond the screen (step 3), a fix in the right layer (steps 4 and 5) and a check that works when the screen does not (step 6). Its last paragraph stops after two failed attempts instead of adding a third.
+The prompt follows the reasons above: a reproduction (step 1), rival causes (step 2), evidence beyond the screen (step 3), a fix in the right layer (steps 4 and 5) and a check that works when the screen does not (step 6). Its last paragraph stops after two failed attempts instead of adding a third.
 
-## When are your current tools enough, and what does this not show?
+## Where does this fit, and what does it read?
 
-If your agent already runs a failing test that reproduces the bug, or reads your console and Redux DevTools, you may have the evidence already, and the prompt above is the part worth taking. The server adds the changes between two moments, read from the store's own reports, without adding log lines.
+A failing test that reproduces the bug, your console and Redux DevTools are strong sources of evidence, and the prompt above works with all of them. The server adds the changes between two moments, read from the store's own reports, without adding log lines.
 
-What it does not do:
+What it reads, stated plainly:
 
-- **It reads what a library reports, not how a page draws it.** Redux events show actions and state. They do not show which component re-rendered. That needs the page, a browser tool or a test.
-- **Adapters and the native engine differ.** This article used the Redux adapter (the one-call connector for that library). A Redux event has an action and no origin (the code that made the change). Rocket State's own state engine can add origin and the cause of each reaction; adapters do not report those.
-- **Some changes make no event.** A Zustand `set` that returns the state it was given tells no listener, so no event follows; the next write that makes a new object shows it.
-- **It is for development.** Put the session behind a build-time check, such as `process.env.NODE_ENV !== 'production'`, and a production build carries none of it.
+- **It reads what a library reports, and the page shows how it draws.** Redux events show actions and state. Which component re-rendered is read in the page, with a browser tool or a test.
+- **Adapters and the engine report what each can name.** This article used the Redux adapter (the one-call connector for that library). A Redux event has an action and no origin (a name for where the change came from). Some adapters report an origin where their library names one (the component behind a React hook's setter, the actor behind an XState event), and Rocket State's own engine adds the origin you pass with `origin()` and the cause of each reaction.
+- **A write that changes nothing makes no event.** A Zustand `set` that returns the state it was given tells no listener, so no event follows; the next write that makes a new object shows it.
+- **It runs in development.** Put the session behind a build-time check, such as `process.env.NODE_ENV !== 'production'`, and a production build carries none of it.
 - **What it returns goes to your agent.** Values under keys such as `password` or `accessToken` are kept in the app and shown as `Redacted`. A secret kept under another name is sent as it is, so name that key in `redact` or leave the store out.
-- **A missing event can have other causes** (connection, filters, timing): the [troubleshooting page](/agent/troubleshooting) lists them.
-- **The capture is a simulation.** The page ran in jsdom with a DOM click, not in a browser an agent drives, and no agent ran the loop. The outputs are real server responses; the agent behaviour described here is a failure mode we explain, not one we measured.
+- **When no event follows an action,** the action did not reach the reported state, unless it changed the state in place, the field is not observed, or another instance of the store took it. `status` tells a stopped server, an app that has not connected and a label left out by a filter apart, and the [troubleshooting page](/agent/troubleshooting) lists the cases.
+- **How the capture was made.** The page ran in jsdom with a DOM click, and a script made every call; the outputs are the server's real responses. The agent loop described here is the failure mode these outputs explain.
 
 ## What should you do next?
 

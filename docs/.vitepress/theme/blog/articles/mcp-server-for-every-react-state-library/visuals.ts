@@ -55,7 +55,7 @@ const shape: MatrixData = {
 /** What names the cause, library by library, as docs/agent/events.md lists it. */
 const CAUSES: Array<[string, string, string]> = [
   ['Redux, Redux Toolkit', 'The Redux action', 'no'],
-  ['Zustand', 'The name given to `set()`', '`persist`, for a hydration'],
+  ['Zustand', 'The name given to `set()`', '`persist` for a hydration, `reset` for a reset'],
   ['MobX', 'The outermost action, with its arguments', 'no'],
   ['Jotai', 'The atom written', 'no'],
   ['XState, XState Store', 'The event', 'The actor that sent it'],
@@ -70,7 +70,7 @@ const CAUSES: Array<[string, string, string]> = [
 const cause: MatrixData = {
   kind: 'matrix',
   title: 'What names the cause',
-  alt: 'A grid showing that every library reports what changed while only some name the action that changed it.',
+  alt: 'A grid showing that every library reports what changed, and the action or origin each one names for the change.',
   source: 'As docs/agent/events.md lists it for 0.1 alpha',
   corner: 'Library',
   columns: ['What changed', 'Action', 'Origin'],
@@ -81,7 +81,7 @@ const cause: MatrixData = {
   steps: [
     { caption: 'Every library reports what changed.', rows: CAUSES.length, columns: 1 },
     { caption: 'Most name the action that changed it.', rows: CAUSES.length, columns: 2 },
-    { caption: 'Where a library gives no cause, the event shows what changed and nothing more.', rows: CAUSES.length, columns: 3, lit: [7, 8, 9, 10] },
+    { caption: 'Where a library names no cause, the event shows what changed, path by path.', rows: CAUSES.length, columns: 3, lit: [7, 8, 9, 10] },
   ],
 };
 

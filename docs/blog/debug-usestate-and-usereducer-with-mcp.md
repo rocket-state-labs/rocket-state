@@ -23,7 +23,7 @@ faq:
   - question: Do the hooks change how your components behave?
     answer: With a label, a hook returns React's value and a stable setter of the adapter's that calls React's once, at once. Without a label it is React's hook. The reducer is called exactly as often as React calls it.
   - question: Can a coding agent change your state through this?
-    answer: No. The tools that look at state only read. A coding agent changes state the way a user does, through the app.
+    answer: No. Six of the server's tools read what the app reported, and the other two turn the server's own listening off and on; none writes to your app. A coding agent changes state the way a user does, through the app.
   - question: Which React versions does it support?
     answer: Every stable React release since 16.8.0 is tested. The origin of a change needs React 19.1 or later, in development.
 order: 32
@@ -31,7 +31,7 @@ order: 32
 
 A shopper types a coupon code into a box, adds one more item to the cart, and the box is empty. No handler clears it. A screenshot shows only that the box is empty. The cause is in the order of three things: the typing, the new item, and a component that React threw away and made again.
 
-You can let a coding agent read the state behind a bug like this without a state library. State is the information an app remembers, and a hook is a React function that lets a component remember something: `useState` holds one value, `useReducer` holds one that changes through named actions. Import those hooks from `rocket-state/adapters/react`, give the ones you want read a name, and an MCP server (MCP is the protocol a coding agent uses to call outside tools) returns each change in order. We build Rocket State, the open-source project behind this server, so read this as a demonstration from its team.
+You can let a coding agent read the state behind a bug like this without a state library. State is the information an app remembers, and a hook is a React function that lets a component remember something: `useState` holds one value, `useReducer` holds one that changes through named actions. Import those hooks from `rocket-state/adapters/react`, give the ones you want read a name, and an MCP server (MCP is the protocol a coding agent uses to call outside tools) returns each change in order. We build Rocket State, the open-source project behind this server, and a script of ours made every tool call you see.
 
 ## What do you need before you start?
 
@@ -46,9 +46,9 @@ The second line adds the server to Claude Code. [Cursor, Codex and other clients
 
 ## What can an agent already see of your hooks?
 
-Two tools we read already read hooks, and both show a moment, not a history. React's own DevTools for agents is [described on its page as experimental](https://react.dev/reference/dev-tools/react-devtools-cdt-mcp): it gives an agent the component tree, props, hooks, owners, source locations and render timing between a start and a stop of profiling. [Playwright React Debug MCP](https://lars-albinsson.github.io/playwright-react-debug-mcp/tools/react), a community project, reads the component tree with each component's hooks, `useState`, `useReducer`, `useRef` and `useContext` included, and its page lists no setup in your app. We did not run either.
+Two other tools already read hooks, and both show a moment of state. React's own DevTools for agents is [described on its page as experimental](https://react.dev/reference/dev-tools/react-devtools-cdt-mcp): it gives an agent the component tree, props, hooks, owners, source locations and render timing between a start and a stop of profiling. [Playwright React Debug MCP](https://lars-albinsson.github.io/playwright-react-debug-mcp/tools/react), a community project, reads the component tree with each component's hooks, `useState`, `useReducer`, `useRef` and `useContext` included, and its page lists no setup in your app.
 
-In the pages we read, both describe the current value of a hook. A bug that lives in the order of changes needs the changes in order, and what made each one. That is what a label gives you, for the hooks you choose.
+Both pages describe the current value of a hook. A bug that lives in the order of changes needs the changes in order, and what made each one. That is what a label adds, for the hooks you choose.
 
 ## How do you make a hook readable?
 
@@ -77,7 +77,7 @@ Until a session is on, the hooks send nothing. In a production build, behind tha
 
 ## What does the coupon bug look like?
 
-The bug is a coupon box that forgets what you typed. This is a constructed demo, written for this article: the prices and the code `ORBIT10` are made up. The part that matters is a component declared inside another:
+The bug is a coupon box that forgets what you typed. The demo was written for this article: the prices and the code `ORBIT10` are made up. The part that matters is a component declared inside another:
 
 <<< @/../recipes/blog/debug-usestate-and-usereducer-with-mcp/Checkout.jsx#checkout
 
@@ -116,7 +116,7 @@ Each suspect is settled by reading:
 
 `get_state` at the end agrees: `"Coupon": ""` and `"Coupon draft": ""`. The same `ended` and restart pair appeared after the very first click, when the box was empty and nobody noticed.
 
-An event is evidence, not proof. This one says the component holding the draft was replaced. It does not say why, so the next question is why `CouponForm` was replaced.
+An event is evidence of what happened. This one says the component holding the draft was replaced, and the next question is why `CouponForm` was replaced.
 
 ## Why was the component replaced, and how do you fix it?
 
@@ -144,20 +144,20 @@ We ran it with Node's own test runner, from the example's folder: `node --import
 
 <BlogVisual id="usestate.tests" />
 
-## What does this not show you?
+## What does a label show?
 
-The labels show only what you label, and only what React committed. We do not claim access to every hook in every component.
+A label reads the hook you label, as React committed it. Hooks you do not label are React's own and stay in your app.
 
-- **Unlabelled hooks report nothing.** We removed the label from the draft and ran the same steps. The box still emptied, `status` listed <Fact name="usestate.labelsUnlabelled" /> labels instead of <Fact name="usestate.labels" />, and typing into the box returned no event. With that evidence the reset is invisible.
-- **React's own hooks, hooks inside libraries and hooks in components you did not edit are not reported.** Only a hook you import from the adapter and label is. For a context, a `useTransition` flag or a data-fetching result, `useReport(value, { identify })` reports the value, and the `Report` component does the same in a class component ([use-report](/libraries/react/use-report)).
-- **A render React threw away is never reported**: a component that suspended, or a transition that was overtaken ([commits, not renders](/libraries/react/lifecycle)).
-- **`origin` has limits.** It names the component whose element's handler made the call. After an `await`, in a timer, in an effect or in a form's `action` there is none.
-- **The server keeps a limited history.** It holds the latest <Fact name="mcp.eventLimit" /> events and the current value of each label, and a controlled input is one event per keystroke.
+- **A hook reports under its label.** We removed the label from the draft and ran the same steps. The box still emptied, `status` listed <Fact name="usestate.labelsUnlabelled" /> labels instead of <Fact name="usestate.labels" />, and typing into the box returned no event, so the reset had no event to show.
+- **You choose the hooks.** A hook you import from the adapter and label is reported; React's own hooks, hooks inside libraries and hooks in components you did not edit stay as they are. For a context, a `useTransition` flag or a data-fetching result, `useReport(value, { identify })` reports the value, and the `Report` component does the same in a class component ([use-report](/libraries/react/use-report)).
+- **You read what React committed**, never a render it threw away: a component that suspended, or a transition that was overtaken ([commits, not renders](/libraries/react/lifecycle)).
+- **`origin` names the component whose element's handler made the call.** After an `await`, in a timer, in an effect or in a form's `action` there is none.
+- **The server keeps the latest <Fact name="mcp.eventLimit" /> events by default** (`lru` sets it) and the current value of each label, and a controlled input is one event per keystroke.
 - **It is for development, and values under keys like `password` and `token` stay in the app** ([what never leaves](/libraries/react/privacy-and-cost)). A secret under another name is sent as it is.
 
-## When do you not need this?
+## When does this pay off most?
 
-You do not need this when the cause is in one place. React DevTools shows a hook's value now and shows each labelled hook under its label. A `console.log` in the one handler that does the wrong thing, or a test like the one above, finds a bug you already suspect. Events pay off when a bug lives between components or between commits, and when you want your coding agent to do the reading. If your state lives in a context or a store several components share, see [React Context vs. External State Management: When Should You Switch?](/blog/react-context-vs-external-state-management). If you use Zustand, [how to debug Zustand state with AI and MCP](/blog/debug-zustand-with-ai-and-mcp) shows the same loop for it.
+Events pay off most when a bug lives between components or between commits, and when you want your coding agent to do the reading. When the cause is in one place, React DevTools shows a hook's value now and each labelled hook under its label, a `console.log` in the one handler finds a bug you already suspect, and a test like the one above keeps it fixed. If your state lives in a context or a store several components share, see [React Context vs. External State Management: When Should You Switch?](/blog/react-context-vs-external-state-management). If you use Zustand, [how to debug Zustand state with AI and MCP](/blog/debug-zustand-with-ai-and-mcp) shows the same loop for it.
 
 ## What if no event arrives?
 

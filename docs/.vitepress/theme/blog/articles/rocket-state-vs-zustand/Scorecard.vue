@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Every stored benchmark row against Zustand, the rows Rocket State loses drawn as large as those
+ * Every stored benchmark row against Zustand, the rows where Zustand's mean is lower drawn as large as those
  * it wins: a pair of bars per row (Rocket State orange, Zustand grey), each row scaled to its own
  * larger mean, the report's verdict at its end, in four groups. Then what each library adds to the
  * same app, in gzip. Read from `benchmarks/comparison.json`, which `pnpm bench:report` writes.
@@ -63,7 +63,8 @@ const widthOf = (value: number, row: BenchRow) => (value / Math.max(row.rocket, 
 const addedMax = computed(() => Math.max(props.data.added.rocket, props.data.added.zustand));
 
 function verdictOf(row: BenchRow): string {
-  if (row.verdict === 'behind (within noise)') return 'behind, noise';
+  if (row.verdict === 'behind (within noise)') return 'Zustand lower, noise';
+  if (row.verdict === 'behind') return 'Zustand lower';
   return row.verdict;
 }
 

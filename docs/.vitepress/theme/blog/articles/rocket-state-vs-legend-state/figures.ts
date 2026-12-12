@@ -30,16 +30,16 @@ const cellOf = (id: string) => {
   return row === undefined ? '' : row.means.map((mean) => meanOf(mean, row.unit)).join(' / ');
 };
 
-/** Where Rocket State is behind Legend-State 2, within noise and not, with the factor. */
+/** The rows where Legend-State 2 has the lower mean, within noise and not, with the factor (Rocket State's mean over its mean). */
 function behindRows(): string {
   const rows = (comparison.metrics as unknown as Metric[]).map((metric) => ({ name: metric.name, ...metric.libraries.legend.result }));
   const listed = (verdict: string) =>
     rows.filter((row) => row.verdict === verdict).map((row) => `${row.name} (${row.ratio.toFixed(2)}x)`);
   const inWords = (items: string[]) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
   const parts = [];
-  if (listed('behind (within noise)').length > 0) parts.push(`behind within noise on ${inWords(listed('behind (within noise)'))}`);
-  if (listed('behind').length > 0) parts.push(`behind on ${inWords(listed('behind'))}`);
-  return parts.join(', and ');
+  if (listed('behind (within noise)').length > 0) parts.push(`within noise on ${inWords(listed('behind (within noise)'))}`);
+  if (listed('behind').length > 0) parts.push(`outside noise on ${inWords(listed('behind'))}`);
+  return `${parts.join(', and ')} (each factor is Rocket State's mean over Legend-State 2's)`;
 }
 
 interface Bundle {

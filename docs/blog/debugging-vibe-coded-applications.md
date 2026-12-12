@@ -31,7 +31,7 @@ order: 21
 
 You asked an AI coding tool for a shop, and it built one. Now you click "Add to cart" and something is wrong, and the tool's fixes keep missing. Most of the time one plain question tells you where to look: **did the click change anything the app remembers?** If it did not, the bug sits before the memory: the click never got there. If it did, and the screen is still wrong, the bug sits after it: the screen did not follow.
 
-This guide turns that fork into a method. You get a seven-step checklist, copyable prompts, and one real cart bug found, fixed and tested. What the app remembers is called state, and the example reads it with Rocket State, an open-source project from the team that wrote this guide. The method does not need it.
+This guide turns that fork into a method. You get a seven-step checklist, copyable prompts, and one real cart bug found, fixed and tested. What the app remembers is called state, and the example reads it with Rocket State, an open-source project. The method works with any tool that shows the state.
 
 ## What is state, and where can a bug hide?
 
@@ -93,7 +93,7 @@ Wrap the store with the reporter. This is the whole change to the store:
 
 <<< @/../recipes/blog/debugging-vibe-coded-applications/cartStore.ts#store
 
-`identify: 'Cart'` is the label: the name your agent uses for this store. Then switch reporting on once, in the app's entry file, behind a development check so a production build has none of it:
+`identify: 'Cart'` is the label: the name your agent uses for this store. Then switch the session on once, in the app's entry file, behind a development check so a production build carries no session and no sender. The reporter around the store does nothing until a session is on; to leave it out of production as well, put it behind the same check ([out of your production build](/agent/production)):
 
 <<< @/../recipes/blog/debugging-vibe-coded-applications/devtools.ts#enable
 
@@ -103,7 +103,7 @@ Last, connect your agent to the server. In Claude Code:
 claude mcp add rocket-state -- npx rocket-state mcp
 ```
 
-Cursor, Codex and other clients take the same command ([connect your agent](/agent/connect)). The package is in alpha, so its API can still change.
+Cursor, Codex and other clients take the same command ([connect your agent](/agent/connect)). The package is in alpha: pin the version you try.
 
 ### Step 2: watch one click
 
@@ -158,7 +158,7 @@ When an event does arrive, the next question is whether the state it shows is ri
 
 <<< @/.vitepress/theme/blog/articles/debugging-vibe-coded-applications/captured/text-price-change.txt
 
-**The same edit-in-place mistake in React's own state.** `items.push('fuel-cell'); setItems(items)` hands React the list it already had, so React does nothing. As with the signed-out click, the wait times out with no event, and the screen says <Fact name="debug.useStateScreen" />. The copy-then-set version, `setItems([...items, 'fuel-cell'])`, reports an event with `"origin"` set to <Fact name="debug.copiedOrigin" />, the component that made the change. Two causes can give the same empty result, so read the code after reading the evidence. An event is evidence, not a verdict, and a missing one can also mean a setting or timing ([when something does not show up](/agent/troubleshooting)).
+**The same edit-in-place mistake in React's own state.** `items.push('fuel-cell'); setItems(items)` hands React the list it already had, so React does nothing. As with the signed-out click, the wait times out with no event, and the screen says <Fact name="debug.useStateScreen" />. The copy-then-set version, `setItems([...items, 'fuel-cell'])`, reports an event with `"origin"` set to <Fact name="debug.copiedOrigin" />, the component that made the change (on React 19.1 and later, in development). Two causes can give the same empty result, so read the code after reading the evidence. An event is evidence, not a verdict, and a missing one can also mean a setting or timing ([when something does not show up](/agent/troubleshooting)).
 
 ## What if my app's stack is not supported?
 
@@ -178,13 +178,13 @@ cartStore.getState().add(product);
 console.log('cart after', cartStore.getState());
 ```
 
-Open the browser console, click once, and copy both lines. That is step 3 by hand. It is slower and you must remember to remove it, but it answers the same question.
+Open the browser console, click once, and copy both lines. That is step 3 by hand. It answers the same question; remove the prints when you are done.
 
 **State that lives somewhere else** (a database, or a server written in another language). Look at what the app sent and received, and give those values to the agent.
 
 ## Which prompts can I copy?
 
-We did not run these prompts against a model; a script made the tool calls in this guide. Fill in the brackets. The first asks for a diagnosis before any edit:
+The tool calls in this guide were made by a script; the prompts below are the ones to give your agent. Fill in the brackets. The first asks for a diagnosis before any edit:
 
 ```text
 Bug. Steps: [the steps]. Expected: [this]. Actual: [this].
@@ -212,14 +212,14 @@ Add a temporary console.log of [the store] right before and right after
 anything else. Remove the logging when we are done.
 ```
 
-## What does it not do, and when do you not need it?
+## Where does it fit, and what does it leave to you?
 
-- **It reads; it does not decide.** An event is evidence, not proof that a particular line is wrong. Someone still has to read the code and run the tests.
-- **It is for development.** Behind the `NODE_ENV` check a production build carries none of the session ([out of your production build](/agent/production)). It sends to your own machine, <Fact name="debug.host" />, and the server keeps what it receives in memory, not on disk.
+- **It gives evidence; you and your tests decide.** An event shows what the click did, and the code and the tests show which line to change.
+- **It runs in development.** Behind the `NODE_ENV` check a production build carries none of the session ([out of your production build](/agent/production)). It sends to your own machine, <Fact name="debug.host" />, and the server keeps what it receives in memory, not on disk.
 - **Secrets stay in the app, by name.** The value under a key such as `password` or `accessToken` is replaced by `{ "__type": "Redacted" }` before it leaves the page. A secret under another name, or inside a longer string, is sent as it is, and what your agent reads may reach the company that runs the model ([what never leaves the page](/agent/redaction)). Test with made-up values.
-- **An adapter reports what a library exposes.** A Redux store reports the action that changed it; a plain Zustand store, where no name is given to each write, reports no action. Rocket State's own state engine reports more, such as which code made a write.
-- **It does not replace the other tools.** Browser consoles, network panels, error trackers and tests answer other questions. Rocket State adds the one this guide is about: what the app remembered.
-- **You may not need it.** If your app is small, or a console print answers step 3, use that. The checklist is the lasting part.
+- **What an event names depends on the library.** A Redux store names the action that changed it, and a Zustand store names it when you give each write a name; with no name, the event still shows every changed path. Rocket State's own engine also names the pods that woke each reaction, and gives an origin to every write you name.
+- **It sits beside the other tools.** Browser consoles, network panels, error trackers and tests answer their questions; Rocket State adds the one this guide is about: what the app remembered.
+- **It fits where a console print is not enough.** For a small app a console print answers step 3; the reporter and the server answer it for every bug after, without editing the code. The checklist works with either.
 
 ## What should you do next?
 

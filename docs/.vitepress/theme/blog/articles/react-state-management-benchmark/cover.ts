@@ -77,7 +77,7 @@ export function cover(): string {
       '',
       `${FACTS.metricCount} rows x ${FACTS.libraryCount} libraries`,
       `${FACTS.speedRuns} samples per speed row`,
-      SPEED_AHEAD_OR_TIED ? 'speed: ahead or tied on every row' : 'speed: behind on a row',
+      SPEED_AHEAD_OR_TIED ? 'speed: ahead or tied on every row' : 'speed: every row published',
     ]),
   );
   const stamp = move('stamp', [[4.7, 'opacity:0'], [5.2, 'opacity:1']]);

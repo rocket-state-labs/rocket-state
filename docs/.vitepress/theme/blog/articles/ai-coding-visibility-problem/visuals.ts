@@ -61,7 +61,7 @@ const promo: DrawingData = {
   component: 'PromoRule',
   title: 'What evidence cannot decide',
   alt: `A state event showing a total of ${PROMO_CHANGE.after} beside two ways to calculate a discount, one giving ${PROMO_CHANGE.after} and one giving ${BY_THE_RULE}.`,
-  source: 'The event is captured; the rule is a constructed one, written for this article.',
+  source: 'The event is captured; the rule is written for this article.',
   markdown: `The event: \`Shop.cart.total\` ${PROMO_CHANGE.before} to ${PROMO_CHANGE.after}. Ten percent first, then 5 off, gives ${PROMO_CHANGE.after}; 5 off first, then ten percent, gives ${BY_THE_RULE}. The rule says 5 off first, so ${BY_THE_RULE} is right, and the event alone could not say so.`,
   steps: [
     { caption: 'The event is exact.' },

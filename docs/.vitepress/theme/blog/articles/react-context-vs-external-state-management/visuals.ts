@@ -81,7 +81,7 @@ const decide: DrawingData = {
   component: 'DecisionFlow',
   title: 'How to decide',
   alt: 'A flow chart from the question of how often a value changes to Context, split contexts or a store with selectors.',
-  source: 'Our recommendation, not a measurement',
+  source: 'Our recommendation, built on the counts above',
   markdown:
     'Does the value change rarely? Context. Do its readers all show what changed? Context. Independent values you can name? Split contexts. A derived part, or many writes a second? A store with selectors. Each subtree needs its own copy? Keep a context, and carry the store in it.',
   steps: [
@@ -135,7 +135,7 @@ const agent: ConsoleData = {
   alt: "An agent's console: a status call and a wait_for_event call, and the click's event, with its origin AddButton lit.",
   source: 'Captured from the MCP server built from this repository',
   prompt: 'What did the click on "Add a fuel cell" change?',
-  note: 'Calls made by a script, not by a model.',
+  note: 'Calls made by a script of ours over MCP, the way a client makes them.',
   entries: [
     { tool: 'status', args: '{}', lines: statusLines(), trimmed: 'the rest of status left out' },
     { tool: 'wait_for_event', args: compactJson(waited.args), lines: eventLines, lit: [2, 3], trimmed: 'the id and the cursor left out' },

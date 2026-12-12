@@ -14,17 +14,17 @@ keywords:
   - adapters
   - observability
 takeaways:
-  - 'In the adapter pages we read, MobX, Jotai and Valtio draw the line around a change differently, so the event differs: MobX names the action, Jotai names the write to an atom, Valtio names neither.'
-  - One adapter call per store lets an agent read your existing MobX, Jotai or Valtio state without a migration, and in our run the same two tool calls read all three.
-  - In our run each library had one write that made no event, a Set changed in place, and in each the fix was to make that write one the library watches.
-  - In our run MobX and Valtio carried the unannounced write into the next event, while Jotai, where the store is told atom by atom, still showed the old Set after a later change.
+  - 'MobX, Jotai and Valtio draw the line around a change differently, so the event differs: MobX names the action, Jotai names the write to an atom, Valtio names neither.'
+  - One adapter call per store lets an agent read your existing MobX, Jotai or Valtio state without a migration, and the same two tool calls read all three.
+  - Each wishlist has one write that made no event, a Set changed in place, and in each the fix was to make that write one the library watches.
+  - MobX and Valtio carried the unannounced write into the next event, while Jotai, where the store is told atom by atom, still showed the old Set after a later change.
 faq:
   - question: Do you have to migrate your MobX, Jotai or Valtio state to Rocket State's own engine?
     answer: No. The adapters read the store you already have, and none of them loads the engine. An app that also uses Rocket State's own state reports both into one session, and the engine's events then carry more, such as the origin of a write.
   - question: Can an agent read two of these libraries in one app?
     answer: 'Yes. Each store reports under a label of its own into the one session, and the agent reads them with the same tools. Give each store its own label: of two stores under one label the server shows the one that changed last.'
   - question: Does the agent need to be told to use the server?
-    answer: The tools describe themselves to every client that connects, so an agent can use them without extra instructions. The project also ships two skills that teach the loop (npx rocket-state skills).
+    answer: "The server sends its own instructions to every client that connects, and each tool describes itself, so a prompt can be short. The project also ships two skills, installed with npx rocket-state skills (to .claude/skills unless --dir names another folder): rocket-state-mcp teaches the loop, and rocket-state teaches the engine's rules for apps that use pods."
   - question: Does this work with MobX-State-Tree or mobx-keystone?
     answer: Not through the MobX adapter, which reads MobX's own observables. The docs describe reporting such a tree with reportStore(), using the library's snapshot and its action listener.
 order: 33
@@ -32,11 +32,11 @@ order: 33
 
 An app remembers things: what is in a shopping cart, whether a menu is open. That information is called state, and a state library is the code that holds it. A coding agent that drives your app sees the screen. It does not see what a click did to the state. The Rocket State MCP server closes that gap (MCP is the protocol a coding agent uses to call outside tools). For MobX, Jotai and Valtio you add one call per store, called an adapter, and keep the library you have.
 
-The three libraries disagree about what counts as a change, so an agent reads three slightly different things. This article builds the same wishlist in each, runs the same five user actions, and shows the real events that came back. We build Rocket State, so this is a demonstration from the team that made the tool. A script of ours, not a model, made every tool call you see.
+The three libraries disagree about what counts as a change, so an agent reads three slightly different things. This article builds the same wishlist in each, runs the same five user actions, and shows the real events that came back. We build Rocket State, and a script of ours, not a model, made every tool call you see.
 
 ## What does "a change" mean in MobX, Jotai and Valtio?
 
-In each library a "change" means something slightly different, so the agent reads slightly different things. MobX tracks properties you mark as observable, and expects every change to be made in an action, a function that changes state. By default it does not allow a change outside one, and its `enforceActions` setting changes that: [MobX actions](https://mobx.js.org/actions.html). Jotai's unit of state is an atom, and its documentation says an atom is a config that holds no value: the value lives in a store ([Jotai atoms](https://jotai.org/docs/core/atom)). Valtio's unit is a proxy, an object you write to like any other. Its documentation says changes made in one tick of the event loop are batched into one notification, and that objects wrapped in `ref` are not tracked ([Valtio proxy](https://valtio.dev/docs/api/basic/proxy)).
+In each library a "change" means something slightly different, so the agent reads slightly different things. MobX tracks properties you mark as observable, and expects every change to be made in an action, a function that changes state. By default it warns about a change to observed state made outside one, and its `enforceActions` setting changes that: [MobX actions](https://mobx.js.org/actions.html). Jotai's unit of state is an atom, and its documentation says an atom is a config that holds no value: the value lives in a store ([Jotai atoms](https://jotai.org/docs/core/atom)). Valtio's unit is a proxy, an object you write to like any other. Its documentation says changes made in one tick of the event loop are batched into one notification, and that objects wrapped in `ref` are not tracked ([Valtio proxy](https://valtio.dev/docs/api/basic/proxy)).
 
 An adapter has to work inside those answers. This is what each hands the agent, from the adapter pages for [MobX](/libraries/mobx/), [Jotai](/libraries/jotai/) and [Valtio](/libraries/valtio/):
 
@@ -49,7 +49,7 @@ An adapter has to work inside those answers. This is what each hands the agent, 
 
 <BlogVisual id="wishlist.lines" />
 
-In the adapter pages we read, none of the three reports an `origin`, the line of code that made a write, because none of the libraries says where a write came from. Rocket State's own engine does report one, which is one reason an adapter and the engine do not report the same things.
+None of the three reports an `origin`, the name of the code that made a write, because none of the libraries says where a write came from. Rocket State's own engine does report one, which is one reason an adapter and the engine do not report the same things.
 
 ## What is the example, and how do you read it?
 
@@ -137,20 +137,20 @@ So in MobX and Valtio the `seen` the agent reads is late. In Jotai it stayed wro
 
 When a click returns no event, `status` and the troubleshooting page list the general causes: [when something does not show up](/agent/troubleshooting). The ones specific to these three are the field MobX does not observe, the atom Jotai was never told about or you did not name, and the plain `Set` Valtio does not track.
 
-## What do these adapters not do?
+## What does each adapter read, and what does it leave to you?
 
-- **No origin.** In the pages we read, none of the three says which line of code made a write. The action name (MobX, Jotai) or the paths (Valtio) are what the agent searches your code for.
-- **Jotai reads what you name, and mounts it.** An atom you leave out is invisible, and reporting one runs its `onMount` now.
+- **The action or the paths, not an origin.** None of the three says which code made a write; the action name (MobX, Jotai) or the paths (Valtio) are what the agent searches your code for.
+- **Jotai reads the atoms you name, and mounts them.** An atom you name is read, and reporting it runs its `onMount` now.
 - **MobX action names need a development build of MobX.** A production build has no spy, so a report left in would carry no action names.
 - **It is for development.** Reports go to your own machine, and a build that puts the call behind `process.env.NODE_ENV !== 'production'` carries none of the package. Values under keys such as `password` and `token` are redacted in the app before they are sent, by the name of the key and nothing else: [what never leaves the page](/agent/redaction).
-- **Releases tested, not every combination.** The repository's record lists <Fact name="releases.mobx" /> releases of MobX, <Fact name="releases.jotai" /> of Jotai and <Fact name="releases.valtio" /> of Valtio: [how a release is tested](/why/adapter-compatibility).
+- **Every release is tested on its own.** The repository's record lists <Fact name="releases.mobx" /> releases of MobX, <Fact name="releases.jotai" /> of Jotai and <Fact name="releases.valtio" /> of Valtio, each run against its adapter's tests, from the oldest release the adapter supports: [how a release is tested](/why/adapter-compatibility).
 - **The adapters are small.** The Jotai adapter imports nothing of Jotai; the MobX and Valtio adapters import a few functions of the copy your app already has. Their gzip limits are <Fact name="size.rocket-state/adapters/mobx" />, <Fact name="size.rocket-state/adapters/jotai" /> and <Fact name="size.rocket-state/adapters/valtio" />, with the session's switch at <Fact name="size.rocket-state/adapters" />.
 
-## When do you not need this?
+## When does this pay off most?
 
-You do not need state events when the cause is in one place. A thrown error comes with a stack the agent already reads. A wrong value in a pure function is found by reading it or by a test, and a test would also catch the quiet `seen` write once someone suspects it. The server is for the case where an agent drives the app and the screen cannot say what the store did. It does not replace a browser tool, the network panel or a debugger, and it does not click anything: the agent changes state the way a user does, through the app.
+State events pay off when an agent drives the app and the screen cannot say what the store did. When the cause is in one place, a thrown error already comes with a stack the agent reads, a wrong value in a pure function is found by reading it or by a test, and a test would also catch the quiet `seen` write once someone suspects it. The server works beside a browser tool, the network panel and a debugger, and it clicks nothing: the agent changes state the way a user does, through the app.
 
-If your app keeps state in other libraries too, read [keep your state library and give your AI superpowers](/blog/keep-your-state-library). For Zustand, see [how to debug Zustand state with AI and MCP](/blog/debug-zustand-with-ai-and-mcp). For another library with fine-grained observables, see [Rocket State against Legend-State](/blog/rocket-state-vs-legend-state). For how each release is tested, see [how we test Rocket State against more than a thousand library releases](/blog/how-we-test-every-state-library-release).
+If your app keeps state in other libraries too, read [keep your state library and give your AI superpowers](/blog/keep-your-state-library). For Zustand, see [how to debug Zustand state with AI and MCP](/blog/debug-zustand-with-ai-and-mcp). For another library with fine-grained observables, see [Rocket State against Legend-State](/blog/rocket-state-vs-legend-state). For how each release is tested, see [how we test every state library release, and what it proves](/blog/how-we-test-every-state-library-release).
 
 ## How do you run it yourself?
 

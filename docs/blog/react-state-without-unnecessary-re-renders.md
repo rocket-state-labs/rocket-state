@@ -17,19 +17,19 @@ takeaways:
   - A React component re-renders when its own state changes, when its parent renders, or when a context it reads changes; a state library adds a fourth cause, a changed subscription.
   - On the same 20-todo tree, toggling one todo ran 23 component functions with one plain Context and 2 with narrow Zustand selectors or Rocket State pods; the fewest that changed on screen is 2.
   - "A memoized Context value helps until a value changes: after that, every component that reads that Context runs, and React.memo rows stop only the rows whose props are unchanged."
-  - In this run, a parent that re-rendered for its own reasons re-ran most of the tree below it in all eight setups, and React.memo on the shell's children brought each of them to 0.
+  - In this run, a parent that re-rendered for its own reasons re-ran its children in all eight setups (3 components where the rows are memoized, 23 or 63 where they are not), and React.memo on the shell's children brought each of them to 0.
   - A batch such as launchPods() did not change React's render counts in this run, because React already batches; it changed how often a satellite or store listener outside React ran.
 faq:
   - question: Does React Compiler make this unnecessary?
-    answer: It makes part of it unnecessary. React's documentation says the compiler applies memoization when your app is built, so that a child does not re-render when unrelated state changes, and that useMemo and useCallback remain as an escape hatch. The page we read does not say how it treats Context or a store's subscription, and we did not run the compiler in this test. Rocket State's React compatibility page says its hooks work with the compiler and was checked on React 19 with compiler version 1.0.
+    answer: It makes part of it unnecessary. React's documentation says the compiler applies memoization when your app is built, so that a child does not re-render when unrelated state changes, and that useMemo and useCallback remain as an escape hatch. The page we read does not say how it treats Context or a store's subscription, and the counts here are from builds without the compiler. Rocket State's React compatibility page says its hooks work with the compiler and was checked on React 19 with compiler version 1.0.
   - question: Why count component runs and not milliseconds?
-    answer: A count is the same on every machine and every run, and it answers the question this article asks, which components ran. A run that costs little in a small tree can cost more in a large one, and only a Profiler on your own tree says which.
+    answer: A count is the same on every machine and every run, and it answers the question this article asks, which components ran. What a run costs in a large tree is for a Profiler on your own tree to say.
 order: 28
 ---
 
 React draws your screen from components, which are functions. A component re-renders when React runs its function again, and the re-render is unnecessary when it draws exactly what it drew before. Three things start one: the component's own state changed, a parent component rendered, or a context it reads changed (a context is React's built-in way to share one value with many components). A library that keeps state outside React adds a fourth: a subscription to a piece of that state.
 
-We measured how much each fix narrows this on one todo app written eight ways: four with Context, two with Zustand and two with Rocket State pods. State is the information an app remembers, here a list of 20 todos plus a theme. A selector is a function that picks the slice of a store a component needs; a pod is Rocket State's reactive value, and every field of one is a pod of its own. Toggling one todo ran <Fact name="rerenders.contextPlainToggle" /> components in the plainest Context version and <Fact name="rerenders.zustandNarrowToggle" /> in the narrowest Zustand and pod versions. We build Rocket State, so read the pod rows as a result from the team that made it. We count component runs on a small tree, not milliseconds.
+We measured how much each fix narrows this on one todo app written eight ways: four with Context, two with Zustand and two with Rocket State pods. State is the information an app remembers, here a list of 20 todos plus a theme. A selector is a function that picks the slice of a store a component needs; a pod is Rocket State's reactive value, and every field of one is a pod of its own. Toggling one todo ran <Fact name="rerenders.contextPlainToggle" /> components in the plainest Context version and <Fact name="rerenders.zustandNarrowToggle" /> in the narrowest Zustand and pod versions. We build Rocket State; the pod rows come from our own run, and the script is in the repository. We count component runs, not milliseconds.
 
 ## Why does a React component re-render?
 
@@ -44,7 +44,7 @@ React re-runs a component function for four reasons, and only the last involves 
 
 A re-render is not a DOM update: React runs the function, compares what it returned and touches the page only for the difference. And because `Object.is` decides most outcomes, a value that is a new object on every render, with the same contents, counts as a change. Whether a re-render costs enough to matter is a question for a Profiler on your tree. This article counts how many components run.
 
-## How was it measured, and is it fair?
+## How was it measured?
 
 We built one todo app eight times, ran the same six steps on each, and counted the component functions that ran.
 
@@ -99,7 +99,7 @@ A title edit still ran the header in all four Context versions, although the ope
 
 ## What does a selector change?
 
-A selector lets a component subscribe to a slice of a store, and it re-renders only when the slice it returns is a different value. [Zustand's guide to preventing re-renders](https://zustand.docs.pmnd.rs/learn/guides/prevent-rerenders-with-use-shallow) says it compares the selected value with `Object.is`, and [react-redux's `useSelector` page](https://redux.js.org/react-redux/api/hooks) says it compares with `===` and that a selector returning a new object each time always re-renders. That is why Zustand offers `useShallow` and react-redux `shallowEqual`. We read those pages for the rule; we ran Zustand only. The essential lines of `zustand-narrow`:
+A selector lets a component subscribe to a slice of a store, and it re-renders only when the slice it returns is a different value. [Zustand's guide to preventing re-renders](https://zustand.docs.pmnd.rs/learn/guides/prevent-rerenders-with-use-shallow) says it compares the selected value with `Object.is`, and [react-redux's `useSelector` page](https://redux.js.org/react-redux/api/hooks) says it compares with `===` and that a selector returning a new object each time always re-renders. That is why Zustand offers `useShallow` and react-redux `shallowEqual`. We read those pages for the rule, and the counts below come from runs of Zustand. The essential lines of `zustand-narrow`:
 
 ```tsx
 const openCount = useStore((state) => state.todos.filter((todo) => !todo.done).length); // Header
@@ -119,7 +119,7 @@ The list reads only the ids, and `useShallow` keeps the same array while the ids
 
 ## What does React.memo do, and what does it leave?
 
-`React.memo` stops a component that rendered because its parent did, as long as its props are the same by `Object.is`. It does not stop a component that reads a context or a store, or one whose own state changed. In this tree it took the plain Context rows from <Fact name="rerenders.rowsPlainToggle" /> runs to <Fact name="rerenders.rowsMemoToggle" /> (toggle) and <Fact name="rerenders.rowsMemoFinish" /> (finish all), and left the header, list and badge running. It also asks for work: a memo row stays still only if every prop is stable. Our actions are wrapped in `useCallback` and our updates keep the object of every todo that did not change; passing `onToggle={() => toggle(todo.id)}` as a prop would run every row again. React Compiler, a build step that adds memoization for you, changes this part of the picture (see the FAQ). We did not run it.
+`React.memo` stops a component that rendered because its parent did, as long as its props are the same by `Object.is`. It does not stop a component that reads a context or a store, or one whose own state changed. In this tree it took the plain Context rows from <Fact name="rerenders.rowsPlainToggle" /> runs to <Fact name="rerenders.rowsMemoToggle" /> (toggle) and <Fact name="rerenders.rowsMemoFinish" /> (finish all), and left the header, list and badge running. It also asks for work: a memo row stays still only if every prop is stable. Our actions are wrapped in `useCallback` and our updates keep the object of every todo that did not change; passing `onToggle={() => toggle(todo.id)}` as a prop would run every row again. React Compiler, a build step that adds memoization for you, changes this part of the picture (see the FAQ); the counts here are from builds without it.
 
 ## What changes when every field has its own subscription?
 
@@ -147,7 +147,7 @@ A <code>&lt;Satellite&gt;</code> re-renders only itself when a pod it read chang
 | `rocket-hooks` | <Fact name="rerenders.rocketHooksToggle" /> | <Fact name="rerenders.rocketHooksTitle" /> | <Fact name="rerenders.rocketHooksTheme" /> | <Fact name="rerenders.rocketHooksFinish" /> |
 | Fewest that changed on screen | 2 | 1 | 1 | 10 |
 
-In `rocket-leaves` the toggle ran the header (the open count changed) and one checkbox, the title edit ran one title, and finishing nine todos ran the header once and nine checkboxes. `rocket-hooks` uses an ordinary component per row, with `usePodValue(todo$.done)` and `usePodValue(todo$.title)`, and gets the same counts with a row as the unit. In these four steps nothing ran beyond what changed on screen. That is a measurement of these steps on this tree, not a promise, and the next section is a step where the pod versions ran more than the others.
+In `rocket-leaves` the toggle ran the header (the open count changed) and one checkbox, the title edit ran one title, and finishing nine todos ran the header once and nine checkboxes. `rocket-hooks` uses an ordinary component per row, with `usePodValue(todo$.done)` and `usePodValue(todo$.title)`, and gets the same counts with a row as the unit. In these four steps nothing ran beyond what changed on screen. That is a measurement of these steps on this tree, and the next section shows a step where `rocket-leaves` ran more than the others.
 
 <BlogVisual id="rerenders.grid" />
 
@@ -168,7 +168,7 @@ A parent that renders for its own reasons re-runs its children in React whatever
 
 <BlogVisual id="rerenders.parent" />
 
-Setups with `memo` rows ran the header, list and badge and skipped the rows. The plain and narrow-selector setups, whose rows are not memoized, ran the 20 rows too. `rocket-leaves` ran the most, <Fact name="rerenders.leavesShellChildren" /> shell children, <Fact name="rerenders.leavesShellRows" /> row functions and <Fact name="rerenders.leavesShellLeaves" /> leaves, because the row function given to <code>&lt;Satellite.Each&gt;</code> is usually written inline and so is a new function each time its parent renders, which [Rocket State's lists page](/learn/react/lists) states. With `React.memo` on the shell's three children, all eight setups ran 0. For pods the practical rule is the same as for everyone: keep the component that owns the list from re-rendering for reasons of its own, or put `memo` on its boundary.
+Setups with `memo` rows ran the header, list and badge and skipped the rows. The plain, narrow-selector and `rocket-hooks` setups, whose rows are not memoized, ran the 20 rows too. `rocket-leaves` ran the most, <Fact name="rerenders.leavesShellChildren" /> shell children, <Fact name="rerenders.leavesShellRows" /> row functions and <Fact name="rerenders.leavesShellLeaves" /> leaves, because it has the most components: the row function and two leaves per row, which are what let a toggle run only the header and one checkbox. The row function given to <code>&lt;Satellite.Each&gt;</code> is usually written inline and so is a new function each time its parent renders, which [Rocket State's lists page](/learn/react/lists) states. With `React.memo` on the shell's three children, all eight setups ran 0. For pods the practical rule is the same as for everyone: keep the component that owns the list from re-rendering for reasons of its own, or put `memo` on its boundary.
 
 The provider case in the Context section is the same rule seen from the other side: a provider that re-renders for its own reasons gives its consumers a new value unless `useMemo` keeps the old one.
 
@@ -184,14 +184,14 @@ A satellite is a function that re-runs when the pods it read change. Inside `lau
 
 ## Which approach should you use?
 
-Use the least that gets the counts you need, and measure the tree you have.
+Pick by the counts your tree needs, and measure the tree you have.
 
 - **Context is enough when the state is small or changes rarely**, such as a theme or the signed-in user, or when there are few consumers. If you keep it, memoize the value, split it by how fields change, and put `React.memo` on rows: that got our tree within 1 or 2 components of the minimum on a toggle. [React Context vs external state management: when to switch](/blog/react-context-vs-external-state-management) covers where that stops being enough.
 - **A selector store is enough when each component can name its slice.** Zustand with narrow selectors matched the pods on every state step here.
-- **Pods remove the selector and the memo from the state steps**, at the price of a new library: Rocket State is a pre-release (alpha), writes are calls to `.set()` and not assignments, and in a component `.get()` does not subscribe (read with `usePodValue()` or inside a <code>&lt;Satellite&gt;</code>). On size: the whole React entry, which includes the core, is held to <Fact name="size.rocket-state/react" />, and the core alone to <Fact name="size.rocket-state" />. Those are limits that fail the build, not what your page pays, and the two do not add up ([bundle size](/why/bundle-size)). Its [trade-offs page](/why/trade-offs) lists the rest.
+- **Pods remove the selector and the memo from the state steps.** What they ask: writes are calls to `.set()` rather than assignments, a component reads with `usePodValue()` or inside a <code>&lt;Satellite&gt;</code> (`.get()` in a body does not subscribe), and the package ships as 0.1 alpha pre-releases, so pin the exact version you try. On size: the whole React entry, which includes the core, is held to <Fact name="size.rocket-state/react" />, and the core alone to <Fact name="size.rocket-state" />. Those are limits that fail the build, not what your page pays, and the two do not add up ([bundle size](/why/bundle-size)). Its [trade-offs page](/why/trade-offs) lists the rest.
 - **Other libraries** have subscription models of their own and were not run here. For Legend-State, read [Rocket State vs Legend-State: fine-grained reactivity](/blog/rocket-state-vs-legend-state); for speed on a large table, [benchmarking React state management](/blog/react-state-management-benchmark).
 
-The limits of this test: 20 todos, one tree, jsdom, React's development build, no `StrictMode`, no concurrent features, and counts only. Fewer runs is not a faster page, and we make no claim about milliseconds, phones or your app. React Compiler, Redux and context-selector libraries were not run.
+What the test covers: 20 todos, one tree, jsdom, React's development build, no `StrictMode`, no concurrent features, and counts of component runs. Milliseconds on a phone or in your app are for your own Profiler to say. React Compiler, Redux and context-selector libraries were not run.
 
 ## How do you reproduce it?
 

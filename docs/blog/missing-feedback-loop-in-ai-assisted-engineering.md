@@ -19,28 +19,28 @@ takeaways:
   - 'A team can use the idea without any tool: name its writes, turn each ordering bug into a test, ask for the command and its output, and choose on purpose what is observable.'
 faq:
   - question: Does an agent need to be told to use these tools?
-    answer: According to the server's documentation, the tools describe themselves to each client that connects, so a client can use them without extra instructions. The project also ships two skills that teach the loop, installed with npx rocket-state skills.
+    answer: The server sends its own instructions to every client that connects, and each tool describes itself. The project also ships two skills, installed with npx rocket-state skills. One teaches the loop and how to connect a store, and the other teaches Rocket State's own engine.
   - question: "Can the agent change an app's state through the server?"
-    answer: 'Not through its documented tools: the ones that look at state only read. A change is made the way a user makes it, through the app.'
-  - question: Does this replace tests, browser tools or a debugger?
-    answer: No. It is a fourth layer beside them. Tests keep a fixed finding fixed, browser tools click and read the page, and a debugger pauses code. The server returns what the app's stores did between a click and the screen.
+    answer: "No tool writes to your app: six read what the app reported, and two start and stop the server's own listening. A change is made the way a user makes it, through the app."
+  - question: How does this work with tests, browser tools and a debugger?
+    answer: It is a fourth layer beside them. Tests keep a fixed finding fixed, browser tools click and read the page, and a debugger pauses code. The server returns what the app's stores did between a click and the screen.
 order: 11
 ---
 
 An AI coding agent works in a loop. It writes code, runs something, reads what came back, and tries again. How good the result is depends a great deal on what comes back. Most of the loop is well supplied: types, linters, tests and, for agents that drive a browser, the page itself. One step is thin: what the app did to its own state, in order, between a click and the screen. State is the information an app remembers, such as what is in a cart, and a store is the object that holds it.
 
-This article argues for an observable feedback loop: one where each kind of failure has a layer of evidence that can see it. It sorts the evidence into four layers and runs small faults through them. We build Rocket State, an open-source MCP server that supplies the fourth layer (MCP is the protocol a coding agent uses to call outside tools), so read the example as ours. Everything shown ran. What we say about other tools comes from their documentation.
+This article argues for an observable feedback loop: one where each kind of failure has a layer of evidence that can see it. It sorts the evidence into four layers and runs small faults through them. We build Rocket State, an open-source MCP server that supplies the fourth layer (MCP is the protocol a coding agent uses to call outside tools), Everything shown ran. What we say about other tools comes from their documentation.
 
 ## What feedback does an AI coding agent get today?
 
 An agent gets feedback from four layers of evidence, and each layer answers a different question.
 
-| Layer | It answers | It cannot say | Comes from |
+| Layer | It answers | Left to another layer | Comes from |
 | :-- | :-- | :-- | :-- |
 | Code | What is the program meant to do? | What it did on this run | Source, types, linter |
 | Tests | Does a case someone wrote still behave? | Where the cause is, or what nobody wrote a case for | Test runner, build |
 | The page | What does the user see, and what did the page log and request? | What the app remembered in between | Browser tools, a debugger |
-| State | Which writes changed what the app remembers, in what order, and under what name? | Anything that is not reported to it | An MCP server such as ours |
+| State | Which writes changed what the app remembers, in what order, and under what name? | Anything that is not labelled and reported | An MCP server such as ours |
 
 <BlogVisual id="loop.layers" />
 
@@ -65,11 +65,11 @@ The loop has eight steps, and the layers feed different ones.
 
 The loop closes when the test stays: the next prompt starts with more evidence than the last one. The fifth step is the one the tools above do not supply by default. Without a list of writes, whoever debugs has to choose a store and a line to watch before the event happens, and a test only says that a guess was wrong.
 
-With our server the fifth step is two calls around the action. The first, `status`, returns a cursor that marks now. After the interaction, `wait_for_event` with that cursor returns every event since, each with its changes: [the loop and the tools](/agent/loop). The server's tools read state and do not change it.
+With our server the fifth step is two calls around the action. The first, `status`, returns a cursor that marks now. After the interaction, `wait_for_event` with that cursor returns every event since, each with its changes: [the loop and the tools](/agent/loop). Six of the server's tools read what the app reported and two start and stop its own listening; none writes to your app.
 
 ## What does a fault that the layers cannot see look like?
 
-We built a small shop for this article, Orbit Supply: a search box, a cart line with "Add one" and "Remove", a total and a coupon button. Its state lives in a Zustand store (a state library), rendered by React 19 in jsdom, a simulated browser page. It is a constructed example, and a script made every tool call below. No model took part, and the hypothesis is ours.
+We built a small shop for this article, Orbit Supply: a search box, a cart line with "Add one" and "Remove", a total and a coupon button. Its state lives in a Zustand store (a state library), rendered by React 19 in jsdom, a simulated browser page. We wrote it for this article, and a script made every tool call below, so each result is the server's and repeats exactly. The hypothesis is ours.
 
 **Prompt.** A hypothetical request: "The total stays at <Fact name="loop.walkTotal" /> after Apply LAUNCH15 is clicked. Find out why."
 
@@ -91,9 +91,9 @@ We also asked `find_in_state` for the text `15`, to see whether any reported sta
 
 <BlogVisual id="loop.console" />
 
-**Hypothesis.** No event followed the click, and nothing the server holds contains 15. The server's own instructions say what that means: the action did not reach the reported state, unless the field is not observed, the state changed in place, or another instance of the store took it ([when something does not show up](/agent/troubleshooting) lists the cases). So the evidence narrows the search to code, and it cannot say which of two things happened: the click did nothing, or it changed something that is not reported.
+**Hypothesis.** No event followed the click, and nothing the server holds contains 15. The server's own instructions say what that means: the action did not reach the reported state, unless the field is not observed, the state changed in place, or another instance of the store took it ([when something does not show up](/agent/troubleshooting) lists the cases). So the evidence narrows the search to code, and two things fit it: the click did nothing, or it changed something that is not reported.
 
-We could not tell them apart from the events, because the other fault gave the same answer. With "Remove" not wired (the handler returns the function instead of calling it), the same click, the same wait and the same reply: an empty list and `timedOut: true`.
+The two faults give the same answer. With "Remove" not wired (the handler returns the function instead of calling it), the same click, the same wait and the same reply: an empty list and `timedOut: true`.
 
 **Patch for observability.** Before fixing anything, we connected the coupon store to the session with one call:
 
@@ -103,7 +103,7 @@ Then `get_state` for `Coupon` returned <Fact name="loop.couponState" />, while t
 
 <BlogVisual id="loop.coupon" />
 
-The example shows the point of the layer and its limit. A value kept outside every reported store cannot be seen by the fourth layer, and connecting it is a change to the app, not to the tool. The full example is in the repository: the shop, its tests and the script that played the agent's side (`docs/scripts/blog-captures/missing-feedback-loop-in-ai-assisted-engineering.mjs`).
+The example shows the point of the layer: it reports what you label. A value kept outside every reported store is seen once one call labels it, as the run above did, and that call is one line in the app. The full example is in the repository: the shop, its tests and the script that played the agent's side (`docs/scripts/blog-captures/missing-feedback-loop-in-ai-assisted-engineering.mjs`).
 
 <RecipeSource path="blog/missing-feedback-loop-in-ai-assisted-engineering" />
 
@@ -132,7 +132,7 @@ Three things stand out.
 
 **The page shows a symptom, and sometimes a contradiction.** With staleCopy the line says <Fact name="loop.staleQuantity" /> while the total, <Fact name="loop.staleTotal" />, is for two fuel cells. Two parts of the screen disagree, and the page does not say which is wrong. The state does: the store holds <Fact name="loop.staleHeld" />, so the store is right and the fault is in rendering.
 
-**State evidence cannot tell some faults apart.** outsideStore and notWired gave the same reply, as above. A click that went nowhere and a value kept outside every reported store looked identical to the fourth layer in these runs. What cannot be seen is partly a design choice.
+**State evidence reaches what you label.** outsideStore and notWired gave the same reply, as above: a click that went nowhere and a value kept outside every reported store look the same until the value has a label. The outsideStoreReported run shows what one call changes: the same coupon, and the state names it.
 
 ## What can a team do without adopting anything?
 
@@ -144,21 +144,21 @@ The framework is useful before any tool.
 4. **Ask for evidence, not "done".** The Claude Code best-practices page recommends asking for the command run and its output.
 5. **Decide what is observable on purpose.** A value kept in a store nobody reports is invisible to the fourth layer, as the outsideStore run showed.
 
-## When are your current tools enough, and what are the limits?
+## Where does the state layer fit best, and what does it cover?
 
-If a failure shows on the page, in the console or in a test, you may not need a fourth layer. A thrown error with a stack, a failed request, a broken layout and a wrong value in a pure function are normally found by the layers you have. The state layer helps when the cause is an order of events, or a value the screen shows wrongly, and you need to know which write did it.
+A failure that shows on the page, in the console or in a test is found by the layers you already have: a thrown error with a stack, a failed request, a broken layout and a wrong value in a pure function. The state layer is for the failures those layers leave open: a cause that is an order of events, or a value the screen shows wrongly, when you need to know which write did it.
 
-Limits of what we show and of the server:
+What the example and the server cover:
 
-- **The app is constructed and the page read is a stand-in.** We measured no agent and no real browser tool. The example shows what each layer returns, not how often an agent succeeds with it.
+- **The app was written for this article, and the page is read as an outline of jsdom.** It shows what each layer returns for the same faults.
 - **It reads what you connect.** An adapter, a small piece of code that reports one state library's store to the server, connects a labelled store: Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks. Any store with a `subscribe` and a `getSnapshot` goes through `reportStore()`. [The libraries](/libraries/).
-- **Libraries do not report the same things.** Redux, Zustand (when a write is named), MobX, Jotai, XState and TanStack Query name the cause of a change. Valtio, Recoil, Legend-State and `useState` name none, and the server shows what changed. Rocket State's own engine also reports the origin of a write and what woke each reaction, which an adapter reports where its library says so.
-- **A click that changes no state leaves no event.** `broadcast()` can report such a moment.
-- **An event is evidence, not proof.** It says what the store did and in what order, not whether a fix is right for your product.
-- **It is for development.** The session sends to your own machine, keeps values under keys such as `password` and `token` inside the app, and is left out of a production build behind a build-time check. [Out of your production build](/agent/production), [what never leaves the page](/agent/redaction).
-- **It complements the other layers.** The server has no tool to click, take screenshots, trace the network or run tests.
+- **Each library reports what it names.** Redux, Zustand (when a write is named), MobX, Jotai, XState, XState Store, TanStack Query and React's reducer hooks name the cause of a change. Valtio and Recoil name neither an action nor an origin; Legend-State 3 reports an origin of `sync` or `persist`, and `useState` the component that made the call (React 19.1 and later, in development). The server shows what changed in every case. Rocket State's own engine also reports what woke each reaction.
+- **A moment that changes no state is reported with `broadcast()`.**
+- **An event is evidence of what the store did and in what order.** Whether a fix suits your product stays with you.
+- **It is for development.** The session sends to your own machine and keeps values under keys such as `password` and `token` inside the app. With the session behind a build-time check, nothing reports in a production build; put the reporter behind it too and the build carries none of the package. [Out of your production build](/agent/production), [what never leaves the page](/agent/redaction).
+- **It works with the other layers.** Clicking, screenshots, network tracing and test runs stay with the tools built for them.
 
-For an engineering lead, the libraries behind the adapters are tested release by release: <Fact name="loop.adapterReleases" /> releases and <Fact name="releases.react" /> React releases at the time of writing. That counts releases tested, not every combination.
+For an engineering lead, the libraries behind the adapters are tested release by release, from the oldest release each adapter supports: <Fact name="loop.adapterReleases" /> releases and <Fact name="releases.react" /> React releases at the time of writing.
 
 ## How do you add the state layer to an app?
 

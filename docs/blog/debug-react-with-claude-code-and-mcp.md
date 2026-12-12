@@ -16,13 +16,13 @@ takeaways:
   - "Claude Code can read what your clicks do to a React app's state once you add one MCP server to it, one development-only line to the app and a label to each store; no state has to move into a new library."
   - 'The loop is two calls around every action: status returns a cursor, and wait_for_event after the click returns each write with the paths it changed and their values before and after.'
   - 'In the cart session the events pointed at the write before any code was read: the write named cart/add moved the total from 3600 to 6500 and left the coupon alone.'
-  - Its tools read what the app reported, the server listens on your machine, and a check your bundler settles at build time keeps all of it out of a production build.
-  - When no event follows a click, status separates a missing connection from a filter, a store changed in place and a rendering fault, so the next step is a fact and not a guess.
+  - Its tools read what the app reported, the server listens on your machine, and a check your bundler settles at build time keeps the session, and with it the reporting, out of a production build.
+  - When no event follows a click, status separates a stopped server, a missing connection and a filtered label from a click that reached nothing, so the next step is a fact and not a guess.
 faq:
   - question: Do I have to move my state into Rocket State to use this?
     answer: "No. The adapter reads the store you already have. Rocket State's own engine is optional; an app can use an adapter alone, the engine alone, or both in one session."
   - question: Does the server change my app?
-    answer: "According to its documentation, none of its tools writes to your app. Two tools stop and start the server's own listening."
+    answer: "No tool writes to your app. Six read what the app reported, and two, start_server and stop_server, start and stop the server's own listening."
   - question: Should I commit .mcp.json?
     answer: Only if your team wants the server shared. A project-scoped server in .mcp.json is available to everyone who clones the repository, and Claude Code asks each person to approve it. The default local scope keeps it private to you.
   - question: Does this work with Redux or another library?
@@ -36,8 +36,8 @@ A cart page shows the wrong total, and Claude Code, which reads your code and ru
 
 You need a React app, a state library the server has an adapter for (an adapter is the small piece of code that lets the server read that library's store), Node <Fact name="cc.node" /> or later, and Claude Code signed in.
 
-- **Rocket State:** `npm install rocket-state` (<Fact name="cc.sessionRelease" /> here, an alpha release; no dependencies of its own).
-- **The state library:** the example ran on Zustand <Fact name="cc.zustand" />. The adapter has been run against <Fact name="releases.zustand" /> releases of it. Redux, MobX, Jotai, Valtio, Recoil, Legend-State, XState, TanStack Query and React's own hooks have adapters too: see [the libraries directory](/libraries/).
+- **Rocket State:** `npm install rocket-state` (<Fact name="cc.sessionRelease" /> here, a pre-release, so pin the version you install; no dependencies of its own).
+- **The state library:** the example ran on Zustand <Fact name="cc.zustand" />. The adapter is tested on <Fact name="releases.zustand" /> releases of it, from the oldest release it supports. Redux, MobX, Jotai, Valtio, Recoil, Legend-State, XState, TanStack Query and React's own hooks have adapters too: see [the libraries directory](/libraries/).
 - **React:** <Fact name="cc.react" /> here. The adapter reads the store, not the components.
 
 ## How do you add the server to Claude Code?
@@ -48,7 +48,7 @@ You add it with `claude mcp add`, run in your terminal inside the project, with 
 claude mcp add rocket-state -- npx rocket-state mcp
 ```
 
-Anthropic's [MCP guide](https://code.claude.com/docs/en/mcp-quickstart) gives the form as `claude mcp add [options] <name> -- <command> [args...]`, and Rocket State's [connect page](/agent/connect) gives the command above. Anthropic explains `npx -y` as installing a package without prompting. With `rocket-state` already installed in the project, our check of `npx rocket-state mcp` started with no prompt, so the command has no `-y`. We did not run `claude mcp add` in the session below, because the server was already connected there; this setup section rests on Anthropic's documentation.
+Anthropic's [MCP guide](https://code.claude.com/docs/en/mcp-quickstart) gives the form as `claude mcp add [options] <name> -- <command> [args...]`, and Rocket State's [connect page](/agent/connect) gives the command above. Anthropic explains `npx -y` as installing a package without prompting. With `rocket-state` already installed in the project, our check of `npx rocket-state mcp` started with no prompt, so the command has no `-y`. The session below had the server connected already, so the setup commands in this section are the form Anthropic's documentation gives, with the command Rocket State's connect page lists.
 
 Check the connection with `claude mcp list`, or `/mcp` inside a session. The default scope, `local`, is private to you and tied to the project directory where you ran the command. `--scope project` writes a `.mcp.json` at the project root that teammates share; Claude Code asks each of them to approve it and reads the file when a session starts:
 
@@ -60,13 +60,13 @@ Check the connection with `claude mcp list`, or `/mcp` inside a session. The def
 }
 ```
 
-The server listens on port <Fact name="mcp.port" /> of your own machine for the app, and answers Claude Code over standard input and output. According to its documentation, only `start_server` and `stop_server` do more than read, and they switch the server's own listening; none of its tools writes to your app. When it connects, the server sends Claude Code a short description of the loop below, so a prompt need not explain it.
+The server listens on port <Fact name="mcp.port" /> of your own machine for the app, and answers Claude Code over standard input and output. Only `start_server` and `stop_server` do more than read what the app reported: they switch the server's own listening, and no tool writes to your app. The server sends its own instructions to every client that connects, a short description of the loop below, and each tool describes itself.
 
 <BlogVisual id="cc.flow" />
 
 ## How does the app report its state, in development only?
 
-You give the store a reporter (a middleware, a wrapper around the function that makes the state, that reports each write) and turn one session switch on, both behind a check your bundler settles at build time.
+You give the store a reporter (a middleware, a wrapper around the function that makes the state, that reports each write) and turn one session switch on. The switch goes behind a check your bundler settles at build time; put the reporter behind the same check to ship none of the package.
 
 The reporter goes inside your other middleware. Name each write with the third argument of `set`, as Zustand's [`devtools` middleware](https://zustand.docs.pmnd.rs/reference/middlewares/devtools) takes it; the name becomes the action in the events. The essential lines of the cart:
 
@@ -80,15 +80,15 @@ Turn the session on once, in the app's entry file:
 
 <<< @/../recipes/blog/debug-react-with-claude-code-and-mcp/main.tsx#session
 
-Vite writes the check as `import.meta.env.DEV`. Behind it, a production build carries nothing of the package ([how it is kept out](/agent/production)). Until the session is on, the reporter sends nothing and reads nothing of your store. Reports go to `127.0.0.1`, your own machine. The value under a key that names a secret (`password`, `authorization`, a key ending in `token`) stays in the app and arrives as `{ "__type": "Redacted" }` ([what never leaves the page](/agent/redaction)); the match is by key name, so a secret under another name is sent as it is.
+Vite writes the check as `import.meta.env.DEV`. Behind it, the session never starts in a production build, so nothing reports. A reporter left in the store ships at most <Fact name="size.rocket-state/adapters/zustand" /> gzipped and runs as with no session; behind the same check it ships nothing ([how it is kept out](/agent/production), [Zustand setup](/libraries/zustand/setup#production)). Until the session is on, the reporter sends nothing and reads nothing of your store. Reports go to `127.0.0.1`, your own machine. The value under a key that names a secret (`password`, `authorization`, a key ending in `token`) stays in the app and arrives as `{ "__type": "Redacted" }` ([what never leaves the page](/agent/redaction)); the match is by key name, so a secret under another name is sent as it is.
 
 ## What does the cart bug look like, and who made the calls?
 
 The page shows a total that ignores a coupon it still says is applied. The cart has two product buttons, a button for the coupon `ORBIT10` (10 percent off) and a total.
 
-What follows is a real session, not a script. We bundled the demo for a browser (the code above, with the session on) and served it locally. A Claude Code session in the desktop app opened the page with Claude Code's built-in browser tools (`navigate`, `read_page`, `left_click`) and read the state with the rocket-state tools (`status`, `wait_for_event`, `get_state`). A model chose and made every call; nothing was scripted. We recorded the session by hand from the Claude Code desktop app, and every result below is pasted from that recording as returned, with the session's own ids and times. You can start the same way with a prompt like "the total looks wrong after an item is added and ORBIT10 is applied; use the rocket-state server to see what each click did"; the transcripts do not record the prompt we used.
+What follows is a real session, not a script. We bundled the demo for a browser (the code above, with the session on) and served it locally. A Claude Code session in the desktop app opened the page with Claude Code's built-in browser tools (`navigate`, `read_page`, `left_click`) and read the state with the rocket-state tools (`status`, `wait_for_event`, `get_state`). A model chose and made every call; nothing was scripted. We recorded the session by hand from the Claude Code desktop app, and every result below is pasted from that recording as returned, with the session's own ids and times. You can start the same way with a prompt like "the total looks wrong after an item is added and ORBIT10 is applied; use the rocket-state server to see what each click did".
 
-The page, as the browser tool returned it:
+The page, as the browser tool returned it, with the element references that `read_page` adds left out:
 
 <<< @/.vitepress/theme/blog/articles/debug-react-with-claude-code-and-mcp/captured/recorded-page.txt
 
@@ -114,11 +114,11 @@ A fuel cell at <Fact name="cc.fuelPrice" /> and a helmet at <Fact name="cc.helme
 
 <BlogVisual id="cc.console" />
 
-## What does the evidence say, and what does it not?
+## What does the evidence say?
 
 It says the store is wrong, not the screen, and it points at one write. Each click produced one event under the name the code gave it, so every click reached the store. The page's <Fact name="cc.totalBefore" /> is the store's <Fact name="cc.brokeAfter" /> cents, so the component is faithful to a wrong state. The last `cart/add` is the only write that moved the total away from the right number, and the coupon is absent from its changes: that write left it alone.
 
-An event is evidence, not proof. It tells Claude Code which write to open, not why the write is wrong; reading `cartStore.ts` is the next step, where `add` calls `sumCents(items)` and ignores `cart.coupon`. Had the state been right and the page wrong, the fault would be in rendering. We have no measurement that this saves attempts or tokens across sessions, and this guide does not claim it.
+An event is evidence: it tells Claude Code which write to open, and reading `cartStore.ts` is the next step, where `add` calls `sumCents(items)` and ignores `cart.coupon`. Had the state been right and the page wrong, the fault would be in rendering.
 
 ## How do you fix it, and prove it with a test?
 
@@ -146,7 +146,7 @@ In our script run, before the fix this test fails with <Fact name="cc.failed" />
 
 ## What if no event shows up?
 
-Start with `status`: it separates "nothing happened" from "the server is stopped", "no app is connected" and "that label is filtered out". The site's [troubleshooting page](/agent/troubleshooting) lists the cases for every library. Two are worth seeing here, and a script, not Claude Code, produced them against the real server.
+Start with `status`: it separates "nothing happened" from "the server is stopped", "no app is connected" and "that label is filtered out". The site's [troubleshooting page](/agent/troubleshooting) lists the cases for every library. Two are worth seeing here, and a script of ours produced them against the real server.
 
 **A Zustand store changed in place.** If `set` is given the same object back after a `push`, Zustand tells no listener (a function the store calls after a change, which is how components learn to re-render), so there is no event and no render. In our script run `wait_for_event` returned `timedOut` <Fact name="cc.inPlaceTimedOut" /> and `get_state` still showed the old list; the next write that makes a new object carried both changes in one event. If the page does not move and the server is silent, look for a mutation before a missing connection.
 
@@ -154,16 +154,16 @@ Start with `status`: it separates "nothing happened" from "the server is stopped
 
 On the Claude Code side, `claude mcp list` shows the status. A slow first start while `npx` fetches a package can be given more time with `MCP_TIMEOUT`, in milliseconds. `/mcp` listing no servers usually means `claude mcp add` ran in a different project, because a local-scoped server belongs to the directory where it was added. Restart the session after editing `.mcp.json`. Anthropic notes that each connected server's tool names and instructions take space in the context window; `claude mcp remove rocket-state` removes it.
 
-## When are your current tools enough?
+## Where does it fit beside your current tools?
 
-Often. Once you suspect a store and an action, a failing test and Claude Code reading the file are enough. Zustand's `devtools` middleware with the Redux DevTools extension shows the same named writes to a person. For clicking and reading the page, Claude Code can use `claude --chrome`, which per Anthropic's [Chrome page](https://code.claude.com/docs/en/chrome) needs the Claude in Chrome extension and a signed-in Anthropic account (not an API key) and reads console errors and DOM state; our session used the built-in browser tools of the desktop app instead. Those are the right evidence for a layout fault, a console error or a page that did not load. This server adds the state's changes, as data Claude Code reads itself.
+Once you suspect a store and an action, a failing test and Claude Code reading the file take it from there; this server covers the step before the suspicion. Zustand's `devtools` middleware with the Redux DevTools extension shows the same named writes to a person. For clicking and reading the page, Claude Code can use `claude --chrome`, which per Anthropic's [Chrome page](https://code.claude.com/docs/en/chrome) needs the Claude in Chrome extension and a signed-in Anthropic account (not an API key) and reads console errors and DOM state; our session used the built-in browser tools of the desktop app instead. Those are the right evidence for a layout fault, a console error or a page that did not load. This server adds the state's changes, as data Claude Code reads itself.
 
-## What does the server not report?
+## What does the server cover?
 
-- **It is for development.** Behind the build-time check a production build has none of it, so it is not production monitoring. In development the Zustand adapter entry is held to <Fact name="size.rocket-state/adapters/zustand" />.
-- **It reports what the store holds, under the names you give.** A write with no name still arrives, with its changes and no action. The Zustand adapter does not say which component or user action caused a write, nor which renders followed; beyond marking a `persist` hydration or a reset, it reports no origin. Rocket State's own engine reports who made a write and what it woke, as an opt-in.
-- **What the server returns goes to the model.** A tool result becomes part of the conversation, so treat it like any text you give Claude Code ([Anthropic's data usage page](https://code.claude.com/docs/en/data-usage) says what Claude Code sends). Redaction is by key name; keep secrets out of what you label, or leave a store out with `except`.
-- **It does not click, trace the network or replace tests.**
+- **It is for development.** With the session behind the build-time check, nothing reports in a production build, so it is not production monitoring. In development the Zustand adapter entry is held to <Fact name="size.rocket-state/adapters/zustand" />.
+- **It reports what the store holds, under the names you give.** A write with no name still arrives, with its changes and no action. The Zustand adapter reports the name you give a write, and an origin of `persist` for a hydration or `reset` for a reset. Rocket State's own engine adds who made a write and what each reaction woke, as an opt-in.
+- **What the server returns goes to the model.** A tool result becomes part of the conversation, so treat it like any text you give Claude Code ([Anthropic's data usage page](https://code.claude.com/docs/en/data-usage) says what Claude Code sends). Redaction is by key name; name secrets as secrets, or leave a store out with `except`.
+- **It reads state.** Clicking, network tracing and tests stay with the tools built for them.
 
 ## What should you do next?
 

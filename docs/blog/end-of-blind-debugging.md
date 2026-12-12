@@ -16,10 +16,10 @@ takeaways:
   - 'Debugging with a coding agent gets stronger when the agent reads several kinds of evidence together: the source, the screen, the app''s state changes and a test.'
   - In the captured bug the screen showed one order confirmation while the store held two orders, so a look at the screen would pass and the data was wrong.
   - A list of state events shows how many writes one click made and in what order, which a view of the page or of the store at one moment does not.
-  - Everything shown runs in development on your own machine; a production version is only a direction, and the article lists the conditions it would have to meet.
+  - Everything shown runs in development on your own machine; a production version is a direction, and the article lists the conditions it would have to meet.
 faq:
   - question: Does it work with the state library an app already uses?
-    answer: 'It may, if your library has an adapter: Redux, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React''s own hooks do, besides Zustand. What each adapter reports differs, so read the page for your library.'
+    answer: 'Yes, for Zustand, Redux and Redux Toolkit, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React''s own hooks: each has an adapter. What each adapter reports differs, so read the page for your library.'
   - question: How is this different from a breakpoint in a debugger?
     answer: A breakpoint pauses the program and shows its variables at that moment. A list of state events shows each write across moments without pausing. They answer different questions and work together.
 order: 41
@@ -27,9 +27,9 @@ order: 41
 
 A coding agent can read every file of your app and still not know what the app did when someone clicked. "Blind" is a metaphor, not a claim: a screen, a console and a network log show a lot. What they do not show is the app's state (the information it remembers between clicks, such as the orders it holds) as it changed, write by write.
 
-The argument: the next step in debugging with an agent is not a better guess but more kinds of evidence, read together. We show it on one bug where the screen is right, the data is wrong and the code looks fine. Then we mark what runs today, on your machine in development, and what is only a direction: a deployed app.
+The argument: the next step in debugging with an agent is not a better guess but more kinds of evidence, read together. We show it on one bug where the screen is right, the data is wrong and the code looks fine. Then we mark what runs today, on your machine in development, and what is a direction: a deployed app.
 
-We build Rocket State, whose open-source MCP server produced the events below (MCP is the protocol a coding agent uses to call outside tools). Read this as a demonstration by the team that made the tool.
+We build Rocket State, whose open-source MCP server produced the events below (MCP is the protocol a coding agent uses to call outside tools).
 
 ## What does a coding agent see when it debugs a running app?
 
@@ -50,7 +50,7 @@ Reading runtime evidence helps agents in research, too. The authors of [Debug2Fi
 
 ## What does one bug look like across all four?
 
-Suppose a report says a customer was charged twice after one click on "Place order". This bug is constructed, in a small store built with Zustand (a library that holds state) and called `Orders`. The page is one form. These are the lines that matter:
+Suppose a report says a customer was charged twice after one click on "Place order". This bug was written for this article, in a small store built with Zustand (a library that holds state) and called `Orders`. The page is one form. These are the lines that matter:
 
 <<< @/../recipes/blog/end-of-blind-debugging/app-before/Checkout.tsx#page{tsx}
 
@@ -86,34 +86,34 @@ It failed first (<code><Fact name="eob.ordersBefore" /> !== 1</code>). Removing 
 
 Each layer did a job the others could not: the screen showed what the user saw, the state how many writes, the source why, the test that it stays fixed. An event is evidence, not proof: the source, not the timestamp, confirmed that one click made both.
 
-## What is still blind?
+## What does the evidence cover?
 
-Plenty.
+Four things describe it:
 
 - **It reads what you connect.** Only a store with a label and an adapter (the piece of code that reports a library's state) reports, and libraries differ: a Zustand write with no name reports its changes but no action.
-- **It does not click.** The server only reads; an agent acts through a browser or simulator tool.
-- **The demo is constructed.** No model took part, so it shows what the evidence is, not how well a model uses it.
-- **It is an alpha.** The documentation says a new version may change the API until the first full release.
+- **Acting is a browser tool's job.** The server's tools read what the app reported, and two of them turn its own listening off and on; none writes to your app, so an agent acts through a browser or simulator tool.
+- **The demo shows the evidence, not a model.** A script made the calls, so it shows what each kind of evidence returns.
+- **Pin the version.** The package is a 0.1 alpha release, and the documentation says a new version may change the API until the first full release.
 
 ## What would a deployed app have to promise?
 
-A customer's browser does not run a local server, so a deployed app is a different problem from the one above. **This section is a direction, not a product.** Nothing in it is built or released.
+A customer's browser does not run a local server, so a deployed app is a different problem from the one above. **This section is where we are taking it.** Nothing in it is shipped yet.
 
 If this is ever extended beyond development, we would hold it to these conditions:
 
 - **Opt-in**, per app and session, never on by default. Today reporting starts only after you turn a session on.
 - **Redaction where the data starts.** Today the app writes the value under a key such as `password` or `token` as `Redacted` before sending. That works by key name: a secret under another name is sent.
-- **A list of what may be reported.** Today a session can send only, or everything but, the labels you name, and what is left out never leaves the page.
+- **A list of what may be reported.** Today a session can send only, or everything but, the labels you name; what is left out sends no value, no change and no event, and the list you give is the only trace of it.
 - **Read-only.** No tool may change the app.
 - **The model is a reader.** In MCP the client passes a tool's result to the language model, so what the server returns can reach a model provider.
 
 <BlogVisual id="eob.gates" />
 
-Today the server listens on <Fact name="eob.host" /> and a production build behind a build-time check carries none of the session. Whether a production version is worth building is not decided here.
+Today the server listens on <Fact name="eob.host" /> and a production build behind a build-time check carries none of the session. A production version is not shipped; the conditions above are what it would have to meet.
 
-## When are your current tools enough?
+## Where do state events fit best?
 
-Often. A thrown error comes with a stack the agent already reads, a bug at one moment is what a breakpoint is for, and a broken layout needs a screenshot. A test that counts orders after one click would also have caught this bug, once someone suspected it. State events earn their place when the bug is in the number or order of writes.
+State events fit best when the bug is in the number or order of writes. A thrown error comes with a stack the agent already reads, a bug at one moment is what a breakpoint is for, and a broken layout needs a screenshot; a test that counts orders after one click catches this bug once it is suspected, and the events say where to start before it is.
 
 ## How do you try it?
 

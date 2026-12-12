@@ -66,11 +66,11 @@ const guard: DrawingData = {
   title: "The guard's two inputs",
   alt: `A payment of ${PAYMENT.action?.amountPaid} and an order total of ${MACHINE.context.total} beside a guard that compares them for equality.`,
   source: "The values: captured from the MCP server built from this repository. The guard: the machine's file",
-  markdown: `The event carried \`amountPaid: ${PAYMENT.action?.amountPaid}\`; the context held \`total: ${MACHINE.context.total}\`. The guard reads \`event.amountPaid === context.total\`. The adapter does not report the guard's result: compare the inputs.`,
+  markdown: `The event carried \`amountPaid: ${PAYMENT.action?.amountPaid}\`; the context held \`total: ${MACHINE.context.total}\`. The guard reads \`event.amountPaid === context.total\`. The guard's rule is read in the code: compare the inputs.`,
   steps: [
     { caption: "The event's payload: what the provider sent." },
     { caption: 'The context: what the machine held.' },
-    { caption: "Compare the inputs. The adapter does not report the guard's result." },
+    { caption: "Compare the inputs; the guard's rule is in the code." },
   ],
 };
 

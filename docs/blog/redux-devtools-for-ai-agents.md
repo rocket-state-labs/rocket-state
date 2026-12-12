@@ -1,5 +1,5 @@
 ---
-title: 'Redux DevTools for AI Agents: A Thought Experiment'
+title: 'Redux DevTools for AI Agents: What an Agent Reads'
 description: Redux DevTools is built for people who scroll a list. What would the same timeline be if the reader were a coding agent? A cart bug, real queries, real output.
 date: 2026-12-11
 author: rocket-state-team
@@ -16,20 +16,20 @@ takeaways:
   - 'Redux DevTools is built for a person: a list of actions to scan, a diff to read and, when switched on, a stack trace that shows where an action was dispatched.'
   - 'A timeline built for a program keeps the same facts as questions: a cursor that marks now, a wait for the next event, filters in the call, and each change as data with its value before and after.'
   - In one run of our script, most actions after the first cursor were heartbeats, and one filtered call returned the last two cart events, which show a discount taken off twice.
-  - "In this run the server's tools only read: they showed no time travel, no replay and no stack of the dispatch for a Redux action, so a person debugging alone with the extension may not need it."
+  - The server's tools read what the app reported, so time travel, replay and the stack of a dispatch stay in the extension; the server offers a cursor, a wait, filters and each change as data.
 faq:
   - question: Can an agent read the Redux DevTools extension itself?
-    answer: We found no documented way in the pages we read. An agent can read the page through a browser tool, or read a store through a server built for it, such as the one in this article.
+    answer: The extension's documentation describes a panel for a person and no call for an agent. An agent can read the page through a browser tool, or read a store through a server built for it, such as the one in this article.
   - question: Does this need Redux Toolkit?
     answer: No. The reporter is a middleware for plain Redux and Redux Toolkit alike, and goes last in the chain.
   - question: Can the agent dispatch an action to test a fix?
-    answer: 'Not through this server: its tools only read. Other tools named above can dispatch. With this one, the agent acts the way a user does, through the app, a browser tool or a test.'
+    answer: 'No tool of this server writes to your app: six read what the app reported and two turn its own listening off and on. Reactotron and redux-mcp, named above, can dispatch. With this server, the agent acts the way a user does, through the app, a browser tool or a test.'
 order: 37
 ---
 
-Redux is a library that keeps an app's state (the information it remembers, such as the items in a cart) in one store, and changes it only when code dispatches an action: a plain object that says what happened, such as `cart/couponApplied`. To read that history, people use the Redux DevTools extension. It lists every action, shows what each one changed and, when switched on, the stack that dispatched it. That list is made for eyes. A coding agent, an AI that edits and runs your code, works through tools it calls, not by looking at a panel. This is a thought experiment: what would the timeline be if its reader were a program?
+Redux is a library that keeps an app's state (the information it remembers, such as the items in a cart) in one store, and changes it only when code dispatches an action: a plain object that says what happened, such as `cart/couponApplied`. To read that history, people use the Redux DevTools extension. It lists every action, shows what each one changed and, when switched on, the stack that dispatched it. That list is made for eyes. A coding agent, an AI that edits and runs your code, works through tools it calls, not by looking at a panel. What would the timeline be if its reader were a program?
 
-The answer in one sentence: the same facts, kept as questions a program can ask. A cursor that marks "now". A wait for the next event. Filters inside the call. Each change as data, with its value before and after. We build Rocket State, an open-source server that offers that for a Redux store (MCP, the Model Context Protocol, is how a coding agent calls outside tools). Redux DevTools belongs to the Redux project. We do not speak for it, and nothing here replaces it.
+The answer in one sentence: the same facts, kept as questions a program can ask. A cursor that marks "now". A wait for the next event. Filters inside the call. Each change as data, with its value before and after. We build Rocket State, an open-source server that offers that for a Redux store (MCP, the Model Context Protocol, is how a coding agent calls outside tools). Redux DevTools belongs to the Redux project, and the two work side by side.
 
 ## What does Redux DevTools do well for a person?
 
@@ -39,7 +39,7 @@ None of what follows takes that away.
 
 ## What can a coding agent read of it today?
 
-In the pages we read, we found no documented way for an agent to read the extension's action list. An agent that drives a browser sees the page: a total that reads <Fact name="reduxagent.finalTotal" />. Other tools take other routes. [Reactotron](https://docs.infinite.red/reactotron/mcp/) runs an MCP server inside its desktop app, for React Native apps; its documentation says it reads a Redux state snapshot, a timeline and the network with redaction on by default, and can dispatch Redux actions. [redux-mcp](https://github.com/n1snt/redux-mcp) gives an MCP client tools to read state, a state diff and the action list, and to dispatch.
+The extension's documentation describes no way for an agent to read its action list. An agent that drives a browser sees the page: a total that reads <Fact name="reduxagent.finalTotal" />. Other tools take other routes. [Reactotron](https://docs.infinite.red/reactotron/mcp/) runs an MCP server inside its desktop app, for React Native apps; its documentation says it reads a Redux state snapshot, a timeline and the network with redaction on by default, and can dispatch Redux actions. [redux-mcp](https://github.com/n1snt/redux-mcp) gives an MCP client tools to read state, a state diff and the action list, and to dispatch.
 
 ## Why does a cart end at 32 instead of 36?
 
@@ -61,7 +61,7 @@ A heartbeat action, `ui/heartbeat`, also fires every 50 ms, as a telemetry tick 
 
 <BlogVisual id="reduxagent.readers" />
 
-How would a person find the bug? Going by Redux's tutorial (we did not run the extension for this article), you open the panel, scroll past the heartbeats, select `cart/couponApplied`, read its Diff (<Fact name="reduxagent.appliedBefore" /> to <Fact name="reduxagent.appliedAfter" />), select the next action, read its Diff (<Fact name="reduxagent.appliedAfter" /> to <Fact name="reduxagent.recalculatedAfter" />), and turn on Trace to find who dispatched it.
+How would a person find the bug? Following Redux's tutorial, you open the panel, scroll past the heartbeats, select `cart/couponApplied`, read its Diff (<Fact name="reduxagent.appliedBefore" /> to <Fact name="reduxagent.appliedAfter" />), select the next action, read its Diff (<Fact name="reduxagent.appliedAfter" /> to <Fact name="reduxagent.recalculatedAfter" />), and turn on Trace to find who dispatched it.
 
 ## What would the same timeline be for a program?
 
@@ -71,7 +71,7 @@ It would stop being a view and become five things a caller can ask for. Each is 
 2. **A wait, not a watch.** `wait_for_event` returns when something after the cursor happens, and `settleMs` keeps collecting until the app is quiet, so a click and everything it caused return together.
 3. **Filters inside the call.** `path`, `action`, `label`, `error` and `except` say which events count.
 4. **Changes as data.** `detail: "changes"` returns each path with its value `before` and `after`. A side that is missing did not exist.
-5. **A result that fits.** Every result has a budget of <Fact name="reduxagent.resultBudget" /> characters by default, because a model pays for every token it reads.
+5. **A result that fits.** A result that reads events or state has a budget of <Fact name="reduxagent.resultBudget" /> characters by default (`maxChars`, <Fact name="reduxagent.resultBudgetLargest" /> at most), because a model pays for every token it reads.
 
 <BlogVisual id="reduxagent.loop" />
 
@@ -83,7 +83,7 @@ Our script kept a cursor, waited for the next event that was not a heartbeat, an
 
 <BlogVisual id="reduxagent.console" />
 
-The coupon worked: <Fact name="reduxagent.appliedBefore" /> became <Fact name="reduxagent.appliedAfter" />. Then a second action, dispatched <Fact name="reduxagent.gapMs" /> ms later, took <Fact name="reduxagent.appliedAfter" /> to <Fact name="reduxagent.recalculatedAfter" />. The events come in the order the reducers ran them, so the listener's dispatch follows the action that woke it. Compute the recalculation from the items, not from the total, and the same call returns the same two events with no `changes` on the second: it ran and changed nothing, and the total ends at <Fact name="reduxagent.fixedTotal" />.
+The coupon worked: <Fact name="reduxagent.appliedBefore" /> became <Fact name="reduxagent.appliedAfter" />. Then a second action, dispatched by the listener in the same millisecond, took <Fact name="reduxagent.appliedAfter" /> to <Fact name="reduxagent.recalculatedAfter" />. The events come in the order the reducers ran them, so the listener's dispatch follows the action that woke it. Compute the recalculation from the items, not from the total, and the same call returns the same two events with no `changes` on the second: it ran and changed nothing, and the total ends at <Fact name="reduxagent.fixedTotal" />.
 
 <<< @/../recipes/blog/redux-devtools-for-ai-agents/store-fixed.mjs#fix
 
@@ -91,22 +91,22 @@ The coupon worked: <Fact name="reduxagent.appliedBefore" /> became <Fact name="r
 
 In the same run, `path: "Shop.cart"` left <Fact name="reduxagent.cartEvents" /> of the <Fact name="reduxagent.actions" /> events: the two additions and these two.
 
-## What does this leave out?
+## What does each reader cover?
 
 <BlogVisual id="reduxagent.compare" />
 
-A lot, and some of it is what the extension does best.
+The extension is built for a person at a panel; the server is built for a program that asks. Where the two differ:
 
-- **No origin for a Redux action.** Trace shows the stack that dispatched an action. A Redux event from Rocket State carries no file, component or stack, so you search the code for `cart/totalsRecalculated`, as you would anyway.
-- **No time travel, no replay.** The server's tools only read. They cannot dispatch, restore or replace state.
-- **Development only.** It reports to your own machine, and the server keeps the latest <Fact name="mcp.eventLimit" /> events.
-- **Evidence, not proof.** An event says what the store did and in what order. It does not say why the code was written that way.
+- **The origin of a Redux action.** Trace shows the stack that dispatched an action. A Redux event from Rocket State carries the action and what it changed, not a file, component or stack, so you search the code for `cart/totalsRecalculated`, as you would anyway.
+- **Reading, not travelling.** No tool of the server writes to your app: six read what the app reported and two turn its own listening off and on. Time travel and replay stay in the extension.
+- **Development.** It reports to your own machine, and the server keeps the latest <Fact name="mcp.eventLimit" /> events by default (`lru` sets it).
+- **An event is evidence.** It says what the store did and in what order; why the code was written that way is for the reader to find.
 
-You do not need any of this when you debug alone with the extension, or when a unit test of the reducer pins the fault. A test of `couponApplied` plus the listener's effect would catch this bug once someone suspects it.
+When you debug alone with the extension, it is the right panel; when a unit test of the reducer pins the fault, the test is the fix. A test of `couponApplied` plus the listener's effect would also catch this bug once someone suspects it. The server is for the case where an agent reads the timeline.
 
 ## Does it work beside the extension?
 
-According to the project's documentation, yes. `reduxReporter`, a middleware (code that sees each action on its way to the reducers) that you add last, does not change what the extension shows, and its quieting options use the extension's own names, so one `actionsDenylist` can serve both. For state kept in Rocket State's own pods instead of a Redux store, the engine sends its changes to the extension itself, and to the server when `mcp` is set: [the reference](/reference/devtools) lists each action type. An adapter and the engine do not report the same things; [keep your state library and give your AI superpowers](/blog/keep-your-state-library) shows both in one app.
+Yes. `reduxReporter`, a middleware (code that sees each action on its way to the reducers) that you add last, does not change what the extension shows, and its quieting options use the extension's own names, so one `actionsDenylist` can serve both. For state kept in Rocket State's own pods instead of a Redux store, the engine sends its changes to the extension itself, and to the server when `mcp` is set: [the reference](/reference/devtools) lists each action type. An adapter and the engine do not report the same things; [keep your state library and give your AI superpowers](/blog/keep-your-state-library) shows both in one app.
 
 ## What should you try next?
 

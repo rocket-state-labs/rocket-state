@@ -16,8 +16,8 @@ takeaways:
   - In the documentation pages we read, Playwright MCP, Chrome DevTools MCP and React DevTools for agents report the page, the console, the network or components, and none describes a record of state changes.
   - A success message on the page does not prove that the state changed, and state evidence shows directly whether a write reached the store.
   - In the example, the page said the gift note was saved, no state event followed the click, and the store's gift note stayed empty, which pointed to the save handler.
-  - 'A browser tool alone answers whether a click changed what the user sees: in the session, Add fuel cell moved the page from Items: 0 to Items: 1, and the state event only confirmed it.'
-  - Rocket State's MCP server reads what an app reports; it does not click, take screenshots, record sessions or read the page, so it runs beside a browser tool.
+  - 'A browser tool alone answers whether a click changed what the user sees: in the session, Add fuel cell moved the page from Items: 0 to Items: 1, and the state event confirmed it and named the action.'
+  - Rocket State's MCP server reads what an app reports; the browser tool clicks, takes screenshots and reads the page, and the two run side by side.
 faq:
   - question: Does the state tool work with any browser the agent drives?
     answer: The server does not drive a browser, so it does not depend on which one. It receives reports from your app. A page served from localhost, a name ending in .localhost or .test, or a private network address may report; a page served from another host is refused until you start the server with --allow-origin and that origin.
@@ -30,7 +30,7 @@ order: 19
 
 A coding agent with a browser tool can open your app, click a button and read what the page says afterwards. Sometimes the page says everything went well while nothing was saved. The page shows what the user sees. The state is what the app remembers behind it: the items in a cart, a gift note. A store is the object that holds it, and a page can show a message its own code wrote without consulting the store.
 
-So an agent needs two kinds of evidence. A browser tool reports the page, the console and the network. A state tool reports whether the click changed the state. This article reads one click through both, on a page that says "Gift note saved" while the note never reached the store. It also shows a click where the browser tool alone is enough. The team that builds Rocket State wrote it, and Rocket State's MCP server is the state tool in the examples. It does not replace the browser tool.
+So an agent needs two kinds of evidence. A browser tool reports the page, the console and the network. A state tool reports whether the click changed the state. This article reads one click through both, on a page that says "Gift note saved" while the note never reached the store. It also shows a click where the browser tool alone is enough. The team that builds Rocket State wrote it, and Rocket State's MCP server is the state tool in the examples. It runs beside the browser tool.
 
 ## What do browser MCP tools show an agent?
 
@@ -66,7 +66,7 @@ The full example is in the repository.
 
 <RecipeSource path="blog/beyond-browser-mcp" />
 
-A Claude Code session made every call below, on a real page in a real browser. For the page it used Claude Code's built-in browser tools, `navigate`, `read_page` and `left_click`. For the state it used the tools of the Rocket State MCP server. It was not Playwright MCP or Chrome DevTools MCP. A model chose each call and nothing was scripted; results are pasted as returned. We recorded the session's transcript by hand as it ran, and keep it unedited beside this article. `read_page` returns the page's accessibility tree, and the element references it adds are left out. The page was our example, bundled for a browser in development mode and served from `127.0.0.1`.
+A Claude Code session made every call below, on a real page in a real browser. For the page it used Claude Code's built-in browser tools, `navigate`, `read_page` and `left_click`. For the state it used the tools of the Rocket State MCP server. It was not Playwright MCP or Chrome DevTools MCP. A model chose each call and nothing was scripted; results are pasted as returned. We recorded the session's transcript by hand as it ran, and keep it beside this article as recorded, with the element references that `read_page` adds left out. `read_page` returns the page's accessibility tree. The page was our example, bundled for a browser in development mode and served from `127.0.0.1`.
 
 The loop is the one the server describes to its client: call `status` first, because it returns a cursor that marks now; act in the browser; then call `wait_for_event` with that cursor. [The loop and the tools](/agent/loop) lists every call.
 
@@ -185,7 +185,7 @@ The same steps on the fixed page, after a reload (a new session). Step 6 repeats
 }
 ```
 
-Step 8, `get_state` for `Cart`, returns `"items": ["fuel-cell"]` and `"giftNote": "Happy launch day!"`. The page and the state now agree. We did not run the too-long branch of the fix in the session.
+Step 8, `get_state` for `Cart`, returns `"items": ["fuel-cell"]` and `"giftNote": "Happy launch day!"`. The page and the state now agree.
 
 <BlogVisual id="browser.fix" />
 
@@ -208,15 +208,15 @@ Against the fixed page, the test passes.
 
 <BlogVisual id="browser.test" />
 
-## When is the browser tool enough?
+## Which tool answers which question?
 
-A browser tool is enough when the page shows the answer the user cares about. Step 2 is one: the click on "Add fuel cell" moved the page from `Items: 0` to `Items: 1`, and the question "did the click change what the user sees" was answered by the page alone. The `cart/add` event confirmed it and named the action and the path, but the browser tool had already settled whether the click worked.
+A browser tool answers when the page shows the answer the user cares about. Step 2 is one: the click on "Add fuel cell" moved the page from `Items: 0` to `Items: 1`, and the question "did the click change what the user sees" was answered by the page alone. The `cart/add` event confirmed it and named the action and the path, and the browser tool had already settled whether the click worked.
 
 <BlogVisual id="browser.enough" />
 
 The same holds for a layout that overlaps, a wrong text, a failed request or an exception in the console: Playwright MCP and Chrome DevTools MCP both document console and network tools for those.
 
-The state tool earns its place when the page's own message is not enough, as in step 3: the page reported success, and only the missing event and the empty `giftNote` showed it was not.
+The state tool fits when the page reports success and you want to know whether the app agrees, as in step 3: the page reported success, and the missing event and the empty `giftNote` showed it had not saved.
 
 <BlogVisual id="browser.which" />
 
@@ -229,20 +229,20 @@ Connect each tool once, then keep one order in every task: cursor, act, wait.
 3. Put the reporter on the store and the session switch behind the development check. [Connect your Zustand store](/libraries/zustand/setup) has the lines, and [Find your library](/libraries/) covers the others.
 4. Have the agent call `status` before it acts in the browser and `wait_for_event` after.
 
-If `status` says no app has reported, reload the page. In our session the server had started again between the two runs, `status` answered `connected: false` with a hint to reload, and the reload reconnected it. A reload also starts a new session, so call `status` again for a fresh cursor. A page served from elsewhere than `localhost` is refused until you name it with `--allow-origin`. [When something does not show up](/agent/troubleshooting) has the other causes.
+If `status` says no app has reported, reload the page. In our session the server had started again between the two runs, `status` answered `connected: false` with a hint to reload, and the reload reconnected it. A reload also starts a new session, so call `status` again for a fresh cursor. A page served from a host other than `localhost`, a name ending in `.localhost` or `.test`, or a private network address is refused until you name it with `--allow-origin`. [When something does not show up](/agent/troubleshooting) has the other causes.
 
-## What does Rocket State not do?
+## What does the state tool read, and what does the browser tool read?
 
-Rocket State's server is not browser automation, and it is not session replay. It does not click, type, take screenshots, read the DOM or watch the network; the browser tool does those things. Of its tools, <Fact name="browser.readingTools" /> only read what the app reported and <Fact name="browser.listeningTools" /> start and stop its listening. It changes nothing in your app.
+The browser tool clicks, types, takes screenshots, reads the DOM and watches the browser's network. Rocket State's server reads what the app reported, and it also reports the queries and mutations of a TanStack Query client and the status of Rocket State's async pods. Of its tools, <Fact name="browser.readingTools" /> read what the app reported and <Fact name="browser.listeningTools" /> start and stop its listening. None writes to your app.
 
-What it reports is narrow, and you set it up:
+What it reports is what you connect:
 
-- **Only what has a label.** A store that no adapter or reporter was given is not seen.
-- **Adapters report what their library gives them.** Zustand names a write only if the `set` call was given a name. Rocket State's own engine, the pods, can report more, such as who made a write, and the adapters do not claim that.
-- **Development only, and short.** Behind a build-time check, a production build carries none of the session. The server keeps the last <Fact name="mcp.eventLimit" /> events in memory and nothing on disk: a window onto the last few clicks, not a recording.
-- **Secrets by key name.** A value under a key such as `password` is replaced before it leaves the app; a secret under another name is not ([What never leaves the page](/agent/redaction)).
+- **A label for each store.** A store is reported once an adapter or reporter is given it.
+- **Adapters report what their library gives them.** Zustand names a write when the `set` call is given a name. Where a library says who made a change, the adapter reports it as the origin (the component behind a React hook, the actor behind an XState event); Rocket State's own pods report the origin you pass with `origin()` and what triggered each reaction.
+- **Development only, with a window of recent events.** Behind a build-time check, a production build carries none of the session. The server keeps the last <Fact name="mcp.eventLimit" /> events in memory and nothing on disk: the recent clicks, ready to read.
+- **Secrets by key name.** A value under a key such as `password` is replaced before it leaves the app; a secret under another name is sent, so name secrets as secrets ([What never leaves the page](/agent/redaction)).
 
-If your bugs live in the page, the console or the network, you may not need a state tool. It earns its place when the page reports success and you cannot tell whether the app agrees. The Zustand adapter has a gzip size limit of <Fact name="size.rocket-state/adapters/zustand" />, and an app can leave it out of production.
+If your bugs live in the page, the console or the network, the browser tool answers first. The state tool fits when the page reports success and you cannot tell whether the app agrees. The Zustand adapter has a gzip size limit of <Fact name="size.rocket-state/adapters/zustand" />, and an app can leave it out of production.
 
 ## What should you try next?
 

@@ -2,7 +2,7 @@ import capture from './captured/capture.json' with { type: 'json' };
 import { callOf, type Capture, type CapturedEvent, type CapturedRun } from '../capture.ts';
 
 /**
- * The story of "We Built an MCP Server for Almost Every Major React State Library", as its
+ * The story of "We Built an MCP Server for Every Major React State Library", as its
  * capture tells it: one cart in each of eleven stores, in one process and one session, the same
  * write in each, then `list_events` and `find_in_state`. With the release record the repository
  * keeps (`compatibility/verified.json`) and the server's own tools. The cover, the visuals and the

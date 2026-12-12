@@ -21,15 +21,15 @@ faq:
   - question: Does this only work with Zustand?
     answer: No. The server has adapters for Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks, and Rocket State's own state engine reports too. What each reports differs, so read the page for your library.
   - question: Does an agent need to be told to use it?
-    answer: The tools describe themselves to every client that connects, so an agent can use them without extra instructions. The project also ships two skills that teach the loop (npx rocket-state skills).
+    answer: The tools describe themselves to every client that connects, so an agent can use them without extra instructions. The project also ships two skills, installed with npx rocket-state skills. One teaches the loop and how to connect a store, and the other teaches Rocket State's own engine.
   - question: Can the agent change my app's state through it?
-    answer: No. The tools that look at state only read. The agent changes state the way a user does, through the app.
+    answer: No. No tool writes to your app. Six read what the app reported, and two start and stop the server's own listening. The agent changes state the way a user does, through the app.
 order: 1
 ---
 
 A coding agent reads your code, so it knows what your app is meant to do. It does not see what the app did when someone clicked. Most of the time that gap costs nothing. Sometimes it is the whole bug: every file is correct, and the result is wrong because of the order things ran in.
 
-This article shows one such bug in a small cart we built for this article on Zustand, a library that holds state (the information an app remembers). Reading the file leaves three suspects. One state event names the culprit. We build Rocket State, the open-source MCP server that produced those events (MCP is the protocol a coding agent uses to call outside tools), so read this as a demonstration from the team that made the tool. The code to run it yourself is at the end.
+This article shows one such bug in a small cart we built for this article on Zustand, a library that holds state (the information an app remembers). Reading the file leaves three suspects in the code, and a fourth outside it: a click that never reached the store. One state event names the culprit. We build Rocket State, the open-source MCP server that produced those events (MCP is the protocol a coding agent uses to call outside tools). The code to run it yourself is at the end.
 
 The short answer to the title: an agent that can click through your app and read each change to its state does not have to guess the order. One that can only see the screen has to.
 
@@ -63,7 +63,7 @@ A careful reader may guess the third. A guess is still a guess: the file says wh
 
 ## What does one state event settle?
 
-An agent connected to the Rocket State server asks what the app reports, then lists the cart's events. We ran these calls from a script, not from a model: they are the calls the server tells an agent to make, and what follows is what the server returned.
+An agent connected to the Rocket State server asks what the app reports, then lists the cart's events. A script of ours made these calls over MCP, the way a client makes them: they are the calls the server tells an agent to make, and what follows is what the server returned.
 
 <<< @/.vitepress/theme/blog/articles/your-ai-coding-agent-is-programming-blind/captured/list-events-replace.json
 
@@ -83,18 +83,18 @@ The fix is to merge the saved cart with what is already there. After it, the sam
 
 <BlogVisual id="blind.versions" />
 
-An event is evidence, not proof. It says what the store did and in what order. It does not say why the code was written that way, or whether merging is right for your product.
+An event is evidence of what the store did and in what order. Whether merging is right for your product stays your decision, and the event gives you the facts to make it.
 
-## When do you not need this?
+## Where does a state event fit best?
 
-You do not need state events when the cause is in one place. A thrown error comes with a stack and a console line the agent already reads. A wrong value in a pure function is found by reading it or by a test. A test that waits for the saved cart and then asserts would also catch this bug, once someone suspects the race.
+State events fit best when the cause is an order of events, not one line. When the cause is in one place, the tools you have already read it: a thrown error comes with a stack and a console line the agent reads, and a wrong value in a pure function is found by reading it or by a test. A test that waits for the saved cart and then asserts catches this bug too, once someone suspects the race, and the state event is what tells you which race to test.
 
-Limits of what we show:
+What the demo covers:
 
-- **The demo has no interface.** The "screen" is a function that prints the badge when the store changes. A real component adds a rendering question, and the server answers that too: if the state is right and the screen is not, the fault is in rendering.
-- **It reads what you connect.** Only a store given a label and an adapter reports. This one is Zustand. Redux, MobX, Jotai and others have adapters of their own, and they do not all report the same things. A Zustand write with no name reports its changes but no action.
-- **It is for development.** Reporting goes to your own machine, is off in a production build behind a build-time check, and keeps values under keys such as `password` and `token` in the app.
-- **It complements the other tools.** It does not replace the browser, network or debugger tools above, and it does not replace tests.
+- **The demo keeps to the store.** The "screen" is a function that prints the badge when the store changes. A real component adds a rendering question, and the server answers that too: if the state is right and the screen is not, the fault is in rendering.
+- **It reads what you connect.** A store given a label and an adapter reports. This one is Zustand. Redux, MobX, Jotai and others have adapters of their own, and each reports what its library names. A Zustand write with no name reports its changes but no action.
+- **It is for development.** Reporting goes to your own machine and keeps values under keys such as `password` and `token` in the app. With the session behind a build-time check, nothing reports in a production build.
+- **It works with the other tools.** The browser, network and debugger tools above and your tests keep their jobs; this adds the order in which state changed.
 
 ## How do you run it yourself?
 

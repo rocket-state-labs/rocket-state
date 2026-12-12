@@ -15,7 +15,7 @@ keywords:
 takeaways:
   - An app gets harder to maintain when no one can say which part owns each piece of information, whether a person or an AI typed the code.
   - A value you can work out from other state, such as an order total, is usually better computed when it is read than stored as a second copy that something must keep in step.
-  - In our example a missing event was evidence only because we already knew which store should have changed, so mapping ownership comes before reading any trace.
+  - In our example a missing event told us something because we had mapped which store should have changed, so mapping ownership comes before reading any trace.
   - In our example every checkout test but one passed on the broken code, and the one that failed was the test that combined a quantity change with the total.
 faq:
   - question: Is AI-generated code always harder to maintain?
@@ -23,15 +23,15 @@ faq:
   - question: Must an app switch state libraries to do this?
     answer: No. The Zustand stores above stay Zustand. The adapter reports them to the server without moving the state. Redux, MobX, Jotai and the others each have an adapter of their own, and the engine is a choice for an app that wants it.
   - question: Can the server change an app's state?
-    answer: No. Per the docs, the tools that look at state only read. A coding agent changes state the way a user does, by acting in the app.
+    answer: No. Every tool but two reads what the app reported; the other two, start_server and stop_server, start and stop the server's own listening. No tool writes to your app. A coding agent changes state the way a user does, by acting in the app.
 order: 23
 ---
 
-An app built by prompting an AI agent can work on the day it is made and still become hard to change as the prompts pile up, until one small edit breaks something somewhere else. This article explains why and shows a five-step repair on a small checkout. The example and its bug are constructed; every output is real.
+An app built by prompting an AI agent can work on the day it is made and still become hard to change as the prompts pile up, until one small edit breaks something somewhere else. This article explains why and shows a five-step repair on a small checkout. The example and its bug were written for this article, and every output is real.
 
 The short answer: the app is hard to change when nobody can say which part owns each piece of information. State means the information an app remembers, such as the items in a cart. When the same fact is stored in two places, the two copies drift apart. The repair is to give each fact one owner, compute everything else from it, name each store of state so you can ask about it, and put a test on the behaviour. None of that depends on who wrote the code.
 
-We build Rocket State, an open-source MCP server that lets a coding agent read what an app's state did (MCP is the protocol an agent uses to call outside tools), so read the tooling parts as a demonstration from the team that makes it.
+We build Rocket State, an open-source MCP server that lets a coding agent read what an app's state did (MCP is the protocol an agent uses to call outside tools).
 
 ## Why do vibe-coded apps get harder to maintain as they grow?
 
@@ -121,7 +121,7 @@ The question that matters: did `Checkout` change after the click? The same call 
 
 The app acted, and nothing was written to `Checkout`. We then read it: `get_state` for `Checkout` returned a `subtotal` of <Fact name="drift.checkoutSubtotal" /> and a `total` of <Fact name="drift.checkoutTotal" />, while the items now add up to <Fact name="drift.itemsSum" />. The hypothesis: the copy was not updated after a quantity change. The code confirms it. The listener returns early when `cartNow.items.length === cartBefore.items.length`, and a quantity change leaves the length alone.
 
-An event is evidence, not proof. It says what changed and what did not, not why the code was written that way. What carried the weight here was an event that did not happen, and that means something only because Step 1 told us the total should follow the items.
+An event is evidence: it says what changed and what did not, and the code says why. What carried the weight here was an event that did not happen, and that means something only because Step 1 told us the total should follow the items.
 
 ## Step 4: How do you remove the duplicate total and keep it removed?
 
@@ -163,18 +163,18 @@ If you build on Rocket State's own engine, the derived value is a computed pod. 
 
 The same quantity change returned <Fact name="drift.podEvents" /> events, in order. The write carried `"origin"` <Fact name="drift.podOrigin" /> (origin names the code that made a change) and changed <Fact name="drift.podPath" /> from <Fact name="drift.podBefore" /> to <Fact name="drift.podAfter" />. Then came <Fact name="drift.summaryType" />, `triggeredBy` <Fact name="drift.summaryTriggeredBy" /> (`triggeredBy` lists what woke a reaction), with `Summary.total` going from <Fact name="drift.summaryTotalBefore" /> to <Fact name="drift.summaryTotalAfter" />. Then the panel's satellite ran, triggered by <Fact name="drift.panelTriggeredBy" />.
 
-The engine and an adapter do not report the same things: an adapter reports a store's state, each change and the action name where the library gives one, and the engine also reports who made a change and what woke each reaction. Both can report to one session.
+The engine and an adapter do not report the same things: an adapter reports a store's state, each change, and the action name or origin where the library gives one, and the engine also reports an origin for every write you name and what woke each reaction. Both can report to one session.
 
-## When are your current tools enough?
+## What does the server add to the habits?
 
-You may not need any of this. If your app is small, your tests cover its flows, and you read every change an AI makes, you are already doing the main work: ownership tables, derived values and tests need no library. What the server adds is what the app did while it ran, in order.
+Ownership tables, derived values and tests need no library, and they are the main work. What the server adds is what the app did while it ran, in order, which is most useful once an app has more flows than you can click through in a minute.
 
-What this example does not show:
+What this example covers:
 
-- **It is one constructed bug.** It does not measure how often agents or people write a stale copy, or how any given agent behaves.
-- **Events do not replace tests or review.** They tell you what a click did, not what the code should have done.
-- **Reporting is for development.** Per the docs it stays on your machine and is off in a production build behind a build-time check.
-- **Only what you label is reported.** Adapters cover Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks; each reports somewhat different things, so read the page for your library.
+- **One bug, written for this article**, shown with real output; how often agents or people write a stale copy is a separate question.
+- **Events and tests together.** Events show what a click did and tests hold what the code should do.
+- **Reporting runs in development**, stays on your machine and is off in a production build behind a build-time check ([out of your production build](/agent/production)).
+- **Reported means labelled.** Adapters cover Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks; each names a little different things, so read the page for your library.
 
 ## What is the next step?
 

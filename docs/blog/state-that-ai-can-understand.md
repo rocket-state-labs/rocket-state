@@ -16,14 +16,14 @@ keywords:
 takeaways:
   - What a coding agent can learn from a change to your state depends on what the code that made the change reported, so a state library's design shapes what an agent can read.
   - We built an engine because who made a write and what a change woke can be recorded directly by the code that does the writing, and we built adapters so an agent does not have to wait for a rewrite.
-  - An adapter reports the state after each change and the action name where the library gives one; it does not report who made a write or what woke a reaction.
+  - An adapter reports the state after each change, the action where the library names one and an origin where the library or React can say one; what woke a reaction is the engine's.
   - In one session our script read a Valtio event and three pod events with the same two calls. The Valtio event listed the paths that changed, and the pod events added an origin and a trigger chain.
-  - You may need neither. If your current tools already answer what a click did to your state, an extra session adds nothing.
+  - A session answers what one click did to your state; where the bug is not in state, a browser tool, a network trace or a profiler answers it.
 faq:
   - question: Can an app move from an adapter to pods later?
-    answer: Yes, one screen at a time. Pods need no provider and sit beside the library you have, and useSyncedPod() brings a value from another library's hook into a pod. The project has a "Coming from" guide for each library.
+    answer: Yes, one screen at a time. Pods need no provider and sit beside the library you have, and useSyncedPod() brings a value from another library's hook into a pod. The project has a "Coming from" guide for Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, and for React's own Context and useState.
   - question: Can the agent's tools change an app's state?
-    answer: No. The tools of this server that look at state only read. The agent changes state the way a user does, through the app.
+    answer: No. Every tool but two reads what the app reported, and start_server and stop_server only start and stop the server's own listening. No tool writes to your app, and the agent changes state the way a user does, through the app.
   - question: Does it work with a library that has no adapter?
     answer: If the store has a subscribe and a getSnapshot, reportStore() reports it, and you can say what caused each change.
 order: 34
@@ -31,7 +31,7 @@ order: 34
 
 A coding agent is an AI that reads and edits your code. It can read every file of your app and still not know what the app did when someone clicked a button. That depends on the app's state, the information it remembers while it runs, such as the items in a cart. A state library is the code that holds it. What an agent can learn from a change to state depends on what the library, or your code, recorded about that change.
 
-We made two decisions about that. We built a state engine, our own state library, because some facts about a change are best written down by the code that makes it. And we built adapters, small pieces of code that report the state of Redux, Zustand, Valtio and other libraries without replacing them, so an agent can read your app without a rewrite first. We build Rocket State, so this is our reasoning, to be checked against the evidence below.
+We made two decisions about that. We built a state engine, our own state library, because some facts about a change are best written down by the code that makes it. And we built adapters, small pieces of code that report the state of Redux, Zustand, Valtio and other libraries without replacing them, so an agent can read your app without a rewrite first. We build Rocket State, so the evidence is below: one click, read from both.
 
 ## What does an agent need to know about a change?
 
@@ -49,21 +49,21 @@ Every pod, the engine's reactive value, keeps its own list of readers. A write t
 
 And every change is a call, such as `.set()` or `.push()`, not an assignment. A call can take a name as its last argument: `origin('SaveForLaterButton')` says where the change came from ([Name where a change came from](/learn/practice/origin)).
 
-The costs are on the project's [trade-offs page](/why/trade-offs). The engine adds bytes: its core entry is held to <Fact name="size.rocket-state" />, and <AddedSize smaller /> of the other libraries measured add less. You change state by calling, not assigning. And it is new: its first releases are pre-releases, and the libraries beside it have years in production.
+The costs are on the project's [trade-offs page](/why/trade-offs). The engine adds bytes: its core entry is held to <Fact name="size.rocket-state" />, and <AddedSize smaller /> of the other libraries measured add less. You change state by calling, not assigning. And it is in its pre-release series: pin the version you try, and expect the API to settle before the first full release.
 
 ## Why did we also build adapters?
 
-An engine on its own would ask every team to pay those costs before an agent could read anything. That is our reasoning, not a measurement. So the same server also reads the library you already have.
+An engine on its own would ask every team to pay those costs before an agent could read anything. So the same server also reads the library you already have.
 
 <BlogVisual id="understand.ways" />
 
 An adapter is one call per store, behind a development check ([Every library your agent can read](/libraries/)). It loads none of the engine: that rule is in the contributor guide, and a test bundles every adapter and looks for the engine in the result. The Valtio adapter's gzip limit is <Fact name="size.rocket-state/adapters/valtio" />.
 
-The cost falls on us. The adapters are tested against every release of the libraries they read that can be installed, <Fact name="releases.redux,redux-toolkit,zustand,mobx,valtio,jotai,recoil,legend-state-2,legend-state-3,xstate,xstate-store,tanstack-query" /> so far, plus <Fact name="releases.react" /> of React. And an adapter is handed what the store holds after each change, so the server works out the changes itself ([What the agent reads back](/agent/events)). It cannot report more than the library hands it.
+What we maintain for this: the adapters are tested against every release of the libraries they read that can be installed, from the oldest each adapter supports, <Fact name="releases.redux,redux-toolkit,zustand,mobx,valtio,jotai,recoil,legend-state-2,legend-state-3,xstate,xstate-store,tanstack-query" /> so far, plus <Fact name="releases.react" /> of React. And an adapter is handed what the store holds after each change, so the server works out the changes itself ([What the agent reads back](/agent/events)). An adapter reports what the library hands it, and an origin where the library or React names one; the pods add an origin for every write you name and what woke a reaction.
 
 ## What does the same click look like in both?
 
-One click can write to an existing Valtio store and to a new pod, and one list shows both. This is a constructed example: a cart that stays in Valtio, and a new "Saved for later" feature written as pods. A satellite is a function that re-runs when the pods it read change. The essential lines:
+One click can write to an existing Valtio store and to a new pod, and one list shows both. The example was written for this article: a cart that stays in Valtio, and a new "Saved for later" feature written as pods. A satellite is a function that re-runs when the pods it read change. The essential lines:
 
 <<< @/../recipes/blog/state-that-ai-can-understand/orbit-app.mjs#essential{js}
 
@@ -73,7 +73,7 @@ The full example is in the repository. It starts the session with `rocketStateRe
 
 <BlogVisual id="understand.flow" />
 
-A script, not a model, made the agent's calls against the real server: `status`, which returns a cursor that marks now, then `wait_for_event` with that cursor. It ran after one earlier save so each pod had reported once. This is what came back for one click on "Save for later", with ids and the cursor trimmed:
+A script of ours made the agent's calls against the real server, over MCP, the way a client makes them: `status`, which returns a cursor that marks now, then `wait_for_event` with that cursor. It ran after one earlier save so each pod had reported once. This is what came back for one click on "Save for later", with ids and the cursor trimmed:
 
 <<< @/.vitepress/theme/blog/articles/state-that-ai-can-understand/captured/wait-for-event.json
 
@@ -85,9 +85,9 @@ Read it in order. The pod write carries `SaveForLaterButton` because we passed i
 
 Both kinds of event arrive through one session, which the pods' bridge starts and the adapter reports into ([Turn a session on](/agent/session#alongside-pods)). That is the shared workflow: the same server, calls and filters, whichever library holds the state. Where an adapter has no origin to report, `broadcast()`, an event that changes no state, can say what a change was meant to do.
 
-## When do you not need either?
+## What is a session for?
 
-You may need neither. If Redux DevTools or your own logging already shows what a click did, and your agent works from tests it can run, an extra session adds nothing. If the bug is not in state, a browser tool, a network trace or a profiler is the tool. An event is evidence, not proof: a missing one can come from a filter or from timing ([troubleshooting](/agent/troubleshooting)). And an adapter alone gives an agent the paths, the values and, where the library names it, the cause. Reporting is for development and goes to your own machine ([What never leaves the page](/agent/redaction)).
+A session shows what a click did to your state, as evidence: a missing event can come from a filter or from timing ([troubleshooting](/agent/troubleshooting)). If the bug is not in state, a browser tool, a network trace or a profiler is the tool. An adapter alone gives an agent the paths, the values and, where the library names it, the cause. Reporting is for development and goes to your own machine ([What never leaves the page](/agent/redaction)).
 
 ## What should you try first?
 

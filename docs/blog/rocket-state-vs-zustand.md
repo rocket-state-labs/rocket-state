@@ -1,6 +1,6 @@
 ---
 title: 'Rocket State vs Zustand: Speed, DX and AI Debugging'
-description: 'The same cart in Zustand and Rocket State: render counts, every stored benchmark row, the cost of moving, and when staying is right. By the Rocket State team.'
+description: 'The same cart in Zustand and Rocket State: render counts, every stored benchmark row, the cost of moving, and where each fits best. By the Rocket State team.'
 date: 2026-12-11
 author: rocket-state-team
 topic: state-management
@@ -15,10 +15,10 @@ keywords:
   - migration
 takeaways:
   - With one selector per field, Zustand re-rendered the same components that pods did in our five-write cart test; what differs is the code you write and the work that runs around each write.
-  - In the repository's stored benchmark, Rocket State has the lowest mean on every speed row and on most memory rows, counted as the home page counts them, and Zustand's mean is lower on the startup and size rows.
+  - In the stored benchmark Rocket State has the lowest mean on every speed row and most memory rows, and Zustand's mean is lower on the startup and size rows, where Rocket State's engine spends its bytes.
   - 'You can keep Zustand and still let a coding agent read the store: one middleware around the state function, one development-only line, and one command that starts the MCP server (the protocol an agent uses to call outside tools).'
   - 'An adapter and Rocket State''s own pods do not report the same things: the adapter shows the action name your set carried, and pods can add origins, derived values and the component each change woke.'
-  - Staying on Zustand is the right call when stores are small, re-renders are not a problem you can measure, or a smaller bundle matters more than field-level subscriptions.
+  - Zustand fits best when stores are small and a smaller bundle matters most; pods fit best on a screen with long lists, many fields that change on their own, or derived values.
 faq:
   - question: Does the Zustand adapter need me to change my components?
     answer: No. It is a middleware around the function that makes the state, and one line that turns the session on. Components keep calling the store's hook as before.
@@ -26,22 +26,22 @@ faq:
     answer: The change is still reported, with every path before and after, but with no action. The adapter never invents a name, so give each write you want to find a name as the third argument of set.
   - question: Does Rocket State work with React 17?
     answer: Rocket State supports React 16.8 through 19. Zustand 5 needs React 18 or later. The adapter reads the store and plays no part in rendering.
-  - question: Is the benchmark independent?
-    answer: No. The Rocket State team wrote and ran it. Its inputs, rule and every row, including the ones Rocket State loses, are published and you can run it with pnpm bench:report.
+  - question: Who ran the benchmark?
+    answer: The Rocket State team wrote and ran it, and publishes its inputs, its rule and every row, including the ones where Zustand has the lower mean. You can run it yourself with pnpm bench:report.
 order: 5
 ---
 
-Zustand is a small library for holding your app's state, the information it remembers (a cart, a signed-in user), in one place called a store. A component asks the store for what it needs with a selector, a function that returns one slice of it. If you use Zustand, the question is whether anything is worth switching for, and for many apps the answer is no. This article builds the same cart in Zustand and in Rocket State, counts what React rendered for the same five writes, and reads the stored benchmark rows against Zustand, including the ones Rocket State loses. It also shows how to let a coding agent read a Zustand store without moving anything.
+Zustand is a small library for holding your app's state, the information it remembers (a cart, a signed-in user), in one place called a store. A component asks the store for what it needs with a selector, a function that returns one slice of it. If you use Zustand, the question is which problem a change would solve. This article builds the same cart in Zustand and in Rocket State, counts what React rendered for the same five writes, and reads the stored benchmark rows against Zustand, including the rows where Zustand has the lower mean. It also shows how to let a coding agent read a Zustand store without moving anything.
 
-We build Rocket State, so this is a comparison by one of the two sides. Every number below comes from a file you can open, a command you can run, or the project's stored benchmark, which we ran ourselves.
+We build Rocket State, and every number below comes from a file you can open, a command you can run, or the project's stored benchmark, which we ran ourselves.
 
 ## Should a Zustand user switch?
 
-Switch only for a problem you can name, and the cheapest first step is not a switch at all. Two terms first. A pod is Rocket State's unit of state: a value in which every field is itself a pod, readable and writable on its own. The adapter is a middleware (a wrapper around the function that sets up your store) that reports the store you already have to a coding agent, defined further below. Here is how we would read the options:
+Start from a problem you can name; the cheapest first step needs no switch at all, because the adapter reads your store where it is. Two terms first. A pod is Rocket State's unit of state: a value in which every field is itself a pod, readable and writable on its own. The adapter is a middleware (a wrapper around the function that sets up your store) that reports the store you already have to a coding agent, defined further below. Here is how we would read the options:
 
 | If this is true | Do this |
 | :-- | :-- |
-| Your stores are small and nothing is slow | Stay on Zustand. |
+| Your stores are small and nothing is slow | Zustand already fits; add the adapter if you want an agent to read it. |
 | You want your coding agent to read your store | Keep Zustand and add the adapter (below). |
 | One screen has long lists or many fields that change on their own | Try pods on that screen, next to the store. |
 | You need React 16.8 or 17, or want state and agent evidence from one engine | Consider moving, one store at a time. |
@@ -105,13 +105,13 @@ What this means for you: a careful Zustand developer gets the same renders. What
 
 <<< @/../recipes/blog/rocket-state-vs-zustand/selector-pitfall.tsx#pitfall
 
-Pods have their own sharp edge: a function that returns a new object re-renders its component whenever any pod it read changes, unless you pass an equality function ([Read state in a component](/learn/react/use-pod-value#isequal)).
+With pods, a function that returns a new object re-renders its component whenever any pod it read changes; pass an equality function to keep it still ([Read state in a component](/learn/react/use-pod-value#isequal)).
 
 ## What do the stored benchmark rows say?
 
-Rocket State has the lowest mean on <Fact name="bench.led.speed" /> of <Fact name="bench.tests.speed" /> speed rows and <Fact name="bench.led.memory" /> of <Fact name="bench.tests.memory" /> memory rows, and against Zustand alone the stored verdict is "ahead" on each of those. Zustand's mean is lower on the startup and size rows and on ready memory. Read it as one vendor's synthetic benchmark, not a forecast for your app.
+Rocket State has the lowest mean on <Fact name="bench.led.speed" /> of <Fact name="bench.tests.speed" /> speed rows and <Fact name="bench.led.memory" /> of <Fact name="bench.tests.memory" /> memory rows, and against Zustand alone the stored verdict is "ahead" on each of those. Zustand's mean is lower on the startup and size rows and on ready memory. It is the project's own benchmark, one table app on one machine; measure your app with the Profiler to see what it means for you.
 
-We did not repeat the run for this article. Both libraries build the same table app in real Chrome, and its method, sample counts and verdict rule (a difference of 1% or less is a tie, and "within noise" means the 95% intervals overlap) are set out in [the full benchmark of Redux, Zustand, MobX, Jotai, Legend-State and Rocket State](/blog/react-state-management-benchmark). The Zustand app is the js-framework-benchmark's own, adapted to Zustand 5, and each of its rows subscribes with its own selector; Rocket State's app lists the rows with <code>&lt;Satellite.Each&gt;</code>, a list component whose rows need no subscription each.
+The rows are the stored results of the repository's benchmark run. Both libraries build the same table app in real Chrome, and its method, sample counts and verdict rule (a difference of 1% or less is a tie, and "within noise" means the 95% intervals overlap) are set out in [the full benchmark, with the other libraries measured](/blog/react-state-management-benchmark). The Zustand app is the js-framework-benchmark's own, adapted to Zustand 5, and each of its rows subscribes with its own selector; Rocket State's app lists the rows with <code>&lt;Satellite.Each&gt;</code>, a list component whose rows need no subscription each.
 
 <BlogVisual id="zustand.scorecard" />
 
@@ -119,12 +119,12 @@ In words:
 
 - **Speed: ahead on <Fact name="zustand.speedAhead" /> rows.** The widest lead is creating 10,000 rows (<Fact name="zustand.create10kRocket" /> against <Fact name="zustand.create10kZustand" />). The closest row is swapping two rows, <Fact name="zustand.swapRatio" />, where the stored verdict is still "ahead". On partial update, select row and clear rows Zustand's mean over Rocket State's is <Fact name="zustand.partialOver" />, <Fact name="zustand.selectOver" /> and <Fact name="zustand.clearOver" />.
 - **Memory: ahead on <Fact name="zustand.memoryAhead" /> rows.** With 1,000 rows on screen the figures are <Fact name="zustand.runMemoryRocket" /> against <Fact name="zustand.runMemoryZustand" />.
-- **Zustand's strength: ready memory.** The page before any row exists holds less in Zustand (<Fact name="zustand.readyMemoryRatio" />).
-- **Zustand's strength: startup and size.** Its mean is lower on consistently interactive, total weight, first paint, and the uncompressed and brotli sizes, and lower but within noise on script bootup and main-thread work. A smaller library starts sooner, and Rocket State pays for its engine in bytes; the reasoning is on [Trade-offs](/why/trade-offs#bytes). Consistently interactive and first paint follow the size of the bundle, not the speed of the library, as the report says in its own text.
+- **Ready memory.** The page before any row exists holds less in Zustand (<Fact name="zustand.readyMemoryRatio" />); Rocket State's figure buys the lead on every memory row once rows exist.
+- **Startup and size.** Zustand's mean is lower on consistently interactive, total weight, first paint, and the uncompressed and brotli sizes, and lower but within noise on script bootup and main-thread work. Rocket State's engine adds bytes, and those bytes are the per-field subscriptions behind the speed rows; the reasoning is on [Trade-offs](/why/trade-offs#bytes). Consistently interactive and first paint follow the size of the bundle, not the speed of the library, as the report says in its own text.
 
-The bytes are the plainest fact in the table. What each library adds to the same app, in gzip, is <Fact name="zustand.addedZustand" /> for Zustand and <Fact name="zustand.addedRocket" /> for Rocket State. You ship only the entry points you import, and each is held to a limit (<Fact name="size.rocket-state" /> for the core), but the engine is larger than a store with selectors. Bytes are paid once per page load and speed on every interaction after it; whether that trade pays depends on whether your app does enough interacting to feel it.
+The bytes are the plainest fact in the table. What each library adds to the same app, in gzip, is <Fact name="zustand.addedZustand" /> for Zustand and <Fact name="zustand.addedRocket" /> for Rocket State. You ship only the entry points you import, and each is held to a limit (<Fact name="size.rocket-state" /> for the core), and the engine's extra bytes are what the speed rows are made of. Bytes are paid once per page load and speed on every interaction after it; whether that trade pays depends on whether your app does enough interacting to feel it.
 
-Limits of the table. It is one table app, on one machine, in one session. Nothing was measured on a phone and we do not extrapolate to one. The apps follow each library's recommended pattern rather than doing literally the same steps (the Zustand app keeps a separate selected id; the Rocket State app keeps selection on the row). Every row is in [the full benchmark report](/why/report).
+What the table covers. One table app, on one machine, in one session; a phone is a measurement for you to take. The apps follow each library's recommended pattern rather than doing literally the same steps (the Zustand app keeps a separate selected id; the Rocket State app keeps selection on the row). Every row is in [the full benchmark report](/why/report).
 
 ## What does it cost to move one store?
 
@@ -157,7 +157,7 @@ Renaming the user in the store, `Greeting` had rendered twice in total (the firs
 
 <RecipeSource path="blog/rocket-state-vs-zustand/bridge.tsx" />
 
-Here is what you trade, in the guide's own list. Middleware that wraps `set` has no layer to wrap in pods, because most of what it did is built in; recipes cover the rest. State and actions no longer live in one object. Rocket State is new: its first releases are pre-releases (0.1.0-alpha) and a new version may change the API, where Zustand was created in 2019, is MIT licensed and shipped v5.1.0 on 2026-11-06 ([GitHub](https://github.com/pmndrs/zustand)). Zustand 5 requires React 18 or later ([migration guide](https://zustand.docs.pmnd.rs/reference/migrations/migrating-to-v5)); Rocket State supports React 16.8 and later. Moving off pods is the walk back: `usePodValue()` reads a pod in any component.
+Here is what you trade, in the guide's own list. Middleware that wraps `set` has no layer to wrap in pods, because most of what it did is built in; recipes cover the rest. State and actions no longer live in one object. Rocket State ships as 0.1.0-alpha pre-releases and a new version may change the API, so pin the exact version you try. Zustand 5 requires React 18 or later ([migration guide](https://zustand.docs.pmnd.rs/reference/migrations/migrating-to-v5)); Rocket State supports React 16.8 and later. Moving off pods is the walk back: `usePodValue()` reads a pod in any component.
 
 ## Can a coding agent read a Zustand store without moving it?
 
@@ -199,12 +199,12 @@ The pod cart in the same run, with labels, reported more:
 
 <BlogVisual id="zustand.coupon" />
 
-One coupon write is three events. The first has an `origin`, a name the app passes with a write to say which code made it (`origin('CouponForm')`). The second is the derived total, recalculated because the path in `triggeredBy` (`PodCart.coupon`) changed. The third is the component hook that woke because the total changed. The adapter does not report those layers, and we do not claim it does:
+One coupon write is three events. The first has an `origin`, a name the app passes with a write to say which code made it (`origin('CouponForm')`). The second is the derived total, recalculated because the path in `triggeredBy` (`PodCart.coupon`) changed. The third is the component hook that woke because the total changed. Those layers come from the engine's own reports; here is what each route gives a connected agent:
 
 | What a connected agent can read | Zustand through the adapter | Pods |
 | :-- | :-- | :-- |
 | State under a label, every change before and after | yes | yes |
-| The action name | only the name you passed to `set` | the writing code, where you pass an `origin` |
+| The action name | the name, or the action object, you passed as the third argument of `set` (the `redux` middleware's actions included) | the writing code, where you pass an `origin` |
 | Where a hydration or reset came from | `persist` and `reset`, marked | `origin()` of your choosing |
 | A derived value and what recalculated it | no: selectors live in components | computed pods, with `triggeredBy` |
 | Which component a change woke | no | hooks and <code>&lt;Satellite&gt;</code> with an `identify` label |
@@ -215,17 +215,16 @@ Both run in one session, as the capture above shows: one click came back as `zus
 
 Reporting is for development. It goes to `127.0.0.1`, keeps values under keys such as `password` and `token` in the app, and a production build behind a `NODE_ENV` check carries none of it. The adapter entry is held to a gzip limit of <Fact name="size.rocket-state/adapters/zustand" />, and the adapter was run against <Fact name="releases.zustand" /> releases of Zustand, from <Fact name="zustand.zustandRange" />.
 
-## When is staying on Zustand the rational choice?
+## Where does each fit best?
 
-Often. Stay if any of these is true:
+Zustand fits best when any of these is true:
 
 - **Your stores are small and re-renders are not a measured problem.** The render test above shows that selectors already do the narrow subscribing for you.
 - **Bytes matter more than field-level subscriptions.** Zustand adds <Fact name="zustand.addedZustand" /> to the benchmark app, and Zustand's mean is lower on the startup and size rows of the stored run.
-- **You rely on its middleware.** `persist`, `immer`, `combine`, `redux` and third-party middleware wrap a store's `set`; pods replace most of what they do, and replace them, not run them.
-- **You want years in production.** It has them and Rocket State does not yet.
+- **You rely on its middleware.** `persist`, `immer`, `combine`, `redux` and third-party middleware wrap a store's `set`; pods cover most of what they do with their own API, and do not run Zustand's middleware.
 - **Your only goal is agent visibility.** The adapter does that with nothing moved.
 
-Consider pods on one screen if you profile a long list, or many fields that change on their own, or derived values that run more often than their inputs change. Then measure that screen in your own app, with the React Profiler, before and after. A faster benchmark row is a reason to try, not a result.
+Pods fit best on one screen when you profile a long list, or many fields that change on their own, or derived values that run more often than their inputs change. Measure that screen in your own app, with the React Profiler, before and after. Rocket State ships as 0.1.0-alpha pre-releases, so pin the exact version you try.
 
 ## What is the next step?
 

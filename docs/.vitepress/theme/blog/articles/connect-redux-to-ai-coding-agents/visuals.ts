@@ -18,12 +18,12 @@ const flow: FlowData = {
   links: [
     { from: 'store', to: 'server', label: `${CART_ADDED.type}, ${CART_ADDED.action?.type ?? ''}` },
     { from: 'client', to: 'server', label: 'status, wait_for_event' },
-    { from: 'server', to: 'store', label: 'the tools only read', isAbsent: true },
+    { from: 'server', to: 'store', label: 'no tool writes to the store', isAbsent: true },
   ],
   steps: [
     { caption: 'A click or a test acts in the app, and the reporter sends the action and the new state to the server on your machine.', links: 1 },
     { caption: 'The client asks what happened since its cursor, and the server answers with the event.', links: 2 },
-    { caption: 'The tools only read: nothing goes back into the store. A browser tool, a test or you makes the change.', links: 3 },
+    { caption: 'No tool writes to your app: nothing goes back into the store. A browser tool, a test or you makes the change.', links: 3 },
   ],
 };
 

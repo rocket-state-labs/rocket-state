@@ -91,7 +91,7 @@ const fromAgent = `M${AGENT.x + AGENT.width / 2} ${AGENT.y} L${SERVER.x + SERVER
             {{ label }}
           </text>
         </g>
-        <text class="rc-note" :x="AGENT.x + AGENT.width / 2 + 10" :y="(AGENT.y + SERVER.y + SERVER.height) / 2 + 4">only reads</text>
+        <text class="rc-note" :x="AGENT.x + AGENT.width / 2 + 10" :y="(AGENT.y + SERVER.y + SERVER.height) / 2 + 4">reads</text>
         <g class="am-lock rc-fade" :class="{ 'is-shown': step === 3 }">
           <circle :cx="SESSION.x + SESSION.width / 2" :cy="SESSION.y - 28" r="16" />
           <path :d="`M${SESSION.x + SESSION.width / 2 - 5} ${SESSION.y - 29} v-4 a5 5 0 0 1 10 0 v4`" />

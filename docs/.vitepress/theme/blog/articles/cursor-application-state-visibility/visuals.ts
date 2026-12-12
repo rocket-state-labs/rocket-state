@@ -37,7 +37,7 @@ const loop: ConsoleData = {
   alt: `A console with a status call that lists the labels Cart and Ui, a wait_for_event call that returns two events, cart/add and drawer/opened, and the second, ${changeWords(OPENED)}, lit.`,
   source: FROM_CAPTURE,
   prompt: 'The cart badge goes to 1 when I click "Add a fuel cell", but the drawer stays closed. Use the rocket-state tools.',
-  note: 'Calls made by a script, not by a model.',
+  note: 'Calls made by a script of ours over MCP, as a client makes them.',
   entries: [
     {
       tool: 'status',
@@ -116,7 +116,7 @@ const missing: MatrixData = {
       label: 'Nothing arrived',
       cells: [
         { text: `\`timedOut: ${quiet.timedOut}\`, no \`notMatching\`, \`connected: ${lastStatus.connected}\`` },
-        { text: 'the click did not reach a reported store' },
+        { text: 'no write reached a reported store, or one changed it in place' },
         { text: 'the handler, the label, the troubleshooting page' },
       ],
     },
@@ -124,7 +124,7 @@ const missing: MatrixData = {
   steps: [
     { caption: 'connected: false. No app has reported: give both sides the same port.', rows: 1, columns: 3, lit: [0] },
     { caption: 'A timeout with notMatching: the app did act, and the filter was wrong.', rows: 2, columns: 3, lit: [1] },
-    { caption: 'A timeout with nothing filtered out: the click did not reach a reported store.', rows: 3, columns: 3, lit: [2] },
+    { caption: 'A timeout with nothing filtered out: no write reached a reported store, or one changed it in place.', rows: 3, columns: 3, lit: [2] },
   ],
 };
 

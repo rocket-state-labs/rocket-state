@@ -69,7 +69,7 @@ const privacy: DrawingData = {
   alt: 'Three stores and three ways to keep data from an agent: no label, a hidden key, or leaving the whole store out.',
   source: 'Conceptual: the rules are from the documentation, and no data is shown',
   markdown:
-    'A store with no label is never sent. A value under a key on the list (such as `accessToken`) is kept in the app and reported as `Redacted`; a value under a name not on the list is sent. A session started with `except: [\'Payment\']` leaves that whole store out, its name included.',
+    'A store with no label is never sent. A value under a key on the list (such as `accessToken`) is kept in the app and reported as `Redacted`; a value under a name not on the list is sent. A session started with `except: [\'Payment\']` leaves that whole store out: its values never leave the page.',
   steps: [
     { caption: 'A store with no label is never sent.' },
     { caption: 'A value under a listed key, such as accessToken, stays in the app.' },
@@ -98,7 +98,7 @@ function consoleOf(shape: Shape, title: string, lit: boolean): ConsoleData {
     alt: `An agent's console: a status call and a wait_for_event call, and the three events of the shopper's actions${lit ? ', the third one\'s action lit' : ''}.`,
     source: FROM_CAPTURE,
     prompt: "Why does the product page say 'Product not found'?",
-    note: 'Calls made by a script, not by a model.',
+    note: 'Calls made by a script of ours over MCP, the way a client makes them.',
     entries: [
       {
         tool: 'status',

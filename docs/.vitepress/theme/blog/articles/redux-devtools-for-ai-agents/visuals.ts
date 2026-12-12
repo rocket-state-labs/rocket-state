@@ -59,7 +59,7 @@ const fix: DrawingData = {
   ],
 };
 
-/** What each reader documents, as the pages we read describe them. */
+/** What each reader documents, as the pages the article cites describe them. */
 const CAPABILITIES: Array<[string, string, string]> = [
   ['Shows dispatched actions', 'yes', 'yes'],
   ['Shows what each changed', 'yes', 'yes'],
@@ -76,7 +76,7 @@ const compare: MatrixData = {
   kind: 'matrix',
   title: 'What each documents',
   alt: 'A grid comparing what Redux DevTools and the Rocket State server each document, with time travel and stack traces on one side and cursor, wait and filters on the other.',
-  source: 'As documented when we wrote this; both change. "Not described": not in the pages we read',
+  source: 'As documented when we wrote this; both change. "Not described": not listed on the pages the article cites',
   corner: 'What it does',
   columns: ['Redux DevTools extension', 'Rocket State server, Redux store'],
   rows: CAPABILITIES.map(([label, extension, server]) => ({ label, cells: [cellOf(extension), cellOf(server)] })),
@@ -122,7 +122,7 @@ const agentConsole: ConsoleData = {
     { caption: 'The question, as a reader would ask it.', calls: 0 },
     { caption: 'status: the app is connected; keep the cursor it returns.', calls: 1 },
     { caption: 'wait_for_event: the next events that are not heartbeats.', calls: 2 },
-    { caption: `The second, ${String(RECALCULATED.msSinceSessionStart - APPLIED.msSinceSessionStart)} ms later, takes the discount off again.`, calls: 2, isLit: true },
+    { caption: 'The second, dispatched by the listener in the same millisecond, takes the discount off again.', calls: 2, isLit: true },
   ],
 };
 

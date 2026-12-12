@@ -68,18 +68,18 @@ const reports: MatrixData = {
   kind: 'matrix',
   title: 'What each source reports',
   alt: 'A matrix compares what Redux, Zustand and a pod report, with filled cells for what is reported and empty marks for what is not.',
-  source: 'From the adapters\' pages and the capture above. The last row is documented, not captured here.',
+  source: 'From the adapters\' pages and the capture above. The last row is from the engine\'s pages.',
   corner: 'What can be read',
   columns: ['Redux', 'Zustand', 'A pod'],
   rows: [
     { label: 'What changed, before and after', cells: [{ mark: 'yes' }, { mark: 'yes' }, { mark: 'yes' }] },
     {
       label: 'The action that caused it',
-      cells: [{ text: 'the Redux action' }, { text: 'the name given to `set`' }, { text: "a reducer pod's action" }],
+      cells: [{ text: 'the Redux action' }, { text: 'the name given to `set`' }, { text: "a reducer pod's action, an async pod's status" }],
     },
     { label: 'Who made the write', cells: [{ mark: 'no' }, { text: '`persist` and `reset` only' }, { text: 'the `origin()` you pass' }] },
     { label: 'What woke a reaction', cells: [{ mark: 'no' }, { mark: 'no' }, { text: '`triggeredBy`' }] },
-    { label: 'Which component rendered', cells: [{ mark: 'no' }, { mark: 'no' }, { text: 'documented, not captured here' }] },
+    { label: 'Which component rendered', cells: [{ mark: 'no' }, { mark: 'no' }, { text: "documented in the engine's pages" }] },
   ],
   steps: [
     { caption: 'Every source reports what changed, and what each library calls the cause.', rows: 2, columns: 3 },

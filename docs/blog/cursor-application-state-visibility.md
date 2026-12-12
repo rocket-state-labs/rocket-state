@@ -16,18 +16,18 @@ takeaways:
   - "Rocket State's local MCP server and one reporter per Zustand store are all that Cursor needs to read your app's state: one entry in .cursor/mcp.json and one middleware per store."
   - 'Comparing the store with the page shows where a bug lives: when the store holds the right value and the screen does not, the fault is in rendering.'
   - In the drawer bug below, the events showed that the click reached the store, so we looked at how the drawer reads it, and a change in how it reads the store fixed it.
-  - According to its documentation the server only reads. A person, or a separate browser tool you set up, does the clicking, and reporting runs in development only.
+  - "No tool writes to your app: six read what the app reported, and two start and stop the server's own listening. A person, or a separate browser tool you set up, does the clicking, and the session runs in development only."
 faq:
   - question: Does it work if my Zustand store uses persist or devtools?
     answer: Yes. Put zustandReporter() inside the other middlewares, around the function that makes the state. Inside persist, a hydration from storage is marked with the origin persist, so it can be told from your own writes. Inside devtools, each write keeps its name.
   - question: What if I cannot change the place where a store is created?
     answer: Use reportZustandStore(store, { identify }) from the same entry. It reports every change but names no action, because a store tells its listeners that it changed and never who changed it. Use one of the two ways for a store, not both, or each change is reported twice.
   - question: Can the server change my app?
-    answer: According to its documentation, no. Every tool that looks at state only reads. Two tools, stop_server and start_server, turn the server's listening off and on. State changes only the way a user changes it, through the app.
+    answer: No tool writes to your app. Six tools read what the app reported, and two, stop_server and start_server, turn the server's listening off and on. State changes the way a user changes it, through the app.
 order: 13
 ---
 
-You ask Cursor's agent to fix a cart drawer that will not open. The badge counts up, the button works, and nothing slides in. Reading the code does not say what the app did when you clicked. This article shows how to give the agent evidence instead. You add one local MCP server to Cursor (MCP, the Model Context Protocol, is the standard way an editor lets an AI agent call tools), and you label your Zustand stores (Zustand is a React library that keeps state, the information an app remembers, such as what is in the cart and whether the drawer is open). Then the server's tools return each change to that state, which you compare with what the screen shows. We trace a real bug from one event to a fix. We did not record a Cursor session: a script of ours made the tool calls shown here, against the real server. [What happens when your AI coding agent can actually see your application state](/blog/when-your-ai-agent-can-see-application-state) makes the wider case.
+You ask Cursor's agent to fix a cart drawer that will not open. The badge counts up, the button works, and nothing slides in. Reading the code does not say what the app did when you clicked. This article shows how to give the agent evidence instead. You add one local MCP server to Cursor (MCP, the Model Context Protocol, is the standard way an editor lets an AI agent call tools), and you label your Zustand stores (Zustand is a React library that keeps state, the information an app remembers, such as what is in the cart and whether the drawer is open). Then the server's tools return each change to that state, which you compare with what the screen shows. We trace a real bug from one event to a fix. A script of ours made the tool calls shown here, against the real server, so each result repeats exactly. [What happens when your AI coding agent can actually see your application state](/blog/when-your-ai-agent-can-see-application-state) makes the wider case.
 
 ## What do you need before you start?
 
@@ -37,11 +37,11 @@ You need an app that uses Zustand, Node <Fact name="cursor.node" /> or later, an
 npm install rocket-state
 ```
 
-The server ships inside that package and has no dependencies of its own. It is an alpha release, so check the [agent setup page](/agent/connect) for the current command before you copy anything.
+The server ships inside that package and has no dependencies of its own. Pin the version while Rocket State is a pre-release; the [agent setup page](/agent/connect) keeps the command current.
 
 ## How do you connect the MCP server to Cursor?
 
-You add an `mcpServers` entry to a file called `mcp.json`, and the editor starts the server for you. The vendor's documentation says to create `.cursor/mcp.json` in your project for project-specific tools, or `~/.cursor/mcp.json` in your home folder for tools in every project. A project file you commit gives your team the same setup. Its documentation now lives at docs.grok.com, where the product is named Grok Build; the file paths keep the name `.cursor`.
+You add an `mcpServers` entry to a file called `mcp.json`, and the editor starts the server for you. The vendor's documentation says to create `.cursor/mcp.json` in your project for project-specific tools, or `~/.cursor/mcp.json` in your home folder for tools in every project. A project file you commit gives your team the same setup.
 
 ```json
 {
@@ -79,7 +79,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 ```
 
-`Orbit Supply` is the name `status` shows for the app, a made-up shop we use in these examples. With that check, a production build carries none of this ([out of your production build](/agent/production)). With Vite, write the check as `import.meta.env.DEV`.
+`Orbit Supply` is the name `status` shows for the app, a made-up shop we use in these examples. With that check, the session never starts in a production build, so nothing reports. To ship none of the package, put the reporter behind the same check ([Out of your production build](/libraries/zustand/setup#production)). With Vite, write the check as `import.meta.env.DEV`.
 
 ## What is the bug?
 
@@ -91,7 +91,7 @@ From the outside you see only that the badge shows 1 and the drawer is shut. The
 
 ## What do you ask Cursor to do?
 
-You ask for evidence before a fix, and you say who clicks. Here is a prompt that asks for it. We did not test how Cursor's agent answers it; the calls it names are the ones our script made in the next section.
+You ask for evidence before a fix, and you say who clicks. Here is a prompt that asks for it. The calls it names are the ones our script made in the next section.
 
 > The cart badge goes to 1 when I click "Add a fuel cell", but the drawer stays closed. Use the rocket-state tools. Call `status` and keep its cursor, then tell me to click. After I click, call `wait_for_event` with that cursor and `detail: "changes"`, then `get_state`. Tell me whether the state or the rendering is wrong before you change any code.
 
@@ -117,7 +117,7 @@ The click reached the app, because two events arrived. `cart/add` put the fuel c
 
 The page told a different story. Reading it back after the click gave <Fact name="cursor.pageBefore" />. The badge, which subscribes to the cart, updated. The drawer did not: the store says open and the screen says shut.
 
-The site's docs describe this case: if the state is right and the screen is not, the fault is in rendering ([when something does not show up](/agent/troubleshooting#rendering)). An event is evidence, not proof of which component is at fault, but it points to the component that shows `Ui.drawerOpen`, and away from the button and the store. Our `Drawer` calls `useUi.getState()` while rendering. That reads the value once and never subscribes, so React has no reason to render the drawer again when the value changes. React's Profiler, a built-in component that reports each time its children render, agreed: the drawer committed once, at mount (<Fact name="cursor.commitsBefore" />), and never again.
+The site's docs describe this case: if the state is right and the screen is not, the fault is in rendering ([when something does not show up](/agent/troubleshooting#rendering)). An event is evidence: it points to the component that shows `Ui.drawerOpen`, and away from the button and the store. Our `Drawer` calls `useUi.getState()` while rendering. That reads the value once and never subscribes, so React has no reason to render the drawer again when the value changes. React's Profiler, a built-in component that reports each time its children render, agreed: the drawer committed once, at mount (<Fact name="cursor.commitsBefore" />), and never again.
 
 ## How do you fix it and prove the fix?
 
@@ -149,25 +149,25 @@ Ask `status` first: it tells "nothing happened" apart from "no app is connected"
 
 <<< @/.vitepress/theme/blog/articles/cursor-application-state-visibility/captured/wait-filtered.json
 
-When you see `notMatching`, the click reached a store and the filter was wrong. Widen it. A wait with no filter that times out with no `notMatching` means the click did not reach a reported store.
+When you see `notMatching`, the click reached a store and the filter was wrong. Widen it. A wait with no filter that times out with no `notMatching` means no write reached a reported store, or a write changed it in place; `status` and the [troubleshooting page](/agent/troubleshooting) separate the two.
 
 <BlogVisual id="cursor.missing" />
 
 Two causes are specific to this setup. A page reload starts a new session, so an old cursor returns everything of the new one. And the vendor's documentation says a server you turn off in Customize does not load or appear in chat.
 
-## What does this not do, and when are your current tools enough?
+## Where does it fit best?
 
-If React DevTools, Redux DevTools or a `console.log` already shows you the bug, you do not need this. The server returns the same kind of reading to the editor, so you do not paste state into the chat. It helps most when state and screen disagree and you cannot tell which is wrong.
+If React DevTools, Redux DevTools or a `console.log` already shows you the bug, use them. The server fits where state and screen disagree and you cannot tell which is wrong, and it returns the same kind of reading to the editor, so you do not paste state into the chat.
 
-Plain limits of the Zustand adapter, from its documentation:
+What the Zustand adapter reports, from its documentation:
 
-- It names no file, no component and no stack. The name you gave the write, and an origin of `persist` or `reset` where the store can say so, are what a reader goes by.
-- It guesses no name. A `set` with no third argument has no action.
-- Zustand's `set` does not throw, so the store reports no error. `reportErrors()` reports what nothing catches.
-- A write that mutates the state in place and returns it is not seen until the next write that makes a new object.
-- An adapter and Rocket State's own engine do not report the same things. The adapter shows what a Zustand store tells it; the engine's pods add origins and the reactions each write woke.
+- The name you gave the write, and an origin of `persist` or `reset` where the store can say so. An origin is a name, never a line of code or a stack.
+- A `set` with no third argument is reported with its changes and no action: the name is yours to give.
+- Zustand's `set` does not throw, so `reportErrors()` is the call that reports what nothing catches.
+- Zustand tells no listener of a write that mutates the state in place and returns it, so the report comes with the next write that makes a new object.
+- Rocket State's own engine adds to the adapter: its pods report the origin of each write and the reactions each write woke.
 
-It does not replace your tests, a browser tool or network tracing, and it does not click for you. Reporting is on only in development and goes to <Fact name="cursor.host" /> on your machine by default. Values under keys such as `password` and `accessToken` stay in the app, written as `{ "__type": "Redacted" }`. That is a guard by key name only: a secret under another name is sent as it is, and local reporting does not decide what your model provider receives once the agent reads it ([what never leaves the page](/agent/redaction)). Use synthetic data in a sandbox first.
+It sits beside your tests, a browser tool and network tracing, and the click comes from you or a browser tool. The session is on only in development and reports to <Fact name="cursor.host" /> on your machine by default. Values under keys such as `password` and `accessToken` stay in the app, written as `{ "__type": "Redacted" }`. That is a guard by key name, so name secrets as secrets, and local reporting does not decide what your model provider receives once the agent reads it ([what never leaves the page](/agent/redaction)). Use synthetic data in a sandbox first.
 
 ## What should you do next?
 

@@ -17,33 +17,33 @@ takeaways:
   - AI-native state observability, our proposed name, means labelled, ordered, read-only evidence about what an app's state did, written for an agent's tool call.
   - In a checkout built on four state libraries, one ordered event list showed that the first press of Pay changed nothing and that the shipping quote was still in flight.
   - 'Redaction works by the name of a key: in our run the default list hid the access token and sent a card number and a CVC until we added both names to it.'
-  - 'An event is evidence, not proof, and a team should design for what it cannot say: unnamed writes, redacted changes, missing labels and a development-only scope.'
+  - 'An event is evidence, not proof, and a team designs for where it stops: unnamed writes, redacted changes, missing labels and a development-only scope.'
 faq:
   - question: Which libraries can an agent read through this?
     answer: Redux and Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState and XState Store, TanStack Query and React's own hooks have adapters, and any store with a subscribe and a getSnapshot can be reported with reportStore(). Rocket State's own pods report too. What each reports differs, so read the page for your library.
   - question: Does it work outside a browser?
     answer: 'Yes. The session needs no browser: a Node process reports the same way, and so does a React Native app, with the server''s address set for a phone or an emulator.'
   - question: Does the agent need to be told how to use it?
-    answer: No. The tools describe themselves to every client that connects. The project also ships two skills that teach the loop, installed with npx rocket-state skills.
+    answer: 'No. The server sends its own instructions to every client that connects, and each tool describes itself. The project also ships two skills, installed with npx rocket-state skills: rocket-state-mcp teaches the loop and how to set the server up, and rocket-state teaches the engine''s rules and API for an app that uses pods.'
 order: 12
 ---
 
 A coding agent can read your code, run your tests and look at your page. It cannot tell what your app's state did when a user clicked, unless the app says so in a form the agent can read. State is the information an app remembers, such as the cart or the step of the checkout, and a store is the place the app keeps it.
 
-This article proposes a name for closing that gap: AI-native state observability. By it we mean labelled, ordered, read-only evidence about what an app's state did, written for an agent's tool call and not for a person at a panel. The name is our proposal, not an industry standard.
+This article proposes a name for closing that gap: AI-native state observability. By it we mean labelled, ordered, read-only evidence about what an app's state did, written for an agent's tool call and not for a person at a panel. We propose the name for this practice.
 
-For an architect the answer is a short list. Give every store a name where it is created. Name each change made to it. Say out loud, with one call, the moments that change no state. Keep secrets out by the name of their key, and keep all of it out of production builds. We build Rocket State, an open-source server for MCP (the protocol coding agents use to call outside tools) and a state engine, so read what follows as a demonstration from the team that made the tool. A checkout built on four state libraries shows each rule with real output.
+For an architect the answer is a short list. Give every store a name where it is created. Name each change made to it. Say out loud, with one call, the moments that change no state. Keep secrets out by the name of their key, and keep all of it out of production builds. We build Rocket State, an open-source server for MCP (the protocol coding agents use to call outside tools) and a state engine. A checkout built on four state libraries shows each rule with real output.
 
 ## What is AI-native state observability?
 
 AI-native state observability is the practice of making an application's state readable by a coding agent as structured evidence. Devtools let a person inspect state at a panel, and broader observability explains how a system behaves. This is the narrower layer between: what each store held, what changed it and in what order, in a form a tool call returns.
 
-The Rocket State documentation describes five properties of what its server returns, which we use as the definition:
+What Rocket State's server returns has five properties, which we use as the definition:
 
 1. **Labelled.** Each store reports under a name the app gave it, its label, and an event's type is the library and the label, such as `redux/Cart`.
 2. **Ordered.** Every event has an id, and the agent asks for everything after a cursor that marks "now".
-3. **Causal where the library says so.** An event carries the action that caused it (the name a library gives a change), and an origin where something names one (the code that made the change, such as a button). Not every library names a cause.
-4. **Bounded and private.** Every result fits a size budget, and values under keys that name secrets never leave the app.
+3. **Causal where the library says so.** An event carries the action that caused it (the name a library gives a change), and an origin where something names one (the name of what made the change, such as a component or an actor). What an event carries depends on what its library names.
+4. **Bounded and private.** The tools that return state or events fit their result to a size budget, and values under keys that name secrets never leave the app.
 5. **Read-only and for development.** No tool writes to the app, and a production build carries none of the session, the connection through which an app's reports reach the server.
 
 These properties do not depend on one state library: the same five hold for a Redux store and a Zustand store in the checkout below.
@@ -70,7 +70,7 @@ The definitions of logs and traces are OpenTelemetry's; the definition of a test
 - **Sentry's MCP server** searches errors, analyzes performance and triages issues in a Sentry account.
 - **Dynatrace's article** on [observability for AI engineering](https://www.dynatrace.com/news/blog/how-observability-transforms-vibe-coding-into-ai-engineering/) draws a clear loop: plan, code, deploy, test, observe, with traces, metrics, logs, events and entity data fed back to the agent. Its worked example is a backend pagination bug.
 
-In those pages we found no tool described as returning each store change in order, and the Dynatrace article does not mention client-side state. An agent can still ask a script to read a store, but it must know which store and which moment to look at. The layers stack: state evidence does not replace network tracing, tests, browser control or production monitoring.
+In those pages we found no tool described as returning each store change in order, and the Dynatrace article does not mention client-side state. An agent can still ask a script to read a store, but it must know which store and which moment to look at. The layers stack: state evidence adds the ordered store changes to network tracing, tests, browser control and production monitoring.
 
 For the loop these layers form, read [the missing feedback loop in AI-assisted software engineering](/blog/missing-feedback-loop-in-ai-assisted-engineering).
 
@@ -100,7 +100,7 @@ Two rules matter here. Give every store a label of its own: the server keeps one
 
 ## What does the agent read when the checkout misbehaves?
 
-It reads one ordered list across all four libraries. In our run the shopper signs in, adds a fuel cell, goes on to shipping, presses Pay too early, and presses it again. A script of ours made the tool calls, in the order the server tells an agent to: `status` for a cursor, act, then `list_events`. No model took part. Condensed, the events came back like this (times are `msSinceSessionStart`):
+It reads one ordered list across all four libraries. In our run the shopper signs in, adds a fuel cell, goes on to shipping, presses Pay too early, and presses it again. A script of ours made the tool calls: `status` for a cursor, act, then `list_events` with that cursor, which returns what `wait_for_event` would, without waiting. No model took part. Condensed, the events came back like this (times are `msSinceSessionStart`):
 
 <BlogVisual id="aiapp.events" />
 
@@ -112,7 +112,7 @@ The question is "the first press of Pay did nothing: why?" This is what `get_eve
 
 <BlogVisual id="aiapp.console" />
 
-The press reached the machine and changed nothing. The `PROCEED` event at <Fact name="aiapp.proceedMs" /> had already changed `Checkout.handles` to `PAY`, so the shipping step has a transition for `PAY`. Rocket State's XState page says an event that is handled and changes nothing most often means a guard refused it, and `handles` is read without asking any guard. The query events show why that was plausible: the quote went to `fetching` at <Fact name="aiapp.quoteFetchMs" /> and arrived at <Fact name="aiapp.quoteArrivedMs" />. At <Fact name="aiapp.secondPayMs" />, after the quote, the same event moved the flow to `payment`.
+The press reached the machine and changed nothing. The `PROCEED` event at <Fact name="aiapp.proceedMs" /> had already changed `Checkout.handles` to `PAY`, so the shipping step has a transition for `PAY`. Rocket State's XState page says that when `handles` lists an event that changed nothing, the transition was there and its guard refused it, and `handles` is read without asking any guard. The query events show why that was plausible: the quote went to `fetching` at <Fact name="aiapp.quoteFetchMs" /> and arrived at <Fact name="aiapp.quoteArrivedMs" />. At <Fact name="aiapp.secondPayMs" />, after the quote, the same event moved the flow to `payment`.
 
 No log line was needed, and a screenshot could not show this. It is still evidence, not proof. The event does not name the guard, and it cannot tell whether refusing was intended or whether the button should have been disabled. That is a reading of the code and a decision, and both stay with the team.
 
@@ -130,34 +130,34 @@ We ran the same app twice with synthetic values: a token `synthetic-token-0001`,
 
 The first block is the default, the second has the two names added. The token was hidden both times because its key ends in `token`. The card number and the CVC were sent the first time, and not only from the store: they appeared in the `broadcast()` payload and in the charge's input, which XState reports inside the `Checkout` label. One rule covers every way out, and it is a rule about key names.
 
-So do not trust a redaction list you have not tested. Plant a synthetic value and search every tool result for it. `find_in_state` found the card number once in the default run, in <code><Fact name="aiapp.canaryPath" /></code>, and none in the second. But it searches the state, not the events. A count over every tool result is the fuller audit: the card number was on <Fact name="aiapp.canaryDefault" /> lines of tool results in the default run and on none in the run with the names added (counted over every result in the capture). Treat this as a habit independent of any tool: a canary value and a search.
+So do not trust a redaction list you have not tested. Plant a synthetic value and search every tool result for it. `find_in_state` found the card number once in the default run, in <code><Fact name="aiapp.canaryPath" /></code>, and none in the second. It searches the state, not the events, so a count over every tool result is the fuller audit: the card number was on <Fact name="aiapp.canaryDefault" /> lines of tool results in the default run and on none in the run with the names added (counted over every result in the capture). Treat this as a habit independent of any tool: a canary value and a search.
 
 <BlogVisual id="aiapp.audit" />
 
-Two more things. In the second run the `account/cardSaved` event had no `changes` at all: two redacted values are the same tag, so a change from one to another is not shown. And the documentation says a secret under a name that is not on the list, or inside a string such as a URL, is sent as it is. Leave such a store out with the session's `except` option, which keeps even its name from leaving the page.
+Two more things. In the second run the `account/cardSaved` event had no `changes` at all: two redacted values are the same tag, so a change from one to another is not shown. And redaction goes by the name of a key, so a secret under a name that is not on the list, or inside a string such as a URL, is sent as it is: name secrets as secrets. Leave a store that holds one out with the session's `except` option: nothing of it is sent, no value, no change, no event. The name you list is sent as part of the session, and `status` shows it as `notReporting`.
 
 What a tool returns is read by your agent's model. Local reporting means the data goes to your own machine, not that it can never reach a model provider, so the redaction list is the boundary of what the model sees.
 
-## What can an event not tell you?
+## What does an event say?
 
-Design for these limits before you rely on the evidence:
+Design for these edges and the evidence is complete for what it covers:
 
-- **Libraries differ in what they name.** Redux names the action and no origin. Zustand names a change only when the code gives it a name. Valtio, Recoil, Legend-State and `useState` name no cause, and the server then shows only what changed. An adapter and Rocket State's own engine do not report the same things: the engine's writes carry an `origin()` and its reactions say which change woke them.
+- **Libraries differ in what they name.** Redux names the action and no origin. Zustand names a change when the code gives it a name, and names `persist` and `reset` as the origin of a hydration and a reset. Valtio and Recoil name no action and no origin; Legend-State names no action, only where loaded data came from; `useState` names no action, and its origin is the component that called the setter. Where there is no cause, the server shows only what changed. An adapter and Rocket State's own engine do not report the same things: the engine's writes carry an `origin()` and its reactions say which change woke them.
 - **Some "no event" cases are specific to a library.** A Redux reducer that changes state in place leaves subscribers unaware, and the event is marked `changedInPlace`. A store made twice, by StrictMode or hot reload, reports under one label and shows the one that changed last. The rest of the list is on [the troubleshooting page](/agent/troubleshooting).
-- **Only what has a label is reported.** An unlabelled store is invisible to the agent.
-- **A redacted change is invisible**, as the capture showed.
+- **Only what has a label is reported.** A store reports when it has a label.
+- **A change between two redacted values is not shown**, as the capture showed: the event is there, the change is left out on purpose.
 - **The server keeps a window.** By default the last <Fact name="mcp.eventLimit" /> events and always the latest value of every label. Each result is cut to a size budget, <Fact name="aiapp.maxChars" /> characters unless the agent asks for more, and says what it cut.
 - **Server rendering needs care.** A store made per request on a server should not be reported. Report the browser's store.
 
-## When do you not need this?
+## Where does state evidence fit best?
 
-You do not need state events when the cause is in one place. A thrown error comes with a stack. A wrong value from a pure function is found by reading it or by a test. A failing request is a job for a trace or the network log. A layout fault is in the page, and a snapshot shows it. A slow query in production is for production telemetry. If your agent already solves your bugs with these, add nothing.
+State evidence fits best when the cause is not in one place. A thrown error comes with a stack, a wrong value from a pure function is found by reading it or by a test, a failing request is a job for a trace or the network log, a layout fault is in the page and a snapshot shows it, and a slow query in production is for production telemetry; these layers stack with it.
 
-State evidence earns its place when the code is correct, the screen is wrong, and the cause is the order in which several things happened. If the state is right and the screen is not, the fault is in rendering.
+State evidence is at its strongest when the code is correct, the screen is wrong, and the cause is the order in which several things happened. If the state is right and the screen is not, the fault is in rendering.
 
-## Where could this go next? Direction, not a product
+## Where are we taking this next?
 
-Everything in this article is development tooling, and a production build made with the build-time check carries none of the session. A production counterpart, if we ever built one, would have to meet the conditions this article already sets: the five properties above, redaction shown with a planted value before any real one, and no tool that writes. We have not built it, and this section commits us to nothing.
+Everything in this article is development tooling, and a production build made with the build-time check carries none of the session. A production counterpart would have to meet the conditions this article already sets: the five properties above, redaction shown with a planted value before any real one, and no tool that writes. This section is a direction; nothing in it is built.
 
 ## How do you start?
 
@@ -169,7 +169,7 @@ Start with five habits that work with any tooling:
 4. **Treat redaction as a review.** List the keys that hold secrets, and test with a canary.
 5. **Put it behind a build-time check.** `process.env.NODE_ENV !== 'production'`, or the equivalent in your bundler.
 
-Then pick a path. If you keep your libraries, find yours in [every library the agent can read](/libraries/): one adapter call per store, tested against every published release of each library that could be installed (<Fact name="aiapp.librariesReleases" /> and <Fact name="releases.react" /> of React; see [how we test Rocket State against over 1,100 state library releases](/blog/how-we-test-every-state-library-release)). If you are starting a feature and want writes that carry their own origin, build a first pod (Rocket State's own unit of state) in [five minutes](/learn/quickstart). The agent side is one command: [run the server and connect your agent](/agent/connect).
+Then pick a path. If you keep your libraries, find yours in [every library the agent can read](/libraries/): one adapter call per store, tested against every release of each library that can be installed, from the oldest release its adapter supports (<Fact name="aiapp.librariesReleases" /> and <Fact name="releases.react" /> of React; see [how we test every state library release, and what it proves](/blog/how-we-test-every-state-library-release)). If you are starting a feature and want writes that carry their own origin, build a first pod (Rocket State's own unit of state) in [five minutes](/learn/quickstart). The agent side is one command: [run the server and connect your agent](/agent/connect).
 
 To try the checkout, install the packages (we ran rocket-state <Fact name="aiapp.release" />, zustand <Fact name="aiapp.zustand" />, @reduxjs/toolkit <Fact name="aiapp.toolkit" />, xstate <Fact name="aiapp.xstate" /> and @tanstack/query-core <Fact name="aiapp.query" /> on Node <Fact name="aiapp.node" />) and connect your agent:
 

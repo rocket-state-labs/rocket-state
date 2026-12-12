@@ -17,24 +17,24 @@ takeaways:
   - 'The loop has four steps: act, observe the state change, form a hypothesis, verify. Two server calls bracket the action: status for a cursor, wait_for_event for what came after.'
   - In the Orbit Supply cart, the click put the item in the store and the badge still read 0, so the fault was in the component, not the data; the fix and a test followed from that one event.
   - "In our run, a click that wrote nothing gave an empty answer, which pointed at the button's handler; the server's troubleshooting page lists the other causes to rule out first."
-  - The server's tools read and do not write, and it runs in development on your machine, so it sits beside browser tools, tests and your own reading of the code.
+  - No tool writes to your app, and the server runs in development on your machine, so it works beside browser tools, tests and your own reading of the code.
 faq:
   - question: Do you have to use Zustand?
     answer: No. The shop uses Zustand because it is common, and the loop is the same for Redux, MobX, Jotai and the others. An adapter reports each library's changes to the same server with the same tools, though what is reported differs by library, so read the page for yours.
   - question: Does the agent need to be told to use these tools?
-    answer: The tools describe themselves to every client that connects, and the loop is in their descriptions. The project also installs two skills that teach the loop, with npx rocket-state skills.
+    answer: The tools describe themselves to every client that connects, and the loop is in their descriptions. The project also installs two skills with npx rocket-state skills. One teaches the loop and how to connect a store, and the other teaches Rocket State's own engine.
   - question: Can the agent change your state through the server?
-    answer: No. The documentation says the tools that look at state only read. An agent changes state the way a user does, through the app.
+    answer: No. No tool writes to your app. Six read what the app reported, and two start and stop the server's own listening. An agent changes state the way a user does, through the app.
   - question: "What if your state is in Rocket State's own pods rather than a library?"
-    answer: 'Pods report too, with the origin of each write and what each reaction woke. That is richer than an adapter reports, and it is optional: nothing here needs a migration.'
+    answer: 'Pods report too, with the origin of each write and what each reaction woke. That is the engine adding to what an adapter reports, and it is optional: nothing here needs a migration.'
 order: 4
 ---
 
 When a screen looks wrong, there are two possible faults. The data behind it can be wrong, or the data can be right and the display did not follow it. An AI coding agent, a program that reads your code and runs commands for you, cannot tell which, because it cannot see state: the information an app remembers, such as which items are in a cart. This article shows what changes when it can. A small shop's cart badge stays at 0 after "Add to cart". One event, a short record of one change to the state, shows the data was right and the badge was wrong. Then the loop runs to the end: act in the app, observe, form a hypothesis, fix, and verify with a test. The same loop adds a feature.
 
-We build Rocket State, the open-source project whose server produced every result below. The server speaks MCP (the Model Context Protocol, the standard way an agent calls outside tools), so read this as a demonstration from the team that made the tool. The shop is the one the project's [agent page](/agent/) replays, rebuilt here and run again.
+We build Rocket State, the open-source project whose server produced every result below. The server speaks MCP (the Model Context Protocol, the standard way an agent calls outside tools), The shop is the one the project's [agent page](/agent/) replays, rebuilt here and run again.
 
-**What is real here.** Our script made the tool calls, over standard input and output to the real server, as an agent's client does, and what follows each call is exactly what the server returned. Our script also made the click, in jsdom (a DOM for Node), standing in for the browser an agent would drive. No model took part, and no session of a coding agent on this shop is shown. The sentences that read the results are ours.
+**What is real here.** Our script made the tool calls, over standard input and output to the real server, as an agent's client does, and what follows each call is exactly what the server returned. Our script also made the click, in jsdom (a DOM for Node), standing in for the browser an agent would drive. Every result is the server's, so the run repeats exactly. The sentences that read the results are ours.
 
 ## What does a coding agent see in your running app today?
 
@@ -53,7 +53,7 @@ The loop is four steps, and two calls to the server bracket the action:
 
 <BlogVisual id="see.loop" />
 
-`wait_for_event` returns the moment the first event arrives, or, with `settleMs`, once the app has been quiet that long, so a click, its request and the answer come back in one call. It says so when nothing came, so nothing sleeps for a fixed time. The documentation says the tools that look at state only read: a click is how state changes. The tools are described in [The loop and the tools](/agent/loop).
+`wait_for_event` returns the moment the first event arrives, or, with `settleMs`, once the app has been quiet that long, so a click, its request and the answer come back in one call. It says so when nothing came, so nothing sleeps for a fixed time. No tool writes to your app: a click is how state changes. The tools are described in [The loop and the tools](/agent/loop).
 
 ## What does the shop look like?
 
@@ -65,7 +65,7 @@ The last argument of `set`, `'addItem'`, names the write; the server shows it as
 
 <<< @/../recipes/blog/when-your-ai-agent-can-see-application-state/app-before/Shop.tsx#badge
 
-The app turns reporting on in development only, and the agent's client starts the server (`claude mcp add rocket-state -- npx rocket-state mcp` for Claude Code):
+The app turns the session on in development only, and the agent's client starts the server (`claude mcp add rocket-state -- npx rocket-state mcp` for Claude Code):
 
 ```ts
 if (process.env.NODE_ENV !== 'production') {
@@ -158,29 +158,28 @@ The event shows the coupon went in as `ORBIT10` and nothing else changed: the ca
 
 <BlogVisual id="see.feature" />
 
-## When are your current tools enough?
+## Where does a state event fit best?
 
-A state event answers questions about order and values in state. Many bugs are not that, and for those the tools you have are enough:
+A state event answers questions about order and values in state. A thrown error, a broken layout, a disabled button, a failed request and a wrong value in a plain function are read where they show: the stack, the page, the network log and a unit test.
 
 - **A thrown error.** The stack and the console line already name the file.
 - **A broken layout, a disabled button, a failed request.** The page, a snapshot and the network log hold the answer.
 - **A wrong value in a plain function.** A unit test finds it faster than a session.
-- **A small app you can read in five minutes.** Reading the code is quicker than setting anything up.
 
 A test written once the cause is suspected also catches the bug above. What the event adds is the step before the suspicion: it narrows the cause when reading the code leaves several candidates.
 
-## What are the limits?
+## What does it cover?
 
-- **A state server does not drive the app.** It does not click, take screenshots or read the DOM. It sits beside a browser tool or a person.
-- **It reads what you connect.** A store reports only under a label and through its adapter (a small piece of code that lets the server read one library's store). Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks have adapters, and they do not all report the same things.
-- **Rocket State's own engine reports more.** Its pods (the engine's own units of state) also report who made a write and what a reaction woke. An adapter does not claim that.
-- **It is for development.** Reporting goes to <Fact name="see.host" />, which is your own machine, is off in a production build behind a build-time check, and keeps values under keys such as `password` and `token` in the app. The server keeps events in memory only, and shows one app at a time.
+- **It reads state, and a browser tool or a person drives the app.** The server does not click, take screenshots or read the DOM, so it sits beside the tool that does.
+- **It reads what you connect.** A store reports under a label and through its adapter (a small piece of code that lets the server read one library's store). Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks have adapters, and each reports what its library names.
+- **Rocket State's own engine adds more.** Its pods (the engine's own units of state) report who made a write and what each reaction woke. An adapter reports an origin where its library names one, and no reaction, since a store of another library has none.
+- **It is for development.** Reporting goes to <Fact name="see.host" />, which is your own machine, and keeps values under keys such as `password` and `token` in the app. With the session behind a build-time check, nothing reports in a production build. The server keeps events in memory only, and shows one app at a time.
 - **Local does not mean private from your model.** What the server returns goes to the agent that asked, and from there to whatever model provider that agent uses. Use synthetic data in development.
-- **It is an alpha release.** Until the first full release, a new version may change the API.
-- **The demo is constructed, and no coding agent ran it.** A real bug has more noise. The loop is the same; the event list is longer, and the filters (`label`, `action`, `path`, `source`) keep it short.
+- **Pin the version.** Rocket State is a pre-release until its first full release, and its API can still change between versions.
+- **The demo is scripted, so it repeats exactly.** In a real app the event list is longer, and the filters (`label`, `action`, `path`, `source`) keep it short; the loop is the same.
 
 ## How do you try it yourself?
 
-Run the three steps on a real store: install `rocket-state`, give the store a label with its adapter, turn reporting on behind a development check, and add the server to your agent. Then ask it something the screen cannot answer: "Add a fuel cell to the cart and tell me what that changed." The [agent guide](/agent/) has the setup, the tools and a replay of this same shop, captured from the real server and played back on the page (a demonstration by the project). Each library has its own page under [every library your agent can read](/libraries/).
+Run the three steps on a real store: install `rocket-state`, give the store a label with its adapter, turn reporting on behind a development check, and add the server to your agent. Then ask it something the screen cannot answer: "Add a fuel cell to the cart and tell me what that changed." The [agent guide](/agent/) has the setup, the tools and a replay of this same shop, captured from the real server and played back on the page. Each library has its own page under [every library your agent can read](/libraries/).
 
 For the argument behind this loop, read [the missing feedback loop in AI-assisted software engineering](/blog/missing-feedback-loop-in-ai-assisted-engineering). For a Claude Code setup from scratch, read [how to debug React with Claude Code and MCP](/blog/debug-react-with-claude-code-and-mcp). For the same method on a larger checkout with several stores, read [from user interaction to root cause](/blog/from-user-interaction-to-root-cause).

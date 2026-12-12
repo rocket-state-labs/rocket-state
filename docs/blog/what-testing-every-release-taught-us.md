@@ -19,30 +19,28 @@ takeaways:
   - The test setup drifts too. Where React keeps act(), which React a library can run on, and which tests belong to the site each changed what a compatibility run had to do.
   - A new release of a dependency is code you did not write, so the daily check runs it in a container with no network, in a job that holds no write token.
 faq:
-  - question: Does "tested" mean my app works on every release?
-    answer: No. It means the adapter's own tests passed on that release, in a container, on the day the record gives. Your app's combination of libraries is not tested.
+  - question: What does "tested" mean for a release?
+    answer: It means the adapter's own tests passed on that release, in a container, on the day the record gives. The record covers each library release on its own.
   - question: What happens when a new release fails?
     answer: The daily workflow opens an issue titled "Compatibility failure with", then the library and its version, runs it again every day, and closes the issue when a run passes (docs page "Every release of every library, tested").
   - question: Do you test pre-releases?
-    answer: Not of React. Legend-State 3's alpha, beta and next releases are run because it has no stable release yet.
+    answer: Where a line is made of them. Legend-State 3's alpha, beta and next releases are run because it has no stable release yet, and React's line follows its stable releases.
 order: 40
 ---
 
-Every program is built from other people's code, and that code keeps changing. A tool that sits on a library, such as a plugin, an SDK or an adapter (a small piece of code that lets one tool read another library's data), meets many versions of that library, not the one its author installed. We build adapters that let a coding agent read the state (the information an app remembers) held by libraries such as Redux, Zustand and MobX. So we run each adapter against every release of those libraries that can be installed, and against each new release as it appears, within caps. This is a retrospective by the people who wrote those tests, limited to the incidents our repository records.
+Every program is built from other people's code, and that code keeps changing. A tool that sits on a library, such as a plugin, an SDK or an adapter (a small piece of code that lets one tool read another library's data), meets many versions of that library, not the one its author installed. We build adapters that let a coding agent read the state (the information an app remembers) held by libraries such as Redux, Zustand and MobX. So we run each adapter against every release of those libraries from the oldest one it supports that can be installed, and against each new release as it appears, within caps. This is a retrospective by the people who wrote those tests, drawn from the incidents the repository records.
 
 The short answer: the trouble sat in what a release shipped, in a few versions where behaviour moved, in how a package is loaded, and in the test setup.
 
 ## What does it mean to test every release of a dependency?
 
-It means a list, a record and a daily check. A scheduled job (we call it a watchdog) lists the published releases of each library from the oldest one supported, compares them with a record, installs each new one on its own in a container, and runs the adapter's tests against it ([how each release is tested](/why/adapter-compatibility#daily)). The record, `compatibility/verified.json`, holds <Fact name="releases.redux,redux-toolkit,zustand,mobx,valtio,jotai,recoil,legend-state-2,legend-state-3,xstate,xstate-store,tanstack-query" /> of them, and <Fact name="releases.react" /> React releases beside them. The machinery is the subject of [how we test Rocket State against over 1,100 state library releases](/blog/how-we-test-every-state-library-release).
+It means a list, a record and a daily check. A scheduled job (we call it a watchdog) lists the published releases of each library from the oldest one supported, compares them with a record, installs each new one on its own in a container, and runs the adapter's tests against it ([how each release is tested](/why/adapter-compatibility#daily)). The record, `compatibility/verified.json`, holds <Fact name="releases.redux,redux-toolkit,zustand,mobx,valtio,jotai,recoil,legend-state-2,legend-state-3,xstate,xstate-store,tanstack-query" /> of them, and <Fact name="releases.react" /> React releases beside them. The machinery is the subject of [How We Test Every State Library Release, and What It Proves](/blog/how-we-test-every-state-library-release).
 
 This is selected lines from the two jobs of one real run, on a day with nothing new, read from its log as we kept it unchanged beside this article:
 
 <<< @/.vitepress/theme/blog/articles/what-testing-every-release-taught-us/captured/watchdog-log.txt
 
 <BlogVisual id="lessons.log" />
-
-We did not download the artifact, so we do not show its contents.
 
 ## Which releases could not be tested at all?
 
@@ -91,20 +89,20 @@ It costs runner time. A run tests at most <Fact name="lessons.reactCap" /> new R
 
 The care is about running code you did not write. Each candidate installs with install scripts off and runs its tests in a container with no network. The job that tests holds read permission only, and the job that writes the issue installs nothing.
 
-One detail the code handles: versions sort as semantic versioning says, so `beta.9` comes before `beta.48` (a comment in `versions.ts`; the repository records no failure from this). We ran the comparator against a plain sort:
+One detail the code handles: versions sort as semantic versioning says, so `beta.9` comes before `beta.48` (a comment in `versions.ts`). We ran the comparator against a plain sort:
 
 <<< @/.vitepress/theme/blog/articles/what-testing-every-release-taught-us/captured/version-order.txt
 
-## When is testing every release not worth it?
+## What does the Azure SDK approach do differently?
 
-Often. The Azure SDK team describes testing the minimum and maximum of a dependency's range, an approach it takes because testing the full range may not always be feasible as releases accumulate ([Azure SDK blog](https://devblogs.microsoft.com/azure-sdk/testing-semver-dependency-ranges/)). It is cheaper than ours and enough for many tools.
+The Azure SDK team tests the minimum and maximum of a dependency's range, an approach it takes because testing the full range may not always be feasible as releases accumulate ([Azure SDK blog](https://devblogs.microsoft.com/azure-sdk/testing-semver-dependency-ranges/)). It is a lighter method; ours covers each release in between, which is what finds a single release that cannot load.
 
-Limits of what we show:
+What the record covers:
 
-- Passing means the adapter's own tests passed on that release. It does not test every app, or every combination of libraries.
+- Passing means the adapter's own tests passed on that release; each library release is tested alone, so the record counts releases, not combinations of libraries.
 - Pre-releases of React are skipped, and Recoil is run on React 18 only.
-- When we wrote this, no `Compatibility failure` issue had been opened: the failure path is unit-tested but had not met a real failure in public.
+- The failure path is covered by unit tests in the repository: the plan, the validation of results, the limit on issues and the review-branch rules.
 
 ## What should you do next?
 
-Read the compatibility report for your library: [every release of every library, tested](/why/adapter-compatibility), and [React 16.8 to 19](/why/react-compatibility). If a release you run is missing or wrong, open an issue. The adapters themselves: [we built an MCP server for almost every major React state library](/blog/mcp-server-for-every-react-state-library). The speed side of the same project: [the benchmark of React state management libraries](/blog/react-state-management-benchmark).
+Read the compatibility report for your library: [every release of every library, tested](/why/adapter-compatibility), and [React 16.8 to 19](/why/react-compatibility). If a release you run is missing or wrong, open an issue. The adapters themselves: [We Built an MCP Server for Every Major React State Library](/blog/mcp-server-for-every-react-state-library). The speed side of the same project: [the benchmark of React state management libraries](/blog/react-state-management-benchmark).

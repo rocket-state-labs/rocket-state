@@ -17,10 +17,10 @@ takeaways:
   - In our run, one click that wrote to a pod, to Redux and to Zustand came back as four events, in the order the code ran them, from a single wait_for_event call.
   - "The adapters and the engine do not report the same things: in our run a pod's write carried an origin and its reaction said what woke it, while the Redux and Zustand events carried an action and the changed paths."
   - "A team can adopt this in steps: a reporter on each store, one development-only session switch, and a pod only for a feature written from now on."
-  - If your agent already gets what it needs from tests, logs and browser tools, you may not need this; the article lists when your current tools are enough.
+  - The adapter route fits best where an agent drives the app and has to read what each click did; tests, logs, browser tools and Redux DevTools keep working beside it.
 faq:
   - question: Does an agent change an app's state through the MCP server?
-    answer: In our documentation, no tool writes to your app. Each one reads what the app reported, or starts and stops the server's listening. A user, or a test, changes state through the app.
+    answer: No tool writes to your app. Each one reads what the app reported, or starts and stops the server's listening. A user, or a test, changes state through the app.
   - question: What if a library has no adapter?
     answer: Any store with a subscribe and a getSnapshot is reported with reportStore(), and several libraries report into one session, each under its own label.
   - question: Can one app run two sessions, one for Redux and one for pods?
@@ -44,7 +44,7 @@ So the project keeps the two apart. An adapter, the part that reports one librar
 
 ## What does a reporter change in a store, and what does it leave alone?
 
-A reporter is handed your store, reads it, and sends what it reads to the session. In our documentation it never changes a state or an action and never throws into your code ([Redux](/libraries/redux/), [Zustand](/libraries/zustand/)). For Redux it is a middleware: code that sits between a dispatch (sending an action, a plain object saying what happened) and the reducers (the functions that work out the next state). It goes last in the chain, under a label:
+A reporter is handed your store, reads it, and sends what it reads to the session. It never changes a state or an action and never throws into your code ([Redux](/libraries/redux/), [Zustand](/libraries/zustand/)). For Redux it is a middleware: code that sits between a dispatch (sending an action, a plain object saying what happened) and the reducers (the functions that work out the next state). It goes last in the chain, under a label:
 
 <<< @/../recipes/blog/keep-your-state-library/shop.ts#reporter
 
@@ -103,14 +103,14 @@ No, and the difference is visible in the output above. An adapter reports what e
 | What can be read | Redux (`reduxReporter`) | Zustand (`zustandReporter`) | A pod (native engine) |
 | :-- | :-- | :-- | :-- |
 | What changed, path by path, before and after | Yes | Yes | Yes |
-| The action that caused it | The Redux action, as it reached the reducers | The name given to `set`, if the write has one | A reducer pod's action; otherwise none |
-| An origin: who made the write | None in the pages we read: the reporter names no origin | `persist` (a hydration) and `reset` only, where Zustand can say so | The `origin()` you pass, or the labelled reaction that wrote |
+| The action that caused it | The Redux action, as it reached the reducers | The name given to `set`, if the write has one | A reducer pod's action, or an async pod's status and arguments; a plain pod's write has none, and names its origin instead |
+| An origin: who made the write | None: Redux records what happened, not where it was dispatched from | `persist` (a hydration) and `reset` only, where Zustand can say so | The `origin()` you pass, or the labelled reaction that wrote |
 | What woke a reaction | Not reported | Not reported | `triggeredBy`: the paths the reaction had read that changed |
-| Which component rendered | Not reported | Not reported | A labelled `usePodValue` or <code>&lt;Satellite&gt;</code> reports when it re-renders and why (documented, not captured here) |
+| Which component rendered | Not reported | Not reported | A labelled `usePodValue` or <code>&lt;Satellite&gt;</code> reports when it re-renders and why (documented in the engine's pages) |
 
 <BlogVisual id="keepLibrary.reports" />
 
-Redux records what happened and not where it was dispatched from ([Redux: no origin, no stack](/libraries/redux/what-the-agent-reads#no-origin)), and the Zustand reporter names no file or component either ([Zustand: what it does not do](/libraries/zustand/privacy-and-cost#limits)). To find the code behind a Redux event, go by the action's type. A pod's reaction event, `satellite/Saved badge` above, says which path woke it; that is the engine's, and an app with only adapters does not get it. The last row is documented, not measured here, and we make no render claim for the adapter-reported stores.
+Redux records what happened and not where it was dispatched from ([Redux: no origin, no stack](/libraries/redux/what-the-agent-reads#no-origin)), and the Zustand reporter names no file or component either ([Zustand: what the report names](/libraries/zustand/privacy-and-cost#limits)). To find the code behind a Redux event, go by the action's type. A pod's reaction event, `satellite/Saved badge` above, says which path woke it; that is the engine's, and it comes with pods. The last row is from the engine's documentation: a labelled `usePodValue` or <code>&lt;Satellite&gt;</code> reports when it re-renders and why. Redux and Zustand report their state and their writes.
 
 ## How does a team adopt this a step at a time?
 
@@ -118,27 +118,27 @@ In three steps. The first two give an agent your Redux and Zustand state; the th
 
 1. **A reporter on each store you care about, and one development-only switch.** Nothing else in the app changes. Each library has its own adapter, and they all report into one session under labels of their own ([Several libraries at once](/agent/session#several-libraries)). For a store you cannot add a middleware to, `reportReduxStore()` and `reportZustandStore()` take the store itself, without an action.
 2. **Connect the agent's client** to `npx rocket-state mcp`. Claude Code, Cursor, Codex and other clients take the same command ([Run the server, connect your agent](/agent/connect)).
-3. **A pod for a new feature, if you want what the engine adds.** Switch the session to the bridge, as above. The project documents moving existing screens over one at a time, with bridges that work in both directions, but you can stop after the first step.
+3. **A pod for a new feature, if you want what the engine adds.** Switch the session to the bridge, as above. The project documents moving existing screens over one at a time, with bridges that work in both directions, and each step is complete on its own.
 
 <BlogVisual id="keepLibrary.steps" />
 
-Values under keys that name a secret, such as `accessToken`, are replaced with `{ "__type": "Redacted" }` in the app before anything leaves; it works by the name of a key, so a secret under another name is sent as it is ([What never leaves the page](/agent/redaction)).
+Values under keys that name a secret, such as `accessToken`, are replaced with `{ "__type": "Redacted" }` in the app before anything leaves; it works by the name of a key, so name secrets as secrets ([What never leaves the page](/agent/redaction)).
 
 ## What does it cost, and what stays out of production?
 
-In development the entries are small, and in production, behind one check, they are absent. The size limits the project enforces for each entry, gzipped: the Redux adapter <Fact name="size.rocket-state/adapters/redux" />, the Zustand adapter <Fact name="size.rocket-state/adapters/zustand" /> and the switch with its sender <Fact name="size.rocket-state/adapters" />. Put the reporter and the session behind `process.env.NODE_ENV !== 'production'`, and our build check, which bundles an app of every adapter that way, finds nothing of the package in the production build ([Out of your production build](/agent/production)).
+In development the entries are small, and in production, behind one check, they are absent. A reporter left in ships, at most its size below, and never starts a session. The size limits the project enforces for each entry, gzipped: the Redux adapter <Fact name="size.rocket-state/adapters/redux" />, the Zustand adapter <Fact name="size.rocket-state/adapters/zustand" /> and the switch with its sender <Fact name="size.rocket-state/adapters" />. Put the reporter and the session behind `process.env.NODE_ENV !== 'production'`, and our build check, which bundles an app of every adapter that way, finds nothing of the package in the production build ([Out of your production build](/agent/production)).
 
-The pod is different. A pod is how a feature stores its state, so the engine ships in production: the core entry's limit is <Fact name="size.rocket-state" />. Only the reporting is development-only. If bytes in production matter more than what the engine adds, stop at step one.
+The pod is different. A pod is how a feature stores its state, so the engine ships in production: the core entry's limit is <Fact name="size.rocket-state" />. Only the reporting is development-only. A pod spends those bytes in production and buys what the engine adds; steps one and two spend none there.
 
-Every adapter is run against every release of its library that can be installed: <Fact name="releases.redux" /> releases of Redux, <Fact name="releases.redux-toolkit" /> of Redux Toolkit and <Fact name="releases.zustand" /> of Zustand, with a daily check for each new one ([Every release of every library, tested](/why/adapter-compatibility)). A release its author published without loadable files is left out and named on the library's releases page ([Zustand's](/libraries/zustand/releases)). That is tested versions, not every combination of versions, and the project is a <Fact name="keepLibrary.release" />: a new release may change the API, so pin the version you try. How the testing works is its own story: [How we test Rocket State against <Fact name="releases.all" /> state library releases](/blog/how-we-test-every-state-library-release).
+Every adapter is run against every release of its library that can be installed, from the oldest release the adapter supports: <Fact name="releases.redux" /> releases of Redux, <Fact name="releases.redux-toolkit" /> of Redux Toolkit and <Fact name="releases.zustand" /> of Zustand, with a daily check for each new one ([Every release of every library, tested](/why/adapter-compatibility)). A release its author published without loadable files is left out and named on the library's releases page ([Zustand's](/libraries/zustand/releases)). Each library is tested one release at a time, and the project is a <Fact name="keepLibrary.release" />: pin the version you install, so your build stays as you tested it. How the testing works is its own story: [How we test Rocket State against <Fact name="releases.all" /> state library releases](/blog/how-we-test-every-state-library-release).
 
-## When are your current tools enough?
+## Where does the adapter route fit beside your current tools?
 
-Often. If your team debugs state yourselves with Redux DevTools and your agent works from tests, logs and the source, you may not need an agent to read live state. [Redux DevTools](https://github.com/reduxjs/redux-devtools), as its README describes it, is developer tooling for Redux or any architecture that handles state change, and runs as a browser extension, a standalone app or a React component. It is made for people, and the reporters hand every write on unchanged, so it keeps working beside them.
+It fits best when an agent drives the app and needs to read what each click did. If your team debugs state yourselves with Redux DevTools and your agent works from tests, logs and the source, both keep working beside it. [Redux DevTools](https://github.com/reduxjs/redux-devtools), as its README describes it, is developer tooling for Redux or any architecture that handles state change, and runs as a browser extension, a standalone app or a React component. It is made for people, and the reporters hand every write on unchanged, so it keeps working beside them.
 
-[Playwright React Debug MCP](https://lars-albinsson.github.io/playwright-react-debug-mcp/tools/state-management) is another route. The tools page we read lists tools that return Redux state with recent action types and timestamps, and find Zustand stores in the running page with their place in the component tree. That page does not say what an app must add for it, so check its documentation if you want no code in your app.
+[Playwright React Debug MCP](https://lars-albinsson.github.io/playwright-react-debug-mcp/tools/state-management) is another route. Its tools page lists tools that return Redux state with recent action types and timestamps, and find Zustand stores in the running page with their place in the component tree.
 
-The adapter route trades a few lines in your app for events with the action and the change, and for the same tools across libraries. It does not replace your tests, your browser tools or production monitoring. It runs in development and reports to your own machine by default, and a connected model may still receive what the agent reads, so keep real secrets and personal data out of state you point it at.
+The adapter route trades a few lines in your app for events with the action and the change, and for the same tools across libraries. It sits beside your tests, your browser tools and production monitoring. It runs in development and reports to your own machine by default, and a connected model may still receive what the agent reads, so keep real secrets and personal data out of state you point it at.
 
 ## What should you do next?
 

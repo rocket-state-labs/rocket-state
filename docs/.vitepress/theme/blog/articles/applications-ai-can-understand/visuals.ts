@@ -12,12 +12,12 @@ const map: DrawingData = {
   title: 'Four libraries, one session',
   alt: 'A diagram of four state libraries and a broadcast call reporting to one session that an agent reads.',
   source: 'The labels are the ones status returned in the capture.',
-  markdown: `Four stores in the app (\`Cart\` on Redux Toolkit, \`Account\` on Zustand, \`Queries\` on TanStack Query, \`Checkout\` on XState) and a \`broadcast()\` that holds no state report into one session, in development only. The server (\`npx rocket-state mcp\`) lists the labels (${LABELS.map((label) => `\`${label}\``).join(', ')}) to the agent, whose tools only read. Secrets stay in the app.`,
+  markdown: `Four stores in the app (\`Cart\` on Redux Toolkit, \`Account\` on Zustand, \`Queries\` on TanStack Query, \`Checkout\` on XState) and a \`broadcast()\` that holds no state report into one session, in development only. The server (\`npx rocket-state mcp\`) lists the labels (${LABELS.map((label) => `\`${label}\``).join(', ')}) to the agent, whose tools read what the app reported and write nothing to it. Secrets stay in the app.`,
   steps: [
     { caption: 'Each store reports under its own label.' },
     { caption: 'A moment that changes no state is announced.' },
     { caption: 'One session, one list of labels.' },
-    { caption: 'Secrets stay in the app. The tools only read.' },
+    { caption: 'Secrets stay in the app. No tool writes to it.' },
   ],
 };
 
@@ -29,7 +29,7 @@ function row(label: string, answers: boolean[]): MatrixData['rows'][number] {
 const evidence: MatrixData = {
   kind: 'matrix',
   title: 'Six kinds of evidence',
-  alt: 'A grid of six kinds of evidence against what each answers, with state events the only row that returns each store write in order.',
+  alt: 'A grid of six kinds of evidence against what each answers, with state events the row that returns each store write in order.',
   source: "As each source's own documentation described it when we wrote this; these tools change. The definition of a test is ours.",
   corner: 'Evidence',
   columns: ['What the code said', 'Path of a request', 'The page now', 'An expectation checked', 'Deployed behaviour', 'Each store write, in order'],
@@ -74,7 +74,7 @@ const events: MatrixData = {
 const timeline: DrawingData = {
   kind: 'drawing',
   component: 'CheckoutLanes',
-  title: 'Five stores, one clock',
+  title: 'Four stores and a broadcast, one clock',
   alt: `A timeline of a checkout across four stores where the first Pay event at ${inWords(FIRST_PAY.msSinceSessionStart)} ms changed nothing while the shipping quote was still loading.`,
   source: FROM_CAPTURE,
   markdown: [
@@ -82,7 +82,7 @@ const timeline: DrawingData = {
     ...eventsOf(DEFAULT).map((event) => `- ${inWords(event.msSinceSessionStart)} ms, ${labelOf(event)}: \`${event.action?.type ?? 'broadcast'}\`${(event.changes ?? []).length === 0 ? ' (no changes)' : ''}`),
   ].join('\n'),
   steps: [
-    { caption: 'Five stores, one clock.' },
+    { caption: 'Four stores and a broadcast, one clock.' },
     { caption: 'The first Pay changed nothing.' },
     { caption: `The quote was still in flight: fetching from ${inWords(QUOTE_FETCH.msSinceSessionStart)} to ${inWords(QUOTE_SUCCESS.msSinceSessionStart)} ms.` },
     { caption: `At ${inWords(SECOND_PAY.msSinceSessionStart)} ms, after the quote, the same event worked.` },
