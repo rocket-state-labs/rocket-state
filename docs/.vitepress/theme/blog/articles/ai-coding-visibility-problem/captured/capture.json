@@ -1,0 +1,376 @@
+{
+  "article": "ai-coding-visibility-problem",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "494f450",
+    "node": "24.5.0",
+    "libraries": {
+      "@reduxjs/toolkit": "2.15.0",
+      "redux": "5.0.1"
+    }
+  },
+  "runs": {
+    "empty": {
+      "name": "empty",
+      "app": "recipes/blog/ai-coding-visibility-problem/shop-app.mjs",
+      "screen": [
+        "screen: No products found",
+        "screen: Loading...",
+        "screen: No products found"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54579",
+            "appsReportTo": "http://127.0.0.1:54579/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:54:26.471Z",
+            "lastReportReceived": "2026-12-12T04:54:26.776Z",
+            "cursor": "33256092176-33256092175003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 3,
+                "msSinceLastChange": 910
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "action": "products/",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 33256092175002,
+                "msSinceSessionStart": 3,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "products/load/pending",
+                  "meta": {
+                    "requestId": "hR3WW0U7-EIGl8yQ1Tm11",
+                    "requestStatus": "pending"
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.products.loading",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              },
+              {
+                "id": 33256092175003,
+                "msSinceSessionStart": 305,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "products/load/fulfilled",
+                  "payload": [],
+                  "meta": {
+                    "requestId": "hR3WW0U7-EIGl8yQ1Tm11",
+                    "requestStatus": "fulfilled"
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.products.loading",
+                    "before": true,
+                    "after": false
+                  }
+                ]
+              }
+            ],
+            "cursor": "33256092176-33256092175003"
+          }
+        }
+      ]
+    },
+    "renamed": {
+      "name": "renamed",
+      "app": "recipes/blog/ai-coding-visibility-problem/shop-app.mjs",
+      "screen": [
+        "screen: No products found",
+        "screen: Loading...",
+        "screen: No products found"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54584",
+            "appsReportTo": "http://127.0.0.1:54584/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:54:27.769Z",
+            "lastReportReceived": "2026-12-12T04:54:28.079Z",
+            "cursor": "29523859305-29523859304003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 3,
+                "msSinceLastChange": 905
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "action": "products/",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 29523859304002,
+                "msSinceSessionStart": 2,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "products/load/pending",
+                  "meta": {
+                    "requestId": "1_FSLzfRdVilWRAhVoenF",
+                    "requestStatus": "pending"
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.products.loading",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              },
+              {
+                "id": 29523859304003,
+                "msSinceSessionStart": 306,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "products/load/fulfilled",
+                  "payload": [
+                    {
+                      "id": "fuel-cell",
+                      "name": "Fuel cell",
+                      "in_stock": true
+                    },
+                    {
+                      "id": "antenna",
+                      "name": "Antenna",
+                      "in_stock": true
+                    },
+                    {
+                      "id": "helmet",
+                      "name": "Helmet",
+                      "in_stock": false
+                    }
+                  ],
+                  "meta": {
+                    "requestId": "1_FSLzfRdVilWRAhVoenF",
+                    "requestStatus": "fulfilled"
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.products.loading",
+                    "before": true,
+                    "after": false
+                  }
+                ]
+              }
+            ],
+            "cursor": "29523859305-29523859304003"
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/ai-coding-visibility-problem/shop-app-fixed.mjs",
+      "screen": [
+        "screen: No products found",
+        "screen: Loading...",
+        "screen: Fuel cell, Antenna"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54586",
+            "appsReportTo": "http://127.0.0.1:54586/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:54:29.063Z",
+            "lastReportReceived": "2026-12-12T04:54:29.368Z",
+            "cursor": "43030620253-43030620252003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 3,
+                "msSinceLastChange": 910
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "action": "products/",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 43030620252002,
+                "msSinceSessionStart": 2,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "products/load/pending",
+                  "meta": {
+                    "requestId": "nlv1BYZCUfvsTwa49GBJq",
+                    "requestStatus": "pending"
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.products.loading",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              },
+              {
+                "id": 43030620252003,
+                "msSinceSessionStart": 304,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "products/load/fulfilled",
+                  "payload": [
+                    {
+                      "id": "fuel-cell",
+                      "name": "Fuel cell",
+                      "in_stock": true
+                    },
+                    {
+                      "id": "antenna",
+                      "name": "Antenna",
+                      "in_stock": true
+                    },
+                    {
+                      "id": "helmet",
+                      "name": "Helmet",
+                      "in_stock": false
+                    }
+                  ],
+                  "meta": {
+                    "requestId": "nlv1BYZCUfvsTwa49GBJq",
+                    "requestStatus": "fulfilled"
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.products.list[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "name": "Fuel cell",
+                      "in_stock": true
+                    }
+                  },
+                  {
+                    "path": "Shop.products.list[1]",
+                    "after": {
+                      "id": "antenna",
+                      "name": "Antenna",
+                      "in_stock": true
+                    }
+                  },
+                  {
+                    "path": "Shop.products.loading",
+                    "before": true,
+                    "after": false
+                  }
+                ]
+              }
+            ],
+            "cursor": "43030620253-43030620252003"
+          }
+        }
+      ]
+    },
+    "promo": {
+      "name": "promo",
+      "app": "recipes/blog/ai-coding-visibility-problem/promo-app.mjs",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "list_events",
+          "args": {
+            "action": "promo",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 38885631131002,
+                "msSinceSessionStart": 2,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/promoApplied"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 40,
+                    "after": 31
+                  }
+                ]
+              }
+            ],
+            "cursor": "38885631132-38885631131002"
+          }
+        }
+      ]
+    }
+  }
+}

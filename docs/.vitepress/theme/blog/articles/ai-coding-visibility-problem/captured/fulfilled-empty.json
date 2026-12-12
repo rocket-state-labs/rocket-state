@@ -1,0 +1,9 @@
+{
+  "id": 33256092175003,
+  "msSinceSessionStart": 305,
+  "type": "redux/Shop",
+  "action": { "type": "products/load/fulfilled", "payload": [] },
+  "changes": [
+    { "path": "Shop.products.loading", "before": true, "after": false }
+  ]
+}
