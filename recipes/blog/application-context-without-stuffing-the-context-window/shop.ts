@@ -1,4 +1,4 @@
-// shop.mjs: Orbit Supply, synthetic data only: a catalog of 400 products, a cart, 60 past orders,
+// shop.ts: Orbit Supply, synthetic data only: a catalog of 400 products, a cart, 60 past orders,
 // a user, and a Clock store that ticks every 50 ms (the kind of store that makes an event stream
 // noisy).
 import { createStore } from 'zustand/vanilla';
@@ -41,41 +41,47 @@ export const orders = Array.from({ length: 60 }, (_, index) => ({
   total: 100 + index,
 }));
 
-/** @typedef {{ items: Array<{ sku: string, qty: number }>, total: number }} Cart */
-/** @typedef {{ products: typeof products, orders: typeof orders, user: { name: string, email: string, accessToken: string }, cart: Cart, add: (sku: string) => void }} Shop */
+export interface Cart {
+  items: Array<{ sku: string; qty: number }>;
+  total: number;
+}
 
-/** @param {{ port?: number, except?: string[] }} options */
-export function startShop(options = {}) {
+export interface Shop {
+  products: typeof products;
+  orders: typeof orders;
+  user: { name: string; email: string; accessToken: string };
+  cart: Cart;
+  add: (sku: string) => void;
+}
+
+export function startShop(options: { port?: number; except?: string[] } = {}) {
   // #region shop
   if (process.env.NODE_ENV !== 'production') {
     rocketStateMcp.enable({ name: 'Orbit Supply', ...options });
   }
 
-  const shop = createStore()(
+  const shop = createStore<Shop>()(
     devtools(
-      zustandReporter({ identify: 'Shop' })(
-        /** @returns {Shop} */
-        (set) => ({
-          products,
-          orders,
-          user: { name: 'Ada', email: 'ada@example.com', accessToken: 'synthetic-token-not-real' },
-          cart: { items: [], total: 0 },
-          add: (sku) =>
-            set(
-              (state) => {
-                const price = state.products.find((product) => product.id === sku)?.price ?? 0;
-                return {
-                  cart: {
-                    items: [...state.cart.items, { sku, qty: 1 }],
-                    total: state.cart.total + price,
-                  },
-                };
-              },
-              false,
-              'cart/added',
-            ),
-        }),
-      ),
+      zustandReporter({ identify: 'Shop' })((set) => ({
+        products,
+        orders,
+        user: { name: 'Ada', email: 'ada@example.com', accessToken: 'synthetic-token-not-real' },
+        cart: { items: [], total: 0 },
+        add: (sku) =>
+          set(
+            (state) => {
+              const price = state.products.find((product) => product.id === sku)?.price ?? 0;
+              return {
+                cart: {
+                  items: [...state.cart.items, { sku, qty: 1 }],
+                  total: state.cart.total + price,
+                },
+              };
+            },
+            false,
+            'cart/added',
+          ),
+      })),
     ),
   );
 

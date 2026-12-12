@@ -46,7 +46,7 @@ We counted the characters of each reply, which is the text an MCP client receive
 
 The demo is a Zustand store (Zustand is a React state library; this one runs without React), labelled `Shop`, with 400 products, 60 past orders, a user with a token and a cart. A second store, `Clock`, writes every 50 milliseconds. All data is synthetic. The label is the name under which the server reports a store, and the reporter is the small piece of code that connects a store to the server. The lines that matter:
 
-<<< @/../recipes/blog/application-context-without-stuffing-the-context-window/shop.mjs#shop
+<<< @/../recipes/blog/application-context-without-stuffing-the-context-window/shop.ts#shop
 
 The full example is in the repository. To try it, connect your client with `claude mcp add rocket-state -- npx rocket-state mcp` (other clients: the [connect guide](/agent/connect)), start the demo and ask your agent the question above.
 

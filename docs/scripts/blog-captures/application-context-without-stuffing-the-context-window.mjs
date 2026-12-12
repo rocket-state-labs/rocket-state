@@ -5,14 +5,39 @@
 // server cuts (`limits`). A script plays the agent's side: no model takes part. The size of a
 // reply is the length of the text the server sends, which the article's story works out from the
 // result exactly as the server writes it.
+//
+// The shop is TypeScript, as an app's store is written. Node runs the `.ts` files of this
+// article's folder through TypeScript's own transpiler (hooks below), so the capture runs the very
+// file `pnpm recipes:check` type-checks and tests.
+import { createRequire, register } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
 const folder = 'recipes/blog/application-context-without-stuffing-the-context-window';
+
+// The hooks run off the main thread (`register`): they read a `.ts` file of this folder and hand
+// Node what TypeScript's transpiler makes of it. Nothing else is touched.
+const typescript = pathToFileURL(createRequire(import.meta.url).resolve('typescript')).href;
+const hooks = `
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { default: ts } = await import(${JSON.stringify(typescript)});
+export async function load(url, context, nextLoad) {
+  if (!url.includes(${JSON.stringify(`/${folder}/`)}) || !/\\.ts$/.test(url)) return nextLoad(url, context);
+  const fileName = fileURLToPath(url);
+  const { outputText } = ts.transpileModule(readFileSync(fileName, 'utf8'), {
+    fileName,
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  return { format: 'module', source: outputText, shortCircuit: true };
+}`;
+register(`data:text/javascript,${encodeURIComponent(hooks)}`);
 
 export const libraries = ['zustand'];
 
 export const runs = [
-  { name: 'measure', app: `${folder}/shop.mjs` },
-  { name: 'noisy', app: `${folder}/shop.mjs` },
-  { name: 'except', app: `${folder}/shop.mjs`, options: { except: ['Clock'] } },
+  { name: 'measure', app: `${folder}/shop.ts` },
+  { name: 'noisy', app: `${folder}/shop.ts` },
+  { name: 'except', app: `${folder}/shop.ts`, options: { except: ['Clock'] } },
   { name: 'limits', app: `${folder}/limits-probe.mjs` },
 ];
 

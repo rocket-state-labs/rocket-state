@@ -3,7 +3,7 @@
   "capturedWith": {
     "release": "0.1.0-alpha.1",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "1f4f3c1",
+    "commit": "e1ead5f",
     "node": "24.5.0",
     "libraries": {
       "zustand": "5.1.0"
@@ -12,7 +12,7 @@
   "runs": {
     "measure": {
       "name": "measure",
-      "app": "recipes/blog/application-context-without-stuffing-the-context-window/shop.mjs",
+      "app": "recipes/blog/application-context-without-stuffing-the-context-window/shop.ts",
       "screen": [
         "whole state as JSON: 170070 characters"
       ],
@@ -22,13 +22,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58093",
-            "appsReportTo": "http://127.0.0.1:58093/events",
+            "url": "http://127.0.0.1:59483",
+            "appsReportTo": "http://127.0.0.1:59483/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:49:24.591Z",
-            "lastReportReceived": "2026-12-12T05:49:25.356Z",
-            "cursor": "27731366466-27731366465017",
+            "sessionStarted": "2026-12-12T06:37:21.137Z",
+            "lastReportReceived": "2026-12-12T06:37:21.908Z",
+            "cursor": "42695557516-42695557515017",
             "eventsHeld": 17,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -40,13 +40,13 @@
                 "label": "Clock",
                 "source": "zustand",
                 "events": 16,
-                "msSinceLastChange": 39
+                "msSinceLastChange": 33
               },
               {
                 "label": "Shop",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 788
+                "msSinceLastChange": 789
               }
             ],
             "labelledPods": [
@@ -59,7 +59,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "state": {
               "Shop": {
                 "products": [
@@ -422,7 +422,7 @@
             "path": "Shop"
           },
           "result": {
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "path": "Shop",
             "state": {
               "products": [
@@ -1001,7 +1001,7 @@
             "depth": 1
           },
           "result": {
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "path": "Shop",
             "state": {
               "products": "[list of 400]",
@@ -1022,7 +1022,7 @@
             "maxChars": 2000
           },
           "result": {
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "path": "Shop",
             "state": {
               "products": [
@@ -1097,7 +1097,7 @@
             "path": "Shop.cart"
           },
           "result": {
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "path": "Shop.cart",
             "state": {
               "items": [
@@ -1119,7 +1119,7 @@
             ]
           },
           "result": {
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "values": {
               "Shop.cart.items": [
                 {
@@ -1139,7 +1139,7 @@
             "maxResults": 5
           },
           "result": {
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "matches": [
               {
                 "path": "Shop.products[7].id",
@@ -1166,7 +1166,7 @@
             "path": "Shop.cart"
           },
           "result": {
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "matches": [
               {
                 "path": "Shop.cart.items[0].sku",
@@ -1179,14 +1179,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "27731366466-27731366465017",
+            "since": "42695557516-42695557515017",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 27731366465018,
-                "msSinceSessionStart": 816,
+                "id": 42695557515018,
+                "msSinceSessionStart": 820,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1207,8 +1207,8 @@
                 ]
               },
               {
-                "id": 27731366465019,
-                "msSinceSessionStart": 867,
+                "id": 42695557515019,
+                "msSinceSessionStart": 871,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1229,8 +1229,8 @@
                 ]
               },
               {
-                "id": 27731366465020,
-                "msSinceSessionStart": 918,
+                "id": 42695557515020,
+                "msSinceSessionStart": 922,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1251,8 +1251,8 @@
                 ]
               },
               {
-                "id": 27731366465021,
-                "msSinceSessionStart": 968,
+                "id": 42695557515021,
+                "msSinceSessionStart": 972,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1273,8 +1273,8 @@
                 ]
               },
               {
-                "id": 27731366465022,
-                "msSinceSessionStart": 1019,
+                "id": 42695557515022,
+                "msSinceSessionStart": 1023,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1295,8 +1295,8 @@
                 ]
               },
               {
-                "id": 27731366465023,
-                "msSinceSessionStart": 1069,
+                "id": 42695557515023,
+                "msSinceSessionStart": 1075,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1317,8 +1317,8 @@
                 ]
               },
               {
-                "id": 27731366465024,
-                "msSinceSessionStart": 1120,
+                "id": 42695557515024,
+                "msSinceSessionStart": 1125,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1339,8 +1339,8 @@
                 ]
               },
               {
-                "id": 27731366465025,
-                "msSinceSessionStart": 1171,
+                "id": 42695557515025,
+                "msSinceSessionStart": 1176,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1361,8 +1361,8 @@
                 ]
               },
               {
-                "id": 27731366465026,
-                "msSinceSessionStart": 1221,
+                "id": 42695557515026,
+                "msSinceSessionStart": 1227,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1383,8 +1383,8 @@
                 ]
               },
               {
-                "id": 27731366465027,
-                "msSinceSessionStart": 1271,
+                "id": 42695557515027,
+                "msSinceSessionStart": 1277,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1405,8 +1405,8 @@
                 ]
               },
               {
-                "id": 27731366465028,
-                "msSinceSessionStart": 1322,
+                "id": 42695557515028,
+                "msSinceSessionStart": 1328,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1427,8 +1427,8 @@
                 ]
               },
               {
-                "id": 27731366465029,
-                "msSinceSessionStart": 1373,
+                "id": 42695557515029,
+                "msSinceSessionStart": 1379,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1449,8 +1449,8 @@
                 ]
               },
               {
-                "id": 27731366465030,
-                "msSinceSessionStart": 1424,
+                "id": 42695557515030,
+                "msSinceSessionStart": 1431,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1471,8 +1471,8 @@
                 ]
               },
               {
-                "id": 27731366465031,
-                "msSinceSessionStart": 1475,
+                "id": 42695557515031,
+                "msSinceSessionStart": 1483,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1493,8 +1493,8 @@
                 ]
               },
               {
-                "id": 27731366465032,
-                "msSinceSessionStart": 1506,
+                "id": 42695557515032,
+                "msSinceSessionStart": 1507,
                 "type": "zustand/Shop",
                 "action": {
                   "type": "cart/added"
@@ -1515,8 +1515,8 @@
                 ]
               },
               {
-                "id": 27731366465033,
-                "msSinceSessionStart": 1526,
+                "id": 42695557515033,
+                "msSinceSessionStart": 1533,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1537,8 +1537,8 @@
                 ]
               },
               {
-                "id": 27731366465034,
-                "msSinceSessionStart": 1577,
+                "id": 42695557515034,
+                "msSinceSessionStart": 1584,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1559,8 +1559,8 @@
                 ]
               },
               {
-                "id": 27731366465035,
-                "msSinceSessionStart": 1629,
+                "id": 42695557515035,
+                "msSinceSessionStart": 1636,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1581,8 +1581,8 @@
                 ]
               },
               {
-                "id": 27731366465036,
-                "msSinceSessionStart": 1680,
+                "id": 42695557515036,
+                "msSinceSessionStart": 1686,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1603,8 +1603,8 @@
                 ]
               },
               {
-                "id": 27731366465037,
-                "msSinceSessionStart": 1730,
+                "id": 42695557515037,
+                "msSinceSessionStart": 1737,
                 "type": "zustand/Clock",
                 "changes": [
                   {
@@ -1625,7 +1625,7 @@
                 ]
               }
             ],
-            "cursor": "27731366466-27731366465037",
+            "cursor": "42695557516-42695557515037",
             "hasMore": true,
             "timedOut": false
           }
@@ -1633,7 +1633,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "27731366466-27731366465017",
+            "since": "42695557516-42695557515017",
             "detail": "changes",
             "except": {
               "label": "Clock"
@@ -1642,8 +1642,8 @@
           "result": {
             "events": [
               {
-                "id": 27731366465032,
-                "msSinceSessionStart": 1506,
+                "id": 42695557515032,
+                "msSinceSessionStart": 1507,
                 "type": "zustand/Shop",
                 "action": {
                   "type": "cart/added"
@@ -1664,22 +1664,22 @@
                 ]
               }
             ],
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "27731366466-27731366465017",
+            "since": "42695557516-42695557515017",
             "detail": "changes",
             "label": "Shop"
           },
           "result": {
             "events": [
               {
-                "id": 27731366465032,
-                "msSinceSessionStart": 1506,
+                "id": 42695557515032,
+                "msSinceSessionStart": 1507,
                 "type": "zustand/Shop",
                 "action": {
                   "type": "cart/added"
@@ -1700,22 +1700,22 @@
                 ]
               }
             ],
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "27731366466-27731366465017",
+            "since": "42695557516-42695557515017",
             "detail": "changes",
             "path": "Shop.cart"
           },
           "result": {
             "events": [
               {
-                "id": 27731366465032,
-                "msSinceSessionStart": 1506,
+                "id": 42695557515032,
+                "msSinceSessionStart": 1507,
                 "type": "zustand/Shop",
                 "action": {
                   "type": "cart/added"
@@ -1736,21 +1736,21 @@
                 ]
               }
             ],
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "27731366466-27731366465017",
+            "since": "42695557516-42695557515017",
             "path": "Shop.cart"
           },
           "result": {
             "events": [
               {
-                "id": 27731366465032,
-                "msSinceSessionStart": 1506,
+                "id": 42695557515032,
+                "msSinceSessionStart": 1507,
                 "type": "zustand/Shop",
                 "action": {
                   "type": "cart/added"
@@ -1761,22 +1761,22 @@
                 ]
               }
             ],
-            "cursor": "27731366466-27731366465046",
+            "cursor": "42695557516-42695557515046",
             "timedOut": false
           }
         },
         {
           "tool": "list_events",
           "args": {
-            "since": "27731366466-27731366465017",
+            "since": "42695557516-42695557515017",
             "label": "Shop",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 27731366465032,
-                "msSinceSessionStart": 1506,
+                "id": 42695557515032,
+                "msSinceSessionStart": 1507,
                 "type": "zustand/Shop",
                 "action": {
                   "type": "cart/added"
@@ -1797,18 +1797,18 @@
                 ]
               }
             ],
-            "cursor": "27731366466-27731366465046"
+            "cursor": "42695557516-42695557515046"
           }
         },
         {
           "tool": "get_event",
           "args": {
-            "id": 27731366465032,
+            "id": 42695557515032,
             "include": "value"
           },
           "result": {
-            "id": 27731366465032,
-            "msSinceSessionStart": 1506,
+            "id": 42695557515032,
+            "msSinceSessionStart": 1507,
             "type": "zustand/Shop",
             "action": {
               "type": "cart/added"
@@ -2401,7 +2401,7 @@
     },
     "noisy": {
       "name": "noisy",
-      "app": "recipes/blog/application-context-without-stuffing-the-context-window/shop.mjs",
+      "app": "recipes/blog/application-context-without-stuffing-the-context-window/shop.ts",
       "screen": [
         "ran 8000 ms after the click"
       ],
@@ -2411,13 +2411,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58095",
-            "appsReportTo": "http://127.0.0.1:58095/events",
+            "url": "http://127.0.0.1:59485",
+            "appsReportTo": "http://127.0.0.1:59485/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:49:26.873Z",
-            "lastReportReceived": "2026-12-12T05:49:27.334Z",
-            "cursor": "41792070247-41792070246011",
+            "sessionStarted": "2026-12-12T06:37:23.622Z",
+            "lastReportReceived": "2026-12-12T06:37:24.088Z",
+            "cursor": "4537998318-4537998317011",
             "eventsHeld": 11,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -2429,13 +2429,13 @@
                 "label": "Clock",
                 "source": "zustand",
                 "events": 10,
-                "msSinceLastChange": 42
+                "msSinceLastChange": 39
               },
               {
                 "label": "Shop",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 486
+                "msSinceLastChange": 490
               }
             ],
             "labelledPods": [
@@ -2449,13 +2449,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58095",
-            "appsReportTo": "http://127.0.0.1:58095/events",
+            "url": "http://127.0.0.1:59485",
+            "appsReportTo": "http://127.0.0.1:59485/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:49:26.873Z",
-            "lastReportReceived": "2026-12-12T05:49:35.340Z",
-            "cursor": "41792070247-41792070246169",
+            "sessionStarted": "2026-12-12T06:37:23.622Z",
+            "lastReportReceived": "2026-12-12T06:37:32.101Z",
+            "cursor": "4537998318-4537998317169",
             "eventsHeld": 100,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 69,
@@ -2467,13 +2467,13 @@
                 "label": "Clock",
                 "source": "zustand",
                 "events": 167,
-                "msSinceLastChange": 40
+                "msSinceLastChange": 32
               },
               {
                 "label": "Shop",
                 "source": "zustand",
                 "events": 2,
-                "msSinceLastChange": 8001
+                "msSinceLastChange": 7999
               }
             ],
             "labelledPods": [
@@ -2485,13 +2485,13 @@
         {
           "tool": "list_events",
           "args": {
-            "since": "41792070247-41792070246011",
+            "since": "4537998318-4537998317011",
             "label": "Shop",
             "detail": "changes"
           },
           "result": {
             "events": [],
-            "cursor": "41792070247-41792070246169",
+            "cursor": "4537998318-4537998317169",
             "notHeld": "58 events after the cursor are no longer held or never arrived"
           }
         }
@@ -2499,7 +2499,7 @@
     },
     "except": {
       "name": "except",
-      "app": "recipes/blog/application-context-without-stuffing-the-context-window/shop.mjs",
+      "app": "recipes/blog/application-context-without-stuffing-the-context-window/shop.ts",
       "screen": [
         "ran 8000 ms after the click"
       ],
@@ -2509,13 +2509,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58098",
-            "appsReportTo": "http://127.0.0.1:58098/events",
+            "url": "http://127.0.0.1:59488",
+            "appsReportTo": "http://127.0.0.1:59488/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:49:35.465Z",
-            "lastReportReceived": "2026-12-12T05:49:35.481Z",
-            "cursor": "41227997736-41227997735001",
+            "sessionStarted": "2026-12-12T06:37:32.415Z",
+            "lastReportReceived": "2026-12-12T06:37:32.431Z",
+            "cursor": "513676719-513676718001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -2527,7 +2527,7 @@
                 "label": "Shop",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 487
+                "msSinceLastChange": 488
               }
             ],
             "labelledPods": [
@@ -2543,13 +2543,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58098",
-            "appsReportTo": "http://127.0.0.1:58098/events",
+            "url": "http://127.0.0.1:59488",
+            "appsReportTo": "http://127.0.0.1:59488/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:49:35.465Z",
-            "lastReportReceived": "2026-12-12T05:49:35.972Z",
-            "cursor": "41227997736-41227997735002",
+            "sessionStarted": "2026-12-12T06:37:32.415Z",
+            "lastReportReceived": "2026-12-12T06:37:32.928Z",
+            "cursor": "513676719-513676718002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -2561,7 +2561,7 @@
                 "label": "Shop",
                 "source": "zustand",
                 "events": 2,
-                "msSinceLastChange": 7999
+                "msSinceLastChange": 7998
               }
             ],
             "labelledPods": [
@@ -2575,15 +2575,15 @@
         {
           "tool": "list_events",
           "args": {
-            "since": "41227997736-41227997735001",
+            "since": "513676719-513676718001",
             "label": "Shop",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 41227997735002,
-                "msSinceSessionStart": 503,
+                "id": 513676718002,
+                "msSinceSessionStart": 505,
                 "type": "zustand/Shop",
                 "action": {
                   "type": "cart/added"
@@ -2604,7 +2604,7 @@
                 ]
               }
             ],
-            "cursor": "41227997736-41227997735002"
+            "cursor": "513676719-513676718002"
           }
         }
       ]
@@ -2620,7 +2620,7 @@
             "path": "Probe"
           },
           "result": {
-            "cursor": "59119125733-59119125732001",
+            "cursor": "11736986244-11736986243001",
             "path": "Probe",
             "state": {
               "many": [

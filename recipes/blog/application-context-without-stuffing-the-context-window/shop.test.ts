@@ -165,7 +165,7 @@ describe('the shop of the article', () => {
   it('adds the price of sku-0007 to the total', async () => {
     const environment = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production';
-    const { startShop } = await import('./shop.mjs');
+    const { startShop } = await import('./shop.ts');
     const app = startShop();
     app.shop.getState().add('sku-0007');
     expect(app.shop.getState().cart).toEqual({ items: [{ sku: 'sku-0007', qty: 1 }], total: 55 });
