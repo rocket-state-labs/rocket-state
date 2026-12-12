@@ -1,0 +1,539 @@
+{
+  "article": "when-your-ai-agent-can-see-application-state",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "c2edd81",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "bug": {
+      "name": "bug",
+      "app": "recipes/blog/when-your-ai-agent-can-see-application-state/app-before/Shop.tsx",
+      "screen": [
+        "screen: badge 0, total $0.00",
+        "screen: badge 0, total $40.00"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51935",
+            "appsReportTo": "http://127.0.0.1:51935/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:43:46.007Z",
+            "lastReportReceived": "2026-12-12T04:43:46.212Z",
+            "cursor": "23854242304-23854242303001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 608
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "23854242304-23854242303001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 23854242303002,
+                "msSinceSessionStart": 818,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "addItem"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "name": "Fuel cell",
+                      "price": 40,
+                      "qty": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "23854242304-23854242303002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart.items"
+          },
+          "result": {
+            "cursor": "23854242304-23854242303002",
+            "path": "Cart.items",
+            "state": [
+              {
+                "id": "fuel-cell",
+                "name": "Fuel cell",
+                "price": 40,
+                "qty": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "store": {
+      "name": "store",
+      "app": "recipes/blog/when-your-ai-agent-can-see-application-state/app-store-bug/Shop.tsx",
+      "screen": [
+        "screen: badge 0, total $0.00",
+        "screen: badge 1, total $40.00"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51937",
+            "appsReportTo": "http://127.0.0.1:51937/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:43:47.773Z",
+            "lastReportReceived": "2026-12-12T04:43:47.986Z",
+            "cursor": "7231025140-7231025139001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 606
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "7231025140-7231025139001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 7231025139002,
+                "msSinceSessionStart": 822,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "addItem"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "name": "Fuel cell",
+                      "price": 40,
+                      "qty": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 7231025139003,
+                "msSinceSessionStart": 826,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "addItem"
+                }
+              }
+            ],
+            "cursor": "7231025140-7231025139003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart.items"
+          },
+          "result": {
+            "cursor": "7231025140-7231025139003",
+            "path": "Cart.items",
+            "state": [
+              {
+                "id": "fuel-cell",
+                "name": "Fuel cell",
+                "price": 40,
+                "qty": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "button": {
+      "name": "button",
+      "app": "recipes/blog/when-your-ai-agent-can-see-application-state/app-button-bug/Shop.tsx",
+      "screen": [
+        "screen: badge 0, total $0.00",
+        "screen: badge 0, total $0.00"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51940",
+            "appsReportTo": "http://127.0.0.1:51940/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:43:49.533Z",
+            "lastReportReceived": "2026-12-12T04:43:49.744Z",
+            "cursor": "8324704153-8324704152001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 602
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "8324704153-8324704152001",
+            "detail": "changes",
+            "timeoutMs": 2000
+          },
+          "result": {
+            "events": [],
+            "cursor": "8324704153-8324704152001",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51940",
+            "appsReportTo": "http://127.0.0.1:51940/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:43:49.533Z",
+            "lastReportReceived": "2026-12-12T04:43:49.744Z",
+            "cursor": "8324704153-8324704152001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 2910
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/when-your-ai-agent-can-see-application-state/app-fixed/Shop.tsx",
+      "screen": [
+        "screen: badge 0, total $0.00",
+        "screen: badge 1, total $40.00"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51942",
+            "appsReportTo": "http://127.0.0.1:51942/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:43:52.987Z",
+            "lastReportReceived": "2026-12-12T04:43:53.196Z",
+            "cursor": "51824279055-51824279054001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 605
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "51824279055-51824279054001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 51824279054002,
+                "msSinceSessionStart": 818,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "addItem"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "name": "Fuel cell",
+                      "price": 40,
+                      "qty": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "51824279055-51824279054002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart.items"
+          },
+          "result": {
+            "cursor": "51824279055-51824279054002",
+            "path": "Cart.items",
+            "state": [
+              {
+                "id": "fuel-cell",
+                "name": "Fuel cell",
+                "price": 40,
+                "qty": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "feature": {
+      "name": "feature",
+      "app": "recipes/blog/when-your-ai-agent-can-see-application-state/app-feature/Shop.tsx",
+      "screen": [
+        "screen: badge 0, total $0.00",
+        "screen: badge 1, total $40.00",
+        "screen: badge 1, total $36.00"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51944",
+            "appsReportTo": "http://127.0.0.1:51944/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:43:54.725Z",
+            "lastReportReceived": "2026-12-12T04:43:55.554Z",
+            "cursor": "9896801054-9896801053002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 2,
+                "msSinceLastChange": 601
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "9896801054-9896801053002",
+            "action": "coupon/",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 9896801053003,
+                "msSinceSessionStart": 1435,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "coupon/applied"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.coupon",
+                    "before": null,
+                    "after": "ORBIT10"
+                  }
+                ]
+              }
+            ],
+            "cursor": "9896801054-9896801053003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart.coupon"
+          },
+          "result": {
+            "cursor": "9896801054-9896801053003",
+            "path": "Cart.coupon",
+            "state": "ORBIT10"
+          }
+        }
+      ]
+    },
+    "testBefore": {
+      "name": "testBefore",
+      "app": "recipes/blog/when-your-ai-agent-can-see-application-state/app-before/cart.spec.tsx",
+      "screen": [
+        "▶ the cart badge",
+        "  ✖ shows 1 after \"Add to cart\" is clicked once (10.919042ms)",
+        "✖ the cart badge (11.404542ms)",
+        "ℹ tests 1",
+        "ℹ suites 1",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 456.283833",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at app-before/cart.spec.tsx:12:5",
+        "✖ shows 1 after \"Add to cart\" is clicked once (10.919042ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  ",
+        "  '0' !== '1'",
+        "  ",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: '0',",
+        "    expected: '1',",
+        "    operator: 'strictEqual'",
+        "  }"
+      ],
+      "calls": []
+    },
+    "testFixed": {
+      "name": "testFixed",
+      "app": "recipes/blog/when-your-ai-agent-can-see-application-state/app-fixed/cart.spec.tsx",
+      "screen": [
+        "▶ the cart badge",
+        "  ✔ shows 1 after \"Add to cart\" is clicked once (11.189042ms)",
+        "✔ the cart badge (11.49975ms)",
+        "ℹ tests 1",
+        "ℹ suites 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 485.591166"
+      ],
+      "calls": []
+    },
+    "testFeature": {
+      "name": "testFeature",
+      "app": "recipes/blog/when-your-ai-agent-can-see-application-state/app-feature/cart.spec.tsx",
+      "screen": [
+        "▶ the Orbit Supply cart",
+        "  ✔ shows 1 on the badge after \"Add to cart\" is clicked once (13.051792ms)",
+        "  ✔ takes 10% off the total when ORBIT10 is applied (4.244583ms)",
+        "✔ the Orbit Supply cart (17.669875ms)",
+        "ℹ tests 2",
+        "ℹ suites 1",
+        "ℹ pass 2",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 472.508417"
+      ],
+      "calls": []
+    }
+  }
+}
