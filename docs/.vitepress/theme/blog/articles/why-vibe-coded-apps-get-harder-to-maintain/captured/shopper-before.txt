@@ -1,0 +1,4 @@
+shopper adds a helmet ($32.00)     panel shows $39.00   by hand $39.00
+shopper adds a patch ($4.50)       panel shows $43.50   by hand $43.50
+shopper turns on gift wrap         panel shows $47.00   by hand $47.00
+shopper sets helmets to 2          panel shows $47.00   by hand $79.00
