@@ -42,7 +42,7 @@ You need the expected transition and the observed one, side by side. A transitio
 
 The `paidInFull` guard confirms the order only if the amount paid equals the total. This is a constructed demo, and so is its assumption that the provider reports amounts in cents:
 
-<<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout-machine.mjs#machine
+<<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout-machine.ts#machine
 
 The full example is in the repository:
 
@@ -59,7 +59,7 @@ npm install xstate rocket-state
 claude mcp add rocket-state -- npx rocket-state mcp
 ```
 
-<<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/app.mjs#connect
+<<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/app.ts#connect
 
 `inspect` is XState's own option for observing an actor. The adapter imports nothing of XState, and the [setup page](/libraries/xstate/setup) shows how to keep both out of a production build.
 
@@ -94,7 +94,7 @@ Reading the data shows the guard's inputs, and reading the code shows its rule. 
 
 This is a reading, not a proof. The events show what was sent and what the machine held. They do not say which unit a real provider uses, or whether the machine should store cents instead; that is a decision for the person who owns the code. The fix here converts the total:
 
-<<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout-machine-fixed.mjs#fix
+<<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout-machine-fixed.ts#fix
 
 ## How do you tell a refused event from one no state handles?
 
@@ -115,9 +115,9 @@ The last row is from the adapter's documentation; we did not capture it.
 
 Write the expected transition as a test, and run it before and after the fix. XState's changelog says `transition` and `initialTransition` were added in 5.19.0 as pure functions that return the next snapshot without running the actions, so the test needs no actor and no session:
 
-<<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout.test.mjs#test
+<<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout.spec.ts#test
 
-The second test sends a payment of `2000` and expects `pending`. Run with `node --test checkout.test.mjs`. On the original machine the first test fails (<code>actual <Fact name="xstateDebug.testActual" /></code>, <code>expected <Fact name="xstateDebug.testExpected" /></code>) and the second passes, because the broken guard also refuses a short payment. On the fixed machine both pass. The second test stops a future "fix" from confirming every payment.
+The second test sends a payment of `2000` and expects `pending`. Run with `node --import tsx --test checkout.spec.ts`. On the original machine the first test fails (<code>actual <Fact name="xstateDebug.testActual" /></code>, <code>expected <Fact name="xstateDebug.testExpected" /></code>) and the second passes, because the broken guard also refuses a short payment. On the fixed machine both pass. The second test stops a future "fix" from confirming every payment.
 
 Then we ran the app again with the fixed machine. The same `PAYMENT_SUCCEEDED` event had `changes`: `Checkout.value` from `pending` to `confirmed`, `Checkout.status` from `active` to `done`, and the two `handles` entries removed.
 
@@ -125,7 +125,7 @@ Then we ran the app again with the fixed machine. The same `PAYMENT_SUCCEEDED` e
 
 No, and it needs its own check. XState Store (`@xstate/store`) is a separate package, and its adapter call is `reportXStateStore()`. We wrote the same checkout as a store, on @xstate/store <Fact name="xstateDebug.store" />, and reported it in the same session as the machine, under the label `Checkout store`. Its "guard" is an `if` inside the function for one event type:
 
-<<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout-store.mjs#guard
+<<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout-store.ts#guard
 
 | | XState 5 machine | XState Store store |
 | :-- | :-- | :-- |

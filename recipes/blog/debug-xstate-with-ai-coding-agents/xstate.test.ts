@@ -121,8 +121,8 @@ describe('the machines of the article', () => {
   }
 
   it('leaves a payment in cents pending on the original, and confirms it on the fix', async () => {
-    expect(await afterPayment('./checkout-machine.mjs', 4000)).toBe('pending');
-    expect(await afterPayment('./checkout-machine-fixed.mjs', 4000)).toBe('confirmed');
-    expect(await afterPayment('./checkout-machine-fixed.mjs', 2000)).toBe('pending');
+    expect(await afterPayment('./checkout-machine.ts', 4000)).toBe('pending');
+    expect(await afterPayment('./checkout-machine-fixed.ts', 4000)).toBe('confirmed');
+    expect(await afterPayment('./checkout-machine-fixed.ts', 2000)).toBe('pending');
   });
 });

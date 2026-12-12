@@ -5,17 +5,44 @@
 // payment provider; the agent's side is played by the calls the server tells an agent to make:
 // no model takes part.
 import { spawnSync } from 'node:child_process';
+import { createRequire, register } from 'node:module';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { repoRoot } from './session.mjs';
 
 const folder = 'recipes/blog/debug-xstate-with-ai-coding-agents';
 
+// The shown files are TypeScript, as the article's reader writes them. Node runs the files of this
+// article's folder through TypeScript's own transpiler (hooks below), so the capture runs the very
+// files `pnpm recipes:check` type-checks and tests. The hooks run off the main thread
+// (`register`): they read a `.ts` or `.tsx` file of this folder and hand Node what TypeScript's
+// transpiler makes of it. Nothing else is touched.
+const typescript = pathToFileURL(createRequire(import.meta.url).resolve('typescript')).href;
+const hooks = `
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { default: ts } = await import(${JSON.stringify(typescript)});
+export async function load(url, context, nextLoad) {
+  if (!url.includes(${JSON.stringify(`/${folder}/`)}) || !/\\.tsx?$/.test(url)) return nextLoad(url, context);
+  const fileName = fileURLToPath(url);
+  const { outputText } = ts.transpileModule(readFileSync(fileName, 'utf8'), {
+    fileName,
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
+  });
+  return { format: 'module', source: outputText, shortCircuit: true };
+}`;
+const hooksUrl = `data:text/javascript,${encodeURIComponent(hooks)}`;
+register(hooksUrl);
+
+// The tests run in processes of their own: the same hooks are registered there before they load
+const registerInTests = `data:text/javascript,${encodeURIComponent(`import { register } from 'node:module'; register(${JSON.stringify(hooksUrl)});`)}`;
+
 export const libraries = ['xstate', '@xstate/store'];
 
 export const runs = [
-  { name: 'both', app: `${folder}/app.mjs` },
-  { name: 'fixed', app: `${folder}/app-fixed.mjs` },
-  { name: 'tests', app: `${folder}/checkout.test.mjs` },
+  { name: 'both', app: `${folder}/app.ts` },
+  { name: 'fixed', app: `${folder}/app-fixed.ts` },
+  { name: 'tests', app: `${folder}/checkout.spec.ts` },
 ];
 
 /** A value as JSON on one line, spaced the way a reader writes it. */
@@ -48,7 +75,7 @@ export function snippets(record) {
 
 /** Runs a test file with Node's test runner, and prints what it printed under a heading. */
 function runTests(heading, file, environment) {
-  const result = spawnSync(process.execPath, ['--test', '--test-reporter=spec', file], {
+  const result = spawnSync(process.execPath, ['--import', registerInTests, '--test', '--test-reporter=spec', file], {
     cwd: join(repoRoot, folder),
     encoding: 'utf8',
     env: { ...process.env, ...environment },
@@ -63,10 +90,10 @@ export async function drive(session, startApp) {
 
   if (runName === 'tests') {
     session.say('The transition tests, on the original and the fixed machine and store');
-    runTests('machine, original', 'checkout.test.mjs', {});
-    runTests('machine, fixed', 'checkout.test.mjs', { MACHINE: './checkout-machine-fixed.mjs' });
-    runTests('store, original', 'checkout-store.test.mjs', {});
-    runTests('store, fixed', 'checkout-store.test.mjs', { STORE: './checkout-store-fixed.mjs' });
+    runTests('machine, original', 'checkout.spec.ts', {});
+    runTests('machine, fixed', 'checkout.spec.ts', { MACHINE: './checkout-machine-fixed.ts' });
+    runTests('store, original', 'checkout-store.spec.ts', {});
+    runTests('store, fixed', 'checkout-store.spec.ts', { STORE: './checkout-store-fixed.ts' });
     return;
   }
 
