@@ -1,9 +1,9 @@
 {
   "article": "state-that-ai-can-understand",
   "capturedWith": {
-    "release": "0.1.0-alpha.1 and unreleased changes",
+    "release": "0.1.0-alpha.2",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "dcfae30",
+    "commit": "ea75734",
     "node": "24.5.0",
     "libraries": {
       "valtio": "2.3.2"
@@ -24,13 +24,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:52185",
-            "appsReportTo": "http://127.0.0.1:52185/events",
+            "url": "http://127.0.0.1:65156",
+            "appsReportTo": "http://127.0.0.1:65156/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:55:27.122Z",
-            "lastReportReceived": "2026-12-12T16:55:27.144Z",
-            "cursor": "4408319161-4408319160007",
+            "sessionStarted": "2026-12-12T18:49:39.339Z",
+            "lastReportReceived": "2026-12-12T18:49:39.362Z",
+            "cursor": "50523197633-50523197632007",
             "eventsHeld": 7,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -67,15 +67,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "4408319161-4408319160007",
+            "since": "50523197633-50523197632007",
             "detail": "changes",
             "settleMs": 200
           },
           "result": {
             "events": [
               {
-                "id": 4408319160008,
-                "msSinceSessionStart": 618,
+                "id": 50523197632008,
+                "msSinceSessionStart": 620,
                 "type": "pod/Saved",
                 "origin": "SaveForLaterButton",
                 "changes": [
@@ -89,8 +89,8 @@
                 ]
               },
               {
-                "id": 4408319160009,
-                "msSinceSessionStart": 618,
+                "id": 50523197632009,
+                "msSinceSessionStart": 620,
                 "type": "computedPod/Saved total",
                 "triggeredBy": [
                   "Saved.items"
@@ -104,16 +104,16 @@
                 ]
               },
               {
-                "id": 4408319160010,
-                "msSinceSessionStart": 618,
+                "id": 50523197632010,
+                "msSinceSessionStart": 621,
                 "type": "satellite/Saved badge",
                 "triggeredBy": [
                   "Saved total"
                 ]
               },
               {
-                "id": 4408319160011,
-                "msSinceSessionStart": 618,
+                "id": 50523197632011,
+                "msSinceSessionStart": 621,
                 "type": "valtio/Cart",
                 "changes": [
                   {
@@ -131,7 +131,7 @@
                 ]
               }
             ],
-            "cursor": "4408319161-4408319160011",
+            "cursor": "50523197633-50523197632011",
             "timedOut": false
           }
         },
@@ -141,7 +141,7 @@
             "path": "Saved"
           },
           "result": {
-            "cursor": "4408319161-4408319160011",
+            "cursor": "50523197633-50523197632011",
             "path": "Saved",
             "state": {
               "items": [
@@ -163,7 +163,7 @@
             "path": "Cart"
           },
           "result": {
-            "cursor": "4408319161-4408319160011",
+            "cursor": "50523197633-50523197632011",
             "path": "Cart",
             "state": {
               "items": [],

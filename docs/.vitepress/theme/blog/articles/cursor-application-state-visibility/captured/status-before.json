@@ -1,7 +1,7 @@
 {
   "connected": true,
   "app": "Orbit Supply",
-  "cursor": "19950484012-19950484011002",
+  "cursor": "53201282528-53201282527002",
   "labels": [
     { "label": "Cart", "source": "zustand", "events": 1 },
     { "label": "Ui", "source": "zustand", "events": 1 }

@@ -1,9 +1,9 @@
 {
   "article": "rocket-state-vs-zustand",
   "capturedWith": {
-    "release": "0.1.0-alpha.1 and unreleased changes",
+    "release": "0.1.0-alpha.2",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "dcfae30",
+    "commit": "ea75734",
     "node": "24.5.0",
     "libraries": {
       "react": "19.3.1",
@@ -71,13 +71,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:52171",
-            "appsReportTo": "http://127.0.0.1:52171/events",
+            "url": "http://127.0.0.1:65145",
+            "appsReportTo": "http://127.0.0.1:65145/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:55:24.043Z",
-            "lastReportReceived": "2026-12-12T16:55:24.067Z",
-            "cursor": "33282648624-33282648623006",
+            "sessionStarted": "2026-12-12T18:49:36.239Z",
+            "lastReportReceived": "2026-12-12T18:49:36.263Z",
+            "cursor": "13757994894-13757994893006",
             "eventsHeld": 6,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -89,19 +89,19 @@
                 "label": "ZustandCart",
                 "source": "zustand",
                 "events": 2,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 598
               },
               {
                 "label": "PodTotal",
                 "source": "computedPod",
                 "events": 2,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 598
               },
               {
                 "label": "PodCart",
                 "source": "pod",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 598
               }
             ],
             "labelledPods": [
@@ -114,14 +114,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "33282648624-33282648623006",
+            "since": "13757994894-13757994893006",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 33282648623007,
+                "id": 13757994893007,
                 "msSinceSessionStart": 624,
                 "type": "zustand/ZustandCart",
                 "changes": [
@@ -133,7 +133,7 @@
                 ]
               },
               {
-                "id": 33282648623008,
+                "id": 13757994893008,
                 "msSinceSessionStart": 624,
                 "type": "pod/PodCart",
                 "origin": "CouponForm",
@@ -146,8 +146,8 @@
                 ]
               },
               {
-                "id": 33282648623009,
-                "msSinceSessionStart": 624,
+                "id": 13757994893009,
+                "msSinceSessionStart": 625,
                 "type": "computedPod/PodTotal",
                 "triggeredBy": [
                   "PodCart.coupon"
@@ -161,15 +161,15 @@
                 ]
               },
               {
-                "id": 33282648623010,
-                "msSinceSessionStart": 624,
+                "id": 13757994893010,
+                "msSinceSessionStart": 625,
                 "type": "usePodValue/Total label",
                 "triggeredBy": [
                   "PodTotal"
                 ]
               }
             ],
-            "cursor": "33282648624-33282648623010",
+            "cursor": "13757994894-13757994893010",
             "timedOut": false
           }
         }

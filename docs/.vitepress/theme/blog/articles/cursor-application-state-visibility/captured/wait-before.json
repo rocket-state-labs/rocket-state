@@ -1,18 +1,18 @@
 {
   "events": [
     {
-      "id": 19950484011003,
+      "id": 53201282527003,
       "type": "zustand/Cart",
       "action": { "type": "cart/add" },
       "changes": [{ "path": "Cart.items[0]", "after": "fuel-cell" }]
     },
     {
-      "id": 19950484011004,
+      "id": 53201282527004,
       "type": "zustand/Ui",
       "action": { "type": "drawer/opened" },
       "changes": [{ "path": "Ui.drawerOpen", "before": false, "after": true }]
     }
   ],
-  "cursor": "19950484012-19950484011004",
+  "cursor": "53201282528-53201282527004",
   "timedOut": false
 }

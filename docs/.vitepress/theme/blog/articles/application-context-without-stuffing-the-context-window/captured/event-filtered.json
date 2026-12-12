@@ -1,8 +1,8 @@
 {
   "events": [
     {
-      "id": 23580825127032,
-      "msSinceSessionStart": 1508,
+      "id": 3141637119032,
+      "msSinceSessionStart": 1507,
       "type": "zustand/Shop",
       "action": {
         "type": "cart/added"
@@ -23,6 +23,6 @@
       ]
     }
   ],
-  "cursor": "23580825128-23580825127046",
+  "cursor": "3141637120-3141637119046",
   "timedOut": false
 }

@@ -1,9 +1,9 @@
 {
   "article": "runtime-context-in-ai-coding",
   "capturedWith": {
-    "release": "0.1.0-alpha.1 and unreleased changes",
+    "release": "0.1.0-alpha.2",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "dcfae30",
+    "commit": "ea75734",
     "node": "24.5.0",
     "libraries": {
       "@reduxjs/toolkit": "2.15.0",
@@ -33,13 +33,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:52181",
-            "appsReportTo": "http://127.0.0.1:52181/events",
+            "url": "http://127.0.0.1:65152",
+            "appsReportTo": "http://127.0.0.1:65152/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:55:25.492Z",
-            "lastReportReceived": "2026-12-12T16:55:25.508Z",
-            "cursor": "42320561786-42320561785003",
+            "sessionStarted": "2026-12-12T18:49:37.714Z",
+            "lastReportReceived": "2026-12-12T18:49:37.730Z",
+            "cursor": "41972166716-41972166715003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -51,7 +51,7 @@
                 "label": "Shop",
                 "source": "redux",
                 "events": 3,
-                "msSinceLastChange": 597
+                "msSinceLastChange": 599
               }
             ],
             "labelledPods": [
@@ -62,14 +62,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "42320561786-42320561785003",
+            "since": "41972166716-41972166715003",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 42320561785004,
-                "msSinceSessionStart": 614,
+                "id": 41972166715004,
+                "msSinceSessionStart": 617,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -94,7 +94,7 @@
                 ]
               }
             ],
-            "cursor": "42320561786-42320561785004",
+            "cursor": "41972166716-41972166715004",
             "timedOut": false
           }
         },
@@ -104,7 +104,7 @@
             "path": "Shop.cart"
           },
           "result": {
-            "cursor": "42320561786-42320561785004",
+            "cursor": "41972166716-41972166715004",
             "path": "Shop.cart",
             "state": {
               "items": [
@@ -125,7 +125,7 @@
             "text": "ORBIT10"
           },
           "result": {
-            "cursor": "42320561786-42320561785004",
+            "cursor": "41972166716-41972166715004",
             "matches": [
               {
                 "path": "Shop.cart.coupon",
@@ -141,7 +141,7 @@
             "text": "newsletter"
           },
           "result": {
-            "cursor": "42320561786-42320561785004",
+            "cursor": "41972166716-41972166715004",
             "matches": []
           }
         },
@@ -151,7 +151,7 @@
             "path": "Shop.session"
           },
           "result": {
-            "cursor": "42320561786-42320561785004",
+            "cursor": "41972166716-41972166715004",
             "path": "Shop.session",
             "state": {
               "user": "ada",
@@ -171,8 +171,8 @@
           "result": {
             "events": [
               {
-                "id": 42320561785001,
-                "msSinceSessionStart": 1,
+                "id": 41972166715001,
+                "msSinceSessionStart": 2,
                 "type": "redux/Shop",
                 "changes": [
                   {
@@ -195,8 +195,8 @@
                 ]
               },
               {
-                "id": 42320561785003,
-                "msSinceSessionStart": 2,
+                "id": 41972166715003,
+                "msSinceSessionStart": 3,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/couponRestored",
@@ -219,8 +219,8 @@
                 ]
               },
               {
-                "id": 42320561785004,
-                "msSinceSessionStart": 614,
+                "id": 41972166715004,
+                "msSinceSessionStart": 617,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -245,7 +245,7 @@
                 ]
               }
             ],
-            "cursor": "42320561786-42320561785004"
+            "cursor": "41972166716-41972166715004"
           }
         }
       ]
@@ -262,13 +262,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:52183",
-            "appsReportTo": "http://127.0.0.1:52183/events",
+            "url": "http://127.0.0.1:65154",
+            "appsReportTo": "http://127.0.0.1:65154/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:55:26.398Z",
-            "lastReportReceived": "2026-12-12T16:55:26.414Z",
-            "cursor": "35354787630-35354787629002",
+            "sessionStarted": "2026-12-12T18:49:38.612Z",
+            "lastReportReceived": "2026-12-12T18:49:38.627Z",
+            "cursor": "5653508130-5653508129002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -280,7 +280,7 @@
                 "label": "Shop",
                 "source": "redux",
                 "events": 2,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 600
               }
             ],
             "labelledPods": [
@@ -291,14 +291,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "35354787630-35354787629002",
+            "since": "5653508130-5653508129002",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 35354787629003,
-                "msSinceSessionStart": 618,
+                "id": 5653508129003,
+                "msSinceSessionStart": 617,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -323,7 +323,7 @@
                 ]
               }
             ],
-            "cursor": "35354787630-35354787629003",
+            "cursor": "5653508130-5653508129003",
             "timedOut": false
           }
         },
@@ -333,7 +333,7 @@
             "path": "Shop.cart"
           },
           "result": {
-            "cursor": "35354787630-35354787629003",
+            "cursor": "5653508130-5653508129003",
             "path": "Shop.cart",
             "state": {
               "items": [
@@ -354,7 +354,7 @@
             "text": "ORBIT10"
           },
           "result": {
-            "cursor": "35354787630-35354787629003",
+            "cursor": "5653508130-5653508129003",
             "matches": []
           }
         },
@@ -364,7 +364,7 @@
             "text": "newsletter"
           },
           "result": {
-            "cursor": "35354787630-35354787629003",
+            "cursor": "5653508130-5653508129003",
             "matches": []
           }
         },
@@ -374,7 +374,7 @@
             "path": "Shop.session"
           },
           "result": {
-            "cursor": "35354787630-35354787629003",
+            "cursor": "5653508130-5653508129003",
             "path": "Shop.session",
             "state": {
               "user": "ada",
@@ -394,7 +394,7 @@
           "result": {
             "events": [
               {
-                "id": 35354787629001,
+                "id": 5653508129001,
                 "msSinceSessionStart": 1,
                 "type": "redux/Shop",
                 "changes": [
@@ -418,8 +418,8 @@
                 ]
               },
               {
-                "id": 35354787629003,
-                "msSinceSessionStart": 618,
+                "id": 5653508129003,
+                "msSinceSessionStart": 617,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -444,7 +444,7 @@
                 ]
               }
             ],
-            "cursor": "35354787630-35354787629003"
+            "cursor": "5653508130-5653508129003"
           }
         }
       ]

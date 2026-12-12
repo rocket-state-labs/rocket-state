@@ -1,9 +1,9 @@
 {
   "article": "why-vibe-coded-apps-get-harder-to-maintain",
   "capturedWith": {
-    "release": "0.1.0-alpha.1 and unreleased changes",
+    "release": "0.1.0-alpha.2",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "dcfae30",
+    "commit": "ea75734",
     "node": "24.5.0",
     "libraries": {
       "zustand": "5.1.0"
@@ -15,11 +15,11 @@
       "app": "recipes/blog/why-vibe-coded-apps-get-harder-to-maintain/capture/tests.mjs",
       "screen": [
         "# SHOP=./shop-before.mjs node --test shop.test.mjs",
-        "✔ an empty cart costs nothing (1.085334ms)",
-        "✔ two items and shipping add up (0.205667ms)",
-        "✔ gift wrap adds its fee once (0.100125ms)",
-        "✔ gift wrap chosen first still counts when items are added after it (0.074458ms)",
-        "✖ changing a quantity changes the total (0.402375ms)",
+        "✔ an empty cart costs nothing (0.641125ms)",
+        "✔ two items and shipping add up (0.686583ms)",
+        "✔ gift wrap adds its fee once (0.106042ms)",
+        "✔ gift wrap chosen first still counts when items are added after it (0.077958ms)",
+        "✖ changing a quantity changes the total (0.392708ms)",
         "ℹ tests 5",
         "ℹ suites 0",
         "ℹ pass 4",
@@ -27,12 +27,12 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 36.862083",
+        "ℹ duration_ms 35.901583",
         "",
         "✖ failing tests:",
         "",
         "test at shop.test.mjs:42:1",
-        "✖ changing a quantity changes the total (0.402375ms)",
+        "✖ changing a quantity changes the total (0.392708ms)",
         "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
         "  ",
         "  4700 !== 7900",
@@ -52,15 +52,15 @@
         "  }",
         "",
         "# SHOP=./shop-after.mjs node --test shop.test.mjs order-summary.test.mjs",
-        "✔ no items: no shipping, nothing to pay, even with gift wrap on (0.903542ms)",
-        "✔ quantity multiplies the price (0.069208ms)",
-        "✔ gift wrap is one fee for the order, not one per item (0.047166ms)",
-        "✔ the total is subtotal plus shipping plus wrapping (0.052958ms)",
-        "✔ an empty cart costs nothing (1.4695ms)",
-        "✔ two items and shipping add up (0.195625ms)",
-        "✔ gift wrap adds its fee once (0.084375ms)",
-        "✔ gift wrap chosen first still counts when items are added after it (0.065333ms)",
-        "✔ changing a quantity changes the total (0.111542ms)",
+        "✔ no items: no shipping, nothing to pay, even with gift wrap on (0.879958ms)",
+        "✔ quantity multiplies the price (0.081541ms)",
+        "✔ gift wrap is one fee for the order, not one per item (0.056333ms)",
+        "✔ the total is subtotal plus shipping plus wrapping (0.051542ms)",
+        "✔ an empty cart costs nothing (1.12625ms)",
+        "✔ two items and shipping add up (0.163ms)",
+        "✔ gift wrap adds its fee once (0.072584ms)",
+        "✔ gift wrap chosen first still counts when items are added after it (0.056625ms)",
+        "✔ changing a quantity changes the total (0.092875ms)",
         "ℹ tests 9",
         "ℹ suites 0",
         "ℹ pass 9",
@@ -68,7 +68,7 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 37.542542",
+        "ℹ duration_ms 34.50625",
         ""
       ],
       "calls": []
@@ -88,13 +88,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:52275",
-            "appsReportTo": "http://127.0.0.1:52275/events",
+            "url": "http://127.0.0.1:65208",
+            "appsReportTo": "http://127.0.0.1:65208/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:55:54.036Z",
-            "lastReportReceived": "2026-12-12T16:55:54.056Z",
-            "cursor": "36049521596-36049521595007",
+            "sessionStarted": "2026-12-12T18:50:06.151Z",
+            "lastReportReceived": "2026-12-12T18:50:06.170Z",
+            "cursor": "31994070827-31994070826007",
             "eventsHeld": 7,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -106,13 +106,13 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 3,
-                "msSinceLastChange": 601
+                "msSinceLastChange": 602
               },
               {
                 "label": "Checkout",
                 "source": "zustand",
                 "events": 4,
-                "msSinceLastChange": 601
+                "msSinceLastChange": 602
               }
             ],
             "labelledPods": [
@@ -124,15 +124,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "36049521596-36049521595007",
+            "since": "31994070827-31994070826007",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 36049521595008,
-                "msSinceSessionStart": 622,
+                "id": 31994070826008,
+                "msSinceSessionStart": 623,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/quantitySet"
@@ -146,20 +146,20 @@
                 ]
               }
             ],
-            "cursor": "36049521596-36049521595008",
+            "cursor": "31994070827-31994070826008",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "36049521596-36049521595007",
+            "since": "31994070827-31994070826007",
             "label": "Checkout",
             "timeoutMs": 1500
           },
           "result": {
             "events": [],
-            "cursor": "36049521596-36049521595008",
+            "cursor": "31994070827-31994070826008",
             "timedOut": true,
             "notMatching": "1 events arrived after the cursor that the filters left out: the app did act"
           }
@@ -170,7 +170,7 @@
             "path": "Checkout"
           },
           "result": {
-            "cursor": "36049521596-36049521595008",
+            "cursor": "31994070827-31994070826008",
             "path": "Checkout",
             "state": {
               "giftWrap": true,
@@ -190,7 +190,7 @@
             "depth": 3
           },
           "result": {
-            "cursor": "36049521596-36049521595008",
+            "cursor": "31994070827-31994070826008",
             "state": {
               "Cart": {
                 "items": [
@@ -226,7 +226,7 @@
             "in": "keys"
           },
           "result": {
-            "cursor": "36049521596-36049521595008",
+            "cursor": "31994070827-31994070826008",
             "matches": [
               {
                 "path": "Checkout.subtotal",
@@ -258,13 +258,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:52277",
-            "appsReportTo": "http://127.0.0.1:52277/events",
+            "url": "http://127.0.0.1:65210",
+            "appsReportTo": "http://127.0.0.1:65210/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:55:56.721Z",
-            "lastReportReceived": "2026-12-12T16:55:56.740Z",
-            "cursor": "61218276768-61218276767003",
+            "sessionStarted": "2026-12-12T18:50:08.816Z",
+            "lastReportReceived": "2026-12-12T18:50:08.835Z",
+            "cursor": "2261054366-2261054365003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -276,7 +276,7 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 3,
-                "msSinceLastChange": 602
+                "msSinceLastChange": 601
               }
             ],
             "labelledPods": [
@@ -287,14 +287,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "61218276768-61218276767003",
+            "since": "2261054366-2261054365003",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 61218276767004,
+                "id": 2261054365004,
                 "msSinceSessionStart": 622,
                 "type": "zustand/Cart",
                 "action": {
@@ -309,20 +309,20 @@
                 ]
               }
             ],
-            "cursor": "61218276768-61218276767004",
+            "cursor": "2261054366-2261054365004",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "61218276768-61218276767003",
+            "since": "2261054366-2261054365003",
             "label": "Checkout",
             "timeoutMs": 1500
           },
           "result": {
             "events": [],
-            "cursor": "61218276768-61218276767004",
+            "cursor": "2261054366-2261054365004",
             "timedOut": true,
             "notMatching": "1 events arrived after the cursor that the filters left out: the app did act"
           }
@@ -340,7 +340,7 @@
             "depth": 3
           },
           "result": {
-            "cursor": "61218276768-61218276767004",
+            "cursor": "2261054366-2261054365004",
             "state": {
               "Cart": {
                 "items": [
@@ -366,7 +366,7 @@
             "in": "keys"
           },
           "result": {
-            "cursor": "61218276768-61218276767004",
+            "cursor": "2261054366-2261054365004",
             "matches": []
           }
         }
@@ -387,13 +387,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:52279",
-            "appsReportTo": "http://127.0.0.1:52279/events",
+            "url": "http://127.0.0.1:65212",
+            "appsReportTo": "http://127.0.0.1:65212/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:55:59.409Z",
-            "lastReportReceived": "2026-12-12T16:55:59.428Z",
-            "cursor": "65570097823-65570097822005",
+            "sessionStarted": "2026-12-12T18:50:11.489Z",
+            "lastReportReceived": "2026-12-12T18:50:11.507Z",
+            "cursor": "60786772587-60786772586005",
             "eventsHeld": 5,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -423,14 +423,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "65570097823-65570097822005",
+            "since": "60786772587-60786772586005",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 65570097822006,
+                "id": 60786772586006,
                 "msSinceSessionStart": 621,
                 "type": "zustand/Cart",
                 "action": {
@@ -445,20 +445,20 @@
                 ]
               }
             ],
-            "cursor": "65570097823-65570097822006",
+            "cursor": "60786772587-60786772586006",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "65570097823-65570097822005",
+            "since": "60786772587-60786772586005",
             "label": "Checkout",
             "timeoutMs": 1500
           },
           "result": {
             "events": [],
-            "cursor": "65570097823-65570097822006",
+            "cursor": "60786772587-60786772586006",
             "timedOut": true,
             "notMatching": "1 events arrived after the cursor that the filters left out: the app did act"
           }
@@ -469,7 +469,7 @@
             "path": "Checkout"
           },
           "result": {
-            "cursor": "65570097823-65570097822006",
+            "cursor": "60786772587-60786772586006",
             "path": "Checkout",
             "state": {
               "giftWrap": true,
@@ -486,7 +486,7 @@
             "depth": 3
           },
           "result": {
-            "cursor": "65570097823-65570097822006",
+            "cursor": "60786772587-60786772586006",
             "state": {
               "Cart": {
                 "items": [
@@ -519,7 +519,7 @@
             "in": "keys"
           },
           "result": {
-            "cursor": "65570097823-65570097822006",
+            "cursor": "60786772587-60786772586006",
             "matches": []
           }
         }
@@ -537,13 +537,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:52281",
-            "appsReportTo": "http://127.0.0.1:52281/events",
+            "url": "http://127.0.0.1:65214",
+            "appsReportTo": "http://127.0.0.1:65214/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:56:02.103Z",
-            "lastReportReceived": "2026-12-12T16:56:02.122Z",
-            "cursor": "8088118168-8088118167011",
+            "sessionStarted": "2026-12-12T18:50:14.196Z",
+            "lastReportReceived": "2026-12-12T18:50:14.213Z",
+            "cursor": "43153456382-43153456381011",
             "eventsHeld": 11,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -555,19 +555,19 @@
                 "label": "Summary",
                 "source": "computedPod",
                 "events": 4,
-                "msSinceLastChange": 593
+                "msSinceLastChange": 595
               },
               {
                 "label": "Cart",
                 "source": "pod",
                 "events": 2,
-                "msSinceLastChange": 593
+                "msSinceLastChange": 595
               },
               {
                 "label": "Gift wrap",
                 "source": "pod",
                 "events": 1,
-                "msSinceLastChange": 593
+                "msSinceLastChange": 595
               }
             ],
             "labelledPods": [
@@ -580,15 +580,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "8088118168-8088118167011",
+            "since": "43153456382-43153456381011",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 8088118167012,
-                "msSinceSessionStart": 613,
+                "id": 43153456381012,
+                "msSinceSessionStart": 614,
                 "type": "pod/Cart",
                 "origin": "QuantityStepper",
                 "changes": [
@@ -600,8 +600,8 @@
                 ]
               },
               {
-                "id": 8088118167013,
-                "msSinceSessionStart": 613,
+                "id": 43153456381013,
+                "msSinceSessionStart": 614,
                 "type": "computedPod/Summary",
                 "triggeredBy": [
                   "Cart"
@@ -620,15 +620,15 @@
                 ]
               },
               {
-                "id": 8088118167014,
-                "msSinceSessionStart": 613,
+                "id": 43153456381014,
+                "msSinceSessionStart": 614,
                 "type": "satellite/Checkout panel",
                 "triggeredBy": [
                   "Summary"
                 ]
               }
             ],
-            "cursor": "8088118168-8088118167014",
+            "cursor": "43153456382-43153456381014",
             "timedOut": false
           }
         },
@@ -639,7 +639,7 @@
             "in": "keys"
           },
           "result": {
-            "cursor": "8088118168-8088118167014",
+            "cursor": "43153456382-43153456381014",
             "matches": [
               {
                 "path": "Summary.subtotal",

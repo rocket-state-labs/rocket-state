@@ -1,19 +1,19 @@
 {
   "events": [
-    { "id": 45194636075005, "msSinceSessionStart": 1220,
+    { "id": 42015908525005, "msSinceSessionStart": 1221,
       "type": "redux/Account",
       "action": { "type": "session/signedIn", "payload": "ada" },
       "changed": ["Account.session.user"] },
-    { "id": 45194636075006, "msSinceSessionStart": 1221,
+    { "id": 42015908525006, "msSinceSessionStart": 1222,
       "type": "reducerPod/Cart",
       "origin": "AddButton",
       "action": { "type": "cart/added", "payload": { "id": "antenna", "price": 15 } },
       "changed": ["Cart.items[1]", "Cart.total"] },
-    { "id": 45194636075007, "msSinceSessionStart": 1221,
+    { "id": 42015908525007, "msSinceSessionStart": 1222,
       "type": "computedPod/Item count",
       "triggeredBy": ["Cart.items"],
       "changed": ["Item count"] },
-    { "id": 45194636075008, "msSinceSessionStart": 1221,
+    { "id": 42015908525008, "msSinceSessionStart": 1222,
       "type": "satellite/Cart badge",
       "triggeredBy": ["Item count"] }
   ]

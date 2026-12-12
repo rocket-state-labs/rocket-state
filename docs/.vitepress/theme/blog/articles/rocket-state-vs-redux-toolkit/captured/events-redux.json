@@ -1,13 +1,13 @@
 {
   "events": [
-    { "id": 63656328008005, "msSinceSessionStart": 1220,
+    { "id": 23791109072005, "msSinceSessionStart": 1218,
       "type": "redux/Shop",
       "action": { "type": "cart/added", "payload": { "id": "antenna", "price": 15 } },
       "changes": [
         { "path": "Shop.cart.items[1]", "after": { "id": "antenna", "price": 15 } },
         { "path": "Shop.cart.total", "before": 40, "after": 55 }
       ] },
-    { "id": 63656328008006, "msSinceSessionStart": 1220,
+    { "id": 23791109072006, "msSinceSessionStart": 1218,
       "type": "redux/Shop selectors",
       "action": { "type": "cart/added", "payload": { "id": "antenna", "price": 15 } },
       "changes": [{ "path": "Shop selectors.itemCount", "before": 1, "after": 2 }] }

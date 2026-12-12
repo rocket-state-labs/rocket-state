@@ -1,9 +1,9 @@
 {
   "article": "react-context-vs-external-state-management",
   "capturedWith": {
-    "release": "0.1.0-alpha.1 and unreleased changes",
+    "release": "0.1.0-alpha.2",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "dcfae30",
+    "commit": "ea75734",
     "node": "24.5.0",
     "libraries": {
       "react": "19.3.1",
@@ -118,13 +118,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:52075",
-            "appsReportTo": "http://127.0.0.1:52075/events",
+            "url": "http://127.0.0.1:65099",
+            "appsReportTo": "http://127.0.0.1:65099/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:54:59.940Z",
-            "lastReportReceived": "2026-12-12T16:54:59.963Z",
-            "cursor": "74457698-74457697002",
+            "sessionStarted": "2026-12-12T18:49:12.243Z",
+            "lastReportReceived": "2026-12-12T18:49:12.264Z",
+            "cursor": "8750503493-8750503492002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -136,13 +136,13 @@
                 "label": "Cart",
                 "source": "useReducer",
                 "events": 1,
-                "msSinceLastChange": 594
+                "msSinceLastChange": 596
               },
               {
                 "label": "Theme",
                 "source": "useState",
                 "events": 1,
-                "msSinceLastChange": 594
+                "msSinceLastChange": 596
               }
             ],
             "labelledPods": [
@@ -154,15 +154,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "74457698-74457697002",
+            "since": "8750503493-8750503492002",
             "detail": "changes",
             "timeoutMs": 1000
           },
           "result": {
             "events": [
               {
-                "id": 74457697003,
-                "msSinceSessionStart": 622,
+                "id": 8750503492003,
+                "msSinceSessionStart": 631,
                 "type": "useReducer/Cart",
                 "origin": "AddButton",
                 "action": {
@@ -177,7 +177,7 @@
                 ]
               }
             ],
-            "cursor": "74457698-74457697003",
+            "cursor": "8750503493-8750503492003",
             "timedOut": false
           }
         },
@@ -185,7 +185,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "74457698-74457697003",
+            "cursor": "8750503493-8750503492003",
             "state": {
               "Cart": [
                 "fuel-cell"

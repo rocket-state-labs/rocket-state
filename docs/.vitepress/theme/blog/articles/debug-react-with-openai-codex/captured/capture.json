@@ -1,9 +1,9 @@
 {
   "article": "debug-react-with-openai-codex",
   "capturedWith": {
-    "release": "0.1.0-alpha.1 and unreleased changes",
+    "release": "0.1.0-alpha.2",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "dcfae30",
+    "commit": "ea75734",
     "node": "24.5.0",
     "libraries": {
       "zustand": "5.1.0",
@@ -27,127 +27,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51865",
-            "appsReportTo": "http://127.0.0.1:51865/events",
+            "url": "http://127.0.0.1:64907",
+            "appsReportTo": "http://127.0.0.1:64907/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:52:55.548Z",
-            "lastReportReceived": "2026-12-12T16:52:55.563Z",
-            "cursor": "21941261424-21941261423001",
-            "eventsHeld": 1,
-            "eventLimit": 100,
-            "eventsDroppedOverLimit": 0,
-            "eventsNeverReceived": 0,
-            "unchangedReportsNotStored": 0,
-            "errorEvents": 0,
-            "labels": [
-              {
-                "label": "Catalog",
-                "source": "zustand",
-                "events": 1,
-                "msSinceLastChange": 623
-              }
-            ],
-            "labelledPods": [
-              "Catalog"
-            ]
-          }
-        },
-        {
-          "tool": "wait_for_event",
-          "args": {
-            "since": "21941261424-21941261423001",
-            "detail": "changes"
-          },
-          "result": {
-            "events": [
-              {
-                "id": 21941261423002,
-                "msSinceSessionStart": 643,
-                "type": "zustand/Catalog",
-                "action": {
-                  "type": "filters/categoryChosen"
-                },
-                "changes": [
-                  {
-                    "path": "Catalog.filters.category",
-                    "after": "fuel"
-                  }
-                ]
-              }
-            ],
-            "cursor": "21941261424-21941261423002",
-            "timedOut": false
-          }
-        },
-        {
-          "tool": "wait_for_event",
-          "args": {
-            "since": "21941261424-21941261423002",
-            "label": "Catalog",
-            "detail": "changes"
-          },
-          "result": {
-            "events": [
-              {
-                "id": 21941261423003,
-                "msSinceSessionStart": 652,
-                "type": "zustand/Catalog",
-                "action": {
-                  "type": "filters/inStockToggled"
-                },
-                "changes": [
-                  {
-                    "path": "Catalog.filters.inStockOnly",
-                    "before": false,
-                    "after": true
-                  },
-                  {
-                    "path": "Catalog.filters.category",
-                    "before": "fuel"
-                  }
-                ]
-              }
-            ],
-            "cursor": "21941261424-21941261423003",
-            "timedOut": false
-          }
-        },
-        {
-          "tool": "get_state",
-          "args": {
-            "path": "Catalog.filters"
-          },
-          "result": {
-            "cursor": "21941261424-21941261423003",
-            "path": "Catalog.filters",
-            "state": {
-              "inStockOnly": true
-            }
-          }
-        }
-      ]
-    },
-    "fixed": {
-      "name": "fixed",
-      "app": "recipes/blog/debug-react-with-openai-codex/catalog.ts",
-      "screen": [
-        "page after Fuel: [\"Fuel cell\",\"Xenon tank\"]",
-        "page after In stock only: [\"Fuel cell\"]"
-      ],
-      "calls": [
-        {
-          "tool": "status",
-          "args": {},
-          "result": {
-            "running": true,
-            "url": "http://127.0.0.1:51867",
-            "appsReportTo": "http://127.0.0.1:51867/events",
-            "connected": true,
-            "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:52:56.673Z",
-            "lastReportReceived": "2026-12-12T16:52:56.690Z",
-            "cursor": "10307164091-10307164090001",
+            "sessionStarted": "2026-12-12T18:47:07.405Z",
+            "lastReportReceived": "2026-12-12T18:47:07.422Z",
+            "cursor": "18283889381-18283889380001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -170,13 +56,13 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "10307164091-10307164090001",
+            "since": "18283889381-18283889380001",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 10307164090002,
+                "id": 18283889380002,
                 "msSinceSessionStart": 645,
                 "type": "zustand/Catalog",
                 "action": {
@@ -190,22 +76,136 @@
                 ]
               }
             ],
-            "cursor": "10307164091-10307164090002",
+            "cursor": "18283889381-18283889380002",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "10307164091-10307164090002",
+            "since": "18283889381-18283889380002",
             "label": "Catalog",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 10307164090003,
-                "msSinceSessionStart": 655,
+                "id": 18283889380003,
+                "msSinceSessionStart": 654,
+                "type": "zustand/Catalog",
+                "action": {
+                  "type": "filters/inStockToggled"
+                },
+                "changes": [
+                  {
+                    "path": "Catalog.filters.inStockOnly",
+                    "before": false,
+                    "after": true
+                  },
+                  {
+                    "path": "Catalog.filters.category",
+                    "before": "fuel"
+                  }
+                ]
+              }
+            ],
+            "cursor": "18283889381-18283889380003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Catalog.filters"
+          },
+          "result": {
+            "cursor": "18283889381-18283889380003",
+            "path": "Catalog.filters",
+            "state": {
+              "inStockOnly": true
+            }
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/debug-react-with-openai-codex/catalog.ts",
+      "screen": [
+        "page after Fuel: [\"Fuel cell\",\"Xenon tank\"]",
+        "page after In stock only: [\"Fuel cell\"]"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:64909",
+            "appsReportTo": "http://127.0.0.1:64909/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T18:47:08.519Z",
+            "lastReportReceived": "2026-12-12T18:47:08.534Z",
+            "cursor": "36968433021-36968433020001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Catalog",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 621
+              }
+            ],
+            "labelledPods": [
+              "Catalog"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "36968433021-36968433020001",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 36968433020002,
+                "msSinceSessionStart": 643,
+                "type": "zustand/Catalog",
+                "action": {
+                  "type": "filters/categoryChosen"
+                },
+                "changes": [
+                  {
+                    "path": "Catalog.filters.category",
+                    "after": "fuel"
+                  }
+                ]
+              }
+            ],
+            "cursor": "36968433021-36968433020002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "36968433021-36968433020002",
+            "label": "Catalog",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 36968433020003,
+                "msSinceSessionStart": 653,
                 "type": "zustand/Catalog",
                 "action": {
                   "type": "filters/inStockToggled"
@@ -219,7 +219,7 @@
                 ]
               }
             ],
-            "cursor": "10307164091-10307164090003",
+            "cursor": "36968433021-36968433020003",
             "timedOut": false
           }
         },
@@ -229,7 +229,7 @@
             "path": "Catalog.filters"
           },
           "result": {
-            "cursor": "10307164091-10307164090003",
+            "cursor": "36968433021-36968433020003",
             "path": "Catalog.filters",
             "state": {
               "inStockOnly": true,
@@ -244,9 +244,9 @@
       "app": "recipes/blog/debug-react-with-openai-codex/catalog.spec.tsx",
       "screen": [
         "▶ the catalog filters",
-        "  ✖ keeps the chosen category when \"in stock only\" is switched on (0.966916ms)",
-        "  ✖ shows only the in-stock products of the chosen category (12.637958ms)",
-        "✖ the catalog filters (13.892166ms)",
+        "  ✖ keeps the chosen category when \"in stock only\" is switched on (0.951125ms)",
+        "  ✖ shows only the in-stock products of the chosen category (12.742458ms)",
+        "✖ the catalog filters (13.977708ms)",
         "ℹ tests 2",
         "ℹ suites 1",
         "ℹ pass 0",
@@ -254,12 +254,12 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 452.394875",
+        "ℹ duration_ms 465.523209",
         "",
         "✖ failing tests:",
         "",
         "test at catalog.spec.tsx:27:5",
-        "✖ keeps the chosen category when \"in stock only\" is switched on (0.966916ms)",
+        "✖ keeps the chosen category when \"in stock only\" is switched on (0.951125ms)",
         "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
         "  + actual - expected",
         "  ",
@@ -276,7 +276,7 @@
         "  }",
         "",
         "test at catalog.spec.tsx:32:5",
-        "✖ shows only the in-stock products of the chosen category (12.637958ms)",
+        "✖ shows only the in-stock products of the chosen category (12.742458ms)",
         "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
         "  + actual - expected",
         "  ",
@@ -300,9 +300,9 @@
       "app": "recipes/blog/debug-react-with-openai-codex/catalog.spec.tsx",
       "screen": [
         "▶ the catalog filters",
-        "  ✔ keeps the chosen category when \"in stock only\" is switched on (0.60125ms)",
-        "  ✔ shows only the in-stock products of the chosen category (11.676958ms)",
-        "✔ the catalog filters (12.56775ms)",
+        "  ✔ keeps the chosen category when \"in stock only\" is switched on (0.601542ms)",
+        "  ✔ shows only the in-stock products of the chosen category (12.072542ms)",
+        "✔ the catalog filters (12.955875ms)",
         "ℹ tests 2",
         "ℹ suites 1",
         "ℹ pass 2",
@@ -310,7 +310,7 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 443.26625"
+        "ℹ duration_ms 469.026"
       ],
       "calls": []
     },

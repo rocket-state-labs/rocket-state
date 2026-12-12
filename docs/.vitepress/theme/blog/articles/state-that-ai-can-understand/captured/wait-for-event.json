@@ -1,15 +1,15 @@
 {
   "events": [
-    { "msSinceSessionStart": 618, "type": "pod/Saved", "origin": "SaveForLaterButton",
+    { "msSinceSessionStart": 620, "type": "pod/Saved", "origin": "SaveForLaterButton",
       "changes": [
         { "path": "Saved.items[1]", "after": { "id": "fuel-cell", "price": 40 } }
       ] },
-    { "msSinceSessionStart": 618, "type": "computedPod/Saved total", "triggeredBy": [ "Saved.items" ],
+    { "msSinceSessionStart": 620, "type": "computedPod/Saved total", "triggeredBy": [ "Saved.items" ],
       "changes": [
         { "path": "Saved total", "before": 25, "after": 65 }
       ] },
-    { "msSinceSessionStart": 618, "type": "satellite/Saved badge", "triggeredBy": [ "Saved total" ] },
-    { "msSinceSessionStart": 618, "type": "valtio/Cart",
+    { "msSinceSessionStart": 621, "type": "satellite/Saved badge", "triggeredBy": [ "Saved total" ] },
+    { "msSinceSessionStart": 621, "type": "valtio/Cart",
       "changes": [
         { "path": "Cart.items[0]", "before": { "id": "fuel-cell", "price": 40 } },
         { "path": "Cart.total", "before": 40, "after": 0 }

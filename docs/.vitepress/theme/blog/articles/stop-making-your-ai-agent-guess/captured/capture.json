@@ -1,9 +1,9 @@
 {
   "article": "stop-making-your-ai-agent-guess",
   "capturedWith": {
-    "release": "0.1.0-alpha.1 and unreleased changes",
+    "release": "0.1.0-alpha.2",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "dcfae30",
+    "commit": "ea75734",
     "node": "24.5.0",
     "libraries": {
       "zustand": "5.1.0",
@@ -26,13 +26,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:52192",
-            "appsReportTo": "http://127.0.0.1:52192/events",
+            "url": "http://127.0.0.1:65159",
+            "appsReportTo": "http://127.0.0.1:65159/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:55:28.310Z",
-            "lastReportReceived": "2026-12-12T16:55:28.329Z",
-            "cursor": "14915593311-14915593310001",
+            "sessionStarted": "2026-12-12T18:49:40.516Z",
+            "lastReportReceived": "2026-12-12T18:49:40.534Z",
+            "cursor": "28773975686-28773975685001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -61,7 +61,7 @@
             ]
           },
           "result": {
-            "cursor": "14915593311-14915593310004",
+            "cursor": "28773975686-28773975685004",
             "values": {
               "Order.quantity": 2,
               "Order.express": true
@@ -71,12 +71,12 @@
         {
           "tool": "list_events",
           "args": {
-            "since": "14915593311-14915593310001"
+            "since": "28773975686-28773975685001"
           },
           "result": {
             "events": [
               {
-                "id": 14915593310002,
+                "id": 28773975685002,
                 "msSinceSessionStart": 430,
                 "type": "zustand/Order",
                 "action": {
@@ -87,8 +87,8 @@
                 ]
               },
               {
-                "id": 14915593310003,
-                "msSinceSessionStart": 433,
+                "id": 28773975685003,
+                "msSinceSessionStart": 434,
                 "type": "zustand/Order",
                 "action": {
                   "type": "order/detailsToggled"
@@ -98,8 +98,8 @@
                 ]
               },
               {
-                "id": 14915593310004,
-                "msSinceSessionStart": 435,
+                "id": 28773975685004,
+                "msSinceSessionStart": 436,
                 "type": "zustand/Order",
                 "action": {
                   "type": "order/expressChanged"
@@ -109,21 +109,21 @@
                 ]
               }
             ],
-            "cursor": "14915593311-14915593310004"
+            "cursor": "28773975686-28773975685004"
           }
         },
         {
           "tool": "list_events",
           "args": {
-            "since": "14915593311-14915593310001",
+            "since": "28773975686-28773975685001",
             "path": "Order.express",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 14915593310004,
-                "msSinceSessionStart": 435,
+                "id": 28773975685004,
+                "msSinceSessionStart": 436,
                 "type": "zustand/Order",
                 "action": {
                   "type": "order/expressChanged"
@@ -137,7 +137,7 @@
                 ]
               }
             ],
-            "cursor": "14915593311-14915593310004"
+            "cursor": "28773975686-28773975685004"
           }
         }
       ]
@@ -155,13 +155,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:52199",
-            "appsReportTo": "http://127.0.0.1:52199/events",
+            "url": "http://127.0.0.1:65162",
+            "appsReportTo": "http://127.0.0.1:65162/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:55:29.509Z",
-            "lastReportReceived": "2026-12-12T16:55:29.528Z",
-            "cursor": "24469758016-24469758015001",
+            "sessionStarted": "2026-12-12T18:49:41.709Z",
+            "lastReportReceived": "2026-12-12T18:49:41.728Z",
+            "cursor": "68632079106-68632079105001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -190,7 +190,7 @@
             ]
           },
           "result": {
-            "cursor": "24469758016-24469758015004",
+            "cursor": "68632079106-68632079105004",
             "values": {
               "Order.quantity": 2,
               "Order.express": true
@@ -200,13 +200,13 @@
         {
           "tool": "list_events",
           "args": {
-            "since": "24469758016-24469758015001"
+            "since": "68632079106-68632079105001"
           },
           "result": {
             "events": [
               {
-                "id": 24469758015002,
-                "msSinceSessionStart": 431,
+                "id": 68632079105002,
+                "msSinceSessionStart": 433,
                 "type": "zustand/Order",
                 "action": {
                   "type": "order/noteSaved"
@@ -216,8 +216,8 @@
                 ]
               },
               {
-                "id": 24469758015003,
-                "msSinceSessionStart": 435,
+                "id": 68632079105003,
+                "msSinceSessionStart": 436,
                 "type": "zustand/Order",
                 "action": {
                   "type": "order/detailsToggled"
@@ -227,8 +227,8 @@
                 ]
               },
               {
-                "id": 24469758015004,
-                "msSinceSessionStart": 437,
+                "id": 68632079105004,
+                "msSinceSessionStart": 438,
                 "type": "zustand/Order",
                 "action": {
                   "type": "order/expressChanged"
@@ -238,21 +238,21 @@
                 ]
               }
             ],
-            "cursor": "24469758016-24469758015004"
+            "cursor": "68632079106-68632079105004"
           }
         },
         {
           "tool": "list_events",
           "args": {
-            "since": "24469758016-24469758015001",
+            "since": "68632079106-68632079105001",
             "path": "Order.express",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 24469758015004,
-                "msSinceSessionStart": 437,
+                "id": 68632079105004,
+                "msSinceSessionStart": 438,
                 "type": "zustand/Order",
                 "action": {
                   "type": "order/expressChanged"
@@ -266,7 +266,7 @@
                 ]
               }
             ],
-            "cursor": "24469758016-24469758015004"
+            "cursor": "68632079106-68632079105004"
           }
         }
       ]
