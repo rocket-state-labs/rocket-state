@@ -135,7 +135,7 @@ function checkBody(source: string, problems: string[]): void {
   }
 }
 
-/** The value of a plain one-line field of a frontmatter (`topic: agents`), or ''. */
+/** The value of a plain one-line field of a frontmatter (`topic: ai-coding`), or ''. */
 export function plainLine(frontmatter: string, field: string): string {
   return new RegExp(`^${field}:[ \\t]*['"]?([\\w-]+)['"]?[ \\t]*$`, 'm').exec(frontmatter)?.[1] ?? '';
 }

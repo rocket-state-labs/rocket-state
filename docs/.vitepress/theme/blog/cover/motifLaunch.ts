@@ -11,7 +11,7 @@ import { between, short } from './random.ts';
 import { ORANGE, ORANGE_LIGHT, WHITE } from './world.ts';
 
 /**
- * Releases: a launch. The world is a horizon at the foot of the picture, the logo's cloud stands
+ * Vibe coding: a launch, the welcoming one: building something and sending it up. The world is a horizon at the foot of the picture, the logo's cloud stands
  * on it where the rocket left, and the rocket, the logo's own, climbs away along a dotted arc.
  */
 const CLOUD_SCALE = 1.5;

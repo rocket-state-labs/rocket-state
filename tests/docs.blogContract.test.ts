@@ -42,7 +42,7 @@ describe('the contract of a blog article', () => {
     expect(problems.join('\n')).toMatch(/`description` is missing/);
     expect(problems.join('\n')).toMatch(/`date` must be the day/);
     expect(problems.join('\n')).toMatch(/`author` must be one of the ids .*rocket-state-team/);
-    expect(problems.join('\n')).toMatch(/`topic` must be one of the ids .*agents/);
+    expect(problems.join('\n')).toMatch(/`topic` must be one of the ids .*ai-coding/);
   });
 
   it('keeps a title to 60 characters and a description to 110 to 160', () => {
@@ -123,12 +123,12 @@ describe('the contract of a blog article', () => {
   it('wants the topic and the draft mark on plain lines, which the configuration reads', () => {
     expect(
       check({ ...validFrontmatter(), draft: true }, undefined, [
-        'topic: agents',
+        'topic: ai-coding',
         'author: rocket-state-team',
       ]),
     ).toEqual(['`draft` must be written on one line: `draft: true`']);
     expect(
-      check(validFrontmatter(), undefined, ['topic:', '  agents', 'author: rocket-state-team']),
+      check(validFrontmatter(), undefined, ['topic:', '  ai-coding', 'author: rocket-state-team']),
     ).toEqual(['`topic` must be written on one line: `topic: <id>`']);
   });
 
@@ -136,7 +136,7 @@ describe('the contract of a blog article', () => {
     const problems = checkArticle({
       slug: 'Not_A_Slug',
       frontmatter: validFrontmatter(),
-      source: articleSource(['topic: agents', 'author: rocket-state-team']),
+      source: articleSource(['topic: ai-coding', 'author: rocket-state-team']),
       components,
     });
     expect(problems).toEqual([
@@ -151,7 +151,7 @@ describe('the articles as the configuration reads them, before any page is', () 
     expect(files).toContainEqual({
       slug: 'the-sample-article',
       relativePath: 'blog/the-sample-article.md',
-      topic: 'agents',
+      topic: 'ai-coding',
       author: 'rocket-state-team',
       isDraft: true,
     });
@@ -159,14 +159,14 @@ describe('the articles as the configuration reads them, before any page is', () 
 
   it('makes a topic page only for a topic with an article this build shows', () => {
     const files = [
-      { slug: 'a', relativePath: 'blog/a.md', topic: 'engine', author: 'ada', isDraft: false },
-      { slug: 'b', relativePath: 'blog/b.md', topic: 'agents', author: 'grace', isDraft: true },
+      { slug: 'a', relativePath: 'blog/a.md', topic: 'engineering', author: 'ada', isDraft: false },
+      { slug: 'b', relativePath: 'blog/b.md', topic: 'ai-coding', author: 'grace', isDraft: true },
     ];
-    const ids = ['agents', 'state-libraries', 'engine'];
-    expect(withArticles(files, ids, 'topic', { includeDrafts: false })).toEqual(['engine']);
+    const ids = ['ai-coding', 'integrations', 'engineering'];
+    expect(withArticles(files, ids, 'topic', { includeDrafts: false })).toEqual(['engineering']);
     expect(withArticles(files, ids, 'topic', { includeDrafts: true })).toEqual([
-      'agents',
-      'engine',
+      'ai-coding',
+      'engineering',
     ]);
     expect(withArticles(files, ['grace', 'ada'], 'author', { includeDrafts: false })).toEqual([
       'ada',

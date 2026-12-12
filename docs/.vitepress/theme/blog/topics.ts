@@ -23,10 +23,10 @@ export interface BlogTopic {
 
 export const TOPICS: BlogTopic[] = [
   {
-    id: 'agents',
-    name: 'Coding agents',
+    id: 'ai-coding',
+    name: 'AI coding',
     description:
-      'How a coding agent reads the state of a running app: what changed, who changed it and what that woke up, through one MCP server.',
+      'Give Claude Code, Cursor or Codex the state of your running app. Coding agents, MCP and runtime context: how to debug with an agent that can see.',
     motif: 'signal',
     nextPages: [
       { text: 'Give your agent your state', link: '/agent/' },
@@ -35,10 +35,34 @@ export const TOPICS: BlogTopic[] = [
     ],
   },
   {
-    id: 'state-libraries',
-    name: 'State libraries',
+    id: 'vibe-coding',
+    name: 'Vibe coding',
     description:
-      'The state library your app already uses, seen by your agent through one session. Patterns that hold in every library the adapters serve.',
+      'Build an app with an AI agent and keep it working, even if you are not a specialist. Plain words, real steps, and an agent that sees what your app does.',
+    motif: 'launch',
+    nextPages: [
+      { text: 'Give your agent your state', link: '/agent/' },
+      { text: 'Find your library', link: '/libraries/' },
+      { text: 'Run the server, connect your agent', link: '/agent/connect' },
+    ],
+  },
+  {
+    id: 'state-management',
+    name: 'State management',
+    description:
+      'State management for React and TypeScript: libraries compared, how rendering works, benchmarks published in full, and the engine Rocket State runs on.',
+    motif: 'race',
+    nextPages: [
+      { text: 'Speed, memory and startup', link: '/why/speed' },
+      { text: 'Feature comparison', link: '/why/comparison' },
+      { text: 'How it works', link: '/learn/how-it-works' },
+    ],
+  },
+  {
+    id: 'integrations',
+    name: 'Integrations',
+    description:
+      'Your state library, read by your coding agent: Redux, Zustand, TanStack Query, XState, React hooks, MobX, Jotai and Valtio, one article for each.',
     motif: 'orbits',
     nextPages: [
       { text: 'Find your library', link: '/libraries/' },
@@ -47,38 +71,14 @@ export const TOPICS: BlogTopic[] = [
     ],
   },
   {
-    id: 'engine',
-    name: 'Inside the engine',
+    id: 'engineering',
+    name: 'Engineering',
     description:
-      'How the Rocket State engine works: pods, satellites, computed values that never glitch, and renders that touch only what changed.',
+      'How Rocket State is built and tested: its architecture, the checks behind every release, and the decisions that keep it small, fast and easy to read.',
     motif: 'graph',
     nextPages: [
-      { text: 'Quick start', link: '/learn/quickstart' },
       { text: 'How it works', link: '/learn/how-it-works' },
-      { text: 'The core API', link: '/reference/core' },
-    ],
-  },
-  {
-    id: 'performance',
-    name: 'Performance',
-    description:
-      'Speed, memory, startup and bundle size, measured the same way for every library and published in full, with how each number is taken.',
-    motif: 'race',
-    nextPages: [
-      { text: 'Speed, memory and startup', link: '/why/speed' },
-      { text: 'Bundle size', link: '/why/bundle-size' },
       { text: 'The full benchmark report', link: '/why/report' },
-    ],
-  },
-  {
-    id: 'releases',
-    name: 'Releases',
-    description:
-      'What each release of Rocket State adds and how to use it the day it ships, tested against every supported release of React and each library.',
-    motif: 'launch',
-    nextPages: [
-      { text: 'Install', link: '/learn/install' },
-      { text: 'React 16.8 to 19', link: '/why/react-compatibility' },
       { text: 'Every release of every library, tested', link: '/why/adapter-compatibility' },
     ],
   },

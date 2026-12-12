@@ -6,7 +6,7 @@ import type { Random } from './random.ts';
 import { NIGHT, ORANGE_LIGHT, WHITE } from './world.ts';
 
 /**
- * Inside the engine: a constellation that is the reactive graph. A write at its source runs along
+ * Engineering: a constellation that is the reactive graph. A write at its source runs along
  * the lit path, through a diamond whose two sides meet at one node, which runs once: the picture
  * of the engine's glitch-free update. The slug chooses the graph's shape (a diamond, a diamond and
  * a fan, two diamonds in a row), which way it flows, where it and the world stand, and how large.

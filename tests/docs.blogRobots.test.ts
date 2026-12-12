@@ -117,7 +117,7 @@ describe("the site's robots.txt", () => {
       '/blog/',
       '/blog/an-article',
       '/blog/an-article.md',
-      '/blog/topics/agents',
+      '/blog/topics/ai-coding',
       '/blog/feed.xml',
       '/blog/feed.json',
       '/blog/share/an-article.png',

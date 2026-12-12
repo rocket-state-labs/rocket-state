@@ -295,7 +295,7 @@ slug is the address, and the address never changes once published (a moved artic
 | `date` | yes | The day it was first published, `YYYY-MM-DD`. Typed, never read from git: pull requests are squashed. |
 | `updated` | no | The day it last changed in substance, `YYYY-MM-DD`, not before `date`. Shown as "Updated", and used as its modified date everywhere. |
 | `author` | yes | An id from `docs/.vitepress/theme/blog/authors.ts`. |
-| `topic` | yes | An id from `docs/.vitepress/theme/blog/topics.ts`, written on one line (`topic: agents`). |
+| `topic` | yes | An id from `docs/.vitepress/theme/blog/topics.ts`, written on one line (`topic: ai-coding`). |
 | `keywords` | no | A list of at most 8 words or short phrases. |
 | `takeaways` | yes | 3 to 5 sentences, each 40 to 240 characters and ending with a full stop, each a complete claim that stands alone when quoted. Drawn as "Key takeaways" before the first paragraph. |
 | `faq` | no | 1 to 8 entries of `question` (ending with `?`) and `answer` (plain text: no Markdown, no HTML). Drawn at the article's end and written into its `FAQPage` structured data, from the same entries. |

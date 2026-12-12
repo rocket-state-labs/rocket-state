@@ -4,7 +4,7 @@ import type { Orbit } from './orbits.ts';
 import { between } from './random.ts';
 
 /**
- * State libraries: one world and a crowd of satellites, the stores of many libraries reporting to
+ * Integrations: one world and a crowd of satellites, the stores of many libraries reporting to
  * one session, one of them lit: the one an agent is reading. The slug chooses how near the world
  * is and where, how many orbits it has and which way they lean, how crowded they are, and whether
  * the world wears a ring of its own.

@@ -7,7 +7,7 @@ import type { Random } from './random.ts';
 import { ORANGE, ORANGE_LIGHT, WHITE } from './world.ts';
 
 /**
- * Coding agents: the picture of the home page's "Launch from any orbit". A satellite holds a link
+ * AI coding: the picture of the home page's "Launch from any orbit". A satellite holds a link
  * to the reader's machine, a terminal in the sky, and a report travels along it. The page's
  * styles move the report; a still picture shows it halfway. The slug chooses where the world and
  * the terminal stand, how near the camera is, and how many orbits there are.

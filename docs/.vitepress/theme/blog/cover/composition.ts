@@ -5,7 +5,8 @@ import type { World } from './world.ts';
 /**
  * The drawing of a topic. Every cover has the same night: the stars, the dot grid of the home
  * page's hero, the light rising behind a world, the world and its orbits. A topic adds what makes
- * its covers known at a glance (an agent's link, the reactive graph, a race, a launch), and the
+ * its covers known at a glance (an agent's link, the reactive graph, a race, a launch, the
+ * libraries' tiles), and the
  * slug moves everything a little, so that no two articles share a cover.
  */
 export type CoverMotif = 'signal' | 'orbits' | 'graph' | 'race' | 'launch';

@@ -26,7 +26,7 @@ const newer = makePost({
   title: 'Newer',
   date: '2026-12-01',
   updated: '2026-12-08',
-  topic: 'engine',
+  topic: 'engineering',
 });
 const context = { posts: [older, newer], authorOf, topicOf };
 
@@ -46,7 +46,7 @@ describe('the RSS feed', () => {
     expect(xml).toContain('<guid isPermaLink="true">https://rocket-state.com/blog/newer</guid>');
     expect(xml).toContain('<pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>');
     expect(xml).toContain('<dc:creator>The Rocket State team</dc:creator>');
-    expect(xml).toContain('<category>Inside the engine</category>');
+    expect(xml).toContain('<category>Engineering</category>');
   });
 
   it('escapes what XML would read as markup', () => {
@@ -82,7 +82,7 @@ describe('the JSON feed', () => {
       authors: [
         { name: 'The Rocket State team', url: 'https://github.com/rocket-state-labs/rocket-state' },
       ],
-      tags: ['Inside the engine', 'redux', 'mcp'],
+      tags: ['Engineering', 'redux', 'mcp'],
     });
   });
 

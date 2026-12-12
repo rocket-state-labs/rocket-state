@@ -66,7 +66,7 @@ describe('the structured data of an article', () => {
       description: post.description,
       datePublished: '2026-12-01T00:00:00+00:00',
       dateModified: '2026-12-04T00:00:00+00:00',
-      articleSection: 'Coding agents',
+      articleSection: 'AI coding',
       keywords: 'redux, mcp',
       inLanguage: 'en-US',
       mainEntityOfPage: {

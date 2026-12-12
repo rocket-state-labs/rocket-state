@@ -86,10 +86,15 @@ describe('an article as the blog reads it', () => {
 });
 
 describe('the order and the neighbours of articles', () => {
-  const first = makePost({ slug: 'first', date: '2026-11-01', topic: 'engine' });
-  const second = makePost({ slug: 'second', date: '2026-11-15', topic: 'agents' });
-  const third = makePost({ slug: 'third', date: '2026-12-01', topic: 'engine' });
-  const draft = makePost({ slug: 'draft', date: '2026-12-10', topic: 'engine', isDraft: true });
+  const first = makePost({ slug: 'first', date: '2026-11-01', topic: 'engineering' });
+  const second = makePost({ slug: 'second', date: '2026-11-15', topic: 'ai-coding' });
+  const third = makePost({ slug: 'third', date: '2026-12-01', topic: 'engineering' });
+  const draft = makePost({
+    slug: 'draft',
+    date: '2026-12-10',
+    topic: 'engineering',
+    isDraft: true,
+  });
 
   it('lists the newest first', () => {
     expect(newestFirst([first, third, second]).map((post) => post.slug)).toEqual([

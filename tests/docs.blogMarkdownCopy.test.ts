@@ -32,7 +32,7 @@ describe('the Markdown copy of an article', () => {
       '- Published: 2026-12-01',
       '- Updated: 2026-12-04',
       '- Author: [The Rocket State team](https://rocket-state.com/blog/authors/rocket-state-team)',
-      '- Topic: Coding agents',
+      '- Topic: AI coding',
       '- Keywords: redux, mcp',
       '',
     ]);

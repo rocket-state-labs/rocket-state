@@ -5,7 +5,7 @@ import { between, short } from './random.ts';
 import { ORANGE_LIGHT, WHITE } from './world.ts';
 
 /**
- * Performance: the lanes of a race across the night, each a light with a tail, the home page's
+ * State management: the lanes of a race across the night, each a light with a tail, the home page's
  * benchmark races drawn as streaks. The orange one is out in front. The slug chooses how many
  * lanes there are, whether they climb, where they run, and where the world watches from.
  */

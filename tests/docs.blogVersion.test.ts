@@ -17,14 +17,14 @@ const files = [
   {
     slug: 'published',
     relativePath: 'blog/published.md',
-    topic: 'agents',
+    topic: 'ai-coding',
     author: 'rocket-state-team',
     isDraft: false,
   },
   {
     slug: 'draft',
     relativePath: 'blog/draft.md',
-    topic: 'agents',
+    topic: 'ai-coding',
     author: 'rocket-state-team',
     isDraft: true,
   },
@@ -70,7 +70,7 @@ describe('what a page tells a link preview', () => {
     article: {
       publishedTime: '2026-12-01',
       modifiedTime: '2026-12-02',
-      section: 'Coding agents',
+      section: 'AI coding',
       tags: ['one', 'two'],
     },
   });
