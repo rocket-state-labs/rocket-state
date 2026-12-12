@@ -2984,9 +2984,9 @@ site serves.
 
 ## Release compatibility checks (`.github/scripts/compatibility/`)
 
-- **One engine, ten lines** (2026-12-10). A line is one library and series: React, Redux, Redux
-  Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 1 and 2 and the pre-releases of Legend-State 3
-  (`lines.ts`). Each says which packages must have published a version, how a candidate is
+- **One engine, thirteen lines** (2026-12-10). A line is one library and series: React, Redux, Redux
+  Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 1 and 2, the pre-releases of Legend-State 3,
+  XState, XState Store and TanStack Query (`lines.ts`). Each says which packages must have published a version, how a candidate is
   installed (Legend-State 3 under the alias the tests import, `@legendapp/state-v3`), which
   versions it follows (an anchored pattern: a stable line never takes a pre-release, and the
   line of Legend-State 3 takes its `alpha`, `beta` and `next` pre-releases, which semantic
