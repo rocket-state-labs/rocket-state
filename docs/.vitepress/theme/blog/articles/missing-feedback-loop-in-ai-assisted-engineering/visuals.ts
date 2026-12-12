@@ -108,7 +108,8 @@ const faults: MatrixData = {
     faultRow('staleCopy', 'staleCopy'),
     faultRow('outsideStore', 'outsideStore'),
     faultRow('notWired', 'notWired'),
-    faultRow('outsideStoreReported', 'outsideStoreReported'),
+    // (A break may fall inside the long name, so the label wraps on a narrow screen)
+    faultRow('outsideStoreReported', 'outsideStore\u200bReported'),
   ],
   steps: [
     { caption: 'Tests first: where one failed, it named the case and not the cause.', rows: 5, columns: 1 },

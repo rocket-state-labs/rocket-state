@@ -47,7 +47,7 @@ const COLUMNS = [
     title: ['Read it', ''],
     page: [`Total: ${totalOf(WALK.pageStill)}`],
     tool: 'get_state Coupon',
-    reply: [`{ "percent": ${percent} }`],
+    reply: [`{"percent": ${percent}}`],
   },
 ];
 
