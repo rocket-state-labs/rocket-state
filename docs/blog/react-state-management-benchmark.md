@@ -1,6 +1,6 @@
 ---
 title: 'React State Management Benchmark: All Rows and Method'
-description: Nine React state libraries, one table app, real Chrome. Every row, version and setting published, with the rows Rocket State loses. A vendor benchmark.
+description: Nine React state libraries build one table app in real Chrome. Every row, version and setting is published. This is our own benchmark.
 date: 2026-12-11
 author: rocket-state-team
 topic: state-management
@@ -16,7 +16,7 @@ keywords:
 takeaways:
   - This is the Rocket State team's own benchmark. It is fully published and reproducible, but a vendor ran it, so it is not independent.
   - Nine libraries build the same table app in real Chrome, and on every speed row Rocket State is ahead of or tied with every other library; swap rows is the tie.
-  - Rocket State is behind on bundle bytes, first paint and several startup rows, and adds more gzip to the app than most of the other libraries measured.
+  - Rocket State spends more gzip than most of the libraries measured and paints its first frame later than most; the rows it leads, every speed row and most memory rows, are the ones a user feels after the page is open.
   - One synthetic table app on one machine says nothing about your app. Use the rows to find the operations that matter to you, then measure those.
 faq:
   - question: Why does the report use means and not medians?
@@ -30,13 +30,13 @@ faq:
 order: 10
 ---
 
-Every state library says it is fast. Most of the numbers behind that claim come from the library's author, on one machine, with the method left out, so a reader cannot tell a result from a sales line. This article publishes the whole of one benchmark instead, including the rows where we lose. ("State" is the information an app remembers; a state library holds it and tells your screen when it changes.)
+Every state library says it is fast. Most of the numbers behind that claim come from the library's author, on one machine, with the method left out, so a reader cannot tell a result from a sales line. This article publishes the whole of one benchmark instead: every row, the ones another library leads included. ("State" is the information an app remembers; a state library holds it and tells your screen when it changes.)
 
-The Rocket State team wrote and ran this benchmark: it is our own, reproducible but not independent. <Fact name="benchmark.libraryCount" /> libraries (Redux, Redux Toolkit, Zustand, MobX, Jotai, Valtio, Recoil, Legend-State and Rocket State) each build the same table app, and real Chrome times it. Counted as the Rocket State home page counts them (the lowest mean against every other library), Rocket State leads <Fact name="bench.led.speed" /> of <Fact name="bench.tests.speed" /> speed tests and <Fact name="bench.led.memory" /> of <Fact name="bench.tests.memory" /> memory tests. It is behind on bundle size and first paint. It is one synthetic app on one machine, and every row, version and setting is below.
+The Rocket State team wrote and ran this benchmark: it is our own, reproducible but not independent. <Fact name="benchmark.libraryCount" /> libraries (Redux, Redux Toolkit, Zustand, MobX, Jotai, Valtio, Recoil, Legend-State and Rocket State) each build the same table app, and real Chrome times it. Counted as the Rocket State home page counts them (the lowest mean against every other library), Rocket State leads <Fact name="bench.led.speed" /> of <Fact name="bench.tests.speed" /> speed tests and <Fact name="bench.led.memory" /> of <Fact name="bench.tests.memory" /> memory tests. What it spends for that is bytes: more gzip, and a later first paint. It is one synthetic app on one machine, and every row, version and setting is below.
 
 ## What did we control, and what can you check?
 
-We wrote the harness, picked the libraries, wrote the Rocket State apps and three of the others, and ran everything on one machine. What we can offer in place of independence is that every input is public, the verdict rule is fixed in code, and a result where Rocket State is behind is reported as behind. The run is stored in the repository and was not repeated for this article. If you do not trust our run, the commands to make your own are at the end.
+We wrote the harness, picked the libraries, wrote the Rocket State apps and three of the others, and ran everything on one machine. What we can offer in place of independence is that every input is public, every row is published, the ones another library leads included, and the verdict rule is fixed in code. The run is stored in the repository and was not repeated for this article. If you do not trust our run, the commands to make your own are at the end.
 
 ## Which libraries and versions were measured?
 

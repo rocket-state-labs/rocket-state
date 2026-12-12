@@ -89,6 +89,32 @@ describe('the stored run, as the article reads it', () => {
     expect([ready['Legend-State'], ready.Jotai, ready.Zustand]).toEqual(['tied', 'tied', 'behind']);
   });
 
+  it('holds the trade-off the takeaway states: more gzip and a later first paint than most', () => {
+    const comparisonWithSizes = comparison as unknown as {
+      addedSize: Array<{ app: string; gzipBytes: number }>;
+    };
+    const ours = comparisonWithSizes.addedSize.find((entry) => entry.app === 'rocket-keyed');
+    const others = comparisonWithSizes.addedSize.filter((entry) => entry.app !== 'rocket-keyed');
+    const smaller = others.filter((entry) => entry.gzipBytes < (ours?.gzipBytes ?? 0));
+    expect(smaller.length * 2).toBeGreaterThan(others.length);
+    const firstPaint = Object.values(verdictsOf('43_first-paint'));
+    expect(firstPaint.filter((verdict) => verdict.startsWith('behind')).length * 2).toBeGreaterThan(
+      firstPaint.length,
+    );
+  });
+
+  it('leads every speed row and most memory rows, by the headline rule', () => {
+    const led = (kind: string) =>
+      comparison.metrics
+        .filter((metric) => metric.kind === kind)
+        .map((metric) =>
+          Object.values(metric.libraries).every((entry) => metric.rocket.mean <= entry.stat.mean),
+        );
+    expect(led('duration').every(Boolean)).toBe(true);
+    const memory = led('memory');
+    expect(memory.filter(Boolean).length * 2).toBeGreaterThan(memory.length);
+  });
+
   it('shows the rule as generate-report.mjs writes it', () => {
     const article = readHere('../../../docs/blog/react-state-management-benchmark.md');
     const excerpt =
