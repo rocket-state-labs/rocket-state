@@ -78,10 +78,13 @@ export function cover(): string {
     const isBelow = index === 1;
     const labelY = isBelow ? at.y + 38 : at.y - 26;
     const detailY = isBelow ? at.y + 60 : at.y + 36;
+    // The two at the ends of the orbit set their detail inward, clear of the station and the edge
+    const detailAnchor = ['start', 'middle', 'end'][index] ?? 'middle';
+    const detailX = at.x + [-14, 0, 14][index];
     return [
       `<circle cx="${at.x}" cy="${at.y}" r="11" fill="${palette.panel}" stroke="${palette.textMuted}" stroke-width="2"/><circle cx="${at.x}" cy="${at.y}" r="4.5" fill="${palette.textMuted}"/>`,
       `<text x="${at.x}" y="${labelY}" text-anchor="middle" font-family="${MONO}" font-size="17" fill="${palette.text}">${escapeXml(names[index] ?? '')}</text>`,
-      shown(lit, `<circle cx="${at.x}" cy="${at.y}" r="30" fill="${palette.orange}" fill-opacity="0.18"/><circle cx="${at.x}" cy="${at.y}" r="11" fill="${palette.orange}"/><circle cx="${at.x}" cy="${at.y}" r="4.5" fill="${palette.sky}"/><text x="${at.x}" y="${detailY}" text-anchor="middle" font-family="${MONO}" font-size="13" fill="${palette.orangeLight}">${escapeXml(detail)}</text>`),
+      shown(lit, `<circle cx="${at.x}" cy="${at.y}" r="30" fill="${palette.orange}" fill-opacity="0.18"/><circle cx="${at.x}" cy="${at.y}" r="11" fill="${palette.orange}"/><circle cx="${at.x}" cy="${at.y}" r="4.5" fill="${palette.sky}"/><text x="${detailX}" y="${detailY}" text-anchor="${detailAnchor}" font-family="${MONO}" font-size="13" fill="${palette.orangeLight}">${escapeXml(detail)}</text>`),
     ].join('');
   });
   const chain = places.slice(1).map((at, index) => {
