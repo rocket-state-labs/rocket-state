@@ -52,7 +52,7 @@ Reports what a store holds, and every change of it, as the event `mobx/<identify
 
 - **It never writes to the store, and never throws into it.** A read that throws costs that one report.
 - **Reading observes.** MobX calls the `onBecomeObserved` handlers of what it reads; they stop (`onBecomeUnobserved`) as the watching ends. A member named in `omit` is not read.
-- **Two stores under one label**: the label shows the one connected or changed last. A store watched for a session goes on being watched while that session is on after another takes its label, so that its next change takes the label back; a session that starts later is told of the label's holder alone. In development a warning names the label, once per label, for the first three labels of a program.
+- **Two stores under one label**: the label shows the one connected or changed last. A store watched for a session goes on being watched while that session is on after another takes its label, so that its next change takes the label back; a session that starts later is told of the label's holder alone. In development, while a session is on, a warning names the label, once per label, for the first three labels of a program.
 - **The action names come from MobX's `spy`**, a no-op in a production build of MobX. An action already running when the watching began is not seen.
 
 ## Types {#types}

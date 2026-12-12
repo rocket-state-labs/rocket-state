@@ -2138,6 +2138,15 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
   that changes, whichever React kept. In development a warning names the label, once per label,
   for three labels a program, then once that more are not listed (`warnOfTakeOver`): two TanStack
   Query clients under one name share hundreds of labels.
+- **The warning is given only while a session is on** (2026-12-11, `takeOverWarning.ts`). As
+  first written it was printed as the label was taken, session or not: a test suite that makes a
+  store per test, with no session, printed it, of a label nobody is shown. Now a take-over is
+  noted (`noteTakeOver`), the note is dropped when a report under the label stops
+  (`forgetTakeOver`: the two may be one now, and if two still share it the next to take the label
+  is noted again), and the warning is given as a report is made under a noted label
+  (`warnOfTakeOver`, called by the report itself): at once while a session is on, and as a
+  session that starts later is told what the label holds. All three are empty in a production
+  build, and no size row moved.
 - **What the shared layer holds is bounded by labels** (2026-12-11). `liveReports` holds one
   report per label; a quiet report is held only by its library's subscription. A store made per
   request, per render or per test, under one label, goes with its subscription when it is thrown

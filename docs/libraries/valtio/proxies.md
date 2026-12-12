@@ -96,7 +96,7 @@ export function SignUpForm() {
 
 ## Two proxies under one label {#one-label}
 
-The server keeps one value per label. When two proxies report under one, the label shows the one **reported or changed last**, and the other goes quiet until it changes. In development, the first time a label is taken this way, the console says so:
+The server keeps one value per label. When two proxies report under one, the label shows the one **reported or changed last**, and the other goes quiet until it changes. In development, the first time a label is taken this way while a session is on, the console says so:
 
 ```text
 Rocket State: two stores are reported as "Counter" (valtio, then valtio); the server shows the one
@@ -104,7 +104,7 @@ that changed last. Give each its own label, or stop reporting the one not in use
 StrictMode, a store made in a useState initializer is made twice.)
 ```
 
-Once per label, for the first three labels of a program, then once that more are not listed. When the two come from two different libraries, `status` also warns under the label. Only the proxy that holds the label ends it as it stops: stopping the quiet one tells the server nothing.
+Once per label, for the first three labels of a program, then once that more are not listed. With no session on it says nothing; if two stores still share the label when a session starts, it says so then. When the two come from two different libraries, `status` also warns under the label. Only the proxy that holds the label ends it as it stops: stopping the quiet one tells the server nothing.
 
 ## Ending a report {#ending}
 

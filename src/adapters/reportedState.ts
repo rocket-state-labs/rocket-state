@@ -1,6 +1,7 @@
 import { readActiveSession, type ReportToSession } from '../devtools/mcpSender';
 import { describeError } from './errorEvents';
 import { liveReports, watchSessions } from './sessions';
+import { forgetTakeOver, noteTakeOver, warnOfTakeOver } from './takeOverWarning';
 import type { AdapterSource, InstrumentationEvent } from '../types';
 
 /**
@@ -52,8 +53,9 @@ export interface StateReport {
  * - `'replace'`: it takes the label, and the other goes quiet: neither reported nor told
  *   to a session that starts later. A quiet one that changes takes the label back
  *   (`reportChange`), and the other goes quiet in turn: the label shows the one that
- *   connected or changed last. In development a warning says so, once per label, for the
- *   first three labels of a program and then once that more are not listed (`warnOfTakeOver`).
+ *   connected or changed last. In development a warning says so while a session is on,
+ *   once per label, for the first three labels of a program and then once that more are
+ *   not listed (`takeOverWarning.ts`).
  * - `'number'`: it is reported as `Label#2` (then `#3`, the lowest number no live
  *   report holds), for something of which several live at once, as the instances of one
  *   component do. The bare label goes to it only when no live report holds it.
@@ -71,17 +73,6 @@ export type WhenLabelIsLive = 'replace' | 'number';
 export function isSessionOn(): boolean {
   return readActiveSession() !== undefined;
 }
-
-/**
- * In development only (a bundler leaves both out of a production build): the source
- * that each label was last taken by, and the labels a warning was given for, since one
- * warning each is enough to act on.
- */
-const labelSources = new Map<string, AdapterSource>();
-const warnedLabels = new Set<string>();
-
-/** How many labels are warned of by name in a program; one more warning says the rest are not. */
-const MOST_LABELS_WARNED = 3;
 
 /**
  * Connects one piece of state. `readValue` returns what it holds now, as something
@@ -117,6 +108,9 @@ export function reportState(
     originName?: string,
     sameObject?: true,
   ): void {
+    // (Here, where a session is shown the label: at once when one is on, and as one
+    // that starts later is told what the label holds)
+    warnOfTakeOver(label);
     let value: unknown;
     try {
       value = readValue();
@@ -136,7 +130,7 @@ export function reportState(
 
   /** Makes this the live report of its label. */
   function takeLabel(): void {
-    warnOfTakeOver(label, source);
+    noteTakeOver(label, source);
     // (Deleted first, so that the label moves to the end: sessions are told of the live
     // reports in the order each took its label)
     liveReports.delete(label);
@@ -177,6 +171,7 @@ export function reportState(
     },
     stopReporting() {
       isStopped = true;
+      forgetTakeOver(label);
       if (liveReports.get(label) !== report) {
         return;
       }
@@ -186,42 +181,4 @@ export function reportState(
       readActiveSession()?.({ source, identify: label, ended: true }, false);
     },
   };
-}
-
-/**
- * Tells a developer, once per label, that a report is taking a label another holds
- * (called before it does). Two stores under one label are most often one store made
- * twice (a `useState` initializer under React's StrictMode, a store made per request, a
- * module run again by hot reload), of which one is in use: the label shows the one that
- * changed last. Three labels are named at most in a program: the fourth gets one last
- * warning, that further labels reported twice are not listed, and then nothing is said
- * (two TanStack Query clients under one label report each query twice: hundreds of labels).
- */
-function warnOfTakeOver(label: string, source: AdapterSource): void {
-  try {
-    // (Written out in full, so that a bundler leaves all of it out of a production build;
-    // read inside a `try`, so that where there is no `process` nothing is thrown)
-    if (process.env.NODE_ENV !== 'production') {
-      const earlierSource = labelSources.get(label);
-      labelSources.set(label, source);
-      if (
-        liveReports.has(label) &&
-        !warnedLabels.has(label) &&
-        warnedLabels.size <= MOST_LABELS_WARNED
-      ) {
-        warnedLabels.add(label);
-        console.warn(
-          warnedLabels.size > MOST_LABELS_WARNED
-            ? `Rocket State: "${label}" is reported by two stores as well (${earlierSource}, ` +
-                `then ${source}); further labels reported twice are no longer listed.`
-            : `Rocket State: two stores are reported as "${label}" (${earlierSource}, then ` +
-                `${source}); the server shows the one that changed last. Give each its own ` +
-                `label, or stop reporting the one not in use. (Under React's StrictMode, a ` +
-                `store made in a useState initializer is made twice.)`,
-        );
-      }
-    }
-  } catch {
-    // No `process` here, and no bundler that replaced it: nothing is warned
-  }
 }

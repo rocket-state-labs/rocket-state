@@ -21,7 +21,7 @@ A store of XState Store has the source `xstateStore`. Pick the name you would sa
 
 Give each root actor an inspector or a report of its own, under a label of its own. They all report to the one session, beside the stores of any other library and Rocket State's pods, and the agent reads each by its label.
 
-The server keeps one value per label. When two actors report under one label, the label shows the one **connected or changed last**, and the other goes quiet until it changes, which takes the label back. In development, the first time a label is taken this way, the console says so:
+The server keeps one value per label. When two actors report under one label, the label shows the one **connected or changed last**, and the other goes quiet until it changes, which takes the label back. In development, the first time a label is taken this way while a session is on, the console says so:
 
 ```text
 Rocket State: two stores are reported as "Checkout" (xstate, then xstate); the server shows the one
@@ -29,7 +29,7 @@ that changed last. Give each its own label, or stop reporting the one not in use
 StrictMode, a store made in a useState initializer is made twice.)
 ```
 
-Once per label, for the first three labels of a program, then once that more are not listed.
+Once per label, for the first three labels of a program, then once that more are not listed. With no session on it says nothing; if two stores still share the label when a session starts, it says so then.
 
 **A component that mounts many times** (a row of a list, a card per item) makes an actor per instance. Report each under a label of its own, from an effect:
 

@@ -81,7 +81,7 @@ The server keeps one value per label. Two calls under the same labels, a `<Provi
 <HubRow type="jotai/Cart" action='{ type: "Cart" }' changes='Cart[0] "heat-shield" → "fuel-cell"' note="the first store" />
 </HubRows>
 
-In development, the first time a label is taken this way, the console says so:
+In development, the first time a label is taken this way while a session is on, the console says so:
 
 ```text
 Rocket State: two stores are reported as "Cart" (jotai, then jotai); the server shows the one
@@ -89,7 +89,7 @@ that changed last. Give each its own label, or stop reporting the one not in use
 React's StrictMode, a store made in a useState initializer is made twice.)
 ```
 
-Once per label, for the first three labels of a program, then once that more are not listed. When the label is for one store your app made twice (hot reload, StrictMode), that is what you want: the label follows the store in use. When the stores are meant to live side by side, give each its own labels, or report only the one you are working on.
+Once per label, for the first three labels of a program, then once that more are not listed. With no session on it says nothing; if two stores still share the label when a session starts, it says so then. When the label is for one store your app made twice (hot reload, StrictMode), that is what you want: the label follows the store in use. When the stores are meant to live side by side, give each its own labels, or report only the one you are working on.
 
 ## Ending a report {#ending}
 

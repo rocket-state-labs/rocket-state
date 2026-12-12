@@ -35,7 +35,7 @@ Two observables, one label, the first changed after the second was connected:
 <HubRow type="legend/Cart" changes='Cart.items[0] → "fuel-cell", Cart.items[1] → "antenna"' />
 </HubRows>
 
-The label showed the second observable, which held nothing; the first changed, took the label back, and the event compares the two. In development, the first time a label is taken this way, the console says so:
+The label showed the second observable, which held nothing; the first changed, took the label back, and the event compares the two. In development, the first time a label is taken this way while a session is on, the console says so:
 
 ```text
 Rocket State: two stores are reported as "Cart" (legend, then legend); the server shows the one
@@ -43,7 +43,7 @@ that changed last. Give each its own label, or stop reporting the one not in use
 React's StrictMode, a store made in a useState initializer is made twice.)
 ```
 
-Once per label, for the first three labels of a program, then once that more are not listed. Nothing piles up: the adapter holds only the report a label shows, and an observable your app throws away goes with its listener.
+Once per label, for the first three labels of a program, then once that more are not listed. With no session on it says nothing; if two stores still share the label when a session starts, it says so then. Nothing piles up: the adapter holds only the report a label shows, and an observable your app throws away goes with its listener.
 
 ## Ending a report {#ending}
 
