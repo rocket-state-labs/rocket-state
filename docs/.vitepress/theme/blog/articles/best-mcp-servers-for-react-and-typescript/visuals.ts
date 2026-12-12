@@ -75,7 +75,10 @@ const stuck: DrawingData = {
   ],
 };
 
-const notChecked: MatrixCell = { text: 'not checked' };
+/** A cell the vendor's own pages did not describe. */
+const notStated: MatrixCell = { text: 'not stated' };
+/** A thing Rocket State's server does not do: of its tools (`src/mcp/toolDefinitions.ts`) two start and stop its own listening, and the rest read. */
+const no: MatrixCell = { text: 'no' };
 
 const access: MatrixData = {
   kind: 'matrix',
@@ -85,11 +88,11 @@ const access: MatrixData = {
   corner: 'Tool',
   columns: ['Reads', 'Clicks, navigates', 'Runs code', 'Changes app state', 'Writes remotely'],
   rows: [
-    { label: 'Playwright MCP', cells: [{ mark: 'yes' }, { text: '`browser_click`' }, { text: '`browser_run_code_unsafe`' }, notChecked, notChecked] },
-    { label: 'Chrome DevTools MCP', cells: [{ mark: 'yes' }, { text: '`click`, `navigate_page`' }, { text: '`evaluate_script`' }, notChecked, notChecked] },
-    { label: 'Reactotron MCP', cells: [{ mark: 'yes' }, notChecked, notChecked, { text: 'dispatches actions, replaces state' }, notChecked] },
-    { label: 'GitHub MCP Server', cells: [{ mark: 'yes' }, notChecked, notChecked, notChecked, { text: 'unless read-only' }] },
-    { label: 'Rocket State MCP', cells: [{ mark: 'yes' }, { mark: 'no' }, { mark: 'no' }, { mark: 'no' }, { mark: 'no' }] },
+    { label: 'Playwright MCP', cells: [{ mark: 'yes' }, { text: '`browser_click`' }, { text: '`browser_run_code_unsafe`' }, notStated, notStated] },
+    { label: 'Chrome DevTools MCP', cells: [{ mark: 'yes' }, { text: '`click`, `navigate_page`' }, { text: '`evaluate_script`' }, notStated, notStated] },
+    { label: 'Reactotron MCP', cells: [{ mark: 'yes' }, notStated, notStated, { text: 'dispatches actions, replaces state' }, notStated] },
+    { label: 'GitHub MCP Server', cells: [{ mark: 'yes' }, notStated, notStated, notStated, { text: 'unless read-only' }] },
+    { label: 'Rocket State MCP', cells: [{ mark: 'yes' }, no, no, no, no] },
   ],
   steps: [
     { caption: 'Playwright MCP clicks, and has a tool that runs code.', rows: 1, columns: 5 },
