@@ -1,0 +1,18 @@
+{
+  "events": [
+    {
+      "id": 4631824749004,
+      "type": "zustand/Order",
+      "action": {
+        "type": "order/expressChanged"
+      },
+      "changes": [
+        {
+          "path": "Order.express",
+          "before": false,
+          "after": true
+        }
+      ]
+    }
+  ]
+}

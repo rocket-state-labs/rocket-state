@@ -1,0 +1,275 @@
+{
+  "article": "stop-making-your-ai-agent-guess",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "494f450",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "app": {
+      "name": "app",
+      "app": "recipes/blog/stop-making-your-ai-agent-guess/app/OrderSummary.tsx",
+      "screen": [
+        "screen: Total $80.00",
+        "screen: Total $80.00"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54537",
+            "appsReportTo": "http://127.0.0.1:54537/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:53:46.111Z",
+            "lastReportReceived": "2026-12-12T04:53:46.132Z",
+            "cursor": "55667364929-55667364928001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Order",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 399
+              }
+            ],
+            "labelledPods": [
+              "Order"
+            ]
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Order.quantity",
+              "Order.express"
+            ]
+          },
+          "result": {
+            "cursor": "55667364929-55667364928004",
+            "values": {
+              "Order.quantity": 2,
+              "Order.express": true
+            }
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "55667364929-55667364928001"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 55667364928002,
+                "msSinceSessionStart": 431,
+                "type": "zustand/Order",
+                "action": {
+                  "type": "order/noteSaved"
+                },
+                "changed": [
+                  "Order.note"
+                ]
+              },
+              {
+                "id": 55667364928003,
+                "msSinceSessionStart": 437,
+                "type": "zustand/Order",
+                "action": {
+                  "type": "order/detailsToggled"
+                },
+                "changed": [
+                  "Order.detailsOpen"
+                ]
+              },
+              {
+                "id": 55667364928004,
+                "msSinceSessionStart": 438,
+                "type": "zustand/Order",
+                "action": {
+                  "type": "order/expressChanged"
+                },
+                "changed": [
+                  "Order.express"
+                ]
+              }
+            ],
+            "cursor": "55667364929-55667364928004"
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "55667364929-55667364928001",
+            "path": "Order.express",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 55667364928004,
+                "msSinceSessionStart": 438,
+                "type": "zustand/Order",
+                "action": {
+                  "type": "order/expressChanged"
+                },
+                "changes": [
+                  {
+                    "path": "Order.express",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              }
+            ],
+            "cursor": "55667364929-55667364928004"
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/stop-making-your-ai-agent-guess/app-fixed/OrderSummary.tsx",
+      "screen": [
+        "screen: Total $80.00",
+        "screen: Total $95.00"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54540",
+            "appsReportTo": "http://127.0.0.1:54540/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:53:47.301Z",
+            "lastReportReceived": "2026-12-12T04:53:47.322Z",
+            "cursor": "4631824750-4631824749001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Order",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 396
+              }
+            ],
+            "labelledPods": [
+              "Order"
+            ]
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Order.quantity",
+              "Order.express"
+            ]
+          },
+          "result": {
+            "cursor": "4631824750-4631824749004",
+            "values": {
+              "Order.quantity": 2,
+              "Order.express": true
+            }
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "4631824750-4631824749001"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 4631824749002,
+                "msSinceSessionStart": 422,
+                "type": "zustand/Order",
+                "action": {
+                  "type": "order/noteSaved"
+                },
+                "changed": [
+                  "Order.note"
+                ]
+              },
+              {
+                "id": 4631824749003,
+                "msSinceSessionStart": 424,
+                "type": "zustand/Order",
+                "action": {
+                  "type": "order/detailsToggled"
+                },
+                "changed": [
+                  "Order.detailsOpen"
+                ]
+              },
+              {
+                "id": 4631824749004,
+                "msSinceSessionStart": 425,
+                "type": "zustand/Order",
+                "action": {
+                  "type": "order/expressChanged"
+                },
+                "changed": [
+                  "Order.express"
+                ]
+              }
+            ],
+            "cursor": "4631824750-4631824749004"
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "4631824750-4631824749001",
+            "path": "Order.express",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 4631824749004,
+                "msSinceSessionStart": 425,
+                "type": "zustand/Order",
+                "action": {
+                  "type": "order/expressChanged"
+                },
+                "changes": [
+                  {
+                    "path": "Order.express",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              }
+            ],
+            "cursor": "4631824750-4631824749004"
+          }
+        }
+      ]
+    }
+  }
+}

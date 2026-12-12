@@ -1,0 +1,2 @@
+-  const total = useMemo(() => subtotal + (order.express ? EXPRESS_FEE : 0), [subtotal]);
++  const total = useMemo(() => subtotal + (order.express ? EXPRESS_FEE : 0), [subtotal, order.express]);
