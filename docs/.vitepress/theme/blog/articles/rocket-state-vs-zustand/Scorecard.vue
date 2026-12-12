@@ -2,8 +2,9 @@
 /**
  * Every stored benchmark row against Zustand, the rows where Zustand's mean is lower drawn as large as those
  * it wins: a pair of bars per row (Rocket State orange, Zustand grey), each row scaled to its own
- * larger mean, the report's verdict at its end, in four groups. Then what each library adds to the
- * same app, in gzip. Read from `benchmarks/comparison.json`, which `pnpm bench:report` writes.
+ * larger mean, the report's verdict at its end, in four groups. It ends with the speed and memory
+ * rows lit beside the startup and size rows that buy them. Read from `benchmarks/comparison.json`,
+ * which `pnpm bench:report` writes.
  */
 import { computed } from 'vue';
 import StepFrame, { type VisualStep } from '../../../components/StepFrame.vue';
@@ -13,11 +14,12 @@ import type { ScorecardData } from './visuals.ts';
 const props = defineProps<{ data: ScorecardData }>();
 const steps = computed<VisualStep[]>(() => props.data.steps.map((step) => ({ caption: step.caption })));
 
-const GROUPS: Array<{ kinds: Array<BenchRow['kind']>; heading: string; step: number }> = [
-  { kinds: ['duration'], heading: 'Speed', step: 0 },
-  { kinds: ['memory'], heading: 'Memory', step: 1 },
-  { kinds: ['startup'], heading: 'Startup', step: 2 },
-  { kinds: ['size'], heading: 'Size', step: 2 },
+/** Each group is shown from its step on, and lit at the steps listed: speed and memory again at the last. */
+const GROUPS: Array<{ kinds: Array<BenchRow['kind']>; heading: string; step: number; litAt: number[] }> = [
+  { kinds: ['duration'], heading: 'Speed', step: 0, litAt: [0, 2] },
+  { kinds: ['memory'], heading: 'Memory', step: 1, litAt: [1, 2] },
+  { kinds: ['startup'], heading: 'Startup', step: 2, litAt: [] },
+  { kinds: ['size'], heading: 'Size', step: 2, litAt: [] },
 ];
 /** Two names of the report too long for the column, said shorter. */
 const SHORTER: Record<string, string> = {
@@ -31,6 +33,7 @@ const HEADING_HEIGHT = 26;
 interface Placed {
   heading: string;
   step: number;
+  litAt: number[];
   y: number;
   rows: Array<BenchRow & { y: number }>;
 }
@@ -49,18 +52,16 @@ const placed = computed<Placed[]>(() => {
         return at;
       });
     y += 4;
-    return { heading: group.heading, step: group.step, y: headingY, rows };
+    return { heading: group.heading, step: group.step, litAt: group.litAt, y: headingY, rows };
   });
 });
 
-const addedY = computed(() => {
+const height = computed(() => {
   const last = placed.value[placed.value.length - 1];
-  return last.rows[last.rows.length - 1].y + 56;
+  return last.rows[last.rows.length - 1].y + ROW_HEIGHT + 4;
 });
-const height = computed(() => addedY.value + 74);
 
 const widthOf = (value: number, row: BenchRow) => (value / Math.max(row.rocket, row.zustand)) * BARS.width;
-const addedMax = computed(() => Math.max(props.data.added.rocket, props.data.added.zustand));
 
 function verdictOf(row: BenchRow): string {
   if (row.verdict === 'behind (within noise)') return 'Zustand lower, noise';
@@ -68,9 +69,9 @@ function verdictOf(row: BenchRow): string {
   return row.verdict;
 }
 
-/** A group is lit at its own step and stays shown after it; groups not reached yet are faint. */
+/** A group is shown from its own step on and lit at the steps it lists; groups not reached yet are faint. */
 function groupClass(step: number, group: Placed): Record<string, boolean> {
-  return { 'is-ahead': step < group.step, 'is-current': step === group.step };
+  return { 'is-ahead': step < group.step, 'is-current': group.litAt.includes(step) };
 }
 </script>
 
@@ -94,16 +95,6 @@ function groupClass(step: number, group: Placed): Record<string, boolean> {
         </g>
       </g>
 
-      <g class="zs-group" :class="{ 'is-ahead': step < 3, 'is-current': step === 3 }">
-        <text class="zs-heading" x="0" :y="addedY - 8">Added to the same app, gzip</text>
-        <line class="rv-rule" x1="200" x2="640" :y1="addedY - 12" :y2="addedY - 12" />
-        <text class="zs-name" x="0" :y="addedY + 18">Rocket State</text>
-        <rect class="zs-bar is-rocket" :x="BARS.x" :y="addedY + 9" :width="(data.added.rocket / addedMax) * BARS.width" height="12" rx="6" />
-        <text class="zs-verdict" x="640" :y="addedY + 19" text-anchor="end">{{ data.added.rocket.toLocaleString('en-US') }} B</text>
-        <text class="zs-name" x="0" :y="addedY + 44">Zustand</text>
-        <rect class="zs-bar is-zustand" :x="BARS.x" :y="addedY + 35" :width="Math.max((data.added.zustand / addedMax) * BARS.width, 2)" height="12" rx="6" />
-        <text class="zs-verdict" x="640" :y="addedY + 45" text-anchor="end">{{ data.added.zustand.toLocaleString('en-US') }} B</text>
-      </g>
     </svg>
   </StepFrame>
 </template>

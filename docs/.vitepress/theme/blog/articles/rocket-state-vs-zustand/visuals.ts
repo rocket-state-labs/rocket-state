@@ -1,5 +1,5 @@
 import type { DrawingData, MatrixData, VisualData } from '../../visuals/types.ts';
-import { ADDED_GZIP, meanOf, ROWS, type BenchRow } from './figures.ts';
+import { meanOf, ROWS, type BenchRow } from './figures.ts';
 import {
   changeLine,
   COMPONENTS,
@@ -82,10 +82,9 @@ const grid: RenderGridData = {
 
 // ------------------------------------------------------------- the scorecard
 
-/** The data of `Scorecard.vue`: every stored row against Zustand, and what each adds to the app. */
+/** The data of `Scorecard.vue`: every stored row against Zustand. */
 export interface ScorecardData extends DrawingData {
   rows: BenchRow[];
-  added: { rocket: number; zustand: number };
 }
 
 const GROUPS: Array<[BenchRow['kind'], string]> = [
@@ -115,16 +114,15 @@ const scorecard: ScorecardData = {
         (row) => `- ${row.name}: ${meanOf(row.rocket)} / ${meanOf(row.zustand)} ${row.unit}, ${verdictWords(row.verdict)}`,
       ),
     ].join('\n'),
-  )
-    .concat(`**Added to the same app, gzip**: Rocket State ${ADDED_GZIP.rocket.toLocaleString('en-US')} B, Zustand ${ADDED_GZIP.zustand.toLocaleString('en-US')} B.`)
-    .join('\n\n'),
+  ).join('\n\n'),
   rows: ROWS,
-  added: ADDED_GZIP,
   steps: [
     { caption: 'Speed: the orange bars, Rocket State’s, end first on every row.' },
     { caption: 'Memory: ahead on all but ready memory, the page before any row exists.' },
-    { caption: 'Startup and size: Zustand’s bars end first; Rocket State’s extra bytes are its engine.' },
-    { caption: 'What each adds to the same app, in gzip. The project’s own benchmark, the stored run, one machine.' },
+    {
+      caption:
+        'Startup and size are what per-field tracking spends, in bytes and start-up time. What it buys is lit: the speed and memory rows.',
+    },
   ],
 };
 
