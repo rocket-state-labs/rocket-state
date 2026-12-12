@@ -62,6 +62,20 @@ function countIn(head, pattern) {
   return (head.match(pattern) ?? []).length;
 }
 
+/**
+ * The text with every match taken out, asked again until none is left: taking one out can put
+ * the two halves of another side by side.
+ */
+function withoutEvery(text, pattern) {
+  let remaining = text;
+  let previous;
+  do {
+    previous = remaining;
+    remaining = remaining.replace(pattern, '');
+  } while (remaining !== previous);
+  return remaining;
+}
+
 const files = listFiles(distDir);
 const pages = files.filter((file) => file.endsWith('.html'));
 for (const file of pages) {
@@ -102,11 +116,10 @@ for (const file of pages) {
   }
   if (!page.startsWith('blog/')) continue;
   if (countIn(head, /<link rel="canonical"/g) !== 1) report('has no single canonical link');
-  const shown = html
-    .slice(html.indexOf('<body'))
-    .replace(/<footer class="rs-lfoot[\s\S]*?<\/footer>/, '')
-    .replace(/<(script|style)[\s\S]*?<\/\1>/g, '')
-    .replace(/<[^>]+>/g, ' ');
+  const shown = withoutEvery(
+    html.slice(html.indexOf('<body')).replace(/<footer class="rs-lfoot[\s\S]*?<\/footer>/, ''),
+    /<(script|style)[\s\S]*?<\/\1>/g,
+  ).replace(/<[^>]+>/g, ' ');
   if (/<time[\s>]/.test(html.slice(html.indexOf('<body')))) report('shows a <time>');
   const MONTH = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?';
   if (new RegExp(`\\b${MONTH}\\s+(?:\\d{1,2},?\\s+)?\\d{4}\\b`).test(shown)) report('shows a date');

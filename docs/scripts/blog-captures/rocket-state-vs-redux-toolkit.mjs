@@ -83,7 +83,7 @@ function lineOf(file, piece) {
     index += 1;
     text = `${text} ${lines[index].trim()}`;
   }
-  return { file, text: text.replace(/^export /, '').replace(/\{ /g, '{ ').replace(/,\s*([}\])])/g, ' $1') };
+  return { file, text: text.replace(/^export /, '').replace(/,\s*([}\])])/g, ' $1') };
 }
 
 /**
