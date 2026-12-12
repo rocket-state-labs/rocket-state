@@ -1,0 +1,21 @@
+{
+  "events": [
+    {
+      "id": 1389146185030,
+      "msSinceSessionStart": 1970,
+      "type": "redux/Shop",
+      "action": { "type": "cart/couponApplied", "payload": "SAVE10" },
+      "changes": [
+        { "path": "Shop.cart.coupon", "before": "", "after": "SAVE10" },
+        { "path": "Shop.cart.total", "before": 40, "after": 36 }
+      ]
+    },
+    {
+      "id": 1389146185031,
+      "msSinceSessionStart": 1970,
+      "type": "redux/Shop",
+      "action": { "type": "cart/totalsRecalculated" }
+    }
+  ],
+  "timedOut": false
+}

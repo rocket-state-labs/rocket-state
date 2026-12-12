@@ -1,0 +1,1290 @@
+{
+  "article": "redux-devtools-for-ai-agents",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "169991b",
+    "node": "24.5.0",
+    "libraries": {
+      "@reduxjs/toolkit": "2.15.0",
+      "redux": "5.0.1"
+    }
+  },
+  "runs": {
+    "bug": {
+      "name": "bug",
+      "app": "recipes/blog/redux-devtools-for-ai-agents/shop-app.mjs",
+      "screen": [
+        "screen: total 0",
+        "screen: total 25",
+        "screen: total 40",
+        "screen: total 32"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:56077",
+            "appsReportTo": "http://127.0.0.1:56077/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:11:05.779Z",
+            "lastReportReceived": "2026-12-12T05:11:05.794Z",
+            "cursor": "27666729753-27666729752001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 599
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:56077",
+            "appsReportTo": "http://127.0.0.1:56077/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:11:05.779Z",
+            "lastReportReceived": "2026-12-12T05:11:07.409Z",
+            "cursor": "27666729753-27666729752023",
+            "eventsHeld": 23,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 23,
+                "msSinceLastChange": 37
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "27666729753-27666729752023",
+            "except": {
+              "action": "heartbeat"
+            },
+            "settleMs": 200,
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 27666729752030,
+                "msSinceSessionStart": 1969,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/couponApplied",
+                  "payload": "SAVE10"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.coupon",
+                    "before": "",
+                    "after": "SAVE10"
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 40,
+                    "after": 36
+                  }
+                ]
+              },
+              {
+                "id": 27666729752031,
+                "msSinceSessionStart": 1969,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/totalsRecalculated"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 36,
+                    "after": 32
+                  }
+                ]
+              }
+            ],
+            "cursor": "27666729753-27666729752035",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "27666729753-27666729752001",
+            "limit": 100
+          },
+          "result": {
+            "events": [
+              {
+                "id": 27666729752002,
+                "msSinceSessionStart": 665,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752003,
+                "msSinceSessionStart": 715,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752004,
+                "msSinceSessionStart": 767,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752005,
+                "msSinceSessionStart": 818,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752006,
+                "msSinceSessionStart": 865,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "fuel-cell",
+                    "price": 25
+                  }
+                },
+                "changed": [
+                  "Shop.cart.items[0]",
+                  "Shop.cart.total"
+                ]
+              },
+              {
+                "id": 27666729752007,
+                "msSinceSessionStart": 867,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752008,
+                "msSinceSessionStart": 918,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752009,
+                "msSinceSessionStart": 969,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752010,
+                "msSinceSessionStart": 1019,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752011,
+                "msSinceSessionStart": 1071,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752012,
+                "msSinceSessionStart": 1122,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752013,
+                "msSinceSessionStart": 1172,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752014,
+                "msSinceSessionStart": 1224,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752015,
+                "msSinceSessionStart": 1266,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "antenna",
+                    "price": 15
+                  }
+                },
+                "changed": [
+                  "Shop.cart.items[1]",
+                  "Shop.cart.total"
+                ]
+              },
+              {
+                "id": 27666729752016,
+                "msSinceSessionStart": 1274,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752017,
+                "msSinceSessionStart": 1325,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752018,
+                "msSinceSessionStart": 1376,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752019,
+                "msSinceSessionStart": 1427,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752020,
+                "msSinceSessionStart": 1477,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752021,
+                "msSinceSessionStart": 1527,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752022,
+                "msSinceSessionStart": 1578,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752023,
+                "msSinceSessionStart": 1630,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752024,
+                "msSinceSessionStart": 1681,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752025,
+                "msSinceSessionStart": 1732,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752026,
+                "msSinceSessionStart": 1782,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752027,
+                "msSinceSessionStart": 1833,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752028,
+                "msSinceSessionStart": 1884,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752029,
+                "msSinceSessionStart": 1935,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752030,
+                "msSinceSessionStart": 1969,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/couponApplied",
+                  "payload": "SAVE10"
+                },
+                "changed": [
+                  "Shop.cart.coupon",
+                  "Shop.cart.total"
+                ]
+              },
+              {
+                "id": 27666729752031,
+                "msSinceSessionStart": 1969,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/totalsRecalculated"
+                },
+                "changed": [
+                  "Shop.cart.total"
+                ]
+              },
+              {
+                "id": 27666729752032,
+                "msSinceSessionStart": 1986,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752033,
+                "msSinceSessionStart": 2036,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752034,
+                "msSinceSessionStart": 2087,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 27666729752035,
+                "msSinceSessionStart": 2139,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              }
+            ],
+            "cursor": "27666729753-27666729752035"
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "27666729753-27666729752001",
+            "path": "Shop.cart",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 27666729752006,
+                "msSinceSessionStart": 865,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "fuel-cell",
+                    "price": 25
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "price": 25
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 25
+                  }
+                ]
+              },
+              {
+                "id": 27666729752015,
+                "msSinceSessionStart": 1266,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "antenna",
+                    "price": 15
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[1]",
+                    "after": {
+                      "id": "antenna",
+                      "price": 15
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 25,
+                    "after": 40
+                  }
+                ]
+              },
+              {
+                "id": 27666729752030,
+                "msSinceSessionStart": 1969,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/couponApplied",
+                  "payload": "SAVE10"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.coupon",
+                    "before": "",
+                    "after": "SAVE10"
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 40,
+                    "after": 36
+                  }
+                ]
+              },
+              {
+                "id": 27666729752031,
+                "msSinceSessionStart": 1969,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/totalsRecalculated"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 36,
+                    "after": 32
+                  }
+                ]
+              }
+            ],
+            "cursor": "27666729753-27666729752035"
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "27666729753-27666729752035",
+            "path": "Shop.cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "price": 25
+                },
+                {
+                  "id": "antenna",
+                  "price": 15
+                }
+              ],
+              "coupon": "SAVE10",
+              "total": 32
+            }
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/redux-devtools-for-ai-agents/shop-app-fixed.mjs",
+      "screen": [
+        "screen: total 0",
+        "screen: total 25",
+        "screen: total 40",
+        "screen: total 36"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:56081",
+            "appsReportTo": "http://127.0.0.1:56081/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:11:08.622Z",
+            "lastReportReceived": "2026-12-12T05:11:08.638Z",
+            "cursor": "1389146186-1389146185001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 599
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:56081",
+            "appsReportTo": "http://127.0.0.1:56081/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:11:08.622Z",
+            "lastReportReceived": "2026-12-12T05:11:10.257Z",
+            "cursor": "1389146186-1389146185023",
+            "eventsHeld": 23,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 23,
+                "msSinceLastChange": 34
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "1389146186-1389146185023",
+            "except": {
+              "action": "heartbeat"
+            },
+            "settleMs": 200,
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 1389146185030,
+                "msSinceSessionStart": 1970,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/couponApplied",
+                  "payload": "SAVE10"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.coupon",
+                    "before": "",
+                    "after": "SAVE10"
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 40,
+                    "after": 36
+                  }
+                ]
+              },
+              {
+                "id": 1389146185031,
+                "msSinceSessionStart": 1970,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/totalsRecalculated"
+                }
+              }
+            ],
+            "cursor": "1389146186-1389146185035",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "1389146186-1389146185001",
+            "limit": 100
+          },
+          "result": {
+            "events": [
+              {
+                "id": 1389146185002,
+                "msSinceSessionStart": 667,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185003,
+                "msSinceSessionStart": 718,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185004,
+                "msSinceSessionStart": 769,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185005,
+                "msSinceSessionStart": 820,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185006,
+                "msSinceSessionStart": 867,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "fuel-cell",
+                    "price": 25
+                  }
+                },
+                "changed": [
+                  "Shop.cart.items[0]",
+                  "Shop.cart.total"
+                ]
+              },
+              {
+                "id": 1389146185007,
+                "msSinceSessionStart": 870,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185008,
+                "msSinceSessionStart": 921,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185009,
+                "msSinceSessionStart": 972,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185010,
+                "msSinceSessionStart": 1024,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185011,
+                "msSinceSessionStart": 1074,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185012,
+                "msSinceSessionStart": 1125,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185013,
+                "msSinceSessionStart": 1176,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185014,
+                "msSinceSessionStart": 1228,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185015,
+                "msSinceSessionStart": 1267,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "antenna",
+                    "price": 15
+                  }
+                },
+                "changed": [
+                  "Shop.cart.items[1]",
+                  "Shop.cart.total"
+                ]
+              },
+              {
+                "id": 1389146185016,
+                "msSinceSessionStart": 1280,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185017,
+                "msSinceSessionStart": 1331,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185018,
+                "msSinceSessionStart": 1381,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185019,
+                "msSinceSessionStart": 1431,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185020,
+                "msSinceSessionStart": 1482,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185021,
+                "msSinceSessionStart": 1533,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185022,
+                "msSinceSessionStart": 1584,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185023,
+                "msSinceSessionStart": 1635,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185024,
+                "msSinceSessionStart": 1686,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185025,
+                "msSinceSessionStart": 1737,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185026,
+                "msSinceSessionStart": 1787,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185027,
+                "msSinceSessionStart": 1838,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185028,
+                "msSinceSessionStart": 1890,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185029,
+                "msSinceSessionStart": 1941,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185030,
+                "msSinceSessionStart": 1970,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/couponApplied",
+                  "payload": "SAVE10"
+                },
+                "changed": [
+                  "Shop.cart.coupon",
+                  "Shop.cart.total"
+                ]
+              },
+              {
+                "id": 1389146185031,
+                "msSinceSessionStart": 1970,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/totalsRecalculated"
+                }
+              },
+              {
+                "id": 1389146185032,
+                "msSinceSessionStart": 1992,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185033,
+                "msSinceSessionStart": 2043,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185034,
+                "msSinceSessionStart": 2094,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              },
+              {
+                "id": 1389146185035,
+                "msSinceSessionStart": 2145,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ui/heartbeat"
+                },
+                "changed": [
+                  "Shop.ui.beats"
+                ]
+              }
+            ],
+            "cursor": "1389146186-1389146185035"
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "1389146186-1389146185001",
+            "path": "Shop.cart",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 1389146185006,
+                "msSinceSessionStart": 867,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "fuel-cell",
+                    "price": 25
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "price": 25
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 25
+                  }
+                ]
+              },
+              {
+                "id": 1389146185015,
+                "msSinceSessionStart": 1267,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "antenna",
+                    "price": 15
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[1]",
+                    "after": {
+                      "id": "antenna",
+                      "price": 15
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 25,
+                    "after": 40
+                  }
+                ]
+              },
+              {
+                "id": 1389146185030,
+                "msSinceSessionStart": 1970,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/couponApplied",
+                  "payload": "SAVE10"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.coupon",
+                    "before": "",
+                    "after": "SAVE10"
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 40,
+                    "after": 36
+                  }
+                ]
+              }
+            ],
+            "cursor": "1389146186-1389146185035"
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "1389146186-1389146185035",
+            "path": "Shop.cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "price": 25
+                },
+                {
+                  "id": "antenna",
+                  "price": 15
+                }
+              ],
+              "coupon": "SAVE10",
+              "total": 36
+            }
+          }
+        }
+      ]
+    }
+  }
+}
