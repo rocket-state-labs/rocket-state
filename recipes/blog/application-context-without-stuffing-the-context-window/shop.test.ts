@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_MOST_CHARACTERS, LARGEST_MOST_CHARACTERS } from '../../../src/mcp/budget.ts';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "How to Give AI Coding Agents Application Context Without Stuffing Their Context Windows"
@@ -78,10 +79,8 @@ const stateShop = find(
 const stateCart = find(measure, 'get_state', (args) => args.path === 'Shop.cart');
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('gives the same filtered event three ways, much smaller than the unfiltered page', () => {

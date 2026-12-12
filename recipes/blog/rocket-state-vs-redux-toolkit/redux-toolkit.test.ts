@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "Rocket State vs. Redux Toolkit" says of its capture holds, and these files are the ones
@@ -39,10 +40,8 @@ const eventsOf = (run: Run) =>
 const antenna = { id: 'antenna', price: 15 };
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('gives the Redux cart the action, its changes and the selector, and no origin', () => {

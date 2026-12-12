@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import React, { act, type ComponentType } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "How to Debug React Applications With Claude Code and MCP" says of its recorded session and
@@ -37,10 +38,8 @@ const pageTotalOf = (transcript: string) =>
   [...transcript.matchAll(/generic "(Total \$[\d.]+)"/g)].at(-1)?.[1];
 
 describe('the recorded session and the capture the article reads', () => {
-  it('was captured with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was captured with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('quotes the transcripts as they are in the recorded folder', () => {

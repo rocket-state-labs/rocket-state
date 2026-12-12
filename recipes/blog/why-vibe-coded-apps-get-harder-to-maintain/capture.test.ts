@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import { describe, expect, it } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "Why Vibe-Coded Apps Become Harder to Maintain as They Grow" says of its capture holds, and
@@ -38,10 +39,8 @@ const waits = (name: string) =>
   resultsOf<{ events: Event[]; timedOut: boolean }>(name, 'wait_for_event');
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows the broken panel fall behind on the quantity change', () => {

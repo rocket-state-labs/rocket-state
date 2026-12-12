@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "Keep Your State Library. Give Your AI Superpowers." says of its capture holds, and these
@@ -42,10 +43,8 @@ const waitsOf = (run: Run) =>
   callsOf(run, 'wait_for_event').map((call) => call.result.events ?? []);
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('reads one click in the app with no pods as a Redux event and a Zustand event', () => {

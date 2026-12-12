@@ -1,7 +1,7 @@
 {
   "article": "missing-feedback-loop-in-ai-assisted-engineering",
   "capturedWith": {
-    "release": "0.1.0-alpha.0",
+    "release": "0.1.0-alpha.1",
     "server": "rocket-state 0.1.0-alpha.0",
     "commit": "e52718a",
     "node": "24.5.0",

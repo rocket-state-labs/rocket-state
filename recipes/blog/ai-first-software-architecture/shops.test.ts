@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "Why AI-First Software Architecture Will Look Different" says of its capture holds, and the
@@ -32,10 +33,8 @@ const eventsOf = (name: string) =>
   capture.runs[name].calls.find((call) => call.tool === 'wait_for_event')?.result.events ?? [];
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows the shared store writing a number into the product id, with no action', () => {

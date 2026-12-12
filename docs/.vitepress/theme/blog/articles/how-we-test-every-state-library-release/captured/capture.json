@@ -1,7 +1,7 @@
 {
   "article": "how-we-test-every-state-library-release",
   "capturedWith": {
-    "release": "0.1.0-alpha.0",
+    "release": "0.1.0-alpha.1",
     "server": "rocket-state 0.1.0-alpha.0",
     "commit": "79e43ab",
     "node": "24.5.0",

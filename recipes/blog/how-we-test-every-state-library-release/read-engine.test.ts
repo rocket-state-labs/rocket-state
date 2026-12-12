@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LINES } from '../../../.github/scripts/compatibility/lines.ts';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "How We Test Rocket State Against Over 1,100 State Library Releases" says holds: the
@@ -24,10 +25,8 @@ describe('the capture the article reads', () => {
     vi.restoreAllMocks();
   });
 
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('is what the reader prints from the engine and the record today', async () => {

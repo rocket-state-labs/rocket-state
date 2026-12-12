@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "Why Your AI Coding Agent Keeps Failing to Fix the Same Bug" says of its capture holds, and
@@ -44,10 +45,8 @@ const finalBadgeOf = (name: string) => capture.runs[name].screen.at(-1);
 const ADDED = [{ path: 'Shop.cart.items[0]', after: 'fuel-cell' }];
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows the badge at 0 after the click for each of the five bugs', () => {

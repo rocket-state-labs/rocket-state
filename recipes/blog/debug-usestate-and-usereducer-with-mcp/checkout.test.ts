@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "How to Debug React useState and useReducer With MCP" says of its capture holds, and these
@@ -50,10 +51,8 @@ const typesOf = (events: HookEvent[] = []) =>
   events.map((event) => (event.ended === true ? `${event.type} ended` : event.type));
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('lists one label per labelled hook, and one fewer with the draft unlabelled', () => {

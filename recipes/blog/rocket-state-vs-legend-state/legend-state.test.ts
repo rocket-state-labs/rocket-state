@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "Rocket State vs. Legend-State" says of its capture holds, and these files are the ones
@@ -45,10 +46,8 @@ const bodiesOf = (library: string) =>
   countsOf(library).map((line) => line.replace(/ \| titles: [^|]*/, ''));
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('ran the same component bodies in the three apps, write by write', () => {

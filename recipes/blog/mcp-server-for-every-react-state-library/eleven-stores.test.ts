@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "We Built an MCP Server for Almost Every React State Library" says of its capture holds:
@@ -29,10 +30,8 @@ const resultOf = (tool: string) =>
   capture.runs.eleven.calls.find((call) => call.tool === tool)?.result ?? {};
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names, from eleven-stores.mjs', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is, from eleven-stores.mjs', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
     expect(capture.runs.eleven.app).toMatch(/\/eleven-stores\.mjs$/);
   });
 

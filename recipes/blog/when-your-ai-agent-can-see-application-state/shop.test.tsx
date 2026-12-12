@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import React, { act, type ComponentType } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "What Happens When Your AI Coding Agent Can Actually See Your Application State?" says of
@@ -52,10 +53,8 @@ const eventsOf = (run: Run) => callsOf(run, 'wait_for_event')[0].result.events ?
 const FUEL_CELL = { id: 'fuel-cell', name: 'Fuel cell', price: 40, qty: 1 };
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows the click putting the fuel cell in the store while the badge stays at 0', () => {

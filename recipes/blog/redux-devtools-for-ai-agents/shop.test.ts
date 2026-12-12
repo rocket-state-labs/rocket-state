@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "What Redux DevTools Would Look Like If It Were Designed for AI Agents" says of its capture
@@ -32,10 +33,8 @@ const resultsOf = (run: Run, tool: string) =>
 const isHeartbeat = (event: ReduxEvent) => event.action?.type === 'ui/heartbeat';
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows most actions after the first cursor being heartbeats, and four of the cart', () => {

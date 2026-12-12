@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "How to Debug Zustand State With AI and MCP" says of its capture holds, and these files
@@ -49,10 +50,8 @@ const waitsOf = (run: Run) =>
 const shape = ({ id, msSinceSessionStart, ...event }: Event) => event;
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows the count at 1 and the drawer at 0 with two stores, and both at 1 with one', () => {

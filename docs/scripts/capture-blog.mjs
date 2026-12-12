@@ -22,6 +22,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { machinePathIn, repoRoot, withoutMachinePaths } from './blog-captures/session.mjs';
+import { releaseOfSource } from './blog-release.mjs';
 
 const scenariosDir = join(repoRoot, 'docs/scripts/blog-captures');
 const articlesDir = join(repoRoot, 'docs/.vitepress/theme/blog/articles');
@@ -37,7 +38,8 @@ function versionOf(packageName) {
   return JSON.parse(readFileSync(join(repoRoot, 'node_modules', packageName, 'package.json'), 'utf8')).version;
 }
 
-const release = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')).version;
+// The newest release tag whose src/ is this one (package.json's version is the series' first)
+const release = releaseOfSource();
 const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim();
 
 for (const slug of slugs) {

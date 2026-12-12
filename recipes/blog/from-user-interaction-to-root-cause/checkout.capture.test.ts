@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "From User Interaction to Root Cause" says of its capture holds, and these files are the
@@ -45,10 +46,8 @@ const stateOf = (name: RunName) =>
   capture.runs[name].calls.find((call) => call.tool === 'get_state')?.result.values ?? {};
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('has the same order of events in the three runs of the same app', async () => {

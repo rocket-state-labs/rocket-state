@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mountApp } from './mountApp.tsx';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "Stop Making Your AI Coding Agent Guess" says of its capture holds, and these files are the
@@ -38,10 +39,8 @@ const listOf = (run: Run, byPath: boolean) =>
     ?.result.events ?? [];
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows the total stuck at $80.00 before the patch and $95.00 after it', () => {

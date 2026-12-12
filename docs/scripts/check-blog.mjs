@@ -10,11 +10,12 @@
 //      (`theme/blog/articles/<slug>/share-image.json`, which `pnpm docs:blog-images` writes). The topics' covers are checked the same way.
 //   4. Every figure it names (`<Fact name>`) and every visual (`<BlogVisual id>`) exists, and every
 //      article with a scenario (docs/scripts/blog-captures/) has its capture, made with the release
-//      package.json names (`pnpm docs:blog-captures` makes it again).
+//      whose source this is (`blog-release.mjs`: the newest release tag with this `src/`;
+//      `pnpm docs:blog-captures` makes it again).
 //   5. No file an article commits of a run (`captured/`, `recorded/`) holds a folder of the machine
 //      it was made on (a home, a temp folder, the repository's root).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import {
   blogPublicDir,
   coverOf,
@@ -25,6 +26,7 @@ import {
   topicCovers,
 } from './blog-articles.mjs';
 import { machinePathIn } from './blog-captures/session.mjs';
+import { releaseOfSource } from './blog-release.mjs';
 import { loadThemeBundle } from './theme-bundle.mjs';
 
 const themeDir = join(docsDir, '.vitepress/theme');
@@ -81,10 +83,10 @@ function checkIllustrations(body, bundle) {
 
 const RUN_CAPTURES = 'run `pnpm build`, then `pnpm docs:blog-captures`';
 
-/** Every article with a scenario has its capture, made with the release package.json names now. */
+/** Every article with a scenario has its capture, made with the release whose source this is. */
 function checkCaptures() {
   const scenarios = join(docsDir, 'scripts/blog-captures');
-  const release = JSON.parse(readFileSync(resolve(docsDir, '../package.json'), 'utf8')).version;
+  const release = releaseOfSource();
   const problems = [];
   for (const name of readdirSync(scenarios)) {
     if (!name.endsWith('.mjs') || name === 'session.mjs' || name === 'run.mjs' || name === 'default-port.mjs') continue;

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "We Didn't Need Another State Management Library" says of its capture holds, and the app
@@ -32,10 +33,8 @@ const run = capture.runs['save-for-later'];
 const events = run.calls.find((call) => call.tool === 'wait_for_event')?.result.events ?? [];
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('has the four events of one click, the Valtio store last', () => {

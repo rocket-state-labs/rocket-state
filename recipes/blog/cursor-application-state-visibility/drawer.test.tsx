@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mountShop } from './mount.tsx';
 import { useCart, useUi } from './stores.ts';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "How to Give Cursor Real-Time Visibility Into Your Application State" says of its capture
@@ -29,10 +30,8 @@ const printed = (run: Run, start: string) =>
   run.screen.find((line) => line.startsWith(start))?.slice(start.length);
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows one click giving cart/add, then drawer/opened with Ui.drawerOpen false to true', () => {

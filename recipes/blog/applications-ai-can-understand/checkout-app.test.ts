@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "Beyond State Management: Building Applications That AI Can Understand" says of its capture
@@ -42,10 +43,8 @@ describe('the capture the article reads', () => {
   const pays = events.filter((event) => event.action?.type === 'PAY');
   const at = (action: string) => events.find((event) => event.action?.type === action) as Event;
 
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('reports five labels from four libraries and a broadcast', () => {

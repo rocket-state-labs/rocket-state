@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createShop } from './app.jsx';
 import { outline, type } from './page.mjs';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "The Missing Feedback Loop in AI-Assisted Software Engineering" says of its capture holds,
@@ -51,10 +52,8 @@ function pageOf(run: Run, moment: string): string {
 const testsOf = (fault: string) => capture.runs[`tests-${fault}`].screen;
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows the same empty answer for the coupon and the Remove button, and nothing that holds 15', () => {

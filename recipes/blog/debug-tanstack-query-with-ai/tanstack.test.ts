@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "AI-Powered Debugging for TanStack Query" says of its capture holds, and these files are
@@ -45,10 +46,8 @@ const steps = (events: Event[]) =>
 const { typo, defaultStale, lagging, soldOut, fixed } = capture.runs;
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows 12 after the click for all three faults, and 11 once fixed', () => {

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "What 1,000+ State Management Library Releases Taught Us" says holds: the reader prints
@@ -27,10 +28,8 @@ describe('the capture the article reads', () => {
     vi.restoreAllMocks();
   });
 
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('is what the reader prints from the engine and the record today', async () => {

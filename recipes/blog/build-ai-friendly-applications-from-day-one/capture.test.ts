@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "How to Build AI-Friendly Applications From Day One" says of its capture holds, and these
@@ -36,10 +37,8 @@ const waits = (name: string) =>
   resultsOf<{ events: Event[] }>(name, 'wait_for_event').map((result) => result.events);
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('reports the save as two named writes, then what they woke', () => {

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "How to Give AI Visibility Into MobX, Jotai and Valtio Applications" says of its capture
@@ -50,10 +51,8 @@ const seenOf = (library: string, state: Record<string, unknown>) =>
   library === 'jotai' ? state.Seen : (state.Wishlist as Record<string, unknown>).seen;
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows the removal as one MobX event, two Jotai events and one Valtio event', () => {

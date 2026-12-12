@@ -1,7 +1,7 @@
 {
   "article": "debug-usestate-and-usereducer-with-mcp",
   "capturedWith": {
-    "release": "0.1.0-alpha.0",
+    "release": "0.1.0-alpha.1",
     "server": "rocket-state 0.1.0-alpha.0",
     "commit": "1f4f3c1",
     "node": "24.5.0",

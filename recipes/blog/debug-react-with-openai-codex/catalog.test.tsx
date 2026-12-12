@@ -6,6 +6,7 @@ import type { StoreApi } from 'zustand/vanilla';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CatalogList } from './CatalogList.tsx';
 import type { Catalog } from './catalog.ts';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "How to Debug React Applications With OpenAI Codex" says of its capture holds, and these
@@ -34,10 +35,8 @@ const listed = (run: Run, moment: string) =>
   );
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows the tick removing Catalog.filters.category, and the fix keeping it', () => {

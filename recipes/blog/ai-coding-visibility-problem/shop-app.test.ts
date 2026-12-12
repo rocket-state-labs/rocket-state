@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "The Problem With AI Coding Isn't Just Intelligence. It's Visibility." says of its capture
@@ -37,10 +38,8 @@ const fulfilledOf = (name: RunName) =>
   eventsOf(name).find((event) => event.action?.type === 'products/load/fulfilled') as Event;
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows the same screen for an empty answer and for a renamed field', () => {

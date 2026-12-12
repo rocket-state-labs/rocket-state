@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import './domSetup.ts';
 import { cartStore } from './cartStore.ts';
+import { releaseOfSource } from '../../../docs/scripts/blog-release.mjs';
 
 /**
  * What "The Complete Guide to Debugging Vibe-Coded Applications" says of its capture holds, and
@@ -37,10 +38,8 @@ const waits = (run: Run) =>
 const stateOf = (run: Run) => run.calls.find((call) => call.tool === 'get_state')?.result.state;
 
 describe('the capture the article reads', () => {
-  it('was made with the release package.json names', () => {
-    expect(capture.capturedWith.release).toBe(
-      JSON.parse(readHere('../../../package.json')).version,
-    );
+  it('was made with the release whose source this is', () => {
+    expect(capture.capturedWith.release).toBe(releaseOfSource());
   });
 
   it('shows no event after the signed-out click, and an empty cart', () => {

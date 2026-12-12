@@ -413,8 +413,10 @@ agent's client does, and writes what came back. No model takes part, and the pag
 it shows the calls. Ids, times and cursors are kept as the server returned them: they change with
 every capture, so the page reads every one of them from the capture (through `<Fact>`, a visual or
 a quoted snippet), and a new capture changes the text and the drawings together. `pnpm docs:check`
-fails while an article with a scenario has no capture, or has one made with another release than
-`version` in `package.json`.
+fails while an article with a scenario has no capture, or has one made with another release than the
+one whose source this is: the newest release tag whose `src/` is the working tree's
+(`docs/scripts/blog-release.mjs`; `version` in `package.json` stays the series' first). It needs
+the tags, and says so in a checkout without them (`git fetch --tags`).
 
 **Figures in a sentence.** `<Fact name="..." />` puts a figure read from the repository in a
 sentence; the Markdown copy writes the figure itself. A name the site does not know fails
