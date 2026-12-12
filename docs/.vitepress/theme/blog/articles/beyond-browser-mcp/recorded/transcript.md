@@ -1,9 +1,9 @@
-# The real session for article 13, following captures/13/real/STEPS.md
+# A recorded session: Claude Code drives this article's demo with a browser tool and a state tool
 
 Who made the calls: a Claude Code session (desktop app). Browser calls: Claude Code's built-in
 browser tools (`navigate`, `read_page`, `left_click`). State calls: the tools of the `rocket-state`
 MCP server connected to that session (`npx rocket-state mcp`, default port). The two pages are
-captures/13/real/main.tsx and main-fixed.tsx bundled with esbuild (development build, published
+the article's demo before and after the fix (main.tsx and main-fixed.tsx), bundled with esbuild (development build, published
 rocket-state 0.1.0-alpha.1) and served from 127.0.0.1:5198. A model chose and made every call;
 nothing was scripted. Results are pasted as returned. `read_page` returns the page's accessibility
 tree; the element references it adds (`[ref_N]`) are left out below and nothing else is changed.
@@ -120,4 +120,3 @@ main
 
 {"cursor":"68098512198-68098512197003","path":"Cart","state":{"items":["fuel-cell"],"giftNote":"Happy launch day!","add":{"__type":"Function","value":"add"},"setGiftNote":{"__type":"Function","value":"setGiftNote"}}}
 
-Steps 9 and 10 of STEPS.md (optional) were not run.

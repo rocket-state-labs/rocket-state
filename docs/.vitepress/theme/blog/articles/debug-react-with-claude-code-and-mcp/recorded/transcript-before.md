@@ -1,12 +1,12 @@
-# A real session: Claude Code drives the tutorial's demo and reads its state
+# A recorded session: Claude Code drives this article's demo and reads its state
 
-What this is. The demo of article 06 (captures/06/app-before: a Zustand cart with the reporter,
-labelled "Cart") bundled for a browser (main.tsx, esbuild, development build of the published
-rocket-state 0.1.0-alpha.1) and served from 127.0.0.1:5199. A Claude Code session (the coordinator of this
-work, in the Claude Code desktop app) clicked the page with Claude Code's built-in browser tools and
+What this is. The article's demo before the fix (a Zustand cart with the reporter, labelled
+"Cart"), bundled for a browser (main.tsx, esbuild, development build of the published
+rocket-state 0.1.0-alpha.1) and served from 127.0.0.1:5199. A Claude Code session, in the Claude
+Code desktop app, clicked the page with Claude Code's built-in browser tools and
 read the state with the tools of the `rocket-state` MCP server that session has connected
 (`npx rocket-state mcp`, listening on its default port). Every result below is pasted as the tool
-returned it. Nothing was scripted: a model chose and made each call. 2026-12-11 (local evening).
+returned it. A model chose and made each call.
 
 ## 1. The page, as the browser tool returns it (accessibility tree)
 

@@ -1,6 +1,6 @@
-# The same real session after the one-line fix (captures/06/app-after)
+# The same recorded session after the one-line fix
 
-Same page, rebuilt from app-after (the `add` action now prices the cart with the coupon), reloaded
+Same page, rebuilt from the fixed demo (the `add` action now prices the cart with the coupon), reloaded
 in Claude Code's built-in browser; a new session started when the page loaded. Same three clicks,
 made and read by the same Claude Code session. Results pasted as returned.
 
