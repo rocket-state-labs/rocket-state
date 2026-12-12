@@ -1,12 +1,12 @@
 > status {}
 { "connected": true, "app": "Orbit Supply",
-  "cursor": "34598220514-34598220513001", "eventsHeld": 1,
+  "cursor": "4446010599-4446010598001", "eventsHeld": 1,
   "labels": [ { "label": "Cart", "source": "zustand", "events": 1 } ] }
 
 # The shopper clicks "Add Fuel cell to cart"
 # After the click, the screen shows: badge "Cart (1)", cart panel "Items: 1, total $40"
 
-> wait_for_event {"since":"34598220514-34598220513001","detail":"changes","timeoutMs":1500}
+> wait_for_event {"since":"4446010599-4446010598001","detail":"changes","timeoutMs":1500}
 { "events": [ { "type": "zustand/Cart", "changes": [ { "path": "Cart.items[0]", "after": { "id": "fuel-cell", "name": "Fuel cell", "price": 40 } }, { "path": "Cart.total", "before": 0, "after": 40 } ] } ], "timedOut": false }
 
 > get_state {"path":"Cart"}

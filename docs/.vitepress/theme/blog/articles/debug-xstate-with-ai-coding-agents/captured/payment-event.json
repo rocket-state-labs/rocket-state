@@ -1,6 +1,6 @@
 {
-  "id": 10080354968007,
-  "msSinceSessionStart": 1014,
+  "id": 58555504246007,
+  "msSinceSessionStart": 1017,
   "type": "xstate/Checkout",
   "action": { "type": "PAYMENT_SUCCEEDED", "amountPaid": 4000, "paymentId": "pay_demo_1" }
 }

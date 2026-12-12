@@ -9,12 +9,41 @@
 //   await session.settle(600);                       // let the app's reports reach the server
 //   const record = session.end();                    // stops the server: the notes and calls
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 export const builtCommand = join(repoRoot, 'dist/cli.js');
+
+// A capture is committed, so it holds no folder of the machine it was made on: a stack line of a
+// test names its file under the repository, and a scratch folder is under the temp folder. The
+// longest prefix is replaced first (the repository is under the home folder).
+const machineFolders = [
+  [repoRoot, '<repo>'],
+  [realpathSync(tmpdir()), '<tmp>'],
+  [tmpdir(), '<tmp>'],
+  [homedir(), '~'],
+];
+
+/** The text with the repository's root, the temp folder and the home folder of this machine named, not written. */
+export function withoutMachinePaths(text) {
+  let result = text;
+  for (const [folder, name] of machineFolders) result = result.split(folder).join(name);
+  return result;
+}
+
+// What a folder of a machine looks like in a committed file, whichever machine wrote it: a home
+// (macOS, Linux, Windows) or a temp folder. A GitHub-hosted runner's home (`/home/runner/`) is
+// allowed: a record of a CI run names its folders, and they are no one's machine.
+const MACHINE_PATH = /\/Users\/[^/\s"'<>]+|\/home\/(?!runner\/)[^/\s"'<>]+\/|\/private\/(?:tmp|var)\/|\/var\/folders\/|(?<![\w.~-])\/tmp\/|[A-Za-z]:\\Users\\/;
+
+/** The first absolute path of a machine the text holds (this one's repository included), or undefined. */
+export function machinePathIn(text) {
+  if (text.includes(repoRoot)) return repoRoot;
+  return MACHINE_PATH.exec(text)?.[0];
+}
 
 /** The newline-delimited JSON-RPC the server speaks on stdio, one answer per request id. */
 function connect(server) {

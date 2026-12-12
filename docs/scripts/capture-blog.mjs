@@ -21,7 +21,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { repoRoot } from './blog-captures/session.mjs';
+import { machinePathIn, repoRoot, withoutMachinePaths } from './blog-captures/session.mjs';
 
 const scenariosDir = join(repoRoot, 'docs/scripts/blog-captures');
 const articlesDir = join(repoRoot, 'docs/.vitepress/theme/blog/articles');
@@ -55,7 +55,8 @@ for (const slug of slugs) {
       env: { ...process.env, NODE_ENV: 'development' },
     });
     if (child.status !== 0) throw new Error(`The run "${run.name}" of ${slug} failed`);
-    const output = JSON.parse(readFileSync(outputFile, 'utf8'));
+    // Read through `withoutMachinePaths`: what is committed names no folder of this machine
+    const output = JSON.parse(withoutMachinePaths(readFileSync(outputFile, 'utf8')));
     runs[run.name] = output.record;
     server = output.server;
   }
@@ -67,10 +68,15 @@ for (const slug of slugs) {
     libraries: Object.fromEntries(scenario.libraries.map((name) => [name, versionOf(name)])),
   };
   const folder = join(articlesDir, slug, 'captured');
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(join(folder, 'capture.json'), `${JSON.stringify({ article: slug, capturedWith, runs }, null, 2)}\n`);
+  const files = { 'capture.json': `${JSON.stringify({ article: slug, capturedWith, runs }, null, 2)}\n` };
   for (const record of Object.values(runs)) {
-    for (const [name, text] of Object.entries(scenario.snippets(record))) writeFileSync(join(folder, name), text);
+    for (const [name, text] of Object.entries(scenario.snippets(record))) files[name] = withoutMachinePaths(text);
   }
+  for (const [name, text] of Object.entries(files)) {
+    const found = machinePathIn(text);
+    if (found !== undefined) throw new Error(`The capture of ${slug} would commit a folder of a machine in ${name}: ${found}`);
+  }
+  mkdirSync(folder, { recursive: true });
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
   console.log(`Captured ${slug}: ${Object.keys(runs).join(', ')}, with ${capturedWith.server} (${commit})`);
 }

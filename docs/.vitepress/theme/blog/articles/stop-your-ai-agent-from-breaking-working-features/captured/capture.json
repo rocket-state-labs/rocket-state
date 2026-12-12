@@ -3,7 +3,7 @@
   "capturedWith": {
     "release": "0.1.0-alpha.0",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "886133a",
+    "commit": "e69ba9c",
     "node": "24.5.0",
     "libraries": {
       "zustand": "5.1.0"
@@ -16,16 +16,16 @@
       "screen": [
         "# tests in before",
         "▶ baseline: add, add, remove",
-        "  ✔ keeps the totals it always had (1.065333ms)",
-        "✔ baseline: add, add, remove (1.375208ms)",
+        "  ✔ keeps the totals it always had (0.985709ms)",
+        "✔ baseline: add, add, remove (1.297833ms)",
         "▶ coupon ORBIT10",
-        "  ✖ takes 10% off a 40.00 cart (0.110625ms)",
-        "✖ coupon ORBIT10 (0.157667ms)",
+        "  ✖ takes 10% off a 40.00 cart (0.108375ms)",
+        "✖ coupon ORBIT10 (0.154875ms)",
         "▶ invariant: total = price of the items, less the coupon",
-        "  ✔ holds after every step of every sequence of up to four actions (1.657084ms)",
+        "  ✔ holds after every step of every sequence of up to four actions (1.600666ms)",
         "  ℹ actions, in the order they are tried: add fuel-cell, add antenna, remove fuel-cell, remove antenna, apply ORBIT10",
         "  ℹ sequences checked: 780",
-        "✔ invariant: total = price of the items, less the coupon (1.715375ms)",
+        "✔ invariant: total = price of the items, less the coupon (1.661542ms)",
         "ℹ tests 3",
         "ℹ suites 3",
         "ℹ pass 2",
@@ -33,14 +33,14 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 42.195792",
+        "ℹ duration_ms 38.639875",
         "",
         "✖ failing tests:",
         "",
         "test at cart.test.mjs:29:3",
-        "✖ takes 10% off a 40.00 cart (0.110625ms)",
+        "✖ takes 10% off a 40.00 cart (0.108375ms)",
         "  TypeError [Error]: cart.getState(...).applyCoupon is not a function",
-        "      at TestContext.<anonymous> (file:///Users/sameer/rocket-state/.claude/worktrees/agent-a68482c72d3f65127/recipes/blog/stop-your-ai-agent-from-breaking-working-features/before/cart.test.mjs:31:21)",
+        "      at TestContext.<anonymous> (file://<repo>/recipes/blog/stop-your-ai-agent-from-breaking-working-features/before/cart.test.mjs:31:21)",
         "      at Test.runInAsyncScope (node:async_hooks:214:14)",
         "      at Test.run (node:internal/test_runner/test:1081:25)",
         "      at async Promise.all (index 0)",
@@ -49,15 +49,15 @@
         "",
         "# tests in after",
         "▶ baseline: add, add, remove",
-        "  ✔ keeps the totals it always had (0.958125ms)",
-        "✔ baseline: add, add, remove (1.273083ms)",
+        "  ✔ keeps the totals it always had (0.945458ms)",
+        "✔ baseline: add, add, remove (1.250333ms)",
         "▶ coupon ORBIT10",
-        "  ✔ takes 10% off a 40.00 cart (0.108916ms)",
-        "✔ coupon ORBIT10 (0.148667ms)",
+        "  ✔ takes 10% off a 40.00 cart (0.1145ms)",
+        "✔ coupon ORBIT10 (0.152417ms)",
         "▶ invariant: total = price of the items, less the coupon",
-        "  ✖ holds after every step of every sequence of up to four actions (0.658708ms)",
+        "  ✖ holds after every step of every sequence of up to four actions (0.632959ms)",
         "  ℹ actions, in the order they are tried: add fuel-cell, add antenna, remove fuel-cell, remove antenna, apply ORBIT10",
-        "✖ invariant: total = price of the items, less the coupon (0.720125ms)",
+        "✖ invariant: total = price of the items, less the coupon (0.697459ms)",
         "ℹ tests 3",
         "ℹ suites 3",
         "ℹ pass 2",
@@ -65,17 +65,17 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 36.870625",
+        "ℹ duration_ms 36.814959",
         "",
         "✖ failing tests:",
         "",
         "test at cart.test.mjs:61:3",
-        "✖ holds after every step of every sequence of up to four actions (0.658708ms)",
+        "✖ holds after every step of every sequence of up to four actions (0.632959ms)",
         "  AssertionError [ERR_ASSERTION]: after [add fuel-cell, apply ORBIT10, remove fuel-cell] the total is -400, expected 0",
         "  ",
         "  -400 !== 0",
         "  ",
-        "      at TestContext.<anonymous> (file:///Users/sameer/rocket-state/.claude/worktrees/agent-a68482c72d3f65127/recipes/blog/stop-your-ai-agent-from-breaking-working-features/after/cart.test.mjs:74:18)",
+        "      at TestContext.<anonymous> (file://<repo>/recipes/blog/stop-your-ai-agent-from-breaking-working-features/after/cart.test.mjs:74:18)",
         "      at Test.runInAsyncScope (node:async_hooks:214:14)",
         "      at Test.run (node:internal/test_runner/test:1081:25)",
         "      at async Promise.all (index 0)",
@@ -90,16 +90,16 @@
         "",
         "# tests in fixed",
         "▶ baseline: add, add, remove",
-        "  ✔ keeps the totals it always had (0.986ms)",
-        "✔ baseline: add, add, remove (1.311083ms)",
+        "  ✔ keeps the totals it always had (0.908584ms)",
+        "✔ baseline: add, add, remove (1.229375ms)",
         "▶ coupon ORBIT10",
-        "  ✔ takes 10% off a 40.00 cart (0.1185ms)",
-        "✔ coupon ORBIT10 (0.160875ms)",
+        "  ✔ takes 10% off a 40.00 cart (0.101834ms)",
+        "✔ coupon ORBIT10 (0.141417ms)",
         "▶ invariant: total = price of the items, less the coupon",
-        "  ✔ holds after every step of every sequence of up to four actions (2.153792ms)",
+        "  ✔ holds after every step of every sequence of up to four actions (2.052666ms)",
         "  ℹ actions, in the order they are tried: add fuel-cell, add antenna, remove fuel-cell, remove antenna, apply ORBIT10",
         "  ℹ sequences checked: 780",
-        "✔ invariant: total = price of the items, less the coupon (2.236333ms)",
+        "✔ invariant: total = price of the items, less the coupon (2.13625ms)",
         "ℹ tests 3",
         "ℹ suites 3",
         "ℹ pass 3",
@@ -107,19 +107,19 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 39.720167",
+        "ℹ duration_ms 38.20125",
         "",
         "# tests in control",
         "▶ baseline: add, add, remove",
-        "  ✖ keeps the totals it always had (1.357041ms)",
-        "✖ baseline: add, add, remove (1.671042ms)",
+        "  ✖ keeps the totals it always had (1.723625ms)",
+        "✖ baseline: add, add, remove (2.073417ms)",
         "▶ coupon ORBIT10",
-        "  ✔ takes 10% off a 40.00 cart (0.106625ms)",
-        "✔ coupon ORBIT10 (0.152541ms)",
+        "  ✔ takes 10% off a 40.00 cart (0.123458ms)",
+        "✔ coupon ORBIT10 (0.171459ms)",
         "▶ invariant: total = price of the items, less the coupon",
-        "  ✖ holds after every step of every sequence of up to four actions (0.222ms)",
+        "  ✖ holds after every step of every sequence of up to four actions (0.457584ms)",
         "  ℹ actions, in the order they are tried: add fuel-cell, add antenna, remove fuel-cell, remove antenna, apply ORBIT10",
-        "✖ invariant: total = price of the items, less the coupon (0.273542ms)",
+        "✖ invariant: total = price of the items, less the coupon (0.533417ms)",
         "ℹ tests 3",
         "ℹ suites 3",
         "ℹ pass 1",
@@ -127,12 +127,12 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 36.675375",
+        "ℹ duration_ms 37.263",
         "",
         "✖ failing tests:",
         "",
         "test at cart.test.mjs:14:3",
-        "✖ keeps the totals it always had (1.357041ms)",
+        "✖ keeps the totals it always had (1.723625ms)",
         "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
         "  + actual - expected",
         "  ",
@@ -145,7 +145,7 @@
         "  -   4000",
         "    ]",
         "  ",
-        "      at TestContext.<anonymous> (file:///Users/sameer/rocket-state/.claude/worktrees/agent-a68482c72d3f65127/recipes/blog/stop-your-ai-agent-from-breaking-working-features/control/cart.test.mjs:22:12)",
+        "      at TestContext.<anonymous> (file://<repo>/recipes/blog/stop-your-ai-agent-from-breaking-working-features/control/cart.test.mjs:22:12)",
         "      at Test.runInAsyncScope (node:async_hooks:214:14)",
         "      at Test.run (node:internal/test_runner/test:1081:25)",
         "      at async Promise.all (index 0)",
@@ -159,12 +159,12 @@
         "  }",
         "",
         "test at cart.test.mjs:61:3",
-        "✖ holds after every step of every sequence of up to four actions (0.222ms)",
+        "✖ holds after every step of every sequence of up to four actions (0.457584ms)",
         "  AssertionError [ERR_ASSERTION]: after [add fuel-cell] the total is 3600, expected 4000",
         "  ",
         "  3600 !== 4000",
         "  ",
-        "      at TestContext.<anonymous> (file:///Users/sameer/rocket-state/.claude/worktrees/agent-a68482c72d3f65127/recipes/blog/stop-your-ai-agent-from-breaking-working-features/control/cart.test.mjs:74:18)",
+        "      at TestContext.<anonymous> (file://<repo>/recipes/blog/stop-your-ai-agent-from-breaking-working-features/control/cart.test.mjs:74:18)",
         "      at Test.runInAsyncScope (node:async_hooks:214:14)",
         "      at Test.run (node:internal/test_runner/test:1081:25)",
         "      at async Promise.all (index 0)",
@@ -249,13 +249,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53842",
-            "appsReportTo": "http://127.0.0.1:53842/events",
+            "url": "http://127.0.0.1:57898",
+            "appsReportTo": "http://127.0.0.1:57898/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:47:31.799Z",
-            "lastReportReceived": "2026-12-12T04:47:31.814Z",
-            "cursor": "21234191079-21234191078001",
+            "sessionStarted": "2026-12-12T05:42:41.525Z",
+            "lastReportReceived": "2026-12-12T05:42:41.539Z",
+            "cursor": "16396304540-16396304539001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -267,7 +267,7 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               }
             ],
             "labelledPods": [
@@ -278,15 +278,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "21234191079-21234191078001",
+            "since": "16396304540-16396304539001",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 21234191078002,
-                "msSinceSessionStart": 614,
+                "id": 16396304539002,
+                "msSinceSessionStart": 612,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -307,8 +307,8 @@
                 ]
               },
               {
-                "id": 21234191078003,
-                "msSinceSessionStart": 816,
+                "id": 16396304539003,
+                "msSinceSessionStart": 814,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -329,8 +329,8 @@
                 ]
               },
               {
-                "id": 21234191078004,
-                "msSinceSessionStart": 1018,
+                "id": 16396304539004,
+                "msSinceSessionStart": 1015,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/removed"
@@ -351,7 +351,7 @@
                 ]
               }
             ],
-            "cursor": "21234191079-21234191078004",
+            "cursor": "16396304540-16396304539004",
             "timedOut": false
           }
         },
@@ -362,7 +362,7 @@
             "depth": 3
           },
           "result": {
-            "cursor": "21234191079-21234191078004",
+            "cursor": "16396304540-16396304539004",
             "path": "Cart",
             "state": {
               "items": [
@@ -399,13 +399,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53844",
-            "appsReportTo": "http://127.0.0.1:53844/events",
+            "url": "http://127.0.0.1:57900",
+            "appsReportTo": "http://127.0.0.1:57900/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:47:33.412Z",
-            "lastReportReceived": "2026-12-12T04:47:33.427Z",
-            "cursor": "16440749152-16440749151001",
+            "sessionStarted": "2026-12-12T05:42:43.123Z",
+            "lastReportReceived": "2026-12-12T05:42:43.137Z",
+            "cursor": "37679458990-37679458989001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -417,7 +417,7 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 598
+                "msSinceLastChange": 599
               }
             ],
             "labelledPods": [
@@ -428,14 +428,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "16440749152-16440749151001",
+            "since": "37679458990-37679458989001",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 16440749151002,
+                "id": 37679458989002,
                 "msSinceSessionStart": 614,
                 "type": "zustand/Cart",
                 "action": {
@@ -457,7 +457,7 @@
                 ]
               },
               {
-                "id": 16440749151003,
+                "id": 37679458989003,
                 "msSinceSessionStart": 815,
                 "type": "zustand/Cart",
                 "action": {
@@ -479,8 +479,8 @@
                 ]
               },
               {
-                "id": 16440749151004,
-                "msSinceSessionStart": 1016,
+                "id": 37679458989004,
+                "msSinceSessionStart": 1017,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/removed"
@@ -501,7 +501,7 @@
                 ]
               }
             ],
-            "cursor": "16440749152-16440749151004",
+            "cursor": "37679458990-37679458989004",
             "timedOut": false
           }
         },
@@ -512,7 +512,7 @@
             "depth": 3
           },
           "result": {
-            "cursor": "16440749152-16440749151004",
+            "cursor": "37679458990-37679458989004",
             "path": "Cart",
             "state": {
               "items": [
@@ -554,13 +554,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53849",
-            "appsReportTo": "http://127.0.0.1:53849/events",
+            "url": "http://127.0.0.1:57902",
+            "appsReportTo": "http://127.0.0.1:57902/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:47:35.017Z",
-            "lastReportReceived": "2026-12-12T04:47:35.032Z",
-            "cursor": "20222826964-20222826963001",
+            "sessionStarted": "2026-12-12T05:42:44.717Z",
+            "lastReportReceived": "2026-12-12T05:42:44.732Z",
+            "cursor": "41622391489-41622391488001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -572,7 +572,7 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 598
               }
             ],
             "labelledPods": [
@@ -583,15 +583,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "20222826964-20222826963001",
+            "since": "41622391489-41622391488001",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 20222826963002,
-                "msSinceSessionStart": 615,
+                "id": 41622391488002,
+                "msSinceSessionStart": 614,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -612,8 +612,8 @@
                 ]
               },
               {
-                "id": 20222826963003,
-                "msSinceSessionStart": 816,
+                "id": 41622391488003,
+                "msSinceSessionStart": 815,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -634,8 +634,8 @@
                 ]
               },
               {
-                "id": 20222826963004,
-                "msSinceSessionStart": 1018,
+                "id": 41622391488004,
+                "msSinceSessionStart": 1016,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/removed"
@@ -656,7 +656,7 @@
                 ]
               }
             ],
-            "cursor": "20222826964-20222826963004",
+            "cursor": "41622391489-41622391488004",
             "timedOut": false
           }
         },
@@ -667,7 +667,7 @@
             "depth": 3
           },
           "result": {
-            "cursor": "20222826964-20222826963004",
+            "cursor": "41622391489-41622391488004",
             "path": "Cart",
             "state": {
               "items": [
@@ -709,13 +709,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53855",
-            "appsReportTo": "http://127.0.0.1:53855/events",
+            "url": "http://127.0.0.1:57904",
+            "appsReportTo": "http://127.0.0.1:57904/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:47:36.612Z",
-            "lastReportReceived": "2026-12-12T04:47:36.626Z",
-            "cursor": "40527160509-40527160508001",
+            "sessionStarted": "2026-12-12T05:42:46.315Z",
+            "lastReportReceived": "2026-12-12T05:42:46.330Z",
+            "cursor": "42369707410-42369707409001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -738,15 +738,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "40527160509-40527160508001",
+            "since": "42369707410-42369707409001",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 40527160508002,
-                "msSinceSessionStart": 615,
+                "id": 42369707409002,
+                "msSinceSessionStart": 614,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -767,7 +767,7 @@
                 ]
               },
               {
-                "id": 40527160508003,
+                "id": 42369707409003,
                 "msSinceSessionStart": 816,
                 "type": "zustand/Cart",
                 "action": {
@@ -789,8 +789,8 @@
                 ]
               },
               {
-                "id": 40527160508004,
-                "msSinceSessionStart": 1017,
+                "id": 42369707409004,
+                "msSinceSessionStart": 1018,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/removed"
@@ -811,7 +811,7 @@
                 ]
               }
             ],
-            "cursor": "40527160509-40527160508004",
+            "cursor": "42369707410-42369707409004",
             "timedOut": false
           }
         },
@@ -822,7 +822,7 @@
             "depth": 3
           },
           "result": {
-            "cursor": "40527160509-40527160508004",
+            "cursor": "42369707410-42369707409004",
             "path": "Cart",
             "state": {
               "items": [
@@ -865,13 +865,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53872",
-            "appsReportTo": "http://127.0.0.1:53872/events",
+            "url": "http://127.0.0.1:57906",
+            "appsReportTo": "http://127.0.0.1:57906/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:47:38.208Z",
-            "lastReportReceived": "2026-12-12T04:47:38.222Z",
-            "cursor": "2588030070-2588030069001",
+            "sessionStarted": "2026-12-12T05:42:47.907Z",
+            "lastReportReceived": "2026-12-12T05:42:47.921Z",
+            "cursor": "8026219014-8026219013001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -894,15 +894,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "2588030070-2588030069001",
+            "since": "8026219014-8026219013001",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 2588030069002,
-                "msSinceSessionStart": 614,
+                "id": 8026219013002,
+                "msSinceSessionStart": 617,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -923,8 +923,8 @@
                 ]
               },
               {
-                "id": 2588030069003,
-                "msSinceSessionStart": 815,
+                "id": 8026219013003,
+                "msSinceSessionStart": 818,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -945,8 +945,8 @@
                 ]
               },
               {
-                "id": 2588030069004,
-                "msSinceSessionStart": 1016,
+                "id": 8026219013004,
+                "msSinceSessionStart": 1020,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "coupon/applied"
@@ -965,8 +965,8 @@
                 ]
               },
               {
-                "id": 2588030069005,
-                "msSinceSessionStart": 1217,
+                "id": 8026219013005,
+                "msSinceSessionStart": 1221,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/removed"
@@ -987,7 +987,7 @@
                 ]
               }
             ],
-            "cursor": "2588030070-2588030069005",
+            "cursor": "8026219014-8026219013005",
             "timedOut": false
           }
         },
@@ -998,7 +998,7 @@
             "depth": 3
           },
           "result": {
-            "cursor": "2588030070-2588030069005",
+            "cursor": "8026219014-8026219013005",
             "path": "Cart",
             "state": {
               "items": [
@@ -1041,13 +1041,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53875",
-            "appsReportTo": "http://127.0.0.1:53875/events",
+            "url": "http://127.0.0.1:57908",
+            "appsReportTo": "http://127.0.0.1:57908/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:47:39.993Z",
-            "lastReportReceived": "2026-12-12T04:47:40.008Z",
-            "cursor": "22654684741-22654684740001",
+            "sessionStarted": "2026-12-12T05:42:49.701Z",
+            "lastReportReceived": "2026-12-12T05:42:49.715Z",
+            "cursor": "59432611501-59432611500001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1059,7 +1059,7 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 600
+                "msSinceLastChange": 599
               }
             ],
             "labelledPods": [
@@ -1070,15 +1070,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "22654684741-22654684740001",
+            "since": "59432611501-59432611500001",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 22654684740002,
-                "msSinceSessionStart": 616,
+                "id": 59432611500002,
+                "msSinceSessionStart": 614,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -1099,8 +1099,8 @@
                 ]
               },
               {
-                "id": 22654684740003,
-                "msSinceSessionStart": 817,
+                "id": 59432611500003,
+                "msSinceSessionStart": 815,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -1121,8 +1121,8 @@
                 ]
               },
               {
-                "id": 22654684740004,
-                "msSinceSessionStart": 1019,
+                "id": 59432611500004,
+                "msSinceSessionStart": 1017,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "coupon/applied"
@@ -1141,8 +1141,8 @@
                 ]
               },
               {
-                "id": 22654684740005,
-                "msSinceSessionStart": 1220,
+                "id": 59432611500005,
+                "msSinceSessionStart": 1218,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/removed"
@@ -1163,7 +1163,7 @@
                 ]
               }
             ],
-            "cursor": "22654684741-22654684740005",
+            "cursor": "59432611501-59432611500005",
             "timedOut": false
           }
         },
@@ -1174,7 +1174,7 @@
             "depth": 3
           },
           "result": {
-            "cursor": "22654684741-22654684740005",
+            "cursor": "59432611501-59432611500005",
             "path": "Cart",
             "state": {
               "items": [

@@ -11,6 +11,8 @@
 //   4. Every figure it names (`<Fact name>`) and every visual (`<BlogVisual id>`) exists, and every
 //      article with a scenario (docs/scripts/blog-captures/) has its capture, made with the release
 //      package.json names (`pnpm docs:blog-captures` makes it again).
+//   5. No file an article commits of a run (`captured/`, `recorded/`) holds a folder of the machine
+//      it was made on (a home, a temp folder, the repository's root).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
@@ -22,6 +24,7 @@ import {
   shareManifestOf,
   topicCovers,
 } from './blog-articles.mjs';
+import { machinePathIn } from './blog-captures/session.mjs';
 import { loadThemeBundle } from './theme-bundle.mjs';
 
 const themeDir = join(docsDir, '.vitepress/theme');
@@ -96,6 +99,31 @@ function checkCaptures() {
   return problems;
 }
 
+/**
+ * No file of a run holds a folder of the machine it was made on. A capture is written without
+ * them (`pnpm docs:blog-captures` names them `<repo>`, `<tmp>`, `~`); a file under `recorded/` is
+ * never edited, so one that holds a folder is recorded again or left out.
+ */
+function checkMachinePaths() {
+  const articlesDir = join(themeDir, 'blog/articles');
+  const problems = [];
+  for (const slug of readdirSync(articlesDir)) {
+    for (const kind of ['captured', 'recorded']) {
+      const folder = join(articlesDir, slug, kind);
+      if (!existsSync(folder)) continue;
+      for (const name of readdirSync(folder)) {
+        const file = join(folder, name);
+        if (!statSync(file).isFile()) continue;
+        const found = machinePathIn(readFileSync(file, 'utf8'));
+        if (found === undefined) continue;
+        const remedy = kind === 'captured' ? RUN_CAPTURES : 'record it again without it, or leave the file out (a recorded file is never edited)';
+        problems.push({ file, message: `it holds a folder of the machine it was made on (${found}): ${remedy}` });
+      }
+    }
+  }
+  return problems;
+}
+
 function checkPictures(modules, post) {
   const problems = [];
   const coverFile = join(blogPublicDir, 'covers', `${post.slug}.svg`);
@@ -147,6 +175,7 @@ export async function checkBlog() {
     }
   }
   problems.push(...checkCaptures());
+  problems.push(...checkMachinePaths());
   if (!existsSync(join(blogPublicDir, 'share', 'publisher-logo.png'))) {
     problems.push({ file: join(blogPublicDir, 'share'), message: `the publisher's logo is missing: ${RUN_IMAGES}` });
   }

@@ -1,6 +1,6 @@
 {
-  "id": 2588030069005,
-  "msSinceSessionStart": 1217,
+  "id": 8026219013005,
+  "msSinceSessionStart": 1221,
   "type": "zustand/Cart",
   "action": {
     "type": "cart/removed"
