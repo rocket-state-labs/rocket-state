@@ -1,12 +1,12 @@
 {
   "events": [
     {
-      "id": 21941261423002,
+      "id": 18283889380002,
       "type": "zustand/Catalog",
       "action": { "type": "filters/categoryChosen" },
       "changes": [{ "path": "Catalog.filters.category", "after": "fuel" }]
     }
   ],
-  "cursor": "21941261424-21941261423002",
+  "cursor": "18283889381-18283889380002",
   "timedOut": false
 }

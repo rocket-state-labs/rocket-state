@@ -1,7 +1,7 @@
 ---
 title: How to Debug Zustand State With AI and MCP
 description: "Let a coding agent read your Zustand store: add one middleware, label the store, and see every write by name. A tested walkthrough with real output."
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: integrations
 keywords:

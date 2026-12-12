@@ -1,7 +1,7 @@
 ---
 title: We Built an MCP Server for Every Major React State Library
 description: The same write in eleven stores gives one event shape. An MCP server for Redux, Zustand, MobX, Jotai, TanStack Query and more, and how its adapters are tested.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: integrations
 keywords:

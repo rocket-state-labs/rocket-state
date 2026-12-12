@@ -1,7 +1,7 @@
 ---
 title: 'Rocket State vs Legend-State: Fine-Grained Reactivity'
 description: 'Same app, same writes, both libraries: which components re-render, how derived values, writes and persistence differ, and where each fits best.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: state-management
 keywords:

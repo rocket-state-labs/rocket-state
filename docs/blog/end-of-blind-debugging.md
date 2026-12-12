@@ -1,7 +1,7 @@
 ---
 title: 'The End of Blind Debugging: AI Agents and Running Apps'
 description: 'AI agents read code, screens and logs. One bug shows what they miss: the order an app''s state changed in. What works today, and a clearly marked direction.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

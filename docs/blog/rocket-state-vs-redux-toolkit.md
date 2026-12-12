@@ -1,7 +1,7 @@
 ---
 title: 'Rocket State vs. Redux Toolkit: Which Should You Choose?'
 description: Keep RTK Query and intercepting middleware where they are, add one middleware for an agent, try pods on one slice. The same cart in both, with real output.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: state-management
 keywords:

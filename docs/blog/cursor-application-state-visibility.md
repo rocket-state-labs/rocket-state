@@ -1,7 +1,7 @@
 ---
 title: Give Cursor Real-Time Visibility Into Your App State
 description: Connect Cursor to a local MCP server, label a Zustand store, and read what each click changed. A real drawer bug, traced to its cause and fixed.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

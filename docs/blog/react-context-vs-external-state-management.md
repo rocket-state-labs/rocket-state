@@ -1,7 +1,7 @@
 ---
 title: 'React Context vs. External State: When Should You Switch?'
 description: Context re-renders every reader when its value changes. We counted renders for one Context, split contexts, memoization, Zustand and pods, and when to switch.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: state-management
 keywords:

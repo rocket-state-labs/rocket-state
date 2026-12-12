@@ -1,6 +1,6 @@
-{ "id": 61771333634007, "msSinceSessionStart": 1234,
+{ "id": 61479589845007, "msSinceSessionStart": 1230,
   "type": "satellite/Shipping fee",
   "triggeredBy": ["Total"] }
-{ "id": 61771333634008, "msSinceSessionStart": 1234,
+{ "id": 61479589845008, "msSinceSessionStart": 1230,
   "type": "pod/Shipping", "origin": "satellite/Shipping fee",
   "changes": [{ "path": "Shipping.fee", "before": 5, "after": 0 }] }

@@ -1,5 +1,5 @@
 {
-  "id": 44269700204009,
+  "id": 25514589265009,
   "msSinceSessionStart": 1088,
   "type": "tanstackQuery/Queries calls",
   "action": { "type": "invalidateQueries", "matched": 0 },
@@ -8,8 +8,8 @@
   ]
 }
 {
-  "id": 44269700204010,
-  "msSinceSessionStart": 1088,
+  "id": 25514589265010,
+  "msSinceSessionStart": 1090,
   "type": "tanstackQuery/Queries mutations",
   "action": { "type": "success", "mutationId": 1, "mutationKey": ["reserve"] },
   "changes": [

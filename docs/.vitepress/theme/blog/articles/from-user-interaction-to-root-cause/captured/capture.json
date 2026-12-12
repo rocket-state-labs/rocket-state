@@ -1,9 +1,9 @@
 {
   "article": "from-user-interaction-to-root-cause",
   "capturedWith": {
-    "release": "0.1.0-alpha.1 and unreleased changes",
+    "release": "0.1.0-alpha.2",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "dcfae30",
+    "commit": "ea75734",
     "node": "24.5.0",
     "libraries": {
       "zustand": "5.1.0",
@@ -15,11 +15,11 @@
       "name": "article",
       "app": "recipes/blog/from-user-interaction-to-root-cause/app.mjs",
       "screen": [
-        "3 ms screen: 1 item(s), shipping -, total 40",
-        "205 ms screen: 2 item(s), shipping -, total 65",
-        "508 ms screen: 2 item(s), shipping 9, total 74",
-        "854 ms screen: 2 item(s), shipping 9, total 74",
-        "905 ms screen: 2 item(s), shipping 5, total 70"
+        "1 ms screen: 1 item(s), shipping -, total 40",
+        "203 ms screen: 2 item(s), shipping -, total 65",
+        "506 ms screen: 2 item(s), shipping 9, total 74",
+        "853 ms screen: 2 item(s), shipping 9, total 74",
+        "904 ms screen: 2 item(s), shipping 5, total 70"
       ],
       "calls": [
         {
@@ -27,13 +27,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51965",
-            "appsReportTo": "http://127.0.0.1:51965/events",
+            "url": "http://127.0.0.1:65007",
+            "appsReportTo": "http://127.0.0.1:65007/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:51.836Z",
-            "lastReportReceived": "2026-12-12T16:53:51.851Z",
-            "cursor": "22690773471-22690773470003",
+            "sessionStarted": "2026-12-12T18:48:03.705Z",
+            "lastReportReceived": "2026-12-12T18:48:03.721Z",
+            "cursor": "33577234721-33577234720003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -45,19 +45,19 @@
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 499
+                "msSinceLastChange": 498
               },
               {
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 499
+                "msSinceLastChange": 498
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 499
+                "msSinceLastChange": 498
               }
             ],
             "labelledPods": [
@@ -70,7 +70,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "22690773471-22690773470003",
+            "since": "33577234721-33577234720003",
             "detail": "changes",
             "settleMs": 1500,
             "timeoutMs": 5000
@@ -78,7 +78,7 @@
           "result": {
             "events": [
               {
-                "id": 22690773470004,
+                "id": 33577234720004,
                 "msSinceSessionStart": 516,
                 "type": "zustand/Cart",
                 "action": {
@@ -92,8 +92,8 @@
                 ]
               },
               {
-                "id": 22690773470005,
-                "msSinceSessionStart": 517,
+                "id": 33577234720005,
+                "msSinceSessionStart": 516,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "added"
@@ -122,8 +122,8 @@
                 ]
               },
               {
-                "id": 22690773470006,
-                "msSinceSessionStart": 518,
+                "id": 33577234720006,
+                "msSinceSessionStart": 516,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "fetch"
@@ -142,8 +142,8 @@
                 ]
               },
               {
-                "id": 22690773470007,
-                "msSinceSessionStart": 719,
+                "id": 33577234720007,
+                "msSinceSessionStart": 718,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -156,8 +156,8 @@
                 ]
               },
               {
-                "id": 22690773470008,
-                "msSinceSessionStart": 719,
+                "id": 33577234720008,
+                "msSinceSessionStart": 718,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "added"
@@ -186,8 +186,8 @@
                 ]
               },
               {
-                "id": 22690773470009,
-                "msSinceSessionStart": 720,
+                "id": 33577234720009,
+                "msSinceSessionStart": 719,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "fetch"
@@ -206,7 +206,7 @@
                 ]
               },
               {
-                "id": 22690773470010,
+                "id": 33577234720010,
                 "msSinceSessionStart": 1021,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
@@ -236,7 +236,7 @@
                   {
                     "path": "[\"Queries [\\\"shipping\\\",2]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797094432857
+                    "after": 1797101284726
                   },
                   {
                     "path": "[\"Queries [\\\"shipping\\\",2]\"].data",
@@ -248,8 +248,8 @@
                 ]
               },
               {
-                "id": 22690773470011,
-                "msSinceSessionStart": 1023,
+                "id": 33577234720011,
+                "msSinceSessionStart": 1022,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/shippingCopied"
@@ -266,8 +266,8 @@
                 ]
               },
               {
-                "id": 22690773470012,
-                "msSinceSessionStart": 1369,
+                "id": 33577234720012,
+                "msSinceSessionStart": 1368,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/stepChanged"
@@ -281,8 +281,8 @@
                 ]
               },
               {
-                "id": 22690773470013,
-                "msSinceSessionStart": 1419,
+                "id": 33577234720013,
+                "msSinceSessionStart": 1418,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "success"
@@ -311,7 +311,7 @@
                   {
                     "path": "[\"Queries [\\\"shipping\\\",1]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797094433255
+                    "after": 1797101285123
                   },
                   {
                     "path": "[\"Queries [\\\"shipping\\\",1]\"].data",
@@ -323,7 +323,7 @@
                 ]
               },
               {
-                "id": 22690773470014,
+                "id": 33577234720014,
                 "msSinceSessionStart": 1420,
                 "type": "zustand/Ui",
                 "action": {
@@ -343,7 +343,7 @@
                 ]
               }
             ],
-            "cursor": "22690773471-22690773470014",
+            "cursor": "33577234721-33577234720014",
             "timedOut": false
           }
         },
@@ -358,7 +358,7 @@
             ]
           },
           "result": {
-            "cursor": "22690773471-22690773470014",
+            "cursor": "33577234721-33577234720014",
             "values": {
               "Cart.items": [
                 "fuel-cell",
@@ -396,9 +396,9 @@
       "name": "repeat2",
       "app": "recipes/blog/from-user-interaction-to-root-cause/app.mjs",
       "screen": [
-        "3 ms screen: 1 item(s), shipping -, total 40",
+        "2 ms screen: 1 item(s), shipping -, total 40",
         "204 ms screen: 2 item(s), shipping -, total 65",
-        "506 ms screen: 2 item(s), shipping 9, total 74",
+        "505 ms screen: 2 item(s), shipping 9, total 74",
         "854 ms screen: 2 item(s), shipping 9, total 74",
         "905 ms screen: 2 item(s), shipping 5, total 70"
       ],
@@ -408,13 +408,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51969",
-            "appsReportTo": "http://127.0.0.1:51969/events",
+            "url": "http://127.0.0.1:65010",
+            "appsReportTo": "http://127.0.0.1:65010/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:54.853Z",
-            "lastReportReceived": "2026-12-12T16:53:54.868Z",
-            "cursor": "45564639626-45564639625003",
+            "sessionStarted": "2026-12-12T18:48:06.757Z",
+            "lastReportReceived": "2026-12-12T18:48:06.773Z",
+            "cursor": "23728304726-23728304725003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -426,19 +426,19 @@
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 498
+                "msSinceLastChange": 499
               },
               {
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 498
+                "msSinceLastChange": 499
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 498
+                "msSinceLastChange": 499
               }
             ],
             "labelledPods": [
@@ -451,7 +451,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "45564639626-45564639625003",
+            "since": "23728304726-23728304725003",
             "detail": "changes",
             "settleMs": 1500,
             "timeoutMs": 5000
@@ -459,8 +459,8 @@
           "result": {
             "events": [
               {
-                "id": 45564639625004,
-                "msSinceSessionStart": 515,
+                "id": 23728304725004,
+                "msSinceSessionStart": 516,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -473,8 +473,8 @@
                 ]
               },
               {
-                "id": 45564639625005,
-                "msSinceSessionStart": 516,
+                "id": 23728304725005,
+                "msSinceSessionStart": 517,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "added"
@@ -503,8 +503,8 @@
                 ]
               },
               {
-                "id": 45564639625006,
-                "msSinceSessionStart": 517,
+                "id": 23728304725006,
+                "msSinceSessionStart": 518,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "fetch"
@@ -523,8 +523,8 @@
                 ]
               },
               {
-                "id": 45564639625007,
-                "msSinceSessionStart": 718,
+                "id": 23728304725007,
+                "msSinceSessionStart": 720,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -537,8 +537,8 @@
                 ]
               },
               {
-                "id": 45564639625008,
-                "msSinceSessionStart": 718,
+                "id": 23728304725008,
+                "msSinceSessionStart": 720,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "added"
@@ -567,8 +567,8 @@
                 ]
               },
               {
-                "id": 45564639625009,
-                "msSinceSessionStart": 718,
+                "id": 23728304725009,
+                "msSinceSessionStart": 720,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "fetch"
@@ -587,7 +587,7 @@
                 ]
               },
               {
-                "id": 45564639625010,
+                "id": 23728304725010,
                 "msSinceSessionStart": 1020,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
@@ -617,7 +617,7 @@
                   {
                     "path": "[\"Queries [\\\"shipping\\\",2]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797094435872
+                    "after": 1797101287777
                   },
                   {
                     "path": "[\"Queries [\\\"shipping\\\",2]\"].data",
@@ -629,7 +629,7 @@
                 ]
               },
               {
-                "id": 45564639625011,
+                "id": 23728304725011,
                 "msSinceSessionStart": 1021,
                 "type": "zustand/Ui",
                 "action": {
@@ -647,8 +647,8 @@
                 ]
               },
               {
-                "id": 45564639625012,
-                "msSinceSessionStart": 1368,
+                "id": 23728304725012,
+                "msSinceSessionStart": 1370,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/stepChanged"
@@ -662,8 +662,8 @@
                 ]
               },
               {
-                "id": 45564639625013,
-                "msSinceSessionStart": 1419,
+                "id": 23728304725013,
+                "msSinceSessionStart": 1421,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "success"
@@ -692,7 +692,7 @@
                   {
                     "path": "[\"Queries [\\\"shipping\\\",1]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797094436272
+                    "after": 1797101288178
                   },
                   {
                     "path": "[\"Queries [\\\"shipping\\\",1]\"].data",
@@ -704,8 +704,8 @@
                 ]
               },
               {
-                "id": 45564639625014,
-                "msSinceSessionStart": 1420,
+                "id": 23728304725014,
+                "msSinceSessionStart": 1421,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/shippingCopied"
@@ -724,7 +724,7 @@
                 ]
               }
             ],
-            "cursor": "45564639626-45564639625014",
+            "cursor": "23728304726-23728304725014",
             "timedOut": false
           }
         },
@@ -739,7 +739,7 @@
             ]
           },
           "result": {
-            "cursor": "45564639626-45564639625014",
+            "cursor": "23728304726-23728304725014",
             "values": {
               "Cart.items": [
                 "fuel-cell",
@@ -777,11 +777,11 @@
       "name": "repeat3",
       "app": "recipes/blog/from-user-interaction-to-root-cause/app.mjs",
       "screen": [
-        "3 ms screen: 1 item(s), shipping -, total 40",
-        "205 ms screen: 2 item(s), shipping -, total 65",
-        "508 ms screen: 2 item(s), shipping 9, total 74",
-        "855 ms screen: 2 item(s), shipping 9, total 74",
-        "905 ms screen: 2 item(s), shipping 5, total 70"
+        "4 ms screen: 1 item(s), shipping -, total 40",
+        "206 ms screen: 2 item(s), shipping -, total 65",
+        "510 ms screen: 2 item(s), shipping 9, total 74",
+        "856 ms screen: 2 item(s), shipping 9, total 74",
+        "906 ms screen: 2 item(s), shipping 5, total 70"
       ],
       "calls": [
         {
@@ -789,13 +789,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51972",
-            "appsReportTo": "http://127.0.0.1:51972/events",
+            "url": "http://127.0.0.1:65013",
+            "appsReportTo": "http://127.0.0.1:65013/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:57.873Z",
-            "lastReportReceived": "2026-12-12T16:53:57.887Z",
-            "cursor": "18042109987-18042109986003",
+            "sessionStarted": "2026-12-12T18:48:09.780Z",
+            "lastReportReceived": "2026-12-12T18:48:09.795Z",
+            "cursor": "59093462285-59093462284003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -807,19 +807,19 @@
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 499
+                "msSinceLastChange": 498
               },
               {
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 499
+                "msSinceLastChange": 498
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 499
+                "msSinceLastChange": 498
               }
             ],
             "labelledPods": [
@@ -832,7 +832,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "18042109987-18042109986003",
+            "since": "59093462285-59093462284003",
             "detail": "changes",
             "settleMs": 1500,
             "timeoutMs": 5000
@@ -840,7 +840,7 @@
           "result": {
             "events": [
               {
-                "id": 18042109986004,
+                "id": 59093462284004,
                 "msSinceSessionStart": 515,
                 "type": "zustand/Cart",
                 "action": {
@@ -854,7 +854,7 @@
                 ]
               },
               {
-                "id": 18042109986005,
+                "id": 59093462284005,
                 "msSinceSessionStart": 517,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
@@ -884,8 +884,8 @@
                 ]
               },
               {
-                "id": 18042109986006,
-                "msSinceSessionStart": 517,
+                "id": 59093462284006,
+                "msSinceSessionStart": 518,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "fetch"
@@ -904,7 +904,7 @@
                 ]
               },
               {
-                "id": 18042109986007,
+                "id": 59093462284007,
                 "msSinceSessionStart": 719,
                 "type": "zustand/Cart",
                 "action": {
@@ -918,8 +918,8 @@
                 ]
               },
               {
-                "id": 18042109986008,
-                "msSinceSessionStart": 719,
+                "id": 59093462284008,
+                "msSinceSessionStart": 720,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "added"
@@ -948,8 +948,8 @@
                 ]
               },
               {
-                "id": 18042109986009,
-                "msSinceSessionStart": 719,
+                "id": 59093462284009,
+                "msSinceSessionStart": 720,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "fetch"
@@ -968,8 +968,8 @@
                 ]
               },
               {
-                "id": 18042109986010,
-                "msSinceSessionStart": 1021,
+                "id": 59093462284010,
+                "msSinceSessionStart": 1023,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "success"
@@ -998,7 +998,7 @@
                   {
                     "path": "[\"Queries [\\\"shipping\\\",2]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797094438894
+                    "after": 1797101290802
                   },
                   {
                     "path": "[\"Queries [\\\"shipping\\\",2]\"].data",
@@ -1010,8 +1010,8 @@
                 ]
               },
               {
-                "id": 18042109986011,
-                "msSinceSessionStart": 1022,
+                "id": 59093462284011,
+                "msSinceSessionStart": 1024,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/shippingCopied"
@@ -1028,8 +1028,8 @@
                 ]
               },
               {
-                "id": 18042109986012,
-                "msSinceSessionStart": 1370,
+                "id": 59093462284012,
+                "msSinceSessionStart": 1371,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/stepChanged"
@@ -1043,8 +1043,8 @@
                 ]
               },
               {
-                "id": 18042109986013,
-                "msSinceSessionStart": 1419,
+                "id": 59093462284013,
+                "msSinceSessionStart": 1420,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "success"
@@ -1073,7 +1073,7 @@
                   {
                     "path": "[\"Queries [\\\"shipping\\\",1]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797094439292
+                    "after": 1797101291200
                   },
                   {
                     "path": "[\"Queries [\\\"shipping\\\",1]\"].data",
@@ -1085,8 +1085,8 @@
                 ]
               },
               {
-                "id": 18042109986014,
-                "msSinceSessionStart": 1420,
+                "id": 59093462284014,
+                "msSinceSessionStart": 1421,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/shippingCopied"
@@ -1105,7 +1105,7 @@
                 ]
               }
             ],
-            "cursor": "18042109987-18042109986014",
+            "cursor": "59093462285-59093462284014",
             "timedOut": false
           }
         },
@@ -1120,7 +1120,7 @@
             ]
           },
           "result": {
-            "cursor": "18042109987-18042109986014",
+            "cursor": "59093462285-59093462284014",
             "values": {
               "Cart.items": [
                 "fuel-cell",
@@ -1158,11 +1158,11 @@
       "name": "flipped",
       "app": "recipes/blog/from-user-interaction-to-root-cause/app.mjs",
       "screen": [
-        "4 ms screen: 1 item(s), shipping -, total 40",
-        "206 ms screen: 2 item(s), shipping -, total 65",
-        "308 ms screen: 2 item(s), shipping 5, total 70",
-        "857 ms screen: 2 item(s), shipping 5, total 70",
-        "1109 ms screen: 2 item(s), shipping 9, total 74"
+        "3 ms screen: 1 item(s), shipping -, total 40",
+        "208 ms screen: 2 item(s), shipping -, total 65",
+        "307 ms screen: 2 item(s), shipping 5, total 70",
+        "856 ms screen: 2 item(s), shipping 5, total 70",
+        "1111 ms screen: 2 item(s), shipping 9, total 74"
       ],
       "calls": [
         {
@@ -1170,13 +1170,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51981",
-            "appsReportTo": "http://127.0.0.1:51981/events",
+            "url": "http://127.0.0.1:65016",
+            "appsReportTo": "http://127.0.0.1:65016/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:54:00.895Z",
-            "lastReportReceived": "2026-12-12T16:54:00.910Z",
-            "cursor": "42643972006-42643972005003",
+            "sessionStarted": "2026-12-12T18:48:12.779Z",
+            "lastReportReceived": "2026-12-12T18:48:12.795Z",
+            "cursor": "38251767546-38251767545003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1188,19 +1188,19 @@
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 499
+                "msSinceLastChange": 500
               },
               {
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 499
+                "msSinceLastChange": 500
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 499
+                "msSinceLastChange": 500
               }
             ],
             "labelledPods": [
@@ -1213,7 +1213,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "42643972006-42643972005003",
+            "since": "38251767546-38251767545003",
             "detail": "changes",
             "settleMs": 1500,
             "timeoutMs": 5000
@@ -1221,8 +1221,8 @@
           "result": {
             "events": [
               {
-                "id": 42643972005004,
-                "msSinceSessionStart": 516,
+                "id": 38251767545004,
+                "msSinceSessionStart": 518,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -1235,8 +1235,8 @@
                 ]
               },
               {
-                "id": 42643972005005,
-                "msSinceSessionStart": 518,
+                "id": 38251767545005,
+                "msSinceSessionStart": 519,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "added"
@@ -1265,8 +1265,8 @@
                 ]
               },
               {
-                "id": 42643972005006,
-                "msSinceSessionStart": 519,
+                "id": 38251767545006,
+                "msSinceSessionStart": 520,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "fetch"
@@ -1285,8 +1285,8 @@
                 ]
               },
               {
-                "id": 42643972005007,
-                "msSinceSessionStart": 721,
+                "id": 38251767545007,
+                "msSinceSessionStart": 724,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -1299,8 +1299,8 @@
                 ]
               },
               {
-                "id": 42643972005008,
-                "msSinceSessionStart": 722,
+                "id": 38251767545008,
+                "msSinceSessionStart": 725,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "added"
@@ -1329,8 +1329,8 @@
                 ]
               },
               {
-                "id": 42643972005009,
-                "msSinceSessionStart": 722,
+                "id": 38251767545009,
+                "msSinceSessionStart": 725,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "fetch"
@@ -1349,8 +1349,8 @@
                 ]
               },
               {
-                "id": 42643972005010,
-                "msSinceSessionStart": 822,
+                "id": 38251767545010,
+                "msSinceSessionStart": 823,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "success"
@@ -1379,7 +1379,7 @@
                   {
                     "path": "[\"Queries [\\\"shipping\\\",1]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797094441717
+                    "after": 1797101293602
                   },
                   {
                     "path": "[\"Queries [\\\"shipping\\\",1]\"].data",
@@ -1391,8 +1391,8 @@
                 ]
               },
               {
-                "id": 42643972005011,
-                "msSinceSessionStart": 824,
+                "id": 38251767545011,
+                "msSinceSessionStart": 825,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/shippingCopied"
@@ -1409,8 +1409,8 @@
                 ]
               },
               {
-                "id": 42643972005012,
-                "msSinceSessionStart": 1372,
+                "id": 38251767545012,
+                "msSinceSessionStart": 1374,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/stepChanged"
@@ -1424,8 +1424,8 @@
                 ]
               },
               {
-                "id": 42643972005013,
-                "msSinceSessionStart": 1623,
+                "id": 38251767545013,
+                "msSinceSessionStart": 1628,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "success"
@@ -1454,7 +1454,7 @@
                   {
                     "path": "[\"Queries [\\\"shipping\\\",2]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797094442518
+                    "after": 1797101294407
                   },
                   {
                     "path": "[\"Queries [\\\"shipping\\\",2]\"].data",
@@ -1466,8 +1466,8 @@
                 ]
               },
               {
-                "id": 42643972005014,
-                "msSinceSessionStart": 1625,
+                "id": 38251767545014,
+                "msSinceSessionStart": 1628,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/shippingCopied"
@@ -1486,7 +1486,7 @@
                 ]
               }
             ],
-            "cursor": "42643972006-42643972005014",
+            "cursor": "38251767546-38251767545014",
             "timedOut": false
           }
         },
@@ -1501,7 +1501,7 @@
             ]
           },
           "result": {
-            "cursor": "42643972006-42643972005014",
+            "cursor": "38251767546-38251767545014",
             "values": {
               "Cart.items": [
                 "fuel-cell",
@@ -1539,10 +1539,10 @@
       "name": "fixed",
       "app": "recipes/blog/from-user-interaction-to-root-cause/fixed/app.mjs",
       "screen": [
-        "4 ms screen: 1 item(s), shipping -, total 40",
-        "206 ms screen: 2 item(s), shipping -, total 65",
-        "508 ms screen: 2 item(s), shipping 9, total 74",
-        "855 ms screen: 2 item(s), shipping 9, total 74"
+        "5 ms screen: 1 item(s), shipping -, total 40",
+        "207 ms screen: 2 item(s), shipping -, total 65",
+        "511 ms screen: 2 item(s), shipping 9, total 74",
+        "857 ms screen: 2 item(s), shipping 9, total 74"
       ],
       "calls": [
         {
@@ -1550,13 +1550,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51984",
-            "appsReportTo": "http://127.0.0.1:51984/events",
+            "url": "http://127.0.0.1:65019",
+            "appsReportTo": "http://127.0.0.1:65019/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:54:04.116Z",
-            "lastReportReceived": "2026-12-12T16:54:04.132Z",
-            "cursor": "15607943413-15607943412003",
+            "sessionStarted": "2026-12-12T18:48:16.006Z",
+            "lastReportReceived": "2026-12-12T18:48:16.021Z",
+            "cursor": "39008872217-39008872216003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1568,19 +1568,19 @@
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 498
+                "msSinceLastChange": 500
               },
               {
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 498
+                "msSinceLastChange": 500
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 498
+                "msSinceLastChange": 500
               }
             ],
             "labelledPods": [
@@ -1593,7 +1593,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "15607943413-15607943412003",
+            "since": "39008872217-39008872216003",
             "detail": "changes",
             "settleMs": 1500,
             "timeoutMs": 5000
@@ -1601,8 +1601,8 @@
           "result": {
             "events": [
               {
-                "id": 15607943412004,
-                "msSinceSessionStart": 517,
+                "id": 39008872216004,
+                "msSinceSessionStart": 518,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -1615,8 +1615,8 @@
                 ]
               },
               {
-                "id": 15607943412005,
-                "msSinceSessionStart": 518,
+                "id": 39008872216005,
+                "msSinceSessionStart": 520,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "added"
@@ -1645,8 +1645,8 @@
                 ]
               },
               {
-                "id": 15607943412006,
-                "msSinceSessionStart": 519,
+                "id": 39008872216006,
+                "msSinceSessionStart": 521,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "fetch"
@@ -1665,8 +1665,8 @@
                 ]
               },
               {
-                "id": 15607943412007,
-                "msSinceSessionStart": 722,
+                "id": 39008872216007,
+                "msSinceSessionStart": 724,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/added"
@@ -1679,8 +1679,8 @@
                 ]
               },
               {
-                "id": 15607943412008,
-                "msSinceSessionStart": 722,
+                "id": 39008872216008,
+                "msSinceSessionStart": 724,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "added"
@@ -1709,8 +1709,8 @@
                 ]
               },
               {
-                "id": 15607943412009,
-                "msSinceSessionStart": 722,
+                "id": 39008872216009,
+                "msSinceSessionStart": 724,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "fetch"
@@ -1729,8 +1729,8 @@
                 ]
               },
               {
-                "id": 15607943412010,
-                "msSinceSessionStart": 1023,
+                "id": 39008872216010,
+                "msSinceSessionStart": 1026,
                 "type": "tanstackQuery/Queries [\"shipping\",2]",
                 "action": {
                   "type": "success"
@@ -1759,7 +1759,7 @@
                   {
                     "path": "[\"Queries [\\\"shipping\\\",2]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797094445139
+                    "after": 1797101297031
                   },
                   {
                     "path": "[\"Queries [\\\"shipping\\\",2]\"].data",
@@ -1771,8 +1771,8 @@
                 ]
               },
               {
-                "id": 15607943412011,
-                "msSinceSessionStart": 1024,
+                "id": 39008872216011,
+                "msSinceSessionStart": 1028,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/shippingCopied"
@@ -1789,8 +1789,8 @@
                 ]
               },
               {
-                "id": 15607943412012,
-                "msSinceSessionStart": 1371,
+                "id": 39008872216012,
+                "msSinceSessionStart": 1375,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/stepChanged"
@@ -1804,8 +1804,8 @@
                 ]
               },
               {
-                "id": 15607943412013,
-                "msSinceSessionStart": 1422,
+                "id": 39008872216013,
+                "msSinceSessionStart": 1424,
                 "type": "tanstackQuery/Queries [\"shipping\",1]",
                 "action": {
                   "type": "success"
@@ -1834,7 +1834,7 @@
                   {
                     "path": "[\"Queries [\\\"shipping\\\",1]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797094445538
+                    "after": 1797101297430
                   },
                   {
                     "path": "[\"Queries [\\\"shipping\\\",1]\"].data",
@@ -1846,7 +1846,7 @@
                 ]
               }
             ],
-            "cursor": "15607943413-15607943412013",
+            "cursor": "39008872217-39008872216013",
             "timedOut": false
           }
         },
@@ -1861,7 +1861,7 @@
             ]
           },
           "result": {
-            "cursor": "15607943413-15607943412013",
+            "cursor": "39008872217-39008872216013",
             "values": {
               "Cart.items": [
                 "fuel-cell",

@@ -1,7 +1,7 @@
 ---
 title: Why AI-First Software Architecture Will Look Different
 description: 'An opinion on how software changes when coding agents work in it: one meaning per field, named writes, a privacy line per domain, with a real before and after.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: engineering
 keywords:

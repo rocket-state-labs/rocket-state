@@ -1,16 +1,16 @@
 {
   "events": [
-    { "id": 61446516366005, "msSinceSessionStart": 1234,
+    { "id": 36164124077005, "msSinceSessionStart": 1232,
       "type": "pod/Cart", "origin": "AddButton",
       "changes": [{ "path": "Cart.items[1]", "after": { "id": "antenna", "price": 20 } }] },
-    { "id": 61446516366006, "msSinceSessionStart": 1234,
+    { "id": 36164124077006, "msSinceSessionStart": 1233,
       "type": "computedPod/Total",
       "triggeredBy": ["Cart.items"],
       "changes": [{ "path": "Total", "before": 30, "after": 50 }] },
-    { "id": 61446516366007, "msSinceSessionStart": 1234,
+    { "id": 36164124077007, "msSinceSessionStart": 1233,
       "type": "satellite/Shipping fee",
       "triggeredBy": ["Total"] }
   ],
-  "cursor": "61446516367-61446516366007",
+  "cursor": "36164124078-36164124077007",
   "timedOut": false
 }

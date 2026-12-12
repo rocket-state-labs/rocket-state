@@ -1,7 +1,7 @@
 ---
 title: How to Give AI Visibility Into MobX, Jotai and Valtio Apps
 description: The same wishlist in MobX, Jotai and Valtio, the same five clicks, and the real events a coding agent reads from each. One adapter call per store.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: integrations
 keywords:

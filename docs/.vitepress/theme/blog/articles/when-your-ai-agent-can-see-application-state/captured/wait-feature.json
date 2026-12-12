@@ -1,13 +1,13 @@
 {
   "events": [
     {
-      "id": 34960827459003,
-      "msSinceSessionStart": 1442,
+      "id": 12003225438003,
+      "msSinceSessionStart": 1423,
       "type": "zustand/Cart",
       "action": { "type": "coupon/applied" },
       "changes": [{ "path": "Cart.coupon", "before": null, "after": "ORBIT10" }]
     }
   ],
-  "cursor": "34960827460-34960827459003",
+  "cursor": "12003225439-12003225438003",
   "timedOut": false
 }

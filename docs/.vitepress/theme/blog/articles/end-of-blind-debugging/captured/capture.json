@@ -1,9 +1,9 @@
 {
   "article": "end-of-blind-debugging",
   "capturedWith": {
-    "release": "0.1.0-alpha.1 and unreleased changes",
+    "release": "0.1.0-alpha.2",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "dcfae30",
+    "commit": "ea75734",
     "node": "24.5.0",
     "libraries": {
       "zustand": "5.1.0",
@@ -27,13 +27,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51957",
-            "appsReportTo": "http://127.0.0.1:51957/events",
+            "url": "http://127.0.0.1:64998",
+            "appsReportTo": "http://127.0.0.1:64998/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:49.311Z",
-            "lastReportReceived": "2026-12-12T16:53:49.328Z",
-            "cursor": "44833669047-44833669046001",
+            "sessionStarted": "2026-12-12T18:48:01.192Z",
+            "lastReportReceived": "2026-12-12T18:48:01.209Z",
+            "cursor": "50943503797-50943503796001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -45,7 +45,7 @@
                 "label": "Orders",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 401
+                "msSinceLastChange": 399
               }
             ],
             "labelledPods": [
@@ -56,15 +56,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "44833669047-44833669046001",
+            "since": "50943503797-50943503796001",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 44833669046002,
-                "msSinceSessionStart": 427,
+                "id": 50943503796002,
+                "msSinceSessionStart": 425,
                 "type": "zustand/Orders",
                 "action": {
                   "type": "order/placed"
@@ -80,8 +80,8 @@
                 ]
               },
               {
-                "id": 44833669046003,
-                "msSinceSessionStart": 428,
+                "id": 50943503796003,
+                "msSinceSessionStart": 427,
                 "type": "zustand/Orders",
                 "action": {
                   "type": "order/placed"
@@ -97,7 +97,7 @@
                 ]
               }
             ],
-            "cursor": "44833669047-44833669046003",
+            "cursor": "50943503797-50943503796003",
             "timedOut": false
           }
         },
@@ -107,7 +107,7 @@
             "path": "Orders"
           },
           "result": {
-            "cursor": "44833669047-44833669046003",
+            "cursor": "50943503797-50943503796003",
             "path": "Orders",
             "state": {
               "orders": [
@@ -143,13 +143,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51963",
-            "appsReportTo": "http://127.0.0.1:51963/events",
+            "url": "http://127.0.0.1:65004",
+            "appsReportTo": "http://127.0.0.1:65004/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:50.696Z",
-            "lastReportReceived": "2026-12-12T16:53:50.713Z",
-            "cursor": "54033911729-54033911728001",
+            "sessionStarted": "2026-12-12T18:48:02.590Z",
+            "lastReportReceived": "2026-12-12T18:48:02.608Z",
+            "cursor": "21488120039-21488120038001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -161,7 +161,7 @@
                 "label": "Orders",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 400
+                "msSinceLastChange": 399
               }
             ],
             "labelledPods": [
@@ -172,15 +172,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "54033911729-54033911728001",
+            "since": "21488120039-21488120038001",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 54033911728002,
-                "msSinceSessionStart": 428,
+                "id": 21488120038002,
+                "msSinceSessionStart": 423,
                 "type": "zustand/Orders",
                 "action": {
                   "type": "order/placed"
@@ -196,7 +196,7 @@
                 ]
               }
             ],
-            "cursor": "54033911729-54033911728002",
+            "cursor": "21488120039-21488120038002",
             "timedOut": false
           }
         },
@@ -206,7 +206,7 @@
             "path": "Orders"
           },
           "result": {
-            "cursor": "54033911729-54033911728002",
+            "cursor": "21488120039-21488120038002",
             "path": "Orders",
             "state": {
               "orders": [

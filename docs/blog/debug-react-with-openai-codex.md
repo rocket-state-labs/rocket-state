@@ -1,7 +1,7 @@
 ---
 title: 'Debug React Apps With OpenAI Codex and MCP: A Filter Bug'
 description: Connect Codex to a local MCP server, read what each click did to a React app's state, find the write that lost a filter, and confirm the fix with a test.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

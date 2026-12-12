@@ -1,7 +1,7 @@
 ---
 title: 'Debug App State With AI: From a Click to Root Cause'
 description: 'A method for state bugs that span stores: make it repeat, order the events, find the first one where the stores disagree, then test the cause.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

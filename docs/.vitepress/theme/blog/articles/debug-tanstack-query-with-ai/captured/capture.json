@@ -1,9 +1,9 @@
 {
   "article": "debug-tanstack-query-with-ai",
   "capturedWith": {
-    "release": "0.1.0-alpha.1 and unreleased changes",
+    "release": "0.1.0-alpha.2",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "dcfae30",
+    "commit": "ea75734",
     "node": "24.5.0",
     "libraries": {
       "@tanstack/react-query": "5.108.7",
@@ -27,13 +27,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51876",
-            "appsReportTo": "http://127.0.0.1:51876/events",
+            "url": "http://127.0.0.1:64918",
+            "appsReportTo": "http://127.0.0.1:64918/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:52:59.384Z",
-            "lastReportReceived": "2026-12-12T16:52:59.608Z",
-            "cursor": "44269700205-44269700204006",
+            "sessionStarted": "2026-12-12T18:47:11.298Z",
+            "lastReportReceived": "2026-12-12T18:47:11.523Z",
+            "cursor": "25514589266-25514589265006",
             "eventsHeld": 6,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -45,7 +45,7 @@
                 "label": "Queries [\"stock\"]",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 756
+                "msSinceLastChange": 755
               },
               {
                 "label": "Queries calls",
@@ -70,15 +70,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "44269700205-44269700204006",
+            "since": "25514589266-25514589265006",
             "detail": "changes",
             "settleMs": 400
           },
           "result": {
             "events": [
               {
-                "id": 44269700204007,
-                "msSinceSessionStart": 985,
+                "id": 25514589265007,
+                "msSinceSessionStart": 983,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "added",
@@ -105,8 +105,8 @@
                 ]
               },
               {
-                "id": 44269700204008,
-                "msSinceSessionStart": 986,
+                "id": 25514589265008,
+                "msSinceSessionStart": 984,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "pending",
@@ -124,7 +124,7 @@
                   {
                     "path": "Queries mutations[\"1\"].submittedAt",
                     "before": 0,
-                    "after": 1797094380370
+                    "after": 1797101232282
                   },
                   {
                     "path": "Queries mutations[\"1\"].variables",
@@ -133,7 +133,7 @@
                 ]
               },
               {
-                "id": 44269700204009,
+                "id": 25514589265009,
                 "msSinceSessionStart": 1088,
                 "type": "tanstackQuery/Queries calls",
                 "action": {
@@ -156,8 +156,8 @@
                 ]
               },
               {
-                "id": 44269700204010,
-                "msSinceSessionStart": 1088,
+                "id": 25514589265010,
+                "msSinceSessionStart": 1090,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "success",
@@ -182,7 +182,7 @@
                 ]
               }
             ],
-            "cursor": "44269700205-44269700204010",
+            "cursor": "25514589266-25514589265010",
             "timedOut": false
           }
         },
@@ -192,7 +192,7 @@
             "path": "[\"Queries [\\\"stock\\\"]\"]"
           },
           "result": {
-            "cursor": "44269700205-44269700204010",
+            "cursor": "25514589266-25514589265010",
             "path": "[\"Queries [\\\"stock\\\"]\"]",
             "state": {
               "queryKey": [
@@ -207,7 +207,7 @@
               "data": {
                 "fuelCells": 12
               },
-              "dataUpdatedAt": 1797094379605,
+              "dataUpdatedAt": 1797101231520,
               "error": null,
               "errorUpdatedAt": 0,
               "fetchFailureCount": 0,
@@ -220,13 +220,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51876",
-            "appsReportTo": "http://127.0.0.1:51876/events",
+            "url": "http://127.0.0.1:64918",
+            "appsReportTo": "http://127.0.0.1:64918/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:52:59.384Z",
-            "lastReportReceived": "2026-12-12T16:53:00.473Z",
-            "cursor": "44269700205-44269700204010",
+            "sessionStarted": "2026-12-12T18:47:11.298Z",
+            "lastReportReceived": "2026-12-12T18:47:12.393Z",
+            "cursor": "25514589266-25514589265010",
             "eventsHeld": 10,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -235,16 +235,16 @@
             "errorEvents": 0,
             "labels": [
               {
-                "label": "Queries calls",
-                "source": "tanstackQuery",
-                "events": 2,
-                "msSinceLastChange": 1207
-              },
-              {
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 1207
+                "msSinceLastChange": 1202
+              },
+              {
+                "label": "Queries calls",
+                "source": "tanstackQuery",
+                "events": 2,
+                "msSinceLastChange": 1205
               },
               {
                 "label": "Queries [\"stock\"]",
@@ -276,13 +276,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51881",
-            "appsReportTo": "http://127.0.0.1:51881/events",
+            "url": "http://127.0.0.1:64921",
+            "appsReportTo": "http://127.0.0.1:64921/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:02.132Z",
-            "lastReportReceived": "2026-12-12T16:53:02.354Z",
-            "cursor": "20250644815-20250644814006",
+            "sessionStarted": "2026-12-12T18:47:14.057Z",
+            "lastReportReceived": "2026-12-12T18:47:14.281Z",
+            "cursor": "17978337017-17978337016006",
             "eventsHeld": 6,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -294,19 +294,19 @@
                 "label": "Queries [\"stock\"]",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 755
+                "msSinceLastChange": 756
               },
               {
                 "label": "Queries calls",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 906
+                "msSinceLastChange": 907
               },
               {
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 906
+                "msSinceLastChange": 907
               }
             ],
             "labelledPods": [
@@ -319,15 +319,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "20250644815-20250644814006",
+            "since": "17978337017-17978337016006",
             "detail": "changes",
             "settleMs": 400
           },
           "result": {
             "events": [
               {
-                "id": 20250644814007,
-                "msSinceSessionStart": 982,
+                "id": 17978337016007,
+                "msSinceSessionStart": 984,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "added",
@@ -354,8 +354,8 @@
                 ]
               },
               {
-                "id": 20250644814008,
-                "msSinceSessionStart": 982,
+                "id": 17978337016008,
+                "msSinceSessionStart": 985,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "pending",
@@ -373,7 +373,7 @@
                   {
                     "path": "Queries mutations[\"1\"].submittedAt",
                     "before": 0,
-                    "after": 1797094383114
+                    "after": 1797101235042
                   },
                   {
                     "path": "Queries mutations[\"1\"].variables",
@@ -382,8 +382,8 @@
                 ]
               },
               {
-                "id": 20250644814009,
-                "msSinceSessionStart": 1085,
+                "id": 17978337016009,
+                "msSinceSessionStart": 1089,
                 "type": "tanstackQuery/Queries calls",
                 "action": {
                   "type": "invalidateQueries",
@@ -405,8 +405,8 @@
                 ]
               },
               {
-                "id": 20250644814010,
-                "msSinceSessionStart": 1088,
+                "id": 17978337016010,
+                "msSinceSessionStart": 1091,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "success",
@@ -431,7 +431,7 @@
                 ]
               }
             ],
-            "cursor": "20250644815-20250644814010",
+            "cursor": "17978337017-17978337016010",
             "timedOut": false
           }
         },
@@ -440,13 +440,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51881",
-            "appsReportTo": "http://127.0.0.1:51881/events",
+            "url": "http://127.0.0.1:64921",
+            "appsReportTo": "http://127.0.0.1:64921/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:02.132Z",
-            "lastReportReceived": "2026-12-12T16:53:03.226Z",
-            "cursor": "20250644815-20250644814010",
+            "sessionStarted": "2026-12-12T18:47:14.057Z",
+            "lastReportReceived": "2026-12-12T18:47:15.153Z",
+            "cursor": "17978337017-17978337016010",
             "eventsHeld": 10,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -458,19 +458,19 @@
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 1197
+                "msSinceLastChange": 1200
               },
               {
                 "label": "Queries calls",
                 "source": "tanstackQuery",
                 "events": 2,
-                "msSinceLastChange": 1202
+                "msSinceLastChange": 1204
               },
               {
                 "label": "Queries [\"stock\"]",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 2069
+                "msSinceLastChange": 2072
               }
             ],
             "labelledPods": [
@@ -483,15 +483,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "20250644815-20250644814010",
+            "since": "17978337017-17978337016010",
             "detail": "changes",
             "settleMs": 400
           },
           "result": {
             "events": [
               {
-                "id": 20250644814011,
-                "msSinceSessionStart": 2292,
+                "id": 17978337016011,
+                "msSinceSessionStart": 2298,
                 "type": "tanstackQuery/Queries [\"stock\"]",
                 "action": {
                   "type": "fetch"
@@ -510,8 +510,8 @@
                 ]
               },
               {
-                "id": 20250644814012,
-                "msSinceSessionStart": 2444,
+                "id": 17978337016012,
+                "msSinceSessionStart": 2451,
                 "type": "tanstackQuery/Queries [\"stock\"]",
                 "action": {
                   "type": "success"
@@ -534,13 +534,13 @@
                   },
                   {
                     "path": "[\"Queries [\\\"stock\\\"]\"].dataUpdatedAt",
-                    "before": 1797094382352,
-                    "after": 1797094384576
+                    "before": 1797101234279,
+                    "after": 1797101236508
                   }
                 ]
               }
             ],
-            "cursor": "20250644815-20250644814012",
+            "cursor": "17978337017-17978337016012",
             "timedOut": false
           }
         },
@@ -550,7 +550,7 @@
             "path": "[\"Queries [\\\"stock\\\"]\"]"
           },
           "result": {
-            "cursor": "20250644815-20250644814012",
+            "cursor": "17978337017-17978337016012",
             "path": "[\"Queries [\\\"stock\\\"]\"]",
             "state": {
               "queryKey": [
@@ -565,7 +565,7 @@
               "data": {
                 "fuelCells": 11
               },
-              "dataUpdatedAt": 1797094384576,
+              "dataUpdatedAt": 1797101236508,
               "error": null,
               "errorUpdatedAt": 0,
               "fetchFailureCount": 0,
@@ -578,13 +578,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51881",
-            "appsReportTo": "http://127.0.0.1:51881/events",
+            "url": "http://127.0.0.1:64921",
+            "appsReportTo": "http://127.0.0.1:64921/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:02.132Z",
-            "lastReportReceived": "2026-12-12T16:53:04.579Z",
-            "cursor": "20250644815-20250644814012",
+            "sessionStarted": "2026-12-12T18:47:14.057Z",
+            "lastReportReceived": "2026-12-12T18:47:16.511Z",
+            "cursor": "17978337017-17978337016012",
             "eventsHeld": 12,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -596,19 +596,19 @@
                 "label": "Queries [\"stock\"]",
                 "source": "tanstackQuery",
                 "events": 6,
-                "msSinceLastChange": 753
+                "msSinceLastChange": 756
               },
               {
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 2106
+                "msSinceLastChange": 2114
               },
               {
                 "label": "Queries calls",
                 "source": "tanstackQuery",
                 "events": 2,
-                "msSinceLastChange": 2111
+                "msSinceLastChange": 2118
               }
             ],
             "labelledPods": [
@@ -633,13 +633,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51884",
-            "appsReportTo": "http://127.0.0.1:51884/events",
+            "url": "http://127.0.0.1:64925",
+            "appsReportTo": "http://127.0.0.1:64925/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:05.796Z",
-            "lastReportReceived": "2026-12-12T16:53:06.022Z",
-            "cursor": "7053390748-7053390747006",
+            "sessionStarted": "2026-12-12T18:47:17.734Z",
+            "lastReportReceived": "2026-12-12T18:47:17.958Z",
+            "cursor": "7531009748-7531009747006",
             "eventsHeld": 6,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -651,7 +651,7 @@
                 "label": "Queries [\"stock\"]",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 757
+                "msSinceLastChange": 754
               },
               {
                 "label": "Queries calls",
@@ -676,15 +676,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "7053390748-7053390747006",
+            "since": "7531009748-7531009747006",
             "detail": "changes",
             "settleMs": 400
           },
           "result": {
             "events": [
               {
-                "id": 7053390747007,
-                "msSinceSessionStart": 986,
+                "id": 7531009747007,
+                "msSinceSessionStart": 982,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "added",
@@ -711,8 +711,8 @@
                 ]
               },
               {
-                "id": 7053390747008,
-                "msSinceSessionStart": 987,
+                "id": 7531009747008,
+                "msSinceSessionStart": 982,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "pending",
@@ -730,7 +730,7 @@
                   {
                     "path": "Queries mutations[\"1\"].submittedAt",
                     "before": 0,
-                    "after": 1797094386783
+                    "after": 1797101238716
                   },
                   {
                     "path": "Queries mutations[\"1\"].variables",
@@ -739,8 +739,8 @@
                 ]
               },
               {
-                "id": 7053390747009,
-                "msSinceSessionStart": 1089,
+                "id": 7531009747009,
+                "msSinceSessionStart": 1086,
                 "type": "tanstackQuery/Queries calls",
                 "action": {
                   "type": "invalidateQueries",
@@ -762,8 +762,8 @@
                 ]
               },
               {
-                "id": 7053390747010,
-                "msSinceSessionStart": 1089,
+                "id": 7531009747010,
+                "msSinceSessionStart": 1086,
                 "type": "tanstackQuery/Queries [\"stock\"]",
                 "origin": "invalidateQueries",
                 "action": {
@@ -788,8 +788,8 @@
                 ]
               },
               {
-                "id": 7053390747011,
-                "msSinceSessionStart": 1090,
+                "id": 7531009747011,
+                "msSinceSessionStart": 1088,
                 "type": "tanstackQuery/Queries [\"stock\"]",
                 "origin": "invalidateQueries",
                 "action": {
@@ -809,8 +809,8 @@
                 ]
               },
               {
-                "id": 7053390747012,
-                "msSinceSessionStart": 1241,
+                "id": 7531009747012,
+                "msSinceSessionStart": 1240,
                 "type": "tanstackQuery/Queries [\"stock\"]",
                 "action": {
                   "type": "success"
@@ -838,14 +838,14 @@
                   },
                   {
                     "path": "[\"Queries [\\\"stock\\\"]\"].dataUpdatedAt",
-                    "before": 1797094386021,
-                    "after": 1797094387037
+                    "before": 1797101237956,
+                    "after": 1797101238974
                   }
                 ]
               },
               {
-                "id": 7053390747013,
-                "msSinceSessionStart": 1243,
+                "id": 7531009747013,
+                "msSinceSessionStart": 1242,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "success",
@@ -870,7 +870,7 @@
                 ]
               }
             ],
-            "cursor": "7053390748-7053390747013",
+            "cursor": "7531009748-7531009747013",
             "timedOut": false
           }
         },
@@ -880,7 +880,7 @@
             "path": "[\"Queries [\\\"stock\\\"]\"]"
           },
           "result": {
-            "cursor": "7053390748-7053390747013",
+            "cursor": "7531009748-7531009747013",
             "path": "[\"Queries [\\\"stock\\\"]\"]",
             "state": {
               "queryKey": [
@@ -895,7 +895,7 @@
               "data": {
                 "fuelCells": 12
               },
-              "dataUpdatedAt": 1797094387037,
+              "dataUpdatedAt": 1797101238974,
               "error": null,
               "errorUpdatedAt": 0,
               "fetchFailureCount": 0,
@@ -908,13 +908,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51884",
-            "appsReportTo": "http://127.0.0.1:51884/events",
+            "url": "http://127.0.0.1:64925",
+            "appsReportTo": "http://127.0.0.1:64925/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:05.796Z",
-            "lastReportReceived": "2026-12-12T16:53:07.043Z",
-            "cursor": "7053390748-7053390747013",
+            "sessionStarted": "2026-12-12T18:47:17.734Z",
+            "lastReportReceived": "2026-12-12T18:47:18.981Z",
+            "cursor": "7531009748-7531009747013",
             "eventsHeld": 13,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -926,13 +926,13 @@
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 1050
+                "msSinceLastChange": 1049
               },
               {
                 "label": "Queries [\"stock\"]",
                 "source": "tanstackQuery",
                 "events": 7,
-                "msSinceLastChange": 1053
+                "msSinceLastChange": 1052
               },
               {
                 "label": "Queries calls",
@@ -963,13 +963,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51887",
-            "appsReportTo": "http://127.0.0.1:51887/events",
+            "url": "http://127.0.0.1:64928",
+            "appsReportTo": "http://127.0.0.1:64928/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:08.546Z",
-            "lastReportReceived": "2026-12-12T16:53:08.770Z",
-            "cursor": "23125713090-23125713089006",
+            "sessionStarted": "2026-12-12T18:47:20.495Z",
+            "lastReportReceived": "2026-12-12T18:47:20.723Z",
+            "cursor": "41286110207-41286110206006",
             "eventsHeld": 6,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -981,19 +981,19 @@
                 "label": "Queries [\"stock\"]",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 754
+                "msSinceLastChange": 759
               },
               {
                 "label": "Queries calls",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 904
+                "msSinceLastChange": 912
               },
               {
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 904
+                "msSinceLastChange": 912
               }
             ],
             "labelledPods": [
@@ -1006,15 +1006,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "23125713090-23125713089006",
+            "since": "41286110207-41286110206006",
             "detail": "changes",
             "settleMs": 400
           },
           "result": {
             "events": [
               {
-                "id": 23125713089007,
-                "msSinceSessionStart": 982,
+                "id": 41286110206007,
+                "msSinceSessionStart": 991,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "added",
@@ -1041,8 +1041,8 @@
                 ]
               },
               {
-                "id": 23125713089008,
-                "msSinceSessionStart": 982,
+                "id": 41286110206008,
+                "msSinceSessionStart": 991,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "pending",
@@ -1060,7 +1060,7 @@
                   {
                     "path": "Queries mutations[\"1\"].submittedAt",
                     "before": 0,
-                    "after": 1797094389528
+                    "after": 1797101241486
                   },
                   {
                     "path": "Queries mutations[\"1\"].variables",
@@ -1069,8 +1069,8 @@
                 ]
               },
               {
-                "id": 23125713089009,
-                "msSinceSessionStart": 1084,
+                "id": 41286110206009,
+                "msSinceSessionStart": 1097,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "error",
@@ -1103,7 +1103,7 @@
                 ]
               }
             ],
-            "cursor": "23125713090-23125713089009",
+            "cursor": "41286110207-41286110206009",
             "timedOut": false
           }
         },
@@ -1113,7 +1113,7 @@
             "path": "[\"Queries [\\\"stock\\\"]\"]"
           },
           "result": {
-            "cursor": "23125713090-23125713089009",
+            "cursor": "41286110207-41286110206009",
             "path": "[\"Queries [\\\"stock\\\"]\"]",
             "state": {
               "queryKey": [
@@ -1128,7 +1128,7 @@
               "data": {
                 "fuelCells": 12
               },
-              "dataUpdatedAt": 1797094388768,
+              "dataUpdatedAt": 1797101240720,
               "error": null,
               "errorUpdatedAt": 0,
               "fetchFailureCount": 0,
@@ -1141,13 +1141,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51887",
-            "appsReportTo": "http://127.0.0.1:51887/events",
+            "url": "http://127.0.0.1:64928",
+            "appsReportTo": "http://127.0.0.1:64928/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:08.546Z",
-            "lastReportReceived": "2026-12-12T16:53:09.634Z",
-            "cursor": "23125713090-23125713089009",
+            "sessionStarted": "2026-12-12T18:47:20.495Z",
+            "lastReportReceived": "2026-12-12T18:47:21.595Z",
+            "cursor": "41286110207-41286110206009",
             "eventsHeld": 9,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1159,19 +1159,19 @@
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 1202
+                "msSinceLastChange": 1206
               },
               {
                 "label": "Queries [\"stock\"]",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 2066
+                "msSinceLastChange": 2078
               },
               {
                 "label": "Queries calls",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 2216
+                "msSinceLastChange": 2231
               }
             ],
             "labelledPods": [
@@ -1196,13 +1196,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51890",
-            "appsReportTo": "http://127.0.0.1:51890/events",
+            "url": "http://127.0.0.1:64931",
+            "appsReportTo": "http://127.0.0.1:64931/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:11.283Z",
-            "lastReportReceived": "2026-12-12T16:53:11.508Z",
-            "cursor": "6523035735-6523035734006",
+            "sessionStarted": "2026-12-12T18:47:23.258Z",
+            "lastReportReceived": "2026-12-12T18:47:23.481Z",
+            "cursor": "67986642647-67986642646006",
             "eventsHeld": 6,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1214,19 +1214,19 @@
                 "label": "Queries [\"stock\"]",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 760
+                "msSinceLastChange": 758
               },
               {
                 "label": "Queries calls",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 910
+                "msSinceLastChange": 909
               },
               {
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 910
+                "msSinceLastChange": 909
               }
             ],
             "labelledPods": [
@@ -1239,15 +1239,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "6523035735-6523035734006",
+            "since": "67986642647-67986642646006",
             "detail": "changes",
             "settleMs": 400
           },
           "result": {
             "events": [
               {
-                "id": 6523035734007,
-                "msSinceSessionStart": 989,
+                "id": 67986642646007,
+                "msSinceSessionStart": 986,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "added",
@@ -1274,8 +1274,8 @@
                 ]
               },
               {
-                "id": 6523035734008,
-                "msSinceSessionStart": 990,
+                "id": 67986642646008,
+                "msSinceSessionStart": 987,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "pending",
@@ -1293,7 +1293,7 @@
                   {
                     "path": "Queries mutations[\"1\"].submittedAt",
                     "before": 0,
-                    "after": 1797094392273
+                    "after": 1797101244244
                   },
                   {
                     "path": "Queries mutations[\"1\"].variables",
@@ -1302,7 +1302,7 @@
                 ]
               },
               {
-                "id": 6523035734009,
+                "id": 67986642646009,
                 "msSinceSessionStart": 1091,
                 "type": "tanstackQuery/Queries calls",
                 "action": {
@@ -1325,7 +1325,7 @@
                 ]
               },
               {
-                "id": 6523035734010,
+                "id": 67986642646010,
                 "msSinceSessionStart": 1091,
                 "type": "tanstackQuery/Queries [\"stock\"]",
                 "origin": "invalidateQueries",
@@ -1351,7 +1351,7 @@
                 ]
               },
               {
-                "id": 6523035734011,
+                "id": 67986642646011,
                 "msSinceSessionStart": 1092,
                 "type": "tanstackQuery/Queries [\"stock\"]",
                 "origin": "invalidateQueries",
@@ -1372,8 +1372,8 @@
                 ]
               },
               {
-                "id": 6523035734012,
-                "msSinceSessionStart": 1243,
+                "id": 67986642646012,
+                "msSinceSessionStart": 1245,
                 "type": "tanstackQuery/Queries [\"stock\"]",
                 "action": {
                   "type": "success"
@@ -1406,14 +1406,14 @@
                   },
                   {
                     "path": "[\"Queries [\\\"stock\\\"]\"].dataUpdatedAt",
-                    "before": 1797094391506,
-                    "after": 1797094392526
+                    "before": 1797101243479,
+                    "after": 1797101244503
                   }
                 ]
               },
               {
-                "id": 6523035734013,
-                "msSinceSessionStart": 1245,
+                "id": 67986642646013,
+                "msSinceSessionStart": 1248,
                 "type": "tanstackQuery/Queries mutations",
                 "action": {
                   "type": "success",
@@ -1438,7 +1438,7 @@
                 ]
               }
             ],
-            "cursor": "6523035735-6523035734013",
+            "cursor": "67986642647-67986642646013",
             "timedOut": false
           }
         },
@@ -1448,7 +1448,7 @@
             "path": "[\"Queries [\\\"stock\\\"]\"]"
           },
           "result": {
-            "cursor": "6523035735-6523035734013",
+            "cursor": "67986642647-67986642646013",
             "path": "[\"Queries [\\\"stock\\\"]\"]",
             "state": {
               "queryKey": [
@@ -1463,7 +1463,7 @@
               "data": {
                 "fuelCells": 11
               },
-              "dataUpdatedAt": 1797094392526,
+              "dataUpdatedAt": 1797101244503,
               "error": null,
               "errorUpdatedAt": 0,
               "fetchFailureCount": 0,
@@ -1476,13 +1476,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51890",
-            "appsReportTo": "http://127.0.0.1:51890/events",
+            "url": "http://127.0.0.1:64931",
+            "appsReportTo": "http://127.0.0.1:64931/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T16:53:11.283Z",
-            "lastReportReceived": "2026-12-12T16:53:12.534Z",
-            "cursor": "6523035735-6523035734013",
+            "sessionStarted": "2026-12-12T18:47:23.258Z",
+            "lastReportReceived": "2026-12-12T18:47:24.511Z",
+            "cursor": "67986642647-67986642646013",
             "eventsHeld": 13,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1494,13 +1494,13 @@
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 4,
-                "msSinceLastChange": 1050
+                "msSinceLastChange": 1049
               },
               {
                 "label": "Queries [\"stock\"]",
                 "source": "tanstackQuery",
                 "events": 7,
-                "msSinceLastChange": 1054
+                "msSinceLastChange": 1053
               },
               {
                 "label": "Queries calls",

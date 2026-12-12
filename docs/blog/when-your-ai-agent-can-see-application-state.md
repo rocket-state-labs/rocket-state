@@ -1,7 +1,7 @@
 ---
 title: What Changes When an AI Agent Can See Your App State
 description: 'One cart badge stuck at 0, and one loop: act, read the state event, find whether the store or the screen is wrong, fix, test. Real output, step by step.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

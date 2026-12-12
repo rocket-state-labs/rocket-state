@@ -1,7 +1,7 @@
 ---
 title: The Best React Architecture for Vibe Coding
 description: 'A recommended React architecture for apps built with an AI agent: feature folders, one owner per piece of state, server data kept apart. With tested code.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: vibe-coding
 keywords:

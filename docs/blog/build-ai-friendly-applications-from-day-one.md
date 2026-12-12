@@ -1,7 +1,7 @@
 ---
 title: How to Build AI-Friendly Applications From Day One
 description: 'Five habits that let a coding agent check its own work: owned state, named actions, synthetic data, visible errors, tests. Real output and a no-migration route.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: vibe-coding
 keywords:

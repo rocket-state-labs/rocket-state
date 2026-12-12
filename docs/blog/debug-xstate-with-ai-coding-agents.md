@@ -1,7 +1,7 @@
 ---
 title: How to Debug XState State Machines With AI Coding Agents
 description: A checkout machine stays pending after the payment succeeds. One MCP event shows whether a guard refused it or no state handles it, and a test locks the fix.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: integrations
 keywords:

@@ -1,7 +1,7 @@
 ---
 title: The Missing Feedback Loop in AI-Assisted Engineering
 description: 'Four layers of evidence tell a coding agent what its code did: code, tests, the page and state. See, with real output, which failures each one misses.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

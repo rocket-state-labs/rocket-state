@@ -2,8 +2,8 @@
   "running": true,
   "connected": true,
   "app": "Orbit Supply",
-  "cursor": "52714682122-52714682121001",
+  "cursor": "16450460056-16450460055001",
   "eventsHeld": 1,
   "errorEvents": 0,
-  "labels": [{ "label": "Cart", "source": "zustand", "events": 1, "msSinceLastChange": 607 }]
+  "labels": [{ "label": "Cart", "source": "zustand", "events": 1, "msSinceLastChange": 609 }]
 }

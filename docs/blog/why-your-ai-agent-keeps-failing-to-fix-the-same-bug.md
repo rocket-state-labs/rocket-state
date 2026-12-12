@@ -1,7 +1,7 @@
 ---
 title: Why Your AI Coding Agent Keeps Failing to Fix the Same Bug
 description: An AI coding agent repeats a failed fix when one symptom has many causes. See five bugs behind one cart badge, the evidence that separates them, and a prompt.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

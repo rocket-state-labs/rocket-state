@@ -1,7 +1,7 @@
 ---
 title: Stop Your AI Coding Agent From Breaking Working Features
 description: A coupon change leaves the cart total wrong after an item is removed. Small diffs, a baseline, a state invariant and an event diff, each run with real output.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: vibe-coding
 keywords:

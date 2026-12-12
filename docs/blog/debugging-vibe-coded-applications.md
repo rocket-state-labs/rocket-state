@@ -1,7 +1,7 @@
 ---
 title: The Complete Guide to Debugging Vibe-Coded Applications
 description: 'Debug an app your AI built: ask one question about the click, check the state, give your agent evidence, and use copyable prompts. A real cart bug, fixed.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: vibe-coding
 keywords:
