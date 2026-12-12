@@ -23,7 +23,7 @@ faq:
   - question: Can the agent change my state through the server?
     answer: No. Every tool but two reads what the app reported, and start_server and stop_server only start and stop the server's own listening. No tool writes to your app, and the agent changes state the way a user does, through the app.
   - question: Does a production build send state?
-    answer: Not when the session is behind a build-time development check. Per the docs, a production build then carries none of the session or its sender, except React's hooks adapter, which stays because the hooks are your own components' state.
+    answer: Not when the session is behind a build-time development check. Per the docs, a production build then carries none of the session or its sender. React's hooks adapter keeps its hooks in the build, because they are your own components' state, and sends nothing.
 order: 39
 ---
 
@@ -35,7 +35,7 @@ We build Rocket State, an open-source MCP server (MCP, the Model Context Protoco
 
 ## What does "AI-first architecture" mean here?
 
-Several of the pages we found use the phrase for software that contains AI. O'Reilly Radar's 2025 piece, for one, is about systems built around AI, with APIs that describe themselves to agents. This essay is about the other direction: the code base an agent edits and debugs. It argues from one run, so it is an opinion.
+Several of the pages we found use the phrase for software that contains AI. O'Reilly Radar's 2025 piece, [From REST to reasoning](https://www.oreilly.com/radar/from-rest-to-reasoning-a-journey-through-ai-first-architecture), for one, is about systems built around AI, with APIs that describe themselves to agents. This essay is about the other direction: the code base an agent edits and debugs. It argues from one run, so it is an opinion.
 
 ## What can an agent read in a shared store?
 
@@ -83,11 +83,11 @@ The boundary is a design decision per domain. Per the docs, only state with a la
 
 <BlogVisual id="architecture.privacy" />
 
-The server listens on <Fact name="architecture.host" />, keeps events in memory, and a production build behind a build-time check carries none of it. A tool's result goes to the model through your client, so choose the domains an agent may read with that in mind. Prediction: teams will keep a short list of domains an agent may read, as they keep one of environment variables.
+The server listens on <Fact name="architecture.host" /> and keeps events in memory, and with the session behind a build-time check a production build reports nothing. A tool's result goes to the model through your client, so choose the domains an agent may read with that in mind. Prediction: teams will keep a short list of domains an agent may read, as they keep one of environment variables.
 
 ## What are the objections, and what answers them?
 
-**Stronger models need less help.** A stronger agent can add a log line, rerun the app and read what it printed. What named writes and small domains save it is the loop: the order in which writes ran is in no file, so some of the gap is information, not reasoning. A 2026 arXiv paper points the same way: over 90 trials of five formats for architecture specifications, across six models, format barely mattered for the strongest models and a lot for weaker ones. It tested specifications, not runtime state, so it is an analogy.
+**Stronger models need less help.** A stronger agent can add a log line, rerun the app and read what it printed. What named writes and small domains save it is the loop: the order in which writes ran is in no file, so some of the gap is information, not reasoning. A 2026 arXiv paper, [Architecture as Capability Equalizer for Coding Agents](https://arxiv.org/abs/2608.21747), points the same way: over 90 trials of five formats for architecture specifications, across six models, format barely mattered for the strongest models and a lot for weaker ones. It tested specifications, not runtime state, so it is an analogy.
 
 **It is good engineering made explicit.** One meaning per field and named writes predate agents. The new part is a reader who pays per token and cannot ask a colleague.
 

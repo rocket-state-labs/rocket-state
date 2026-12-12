@@ -73,7 +73,7 @@ The example is a small shop, written for this article, with a header badge that 
 | 4 `staleCount`    | The badge reads `cart.count`, which no reducer updates               | The shape of the state    |
 | 5 `noSubscribe`   | The badge reads `store.getState()` while rendering and never subscribes | The component          |
 
-Bugs 1 and 5 are the two the site's own demo shows, a button that is not wired and a badge that never subscribes; [what happens when your agent can see your application state](/blog/when-your-ai-agent-can-see-application-state) walks through them with the full loop. This article leads with the other three, because they are the ones a screen hides best.
+Bug 5, a badge that never subscribes, is the one the site's own demo shows, and [what happens when your agent can see your application state](/blog/when-your-ai-agent-can-see-application-state) walks through it and through bug 1, a button that is not wired, with the full loop. This article leads with the other three, because they are the ones a screen hides best.
 
 Each bug alone leaves the badge at 0 after one click. We ran five copies of the app, one bug each, one click each (a DOM click in jsdom, a simulated browser), and read the badge text. All five read 0, and a control copy with no bug read 1. We also applied each of the five patches to each buggy app: a patch changed the badge for its own bug only, and the other four stayed at 0. The screen cannot rank the causes.
 
@@ -155,8 +155,8 @@ What it reads, stated plainly:
 
 - **It reads what a library reports, and the page shows how it draws.** Redux events show actions and state. Which component re-rendered is read in the page, with a browser tool or a test.
 - **Adapters and the engine report what each can name.** This article used the Redux adapter (the one-call connector for that library). A Redux event has an action and no origin (a name for where the change came from). Some adapters report an origin where their library names one (the component behind a React hook's setter, the actor behind an XState event), and Rocket State's own engine adds the origin you pass with `origin()` and the cause of each reaction.
-- **A write that changes nothing makes no event.** A Zustand `set` that returns the state it was given tells no listener, so no event follows; the next write that makes a new object shows it.
-- **It runs in development.** Put the session behind a build-time check, such as `process.env.NODE_ENV !== 'production'`, and a production build carries none of it.
+- **A write its library tells nobody about makes no event.** A Zustand `set` that returns the state it was given tells no listener, so no event follows; the next write that makes a new object shows it. A Redux action that changes nothing is still an event, as bug 2 showed.
+- **It runs in development.** Put the session behind a build-time check, such as `process.env.NODE_ENV !== 'production'`, and nothing reports in a production build; put the reporter behind it too and the build carries none of the package.
 - **What it returns goes to your agent.** Values under keys such as `password` or `accessToken` are kept in the app and shown as `Redacted`. A secret kept under another name is sent as it is, so name that key in `redact` or leave the store out.
 - **When no event follows an action,** the action did not reach the reported state, unless it changed the state in place, the field is not observed, or another instance of the store took it. `status` tells a stopped server, an app that has not connected and a label left out by a filter apart, and the [troubleshooting page](/agent/troubleshooting) lists the cases.
 - **How the capture was made.** The page ran in jsdom with a DOM click, and a script made every call; the outputs are the server's real responses. The agent loop described here is the failure mode these outputs explain.
@@ -165,7 +165,7 @@ What it reads, stated plainly:
 
 Read the [agent guide](/agent/) for the server, the two-call loop and every tool. Connect the server once (for Claude Code, `claude mcp add rocket-state -- npx rocket-state mcp`), add the reporter for your store in development ([every library has a page](/libraries/)), then give your agent the prompt on your next stubborn bug.
 
-For the full loop on the site's own demo, read [what happens when your agent can see your application state](/blog/when-your-ai-agent-can-see-application-state); for the idea behind it, [what runtime context is and why it matters](/blog/runtime-context-in-ai-coding). If you build mostly by prompting, [the complete guide to debugging vibe-coded applications](/blog/debugging-vibe-coded-applications) starts from zero, and [how to stop your agent from breaking working features](/blog/stop-your-ai-agent-from-breaking-working-features) covers the other side of the loop.
+For the full loop on one cart, read [what happens when your agent can see your application state](/blog/when-your-ai-agent-can-see-application-state); for the idea behind it, [what runtime context is and why it matters](/blog/runtime-context-in-ai-coding). If you build mostly by prompting, [the complete guide to debugging vibe-coded applications](/blog/debugging-vibe-coded-applications) starts from zero, and [how to stop your agent from breaking working features](/blog/stop-your-ai-agent-from-breaking-working-features) covers the other side of the loop.
 
 ### The essential lines of the example
 

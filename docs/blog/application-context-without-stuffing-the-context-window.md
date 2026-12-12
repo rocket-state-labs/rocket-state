@@ -20,7 +20,7 @@ takeaways:
   - Sizes are counted in characters of the reply text, which is what the client receives.
 faq:
   - question: Can a client keep replies small for every call?
-    answer: "Each call takes maxChars, from 2,000 to 60,000 characters, and the server's default is 24,000. The limit is set per call, and the server's default of 24,000 characters applies to every call that does not ask for another."
+    answer: "The four tools that return state or events (get_state, list_events, get_event and wait_for_event) take maxChars, from 2,000 to 60,000 characters. The limit is set per call, and the server's default of 24,000 characters applies to each of those calls that does not ask for another."
   - question: Do the filters work with Redux or MobX, not only Zustand?
     answer: The source, label and except filters work on every event, and the path filter works on every event that changed something, whichever library reported it. The action filter needs an action name, which Redux, MobX, Jotai, XState, XState Store, TanStack Query and React's reducer hooks provide, and Zustand when set is given a name; Valtio, Recoil, Legend-State and useState do not.
   - question: Does reporting filter out secrets too?
@@ -38,7 +38,7 @@ We build Rocket State, the open-source MCP server (MCP is the protocol a coding 
 
 A tool reply is text the agent has to read, and a long one costs money, attention and sometimes the reply itself. [Claude Code's documentation](https://code.claude.com/docs/en/mcp) says it shows a warning when an MCP tool output exceeds 10,000 tokens, and that the default maximum is 25,000 tokens, adjustable with the `MAX_MCP_OUTPUT_TOKENS` environment variable. A result over the limit is saved to a file, and the conversation gets a message naming the file instead. The same page says a text result over 50,000 characters is saved to a file whatever its token count, unless the tool declares its own limit. Other clients set their own limits. A reply moved to a file is not gone, but the agent must open the file to learn what your state holds.
 
-Rocket State's server sets a cap of its own. Every result must fit `maxChars`, which defaults to <Fact name="context.defaultMaxChars" /> characters, and the server cuts long lists, wide objects and long strings at every level. The cap bounds the worst case; asking for the right path keeps the reply on the part that matters.
+Rocket State's server sets a cap of its own. Every result that returns state or events must fit `maxChars`, which defaults to <Fact name="context.defaultMaxChars" /> characters, and the server cuts long lists, wide objects and long strings at every level. The cap bounds the worst case; asking for the right path keeps the reply on the part that matters.
 
 ## What did we measure, and how?
 
@@ -126,7 +126,7 @@ rocketStateMcp.enable({ name: 'Orbit Supply', except: ['Clock'] });
 
 <BlogVisual id="context.buffer" />
 
-What `except` leaves out does not leave the page: the values of a left-out label are never sent. The names you list are part of the session, and `status` shows them (`notReporting`). What it spends and what it buys: whatever you filtered out cannot be read through the server, and the noise never reaches it. The Zustand docs also suggest splitting what is not needed into a store of its own and leaving it out.
+What `except` leaves out does not leave the page: the values of a left-out label are never sent. The names you list are part of the session, and `status` shows them (`notReporting`). What it spends and what it buys: whatever you filtered out cannot be read through the server, and the noise never reaches it. Rocket State's Zustand pages also suggest splitting what the agent does not need into a store of its own and leaving it out.
 
 ## What does the server cut for you, and how does it say so?
 

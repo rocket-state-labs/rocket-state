@@ -213,7 +213,7 @@ Both run in one session, as the capture above shows: one click came back as `zus
 
 <RecipeSource path="blog/rocket-state-vs-zustand/coupon-both-routes.tsx" />
 
-Reporting is for development. It goes to `127.0.0.1`, keeps values under keys such as `password` and `token` in the app, and a production build behind a `NODE_ENV` check carries none of it. The adapter entry is held to a gzip limit of <Fact name="size.rocket-state/adapters/zustand" />, and the adapter was run against <Fact name="releases.zustand" /> releases of Zustand, from <Fact name="zustand.zustandRange" />.
+Reporting is for development. It goes to `127.0.0.1` and keeps values under keys such as `password` and `token` in the app. With the session behind a `NODE_ENV` check, as above, nothing is reported in production; put the reporter behind the check too and the build carries none of the package ([Out of your production build](/libraries/zustand/setup#production)). The adapter entry is held to a gzip limit of <Fact name="size.rocket-state/adapters/zustand" />, and the adapter was run against <Fact name="releases.zustand" /> releases of Zustand, from <Fact name="zustand.zustandRange" />.
 
 ## Where does each fit best?
 

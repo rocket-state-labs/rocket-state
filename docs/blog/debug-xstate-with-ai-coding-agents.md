@@ -32,7 +32,7 @@ order: 31
 
 A payment provider reports that a payment succeeded, and the checkout is still `pending`. Nothing throws, and the order never confirms. The checkout is a state machine: code that lists the states an app can be in (`cart`, `pending`, `confirmed`) and the events that move it from one to the next (an event is a message such as "payment succeeded"). Reading that code gives several suspects, and the screen does not say which one is right.
 
-This article shows how to find the cause by reading what the machine did. An adapter (a small piece of code that reports a library's state) sends each event the machine processed to an MCP server, and MCP is the protocol a coding agent uses to call outside tools. The event shows what it changed, and which events the current state handles. A guard, a condition on a transition, most often explains an event that changed nothing. We build Rocket State, the open-source project that made that server, Every tool call below was made by a script of ours over MCP, the way a client makes them, with no model involved.
+This article shows how to find the cause by reading what the machine did. An adapter (a small piece of code that reports a library's state) sends each event the machine processed to an MCP server, and MCP is the protocol a coding agent uses to call outside tools. The event shows what it changed, and which events the current state handles. A guard, a condition on a transition, most often explains an event that changed nothing. We build Rocket State, the open-source project that made that server. Every tool call below was made by a script of ours over MCP, the way a client makes them, with no model involved.
 
 ## What do you need to know about a machine to debug it?
 

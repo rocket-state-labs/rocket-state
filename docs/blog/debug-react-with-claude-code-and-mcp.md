@@ -80,7 +80,7 @@ Turn the session on once, in the app's entry file:
 
 <<< @/../recipes/blog/debug-react-with-claude-code-and-mcp/main.tsx#session
 
-Vite writes the check as `import.meta.env.DEV`. Behind it, the session never starts in a production build, so nothing reports. A reporter left in the store ships at most <Fact name="size.rocket-state/adapters/zustand" /> gzipped and runs as with no session; behind the same check it ships nothing ([how it is kept out](/agent/production), [Zustand setup](/libraries/zustand/setup#production)). Until the session is on, the reporter sends nothing and reads nothing of your store. Reports go to `127.0.0.1`, your own machine. The value under a key that names a secret (`password`, `authorization`, a key ending in `token`) stays in the app and arrives as `{ "__type": "Redacted" }` ([what never leaves the page](/agent/redaction)); the match is by key name, so a secret under another name is sent as it is.
+Vite writes the check as `import.meta.env.DEV`. Behind it, the session never starts in a production build, so nothing reports. A reporter left in the store ships at most <Fact name="size.rocket-state/adapters/zustand" /> gzipped and runs as with no session; behind the same check it ships nothing ([how it is kept out](/agent/production), [Zustand setup](/libraries/zustand/setup#production)). Until the session is on, the reporter sends nothing and writes nothing of your store down. Reports go to `127.0.0.1`, your own machine. The value under a key that names a secret (`password`, `authorization`, a key ending in `token`) stays in the app and arrives as `{ "__type": "Redacted" }` ([what never leaves the page](/agent/redaction)); the match is by key name, so a secret under another name is sent as it is.
 
 ## What does the cart bug look like, and who made the calls?
 
@@ -129,7 +129,7 @@ The fix is one line, and the test is written against the order of clicks that fa
 +            return { items, totalCents: priced(items, cart.coupon) };
 ```
 
-Both actions now make the total the same way, in `priced`. A test of the store alone needs no React and no session, because with no session on the reporter reads nothing. This one runs on Node's built-in test runner (`tsx --test cartStore.spec.ts`); any runner works. The test that matches the bug:
+Both actions now make the total the same way, in `priced`. A test of the store alone needs no React and no session, because with no session on the reporter sends nothing. This one runs on Node's built-in test runner (we ran `node --import ./node-jsx.mjs --test app-before/cartStore.spec.ts` in the example's folder, where `node-jsx.mjs` lets Node load the TypeScript files); any runner works. The test that matches the bug:
 
 <<< @/../recipes/blog/debug-react-with-claude-code-and-mcp/app-before/cartStore.spec.ts#test
 
@@ -161,7 +161,7 @@ Once you suspect a store and an action, a failing test and Claude Code reading t
 ## What does the server cover?
 
 - **It is for development.** With the session behind the build-time check, nothing reports in a production build, so it is not production monitoring. In development the Zustand adapter entry is held to <Fact name="size.rocket-state/adapters/zustand" />.
-- **It reports what the store holds, under the names you give.** A write with no name still arrives, with its changes and no action. The Zustand adapter reports the name you give a write, and an origin of `persist` for a hydration or `reset` for a reset. Rocket State's own engine adds who made a write and what each reaction woke, as an opt-in.
+- **It reports what the store holds, under the names you give.** A write with no name still arrives, with its changes and no action. The Zustand adapter reports the name you give a write, and an origin of `persist` for a hydration or `reset` for a reset. Rocket State's own engine adds an origin for every write you name and what woke each reaction, as an opt-in.
 - **What the server returns goes to the model.** A tool result becomes part of the conversation, so treat it like any text you give Claude Code ([Anthropic's data usage page](https://code.claude.com/docs/en/data-usage) says what Claude Code sends). Redaction is by key name; name secrets as secrets, or leave a store out with `except`.
 - **It reads state.** Clicking, network tracing and tests stay with the tools built for them.
 

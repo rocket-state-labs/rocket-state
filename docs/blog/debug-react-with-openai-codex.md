@@ -148,7 +148,7 @@ Write a test that fails on the old code, make the fix, and run it again. The fix
          ),
 ```
 
-The test uses Node's built-in runner (`node --import tsx --test`), so nothing beyond the packages above is needed. The first test checks the store directly; the second clicks the component in jsdom and reads the list:
+The test uses Node's built-in runner: we ran `node --import ./node-jsx.mjs --test catalog.spec.tsx` in the example's folder, where `node-jsx.mjs` lets Node load the TypeScript and JSX files. The first test checks the store directly; the second clicks the component in jsdom and reads the list:
 
 <<< @/../recipes/blog/debug-react-with-openai-codex/catalog.spec.tsx#tests
 
@@ -176,7 +176,7 @@ Start with `status`: it tells "no app is connected" from "a filter left the even
 
 - **It reports what you labelled.** A store with no adapter call is not reported, and a Zustand write that was given no name arrives without an action, with the changed paths still shown.
 - **It reports state; rendering, network and production monitoring stay with the tools built for them.** If the state is right and the screen is not, it tells you the fault is in rendering, and the component that shows the value is where you look. The session is for development: behind the `NODE_ENV` check it never starts in a production build, so nothing reports.
-- **Rocket State's own engine reports more than an adapter.** For a Zustand store you get the store's writes and their names, and an origin of `persist` or `reset` where the store can say so. The engine's pods, its own units of state, add the origin of each write and what each reaction was woken by.
+- **Rocket State's own engine reports more than an adapter.** For a Zustand store you get the store's writes and their names, and an origin of `persist` or `reset` where the store can say so. The engine's pods, its own units of state, add the origin you give a write and what each reaction was woken by.
 - **What the server returns can reach your model.** Values under keys such as `password`, or keys ending in `token`, stay in the app and arrive as `{ "__type": "Redacted" }` ([What never leaves the page](/agent/redaction)). Name secrets as secrets, use synthetic data while you debug, and treat the rest as something your model provider will see.
 
 A unit test of `toggleInStock` fails on the buggy code with no server at all, and a test is the right lock once the cause is known. The server is for the step before: finding which write to test, when the screen cannot say.

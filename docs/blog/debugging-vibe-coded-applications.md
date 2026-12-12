@@ -23,7 +23,7 @@ faq:
   - question: Can I use Cursor or Codex instead of Claude Code?
     answer: Yes. The server is started with the command npx rocket-state mcp, and any client that speaks MCP can start it. The documentation lists the settings for a JSON configuration file, for Codex's configuration file and for a client that connects by URL.
   - question: Why does the first event show the whole cart?
-    answer: The first report of a store counts everything in it as changed. To see a clean before and after, act twice and read the second event.
+    answer: A store is reported once as soon as it is connected, and that first report counts everything in it as changed. The bookmark that status returns comes after it, so a wait from that bookmark returns only what your click changed, each value before and after.
   - question: Does it need a specific React version?
     answer: The React hooks adapter is documented for React 16.8 to 19. The versions the code in this article ran on are listed in the worked example.
 order: 21

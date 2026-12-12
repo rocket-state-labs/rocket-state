@@ -69,7 +69,7 @@ Three tools answer three different questions.
 
 **Rocket State's MCP server** is ours. It shows an agent which store changed after a click, the action that changed it and what threw. Run it with `claude mcp add rocket-state -- npx rocket-state mcp`, then add one reporting call per store in development. Adapters, small pieces of code that connect a library's store to the server, cover Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query, React's own hooks and any store with a subscribe and a getSnapshot. The server lists <Fact name="mcp.tools" /> tools: six read what the app reported and two turn the server's own listening on and off, and none writes to your app. Rocket State is published as <Fact name="mcpservers.release" />; pin that version.
 
-What it reads: an adapter reports the action where the library names one, and an origin where the library gives one (the component behind a React hook, the actor behind an XState event); Rocket State's own pods report which code wrote a change. Redaction goes by key name. It reads what the app reports and does not click, read the DOM or trace network requests, so it pairs with a browser tool.
+What it reads: an adapter reports the action where the library names one, and an origin where the library gives one (the component behind a React hook, the actor behind an XState event); Rocket State's own pods report the origin you give a write and what woke each reaction. Redaction goes by key name. It reads what the app reports and does not click, read the DOM or trace network requests, so it pairs with a browser tool.
 
 ## Which MCP servers help an agent test?
 

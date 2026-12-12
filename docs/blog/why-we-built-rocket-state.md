@@ -25,14 +25,14 @@ faq:
     answer: Any client that speaks MCP can start npx rocket-state mcp. The documentation shows Claude Code, Cursor and Codex, and a client that connects by URL can use http://127.0.0.1:7717/mcp.
   - question: Which React versions does the engine support?
     answer: 16.8 through 19. The core never imports React and runs in Node scripts, workers and tests.
-  - question: Is it ready for production?
+  - question: What does a production build carry?
     answer: "Rocket State ships as 0.1.0-alpha pre-releases, so pin the exact version you try. The reporting is for development: behind a build-time check, a production build carries none of it (see the section on what stays on your machine)."
 order: 2
 ---
 
 A coding agent is an AI program that reads and changes code for you. It can read every line of your app and still not know what the app is doing. It sees your source code and, if it drives a browser, the screen. It does not see your state: the information an app remembers while it runs, such as which items are in a cart and what the shipping fee is. When the fee on screen looks wrong, the source and the screen do not say which of three things failed: the click never reached the state, the state was changed to a wrong value, or the state is right and the screen did not show it.
 
-We build Rocket State to take that guesswork away. Every change to state is reported as an event you or an agent can ask for: what changed, with each value before and after. If your state lives in a library such as Redux or Zustand, a small piece of code called an adapter reports it, and nothing has to be migrated. Rocket State's own engine adds more, which we show with a cart you can run. We build Rocket State, and every output below comes from a script in the repository that you can run yourself.
+We build Rocket State to take that guesswork away. Every change to state you give a label is reported as an event you or an agent can ask for: what changed, with each value before and after. If your state lives in a library such as Redux or Zustand, a small piece of code called an adapter reports it, and nothing has to be migrated. Rocket State's own engine adds more, which we show with a cart you can run. We build Rocket State, and every output below comes from a script in the repository that you can run yourself.
 
 ## What can a coding agent not see in your app?
 
@@ -86,7 +86,7 @@ The first is that every pod keeps its own list of readers. A write tells the rea
 
 The second is that writes are calls: `.set()`, `.push()`, `.remove()`. A call tells the library exactly which field changed, and it can carry a name as its last argument, `origin('AddButton')` ([Name where a change came from](/learn/practice/origin)). In return, you write state with calls rather than assignment, and that is what lets each write say which field changed ([Trade-offs, and why we made them](/why/trade-offs#writes)).
 
-An adapter sees a store from outside: it is handed what the store holds after each change, and the server works out what changed. What woke a reaction, as paths, and where a write came from, are what the engine's own reports add ([What the engine adds for a Zustand app](/libraries/zustand/engine)).
+An adapter sees a store from outside: it is handed what the store holds after each change, and the server works out what changed. What woke a reaction, as paths, and an origin for every write you name, are what the engine's own reports add ([What the engine adds for a Zustand app](/libraries/zustand/engine)).
 
 ## What does a component that reads one field look like?
 
@@ -127,7 +127,7 @@ That answers "did the click reach the state, and what did it change", with the a
 | :-- | :-- | :-- |
 | Which paths changed, with before and after | Yes | Yes, worked out by the server from what the store holds |
 | The action that caused the change | A reducer pod's action, an async pod's status | Where the library names one (Redux, Zustand, MobX, Jotai, XState and others); Valtio, Recoil, Legend-State and `useState` list no action |
-| Who made the write | An `origin()` you pass, or the labelled reaction that wrote | Where the library or React can say: a Zustand `persist` hydration or reset, the actor that sent an XState event, Legend-State's `sync` and `persist`, the component that called a `useState` setter, the call that made a TanStack Query change |
+| Who made the write | An `origin()` you pass, or the labelled reaction that wrote | Where the library or React can say: a Zustand `persist` hydration or reset, the actor that sent an XState event, Legend-State's `sync` and `persist`, the component whose handler called a `useState` setter (React 19.1 and later, in development), a TanStack Query `setQueryData` |
 | What woke a reaction, as paths | Yes, for labelled satellites, computed pods and hooks | Not part of what an adapter reports |
 
 An app can use both in one session. We ran a Zustand cart with the shipping fee as a pod, a new feature added beside it, and one click wrote both. The server listed the two events in order:
@@ -142,7 +142,7 @@ Each adapter is run against every release of its library that can be installed, 
 
 ## What stays on your machine, and what does the agent change?
 
-In the documentation we read, every tool but two reads what the app reported; `start_server` and `stop_server` start and stop the server's own listening. No tool writes to your app: an agent changes state the way a user does, through the app ([The loop and the tools](/agent/loop)). Listing the running server's tools showed the same split: the read tools carry a read-only mark, and the two that start and stop its listening do not.
+Every tool but two reads what the app reported; `start_server` and `stop_server` start and stop the server's own listening. No tool writes to your app: an agent changes state the way a user does, through the app ([The loop and the tools](/agent/loop)). Listing the running server's tools showed the same split: the read tools carry a read-only mark, and the two that start and stop its listening do not.
 
 Reports go to <Fact name="why.host" /> on your own machine unless you give another host, and only after you turn a session on. The value under a key such as `password` or `accessToken` is replaced in the app with `{ "__type": "Redacted" }` before it is sent. That works by the name of a key: a secret kept under another name, or inside a string such as a URL, is sent as it is. The agent tooling is for development: behind a build-time check such as `process.env.NODE_ENV !== 'production'`, a production build carries none of the session or its sender ([Out of your production build](/agent/production)). What a tool returns is read by the agent, so use synthetic data while you try it and check your client's data policy.
 

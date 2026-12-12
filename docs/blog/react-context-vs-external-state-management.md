@@ -168,7 +168,7 @@ The full example is in the repository:
 
 <RecipeSource path="blog/react-context-vs-external-state-management" />
 
-With a theme reader beside the cart badge, `npx tsx try-it.tsx` printed, on React <Fact name="reactContext.react" /> and rocket-state <Fact name="reactContext.release" />:
+With a theme reader beside the cart badge, the file printed this in our capture, which loaded it with a TypeScript loader of its own, on React <Fact name="reactContext.react" /> and rocket-state <Fact name="reactContext.release" /> (the file's first lines give `npx tsx try-it.tsx` as the command for your machine):
 
 <<< @/.vitepress/theme/blog/articles/react-context-vs-external-state-management/captured/try-it.txt
 

@@ -83,7 +83,7 @@ pnpm exec vitest run --no-fsModuleCache tests/adapters.zustand
 
 `--no-fsModuleCache` keeps one release's compiled files from being served to the next. For React the command is `pnpm test:coverage`: the whole suite, with its <Fact name="testing.coverage" /> percent thresholds, on that React.
 
-A second job reads the result. The first job, `test`, can only read the repository and holds no token. The second, `report`, holds the write permissions, installs nothing and runs no test. It recomputes the run's plan from the same commit, and keeps a result only if the line, the version and the outcome are ones it expected. That way a release that lies about its own result can lie only about itself.
+A second job reads the result. The first job, `test`, holds a token that can only read the repository, and leaves none in the checkout. The second, `report`, holds the write permissions, installs nothing and runs no test. It recomputes the run's plan from the same commit, and keeps a result only if the line, the version and the outcome are ones it expected. That way a release that lies about its own result can lie only about itself.
 
 <BlogVisual id="testing.jobs" />
 

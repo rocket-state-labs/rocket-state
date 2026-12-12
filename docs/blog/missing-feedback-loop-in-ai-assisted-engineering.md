@@ -29,7 +29,7 @@ order: 11
 
 An AI coding agent works in a loop. It writes code, runs something, reads what came back, and tries again. How good the result is depends a great deal on what comes back. Most of the loop is well supplied: types, linters, tests and, for agents that drive a browser, the page itself. One step is thin: what the app did to its own state, in order, between a click and the screen. State is the information an app remembers, such as what is in a cart, and a store is the object that holds it.
 
-This article argues for an observable feedback loop: one where each kind of failure has a layer of evidence that can see it. It sorts the evidence into four layers and runs small faults through them. We build Rocket State, an open-source MCP server that supplies the fourth layer (MCP is the protocol a coding agent uses to call outside tools), Everything shown ran. What we say about other tools comes from their documentation.
+This article argues for an observable feedback loop: one where each kind of failure has a layer of evidence that can see it. It sorts the evidence into four layers and runs small faults through them. We build Rocket State, an open-source MCP server that supplies the fourth layer (MCP is the protocol a coding agent uses to call outside tools). Everything shown ran. What we say about other tools comes from their documentation.
 
 ## What feedback does an AI coding agent get today?
 

@@ -15,7 +15,7 @@ keywords:
 takeaways:
   - A coding agent that only reads code knows what an app is meant to do, and has to guess what it did when a user clicked.
   - Some bugs live in the order things ran, not in any one line. A late server answer can overwrite what a click just added.
-  - Agents that drive a browser already read the screen, console and network, but those tools do not return each write to a store in order.
+  - Agents that drive a browser already read the screen, console and network; the documentation of those tools describes no list of each write to a store, in order.
   - A state event shows which write added the item, which one removed it, and when, so a hypothesis is settled by reading, not by guessing.
 faq:
   - question: Does this only work with Zustand?
@@ -63,7 +63,7 @@ A careful reader may guess the third. A guess is still a guess: the file says wh
 
 ## What does one state event settle?
 
-An agent connected to the Rocket State server asks what the app reports, then lists the cart's events. A script of ours made these calls over MCP, the way a client makes them: they are the calls the server tells an agent to make, and what follows is what the server returned.
+An agent connected to the Rocket State server asks what the app reports, then lists the cart's events. A script of ours made these calls over MCP, the way a client makes them, and what follows is what the server returned.
 
 <<< @/.vitepress/theme/blog/articles/your-ai-coding-agent-is-programming-blind/captured/list-events-replace.json
 
@@ -109,6 +109,6 @@ Save this as `cart-app.mjs`. It is the exact file we ran; the page's timeline is
 
 <<< @/../recipes/blog/your-ai-coding-agent-is-programming-blind/cart-app.mjs#file
 
-Run `node cart-app.mjs`, then ask your agent: "What happened to the fuel cell that was added?" It should call `status`, then `list_events`, and read the three events above. Change the `cart/loaded` line to the merge to check the fix.
+Run `node cart-app.mjs`, then ask your agent: "What happened to the fuel cell that was added?" `status`, then `list_events`, return the three events above. Change the `cart/loaded` line to the merge to check the fix.
 
 To see an agent read a store on the live site, watch the replay on [Give your agent your state](/agent/). It is replayed from real server results, and it is the project's own demo. For why an agent can fail on the same bug repeatedly, read [why your AI coding agent keeps failing to fix the same bug](/blog/why-your-ai-agent-keeps-failing-to-fix-the-same-bug). For the full argument, read [the missing feedback loop in AI-assisted software engineering](/blog/missing-feedback-loop-in-ai-assisted-engineering). For what browser tools see and miss, read [what happens behind the UI that browser MCP misses](/blog/beyond-browser-mcp). To connect your own state library, start from [Run the server, connect your agent](/agent/connect).

@@ -174,7 +174,7 @@ What this example covers:
 - **One bug, written for this article**, shown with real output; how often agents or people write a stale copy is a separate question.
 - **Events and tests together.** Events show what a click did and tests hold what the code should do.
 - **Reporting runs in development**, stays on your machine and is off in a production build behind a build-time check ([out of your production build](/agent/production)).
-- **Reported means labelled.** Adapters cover Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks; each names a little different things, so read the page for your library.
+- **Reported means labelled.** Adapters cover Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks; each names slightly different things, so read the page for your library.
 
 ## What is the next step?
 

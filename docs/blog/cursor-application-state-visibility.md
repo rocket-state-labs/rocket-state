@@ -165,7 +165,7 @@ What the Zustand adapter reports, from its documentation:
 - A `set` with no third argument is reported with its changes and no action: the name is yours to give.
 - Zustand's `set` does not throw, so `reportErrors()` is the call that reports what nothing catches.
 - Zustand tells no listener of a write that mutates the state in place and returns it, so the report comes with the next write that makes a new object.
-- Rocket State's own engine adds to the adapter: its pods report the origin of each write and the reactions each write woke.
+- Rocket State's own engine adds to the adapter: its pods report the origin you give a write and the reactions each write woke.
 
 It sits beside your tests, a browser tool and network tracing, and the click comes from you or a browser tool. The session is on only in development and reports to <Fact name="cursor.host" /> on your machine by default. Values under keys such as `password` and `accessToken` stay in the app, written as `{ "__type": "Redacted" }`. That is a guard by key name, so name secrets as secrets, and local reporting does not decide what your model provider receives once the agent reads it ([what never leaves the page](/agent/redaction)). Use synthetic data in a sandbox first.
 

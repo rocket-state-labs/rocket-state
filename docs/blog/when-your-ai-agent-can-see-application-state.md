@@ -32,7 +32,7 @@ order: 4
 
 When a screen looks wrong, there are two possible faults. The data behind it can be wrong, or the data can be right and the display did not follow it. An AI coding agent, a program that reads your code and runs commands for you, cannot tell which, because it cannot see state: the information an app remembers, such as which items are in a cart. This article shows what changes when it can. A small shop's cart badge stays at 0 after "Add to cart". One event, a short record of one change to the state, shows the data was right and the badge was wrong. Then the loop runs to the end: act in the app, observe, form a hypothesis, fix, and verify with a test. The same loop adds a feature.
 
-We build Rocket State, the open-source project whose server produced every result below. The server speaks MCP (the Model Context Protocol, the standard way an agent calls outside tools), The shop is the one the project's [agent page](/agent/) replays, rebuilt here and run again.
+We build Rocket State, the open-source project whose server produced every result below. The server speaks MCP (the Model Context Protocol, the standard way an agent calls outside tools). The shop is modelled on the one the project's [agent page](/agent/) replays, built for this article and run again.
 
 **What is real here.** Our script made the tool calls, over standard input and output to the real server, as an agent's client does, and what follows each call is exactly what the server returned. Our script also made the click, in jsdom (a DOM for Node), standing in for the browser an agent would drive. Every result is the server's, so the run repeats exactly. The sentences that read the results are ours.
 
@@ -172,7 +172,7 @@ A test written once the cause is suspected also catches the bug above. What the 
 
 - **It reads state, and a browser tool or a person drives the app.** The server does not click, take screenshots or read the DOM, so it sits beside the tool that does.
 - **It reads what you connect.** A store reports under a label and through its adapter (a small piece of code that lets the server read one library's store). Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks have adapters, and each reports what its library names.
-- **Rocket State's own engine adds more.** Its pods (the engine's own units of state) report who made a write and what each reaction woke. An adapter reports an origin where its library names one, and no reaction, since a store of another library has none.
+- **Rocket State's own engine adds more.** Its pods (the engine's own units of state) report the origin you give a write and what woke each reaction. An adapter reports an origin where its library names one, and no reaction, since a store of another library has none.
 - **It is for development.** Reporting goes to <Fact name="see.host" />, which is your own machine, and keeps values under keys such as `password` and `token` in the app. With the session behind a build-time check, nothing reports in a production build. The server keeps events in memory only, and shows one app at a time.
 - **Local does not mean private from your model.** What the server returns goes to the agent that asked, and from there to whatever model provider that agent uses. Use synthetic data in development.
 - **Pin the version.** Rocket State is a pre-release until its first full release, and its API can still change between versions.
@@ -180,6 +180,6 @@ A test written once the cause is suspected also catches the bug above. What the 
 
 ## How do you try it yourself?
 
-Run the three steps on a real store: install `rocket-state`, give the store a label with its adapter, turn reporting on behind a development check, and add the server to your agent. Then ask it something the screen cannot answer: "Add a fuel cell to the cart and tell me what that changed." The [agent guide](/agent/) has the setup, the tools and a replay of this same shop, captured from the real server and played back on the page. Each library has its own page under [every library your agent can read](/libraries/).
+Run the three steps on a real store: install `rocket-state`, give the store a label with its adapter, turn reporting on behind a development check, and add the server to your agent. Then ask it something the screen cannot answer: "Add a fuel cell to the cart and tell me what that changed." The [agent guide](/agent/) has the setup, the tools and a replay of a shop like this one, captured from the real server and played back on the page. Each library has its own page under [every library your agent can read](/libraries/).
 
 For the argument behind this loop, read [the missing feedback loop in AI-assisted software engineering](/blog/missing-feedback-loop-in-ai-assisted-engineering). For a Claude Code setup from scratch, read [how to debug React with Claude Code and MCP](/blog/debug-react-with-claude-code-and-mcp). For the same method on a larger checkout with several stores, read [from user interaction to root cause](/blog/from-user-interaction-to-root-cause).

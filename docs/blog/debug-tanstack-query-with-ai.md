@@ -153,7 +153,7 @@ What it reads, as plain facts:
 - **Call tracking wraps the client's methods.** It is the one option that wraps methods of your client, and the function `reportQueryClient` returns puts them back. Without it, nothing of the client is replaced, and a key that matches nothing leaves no trace at all.
 - **Redaction goes by the name of a key.** Values under keys such as `password` and `token` are redacted in the app, and an error leaves as its name and message, never the request it holds. Name secrets as secrets, and trim anything else with `serializeData`, `shouldReportQuery` or `shouldReportMutation`.
 - **It runs in development.** It reports to your own machine, and behind a build-time check a production build carries none of it.
-- **It reports what the caches say.** Rocket State's own engine adds the origin of every write.
+- **It reports what the caches say.** Rocket State's own engine adds an origin for every write you name and what woke each reaction.
 
 If nothing shows up at all, start from [When something does not show up](/agent/troubleshooting).
 

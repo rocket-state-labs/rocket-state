@@ -122,7 +122,7 @@ In bytes, the apps add, over the same app written with React alone, <Fact name="
 
 Most of what a mature Redux app leans on stays on the Redux side, and [Coming from Redux Toolkit](/from/redux-toolkit) says so. These are the trades, with the way round each one:
 
-- **One log of every change.** In Redux every change is a serializable action in one store. In Rocket State every labelled change is reported, with who made it and what it woke. A recipe gives one list of all of them.
+- **One log of every change.** In Redux every change is a serializable action in one store. In Rocket State every labelled change is reported, with the origin you give it and what it woke. A recipe gives one list of all of them.
 - **Middleware that intercepts.** A reducer pod's middleware sees each action after it is applied. If you stop, delay or rewrite actions, or run sagas, that stays in Redux, or follows a recipe.
 - **RTK Query.** An async pod is one request, deliberately. RTK Query keeps working beside pods, and the Redux adapter reads its cache as state and its requests as actions.
 - **Entity helpers and a shared convention.** `createEntityAdapter`, the serializability checks and the style guide give a large team one agreed way to write state. Rocket State's own guide describes its convention as three things a team agrees on: a pod, how it is written, and what reacts to it.
