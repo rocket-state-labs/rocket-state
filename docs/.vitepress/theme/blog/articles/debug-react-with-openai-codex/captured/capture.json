@@ -1,0 +1,351 @@
+{
+  "article": "debug-react-with-openai-codex",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "3a93c00",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "jsdom": "31.0.1",
+      "typescript": "6.0.3"
+    }
+  },
+  "runs": {
+    "investigation": {
+      "name": "investigation",
+      "app": "recipes/blog/debug-react-with-openai-codex/catalog.buggy.ts",
+      "screen": [
+        "page after Fuel: [\"Fuel cell\",\"Xenon tank\"]",
+        "page after In stock only: [\"Fuel cell\",\"Heat shield\",\"Flight suit\"]"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:56969",
+            "appsReportTo": "http://127.0.0.1:56969/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:24:27.098Z",
+            "lastReportReceived": "2026-12-12T05:24:27.115Z",
+            "cursor": "23084934058-23084934057001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Catalog",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 620
+              }
+            ],
+            "labelledPods": [
+              "Catalog"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "23084934058-23084934057001",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 23084934057002,
+                "msSinceSessionStart": 639,
+                "type": "zustand/Catalog",
+                "action": {
+                  "type": "filters/categoryChosen"
+                },
+                "changes": [
+                  {
+                    "path": "Catalog.filters.category",
+                    "after": "fuel"
+                  }
+                ]
+              }
+            ],
+            "cursor": "23084934058-23084934057002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "23084934058-23084934057002",
+            "label": "Catalog",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 23084934057003,
+                "msSinceSessionStart": 644,
+                "type": "zustand/Catalog",
+                "action": {
+                  "type": "filters/inStockToggled"
+                },
+                "changes": [
+                  {
+                    "path": "Catalog.filters.inStockOnly",
+                    "before": false,
+                    "after": true
+                  },
+                  {
+                    "path": "Catalog.filters.category",
+                    "before": "fuel"
+                  }
+                ]
+              }
+            ],
+            "cursor": "23084934058-23084934057003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Catalog.filters"
+          },
+          "result": {
+            "cursor": "23084934058-23084934057003",
+            "path": "Catalog.filters",
+            "state": {
+              "inStockOnly": true
+            }
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/debug-react-with-openai-codex/catalog.ts",
+      "screen": [
+        "page after Fuel: [\"Fuel cell\",\"Xenon tank\"]",
+        "page after In stock only: [\"Fuel cell\"]"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:56971",
+            "appsReportTo": "http://127.0.0.1:56971/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:24:28.268Z",
+            "lastReportReceived": "2026-12-12T05:24:28.285Z",
+            "cursor": "55043363652-55043363651001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Catalog",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 620
+              }
+            ],
+            "labelledPods": [
+              "Catalog"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "55043363652-55043363651001",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 55043363651002,
+                "msSinceSessionStart": 639,
+                "type": "zustand/Catalog",
+                "action": {
+                  "type": "filters/categoryChosen"
+                },
+                "changes": [
+                  {
+                    "path": "Catalog.filters.category",
+                    "after": "fuel"
+                  }
+                ]
+              }
+            ],
+            "cursor": "55043363652-55043363651002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "55043363652-55043363651002",
+            "label": "Catalog",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 55043363651003,
+                "msSinceSessionStart": 644,
+                "type": "zustand/Catalog",
+                "action": {
+                  "type": "filters/inStockToggled"
+                },
+                "changes": [
+                  {
+                    "path": "Catalog.filters.inStockOnly",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              }
+            ],
+            "cursor": "55043363652-55043363651003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Catalog.filters"
+          },
+          "result": {
+            "cursor": "55043363652-55043363651003",
+            "path": "Catalog.filters",
+            "state": {
+              "inStockOnly": true,
+              "category": "fuel"
+            }
+          }
+        }
+      ]
+    },
+    "testBefore": {
+      "name": "testBefore",
+      "app": "recipes/blog/debug-react-with-openai-codex/catalog.spec.tsx",
+      "screen": [
+        "▶ the catalog filters",
+        "  ✖ keeps the chosen category when \"in stock only\" is switched on (1.08375ms)",
+        "  ✖ shows only the in-stock products of the chosen category (13.212584ms)",
+        "✖ the catalog filters (14.616917ms)",
+        "ℹ tests 2",
+        "ℹ suites 1",
+        "ℹ pass 0",
+        "ℹ fail 2",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 512.092833",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at catalog.spec.tsx:27:5",
+        "✖ keeps the chosen category when \"in stock only\" is switched on (1.08375ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+        "  + actual - expected",
+        "  ",
+        "    {",
+        "  -   category: 'fuel',",
+        "      inStockOnly: true",
+        "    }",
+        "  ",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: { inStockOnly: true },",
+        "    expected: { category: 'fuel', inStockOnly: true },",
+        "    operator: 'deepStrictEqual'",
+        "  }",
+        "",
+        "test at catalog.spec.tsx:32:5",
+        "✖ shows only the in-stock products of the chosen category (13.212584ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+        "  + actual - expected",
+        "  ",
+        "    [",
+        "      'Fuel cell',",
+        "  +   'Heat shield',",
+        "  +   'Flight suit'",
+        "    ]",
+        "  ",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: [ 'Fuel cell', 'Heat shield', 'Flight suit' ],",
+        "    expected: [ 'Fuel cell' ],",
+        "    operator: 'deepStrictEqual'",
+        "  }"
+      ],
+      "calls": []
+    },
+    "testAfter": {
+      "name": "testAfter",
+      "app": "recipes/blog/debug-react-with-openai-codex/catalog.spec.tsx",
+      "screen": [
+        "▶ the catalog filters",
+        "  ✔ keeps the chosen category when \"in stock only\" is switched on (0.654875ms)",
+        "  ✔ shows only the in-stock products of the chosen category (13.667417ms)",
+        "✔ the catalog filters (14.649458ms)",
+        "ℹ tests 2",
+        "ℹ suites 1",
+        "ℹ pass 2",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 504.0555"
+      ],
+      "calls": []
+    },
+    "tsc": {
+      "name": "tsc",
+      "app": "recipes/blog/debug-react-with-openai-codex/catalog.buggy.ts",
+      "screen": [
+        "# Version 6.0.3",
+        "",
+        "exit 0"
+      ],
+      "calls": []
+    },
+    "codex": {
+      "name": "codex",
+      "app": "recipes/blog/debug-react-with-openai-codex/catalog.ts",
+      "screen": [
+        "# codex-cli 0.140.0",
+        "# codex mcp add",
+        "Added global MCP server 'rocket-state'.",
+        "# config.toml",
+        "[mcp_servers.rocket-state]",
+        "command = \"npx\"",
+        "args = [\"rocket-state\", \"mcp\"]",
+        "# codex mcp get",
+        "rocket-state",
+        "  enabled: true",
+        "  transport: stdio",
+        "  command: npx",
+        "  args: rocket-state mcp",
+        "  cwd: -",
+        "  env: -",
+        "  remove: codex mcp remove rocket-state"
+      ],
+      "calls": []
+    }
+  }
+}

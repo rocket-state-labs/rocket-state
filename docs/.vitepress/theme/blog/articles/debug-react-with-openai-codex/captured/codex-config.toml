@@ -1,0 +1,3 @@
+[mcp_servers.rocket-state]
+command = "npx"
+args = ["rocket-state", "mcp"]

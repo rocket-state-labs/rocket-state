@@ -1,0 +1,12 @@
+{
+  "events": [
+    {
+      "id": 23084934057002,
+      "type": "zustand/Catalog",
+      "action": { "type": "filters/categoryChosen" },
+      "changes": [{ "path": "Catalog.filters.category", "after": "fuel" }]
+    }
+  ],
+  "cursor": "23084934058-23084934057002",
+  "timedOut": false
+}

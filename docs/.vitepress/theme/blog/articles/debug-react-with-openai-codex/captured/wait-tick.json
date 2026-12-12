@@ -1,0 +1,15 @@
+{
+  "events": [
+    {
+      "id": 23084934057003,
+      "type": "zustand/Catalog",
+      "action": { "type": "filters/inStockToggled" },
+      "changes": [
+        { "path": "Catalog.filters.inStockOnly", "before": false, "after": true },
+        { "path": "Catalog.filters.category", "before": "fuel" }
+      ]
+    }
+  ],
+  "cursor": "23084934058-23084934057003",
+  "timedOut": false
+}
