@@ -23,12 +23,17 @@ export interface BlogPost {
   url: string;
   title: string;
   description: string;
-  /** First published, `YYYY-MM-DD`. */
+  /**
+   * The real day of publication, `YYYY-MM-DD`, for the machines only: the feeds, the sitemap and
+   * the structured data. No page shows a date.
+   */
   date: string;
   /** Last changed in substance, `YYYY-MM-DD`, when it was. */
   updated?: string;
   author: string;
   topic: string;
+  /** Where it stands in the blog's order: lower first (the lowest is the feature). */
+  order?: number;
   keywords: string[];
   takeaways: string[];
   faq: BlogFaqItem[];
@@ -107,6 +112,7 @@ export function toBlogPost({ url, frontmatter, src = '' }: RawArticle): BlogPost
     ...(updated === undefined ? {} : { updated }),
     author: String(frontmatter.author ?? ''),
     topic: String(frontmatter.topic ?? ''),
+    ...(typeof frontmatter.order === 'number' ? { order: frontmatter.order } : {}),
     keywords: textList(frontmatter.keywords),
     takeaways,
     faq,
@@ -122,33 +128,38 @@ export function lastChanged(post: BlogPost): string {
   return post.updated ?? post.date;
 }
 
-/** Newest first; two of one day in the order of their titles, so the order never wavers. */
-export function newestFirst(posts: BlogPost[]): BlogPost[] {
-  return [...posts].sort(
-    (one, other) => other.date.localeCompare(one.date) || one.title.localeCompare(other.title),
-  );
+/**
+ * The blog's order: the articles file decides it (`order`, lower first). An article without one
+ * comes after those with one, by title. The dates decide nothing: articles are published together.
+ */
+export function inReadingOrder(posts: BlogPost[]): BlogPost[] {
+  return [...posts].sort((one, other) => {
+    const first = one.order ?? Number.POSITIVE_INFINITY;
+    const second = other.order ?? Number.POSITIVE_INFINITY;
+    return first === second ? one.title.localeCompare(other.title) : first - second;
+  });
 }
 
-/** What a build shows: in production the published articles; in `vitepress dev` the drafts too. */
+/** What a build shows, in reading order: in production the published articles; in `vitepress dev` the drafts too. */
 export function visiblePosts(posts: BlogPost[], { includeDrafts }: { includeDrafts: boolean }): BlogPost[] {
-  return newestFirst(posts.filter((post) => includeDrafts || !post.isDraft));
+  return inReadingOrder(posts.filter((post) => includeDrafts || !post.isDraft));
 }
 
-/** Up to `count` other articles of the same topic, newest first. */
+/** Up to `count` other articles of the same topic, in reading order. */
 export function relatedPosts(post: BlogPost, posts: BlogPost[], count = 3): BlogPost[] {
-  return newestFirst(posts)
+  return inReadingOrder(posts)
     .filter((other) => other.topic === post.topic && other.slug !== post.slug)
     .slice(0, count);
 }
 
-/** The article published just before this one, and the one just after, in the whole blog. */
-export function neighboursOf(post: BlogPost, posts: BlogPost[]): { newer?: BlogPost; older?: BlogPost } {
-  const ordered = newestFirst(posts);
+/** The article just before this one and the one just after, in the blog's order. */
+export function neighboursOf(post: BlogPost, posts: BlogPost[]): { previous?: BlogPost; next?: BlogPost } {
+  const ordered = inReadingOrder(posts);
   const index = ordered.findIndex((other) => other.slug === post.slug);
   if (index === -1) {
     return {};
   }
-  const newer = ordered[index - 1];
-  const older = ordered[index + 1];
-  return { ...(newer === undefined ? {} : { newer }), ...(older === undefined ? {} : { older }) };
+  const previous = ordered[index - 1];
+  const next = ordered[index + 1];
+  return { ...(previous === undefined ? {} : { previous }), ...(next === undefined ? {} : { next }) };
 }

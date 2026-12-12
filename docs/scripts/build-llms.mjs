@@ -115,15 +115,14 @@ for (const section of nav) {
     addGroup(section.text, group.text, group.items, (page) => ownAddress.test(page.route));
   }
 }
-// The blog: each published article, newest first, linked at its copy in plain Markdown (its
-// address plus `.md`, as llmstxt.org has it), with its dates and description (a draft is never
-// listed: it is not on the site)
+// The blog: each published article, in the blog's order, linked at its copy in plain Markdown (its
+// address plus `.md`, as llmstxt.org has it), with its description (a draft is never listed: it is
+// not on the site)
 const { modules, articles } = await readArticleFiles();
 const published = modules.posts.visiblePosts(articles.map(modules.posts.toBlogPost), { includeDrafts: false });
 lines.push('', '## Blog', '', `- [${modules.site.BLOG_TITLE}](${SITE}/blog/index.md): ${modules.site.BLOG_DESCRIPTION}`);
 for (const post of published) {
-  const dates = post.updated === undefined ? `Published ${post.date}.` : `Published ${post.date}, updated ${post.updated}.`;
-  lines.push(`- [${post.title}](${SITE}${post.url}.md): ${dates} ${post.description}`);
+  lines.push(`- [${post.title}](${SITE}${post.url}.md): ${post.description}`);
 }
 const text = `${lines.join('\n')}\n`;
 

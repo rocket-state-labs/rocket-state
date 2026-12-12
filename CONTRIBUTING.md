@@ -292,8 +292,8 @@ slug is the address, and the address never changes once published (a moved artic
 | :-- | :-- | :-- |
 | `title` | yes | The heading and the `<title>`. 60 characters at most. |
 | `description` | yes | The lede under the title and the meta description: 110 to 160 characters, one or two sentences that answer the title. |
-| `date` | yes | The day it was first published, `YYYY-MM-DD`. Typed, never read from git: pull requests are squashed. |
-| `updated` | no | The day it last changed in substance, `YYYY-MM-DD`, not before `date`. Shown as "Updated", and used as its modified date everywhere. |
+| `date` | yes | The real day of publication, `YYYY-MM-DD`. For the machines only: it is the structured data's `datePublished`, the feeds' item dates, the sitemap's `lastmod` and `article:published_time`. No page shows a date (`pnpm docs:build` fails on a blog page that shows one). |
+| `updated` | no | The day it last changed in substance, `YYYY-MM-DD`, not before `date`. For the machines only, as `date`: `dateModified` and the sitemap's `lastmod`. |
 | `author` | yes | An id from `docs/.vitepress/theme/blog/authors.ts`. |
 | `topic` | yes | An id from `docs/.vitepress/theme/blog/topics.ts`, written on one line (`topic: ai-coding`). |
 | `keywords` | no | A list of at most 8 words or short phrases. |
@@ -301,9 +301,11 @@ slug is the address, and the address never changes once published (a moved artic
 | `faq` | no | 1 to 8 entries of `question` (ending with `?`) and `answer` (plain text: no Markdown, no HTML). Drawn at the article's end and written into its `FAQPage` structured data, from the same entries. |
 | `draft` | no | `draft: true`, on one line: shown by `pnpm docs:dev` with a "Draft" mark, left out of the production build, the index, the topic pages, the feeds, the sitemap, `llms.txt` and the search. |
 | `cover` | no | `{ variant: 2 }` (1 to 12) draws the topic's cover from another throw of the slug; `{ component: Name }` draws a component the theme registers instead. |
+| `order` | no | Where the article stands in the blog: a whole number from 1, each used once. Lower comes first: the lowest is the feature, then the cards, then each pillar's list. An article without one comes after those with one, by title. |
 
 A title or description has no `: ` unless it is quoted (YAML would read a second key). An unquoted
-`date: 2026-12-11` is fine.
+`date: 2026-12-11` is fine. The articles are published together and read in the blog's order, so
+no page shows a date: only the reading time.
 
 **The body.** Markdown, starting at `##` (the title is drawn from `title`), with no heading that
 skips a level. Write a section's heading as the question it answers where it reads naturally
@@ -343,7 +345,8 @@ topic or cover.
 the Markdown copies are written by the production build only: `pnpm docs:build` and
 `pnpm docs:preview` to see them.
 
-**Publishing.** Remove `draft: true` (or set it to `false`), set `date` to the day it ships, run
+**Publishing.** Remove `draft: true` (or set it to `false`), set `date` to the day it ships, give
+it its `order`, run
 `node docs/scripts/build-llms.mjs` (the blog's section of `llms.txt` lists every published article)
 and `pnpm docs:check`, and commit with a `docs(blog): ...` title, which releases nothing.
 

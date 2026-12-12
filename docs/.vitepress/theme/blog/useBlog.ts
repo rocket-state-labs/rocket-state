@@ -39,25 +39,3 @@ export function useBlog() {
 
   return { posts, path, isBlogPage, isArticle, post, topic, author, related, neighbours, topicsInUse };
 }
-
-/** A day as a reader reads it: "December 11, 2026". The day is a calendar day: no time zone moves it. */
-export function formatDay(day: string): string {
-  const [year, month, date] = day.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, date)).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
-}
-
-/** "Dec 11, 2026", for a card. */
-export function formatShortDay(day: string): string {
-  const [year, month, date] = day.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, date)).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
-}

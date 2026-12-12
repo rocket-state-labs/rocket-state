@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * What follows an article, across the page: the way into the docs, more articles of its topic,
- * and the articles published just before and after it.
+ * and the articles just before and after it in the blog's order.
  */
 import { withBase } from 'vitepress';
 import BlogCallToAction from './BlogCallToAction.vue';
@@ -26,14 +26,14 @@ const { isArticle, topic, related, neighbours } = useBlog();
       </div>
     </section>
 
-    <nav v-if="neighbours.newer || neighbours.older" class="rs-bfoot-pager" aria-label="Older and newer articles">
-      <a v-if="neighbours.older" class="is-older" :href="withBase(neighbours.older.url)">
-        <span class="rs-bfoot-pager-label">Older article</span>
-        <span class="rs-bfoot-pager-title">{{ neighbours.older.title }}</span>
+    <nav v-if="neighbours.previous || neighbours.next" class="rs-bfoot-pager" aria-label="Previous and next articles">
+      <a v-if="neighbours.previous" class="is-previous" :href="withBase(neighbours.previous.url)">
+        <span class="rs-bfoot-pager-label">Previous article</span>
+        <span class="rs-bfoot-pager-title">{{ neighbours.previous.title }}</span>
       </a>
-      <a v-if="neighbours.newer" class="is-newer" :href="withBase(neighbours.newer.url)">
-        <span class="rs-bfoot-pager-label">Newer article</span>
-        <span class="rs-bfoot-pager-title">{{ neighbours.newer.title }}</span>
+      <a v-if="neighbours.next" class="is-next" :href="withBase(neighbours.next.url)">
+        <span class="rs-bfoot-pager-label">Next article</span>
+        <span class="rs-bfoot-pager-title">{{ neighbours.next.title }}</span>
       </a>
     </nav>
   </div>
@@ -115,7 +115,7 @@ const { isArticle, topic, related, neighbours } = useBlog();
   outline-offset: 3px;
 }
 
-.rs-bfoot-pager .is-newer {
+.rs-bfoot-pager .is-next {
   grid-column: 2;
   text-align: right;
 }
@@ -151,7 +151,7 @@ const { isArticle, topic, related, neighbours } = useBlog();
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .rs-bfoot-pager .is-newer {
+  .rs-bfoot-pager .is-next {
     grid-column: auto;
     text-align: left;
   }

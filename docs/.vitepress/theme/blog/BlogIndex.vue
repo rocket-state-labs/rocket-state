@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
  * The blog's index (`/blog/`). Its header is the home page's hero: the words on one side and,
- * where the hero plays its scene, the newest article. Then the next articles as cards, with the
- * topics as links above them, the older ones as an archive by year, the topics as tiles, and the
- * feeds. Before the first article is published it is still a finished page: the
+ * where the hero plays its scene, the first article of the blog's order. Then the next articles
+ * as cards, with the topics as links above them, the rest as a dense list by pillar, the topics as
+ * tiles, and the feeds. Before the first article is published it is still a finished page: the
  * picture beside the words is a launch that says the first article is coming.
  */
 import { computed } from 'vue';
@@ -20,11 +20,11 @@ import { BLOG_DESCRIPTION } from './site.ts';
 import { useBlog } from './useBlog.ts';
 
 const { posts, topicsInUse } = useBlog();
-const newest = computed(() => posts[0]);
+const first = computed(() => posts[0]);
 const others = computed(() => posts.slice(1));
 /**
- * Up to twelve articles after the newest are cards; past that, the first nine are, and every
- * older one is a row of the archive: forty cards would read as a wall.
+ * Up to twelve articles after the first are cards; past that, the next nine are, and every
+ * other one is a row of the list by pillar: forty cards would read as a wall.
  */
 const CARDS_SHOWN_WHOLE = 12;
 const CARDS_BEFORE_ARCHIVE = 9;
@@ -42,13 +42,13 @@ const archived = computed(() => others.value.slice(cards.value.length));
       </template>
       <BlogFeedLinks />
       <template #art>
-        <BlogEmpty v-if="newest === undefined" />
-        <BlogFeature v-else :post="newest" />
+        <BlogEmpty v-if="first === undefined" />
+        <BlogFeature v-else :post="first" />
       </template>
     </BlogPageHeader>
 
     <div class="rs-bpage-body">
-      <template v-if="newest !== undefined">
+      <template v-if="first !== undefined">
         <section v-if="cards.length > 0" class="rs-bpage-section" aria-labelledby="every-article">
           <div class="rs-bpage-section-head">
             <h2 id="every-article" class="rs-bpage-section-title">Every article</h2>
@@ -59,7 +59,7 @@ const archived = computed(() => others.value.slice(cards.value.length));
           </div>
         </section>
         <section v-if="archived.length > 0" class="rs-bpage-section" aria-labelledby="earlier">
-          <h2 id="earlier" class="rs-bpage-section-title">Earlier articles</h2>
+          <h2 id="earlier" class="rs-bpage-section-title">More articles</h2>
           <BlogArchive :posts="archived" />
         </section>
         <section v-if="topicsInUse.length > 0" class="rs-bpage-section" aria-labelledby="topics">

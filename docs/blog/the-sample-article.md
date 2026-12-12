@@ -20,6 +20,7 @@ faq:
     answer: Any component the docs register, such as the live stages, the benchmark races and the size figures. A component that draws a figure goes inside a BlogFigure, whose caption says what it shows.
   - question: How does a language model read an article?
     answer: Every published article is also written as clean Markdown next to its page, and the site's llms.txt lists each one with its address and description.
+order: 1
 draft: true
 ---
 

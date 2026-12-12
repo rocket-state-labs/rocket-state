@@ -12,7 +12,9 @@
 //      chrome, not the page, so it is left out of the check and counted apart, never silenced.
 //   4. Every page has its Markdown copy, linked from its head; the home page and the docs pages
 //      carry their structured data, and every block of it parses.
-//   5. No draft is anywhere in the build, every published article has its Markdown copy, the
+//   5. No page of the blog shows a date: no <time>, and no month next to a year in its text (the
+//      footer's copyright aside). The real day of publication is the machines' alone.
+//   6. No draft is anywhere in the build, every published article has its Markdown copy, the
 //      feeds are there, and `robots.txt` is the repository's own file, the only one.
 //
 //   node docs/scripts/check-built-site.mjs
@@ -100,6 +102,14 @@ for (const file of pages) {
   }
   if (!page.startsWith('blog/')) continue;
   if (countIn(head, /<link rel="canonical"/g) !== 1) report('has no single canonical link');
+  const shown = html
+    .slice(html.indexOf('<body'))
+    .replace(/<footer class="rs-lfoot[\s\S]*?<\/footer>/, '')
+    .replace(/<(script|style)[\s\S]*?<\/\1>/g, '')
+    .replace(/<[^>]+>/g, ' ');
+  if (/<time[\s>]/.test(html.slice(html.indexOf('<body')))) report('shows a <time>');
+  const MONTH = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?';
+  if (new RegExp(`\\b${MONTH}\\s+(?:\\d{1,2},?\\s+)?\\d{4}\\b`).test(shown)) report('shows a date');
   if (/nosnippet|max-snippet|noarchive|data-nosnippet/i.test(html)) report('refuses a snippet');
 }
 

@@ -87,6 +87,11 @@ export async function checkBlog() {
     if (modules.topics.topicOf(post.topic) !== undefined) messages.push(...checkPictures(modules, post, manifest));
     problems.push(...messages.map((message) => ({ file, message })));
   }
+  // Each order belongs to one article: it decides the feature, the cards and each pillar's list
+  const orders = articles.map((article) => ({ slug: modules.posts.toBlogPost(article).slug, order: article.frontmatter.order }));
+  for (const { slug, problem } of modules.contract.checkOrders(orders)) {
+    problems.push({ file: join(docsDir, `blog/${slug}.md`), message: problem });
+  }
   for (const { slug, svg } of topicCovers(modules)) {
     const coverFile = join(blogPublicDir, 'covers', `${slug}.svg`);
     if (!existsSync(coverFile) || readFileSync(coverFile, 'utf8') !== svg) {

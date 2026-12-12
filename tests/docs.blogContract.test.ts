@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AUTHORS, initialsOf } from '../docs/.vitepress/theme/blog/authors';
-import { checkArticle } from '../docs/.vitepress/theme/blog/contract';
+import { checkArticle, checkOrders } from '../docs/.vitepress/theme/blog/contract';
 import { TOPICS } from '../docs/.vitepress/theme/blog/topics';
 import { listArticleFiles, withArticles } from '../docs/.vitepress/theme/blog/blogFiles';
 import { articleSource, validFrontmatter } from './helpers/blogPosts';
@@ -99,6 +99,15 @@ describe('the contract of a blog article', () => {
     ]) {
       expect(check({ ...validFrontmatter(), cover })).toHaveLength(1);
     }
+  });
+
+  it('takes an order from 1 up, and each order once', () => {
+    expect(check({ ...validFrontmatter(), order: 3 })).toEqual([]);
+    expect(check({ ...validFrontmatter(), order: 0 })).toHaveLength(1);
+    expect(check({ ...validFrontmatter(), order: 1.5 })).toHaveLength(1);
+    expect(checkOrders([{ slug: 'a', order: 1 }, { slug: 'b' }, { slug: 'c', order: 1 }])).toEqual([
+      { slug: 'c', problem: "`order: 1` is also a's: each order is one article's" },
+    ]);
   });
 
   it('names a field that is not part of the contract', () => {

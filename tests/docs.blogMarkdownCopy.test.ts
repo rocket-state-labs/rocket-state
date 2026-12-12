@@ -21,16 +21,14 @@ describe('the Markdown copy of an article', () => {
     readSnippet: noSnippets,
   });
 
-  it('opens with the title, the description, the addresses, the dates, the author and the topic', () => {
-    expect(copy.split('\n').slice(0, 12)).toEqual([
+  it('opens with the title, the description, the addresses, the author and the topic, and no date', () => {
+    expect(copy.split('\n').slice(0, 10)).toEqual([
       '# Reading a Redux store from a coding agent',
       '',
       '> How an agent reads what every dispatched action did to a Redux store.',
       '',
       '- Address: https://rocket-state.com/blog/reading-a-redux-store',
       '- Markdown: https://rocket-state.com/blog/reading-a-redux-store.md',
-      '- Published: 2026-12-01',
-      '- Updated: 2026-12-04',
       '- Author: [The Rocket State team](https://rocket-state.com/blog/authors/rocket-state-team)',
       '- Topic: AI coding',
       '- Keywords: redux, mcp',

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * An article in a list: its cover, its topic, its title (the link: the whole card answers the
- * pointer), its description, its date and its reading time. The index, a topic's page and the
+ * pointer), its description and its reading time. The index, a topic's page and the
  * end of an article draw it alike.
  */
 import { withBase } from 'vitepress';
@@ -9,7 +9,6 @@ import { computed } from 'vue';
 import BlogCover from './BlogCover.vue';
 import type { BlogPost } from './posts.ts';
 import { topicOf } from './topics.ts';
-import { formatShortDay } from './useBlog.ts';
 
 const props = withDefaults(defineProps<{ post: BlogPost; headingLevel?: 'h2' | 'h3' }>(), {
   headingLevel: 'h3',
@@ -37,8 +36,6 @@ const topic = computed(() => topicOf(props.post.topic));
       </component>
       <p class="rs-bcard-description">{{ post.description }}</p>
       <p class="rs-bcard-meta">
-        <time :datetime="post.date">{{ formatShortDay(post.date) }}</time>
-        <span aria-hidden="true">·</span>
         <span>{{ post.readingMinutes }} min read</span>
       </p>
     </div>

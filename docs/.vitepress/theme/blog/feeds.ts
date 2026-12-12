@@ -1,6 +1,6 @@
 import type { BlogAuthor } from './authors.ts';
 import type { BlogPost } from './posts.ts';
-import { lastChanged, newestFirst } from './posts.ts';
+import { lastChanged, inReadingOrder } from './posts.ts';
 import {
   absoluteUrl,
   BLOG_DESCRIPTION,
@@ -55,7 +55,7 @@ function newestChange(posts: BlogPost[]): string | undefined {
 }
 
 export function rssFeed({ posts, authorOf, topicOf }: FeedContext): string {
-  const ordered = newestFirst(posts);
+  const ordered = inReadingOrder(posts);
   const newest = newestChange(ordered);
   const items = ordered.map((post) => {
     const url = absoluteUrl(post.url);
@@ -91,7 +91,7 @@ export function rssFeed({ posts, authorOf, topicOf }: FeedContext): string {
 }
 
 export function jsonFeed({ posts, authorOf, topicOf }: FeedContext): string {
-  const items = newestFirst(posts).map((post) => {
+  const items = inReadingOrder(posts).map((post) => {
     const author = authorOf(post.author);
     return {
       id: absoluteUrl(post.url),

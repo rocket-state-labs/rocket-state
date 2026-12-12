@@ -84,7 +84,7 @@ for (const page of pages) {
 }
 
 // The blog's lists: the index, each topic's page and each author's, as lists of articles
-const item = (post) => `- [${post.title}](${SITE}${markdownAddressOf(post.url)}): Published ${post.date}. ${post.description}`;
+const item = (post) => `- [${post.title}](${SITE}${markdownAddressOf(post.url)}): ${post.description}`;
 const listPage = (url, title, lede, chosen) =>
   `# ${title}\n\n> ${lede}\n\n## Articles\n\n${chosen.length === 0 ? 'No article is published yet.' : chosen.map(item).join('\n')}\n\n---\n\nThe page this copy was written from: ${SITE}${url}\n`;
 write('/blog/', listPage('/blog/', site.BLOG_TITLE, site.BLOG_DESCRIPTION, posts));
