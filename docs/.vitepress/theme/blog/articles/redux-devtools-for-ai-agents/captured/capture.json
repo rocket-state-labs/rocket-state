@@ -3,7 +3,7 @@
   "capturedWith": {
     "release": "0.1.0-alpha.0",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "1f4f3c1",
+    "commit": "da6db1a",
     "node": "24.5.0",
     "libraries": {
       "@reduxjs/toolkit": "2.15.0",
@@ -26,13 +26,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58286",
-            "appsReportTo": "http://127.0.0.1:58286/events",
+            "url": "http://127.0.0.1:58571",
+            "appsReportTo": "http://127.0.0.1:58571/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:53:32.619Z",
-            "lastReportReceived": "2026-12-12T05:53:32.633Z",
-            "cursor": "11397216431-11397216430001",
+            "sessionStarted": "2026-12-12T06:01:59.109Z",
+            "lastReportReceived": "2026-12-12T06:01:59.125Z",
+            "cursor": "2274755265-2274755264001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -57,13 +57,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58286",
-            "appsReportTo": "http://127.0.0.1:58286/events",
+            "url": "http://127.0.0.1:58571",
+            "appsReportTo": "http://127.0.0.1:58571/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:53:32.619Z",
-            "lastReportReceived": "2026-12-12T05:53:34.252Z",
-            "cursor": "11397216431-11397216430023",
+            "sessionStarted": "2026-12-12T06:01:59.109Z",
+            "lastReportReceived": "2026-12-12T06:02:00.740Z",
+            "cursor": "2274755265-2274755264023",
             "eventsHeld": 23,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -75,7 +75,7 @@
                 "label": "Shop",
                 "source": "redux",
                 "events": 23,
-                "msSinceLastChange": 36
+                "msSinceLastChange": 38
               }
             ],
             "labelledPods": [
@@ -86,7 +86,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "11397216431-11397216430023",
+            "since": "2274755265-2274755264023",
             "except": {
               "action": "heartbeat"
             },
@@ -96,7 +96,7 @@
           "result": {
             "events": [
               {
-                "id": 11397216430030,
+                "id": 2274755264030,
                 "msSinceSessionStart": 1970,
                 "type": "redux/Shop",
                 "action": {
@@ -117,8 +117,8 @@
                 ]
               },
               {
-                "id": 11397216430031,
-                "msSinceSessionStart": 1971,
+                "id": 2274755264031,
+                "msSinceSessionStart": 1970,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/totalsRecalculated"
@@ -132,21 +132,21 @@
                 ]
               }
             ],
-            "cursor": "11397216431-11397216430035",
+            "cursor": "2274755265-2274755264035",
             "timedOut": false
           }
         },
         {
           "tool": "list_events",
           "args": {
-            "since": "11397216431-11397216430001",
+            "since": "2274755265-2274755264001",
             "limit": 100
           },
           "result": {
             "events": [
               {
-                "id": 11397216430002,
-                "msSinceSessionStart": 667,
+                "id": 2274755264002,
+                "msSinceSessionStart": 668,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -156,8 +156,8 @@
                 ]
               },
               {
-                "id": 11397216430003,
-                "msSinceSessionStart": 716,
+                "id": 2274755264003,
+                "msSinceSessionStart": 718,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -167,8 +167,8 @@
                 ]
               },
               {
-                "id": 11397216430004,
-                "msSinceSessionStart": 766,
+                "id": 2274755264004,
+                "msSinceSessionStart": 769,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -178,8 +178,8 @@
                 ]
               },
               {
-                "id": 11397216430005,
-                "msSinceSessionStart": 818,
+                "id": 2274755264005,
+                "msSinceSessionStart": 819,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -189,8 +189,8 @@
                 ]
               },
               {
-                "id": 11397216430006,
-                "msSinceSessionStart": 865,
+                "id": 2274755264006,
+                "msSinceSessionStart": 866,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -205,8 +205,8 @@
                 ]
               },
               {
-                "id": 11397216430007,
-                "msSinceSessionStart": 868,
+                "id": 2274755264007,
+                "msSinceSessionStart": 869,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -216,7 +216,7 @@
                 ]
               },
               {
-                "id": 11397216430008,
+                "id": 2274755264008,
                 "msSinceSessionStart": 920,
                 "type": "redux/Shop",
                 "action": {
@@ -227,8 +227,8 @@
                 ]
               },
               {
-                "id": 11397216430009,
-                "msSinceSessionStart": 970,
+                "id": 2274755264009,
+                "msSinceSessionStart": 971,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -238,8 +238,8 @@
                 ]
               },
               {
-                "id": 11397216430010,
-                "msSinceSessionStart": 1021,
+                "id": 2274755264010,
+                "msSinceSessionStart": 1023,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -249,8 +249,8 @@
                 ]
               },
               {
-                "id": 11397216430011,
-                "msSinceSessionStart": 1073,
+                "id": 2274755264011,
+                "msSinceSessionStart": 1072,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -260,8 +260,8 @@
                 ]
               },
               {
-                "id": 11397216430012,
-                "msSinceSessionStart": 1124,
+                "id": 2274755264012,
+                "msSinceSessionStart": 1123,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -271,8 +271,8 @@
                 ]
               },
               {
-                "id": 11397216430013,
-                "msSinceSessionStart": 1174,
+                "id": 2274755264013,
+                "msSinceSessionStart": 1173,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -282,8 +282,8 @@
                 ]
               },
               {
-                "id": 11397216430014,
-                "msSinceSessionStart": 1226,
+                "id": 2274755264014,
+                "msSinceSessionStart": 1224,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -293,7 +293,7 @@
                 ]
               },
               {
-                "id": 11397216430015,
+                "id": 2274755264015,
                 "msSinceSessionStart": 1267,
                 "type": "redux/Shop",
                 "action": {
@@ -309,8 +309,8 @@
                 ]
               },
               {
-                "id": 11397216430016,
-                "msSinceSessionStart": 1276,
+                "id": 2274755264016,
+                "msSinceSessionStart": 1274,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -320,8 +320,8 @@
                 ]
               },
               {
-                "id": 11397216430017,
-                "msSinceSessionStart": 1327,
+                "id": 2274755264017,
+                "msSinceSessionStart": 1325,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -331,8 +331,8 @@
                 ]
               },
               {
-                "id": 11397216430018,
-                "msSinceSessionStart": 1378,
+                "id": 2274755264018,
+                "msSinceSessionStart": 1376,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -342,8 +342,8 @@
                 ]
               },
               {
-                "id": 11397216430019,
-                "msSinceSessionStart": 1429,
+                "id": 2274755264019,
+                "msSinceSessionStart": 1426,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -353,8 +353,8 @@
                 ]
               },
               {
-                "id": 11397216430020,
-                "msSinceSessionStart": 1480,
+                "id": 2274755264020,
+                "msSinceSessionStart": 1477,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -364,8 +364,8 @@
                 ]
               },
               {
-                "id": 11397216430021,
-                "msSinceSessionStart": 1531,
+                "id": 2274755264021,
+                "msSinceSessionStart": 1528,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -375,8 +375,8 @@
                 ]
               },
               {
-                "id": 11397216430022,
-                "msSinceSessionStart": 1582,
+                "id": 2274755264022,
+                "msSinceSessionStart": 1580,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -386,8 +386,8 @@
                 ]
               },
               {
-                "id": 11397216430023,
-                "msSinceSessionStart": 1633,
+                "id": 2274755264023,
+                "msSinceSessionStart": 1631,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -397,8 +397,8 @@
                 ]
               },
               {
-                "id": 11397216430024,
-                "msSinceSessionStart": 1684,
+                "id": 2274755264024,
+                "msSinceSessionStart": 1682,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -408,8 +408,8 @@
                 ]
               },
               {
-                "id": 11397216430025,
-                "msSinceSessionStart": 1734,
+                "id": 2274755264025,
+                "msSinceSessionStart": 1733,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -419,8 +419,8 @@
                 ]
               },
               {
-                "id": 11397216430026,
-                "msSinceSessionStart": 1785,
+                "id": 2274755264026,
+                "msSinceSessionStart": 1784,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -430,8 +430,8 @@
                 ]
               },
               {
-                "id": 11397216430027,
-                "msSinceSessionStart": 1836,
+                "id": 2274755264027,
+                "msSinceSessionStart": 1834,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -441,8 +441,8 @@
                 ]
               },
               {
-                "id": 11397216430028,
-                "msSinceSessionStart": 1887,
+                "id": 2274755264028,
+                "msSinceSessionStart": 1885,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -452,8 +452,8 @@
                 ]
               },
               {
-                "id": 11397216430029,
-                "msSinceSessionStart": 1939,
+                "id": 2274755264029,
+                "msSinceSessionStart": 1936,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -463,7 +463,7 @@
                 ]
               },
               {
-                "id": 11397216430030,
+                "id": 2274755264030,
                 "msSinceSessionStart": 1970,
                 "type": "redux/Shop",
                 "action": {
@@ -476,8 +476,8 @@
                 ]
               },
               {
-                "id": 11397216430031,
-                "msSinceSessionStart": 1971,
+                "id": 2274755264031,
+                "msSinceSessionStart": 1970,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/totalsRecalculated"
@@ -487,8 +487,8 @@
                 ]
               },
               {
-                "id": 11397216430032,
-                "msSinceSessionStart": 1990,
+                "id": 2274755264032,
+                "msSinceSessionStart": 1987,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -498,8 +498,8 @@
                 ]
               },
               {
-                "id": 11397216430033,
-                "msSinceSessionStart": 2040,
+                "id": 2274755264033,
+                "msSinceSessionStart": 2038,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -509,8 +509,8 @@
                 ]
               },
               {
-                "id": 11397216430034,
-                "msSinceSessionStart": 2092,
+                "id": 2274755264034,
+                "msSinceSessionStart": 2088,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -520,8 +520,8 @@
                 ]
               },
               {
-                "id": 11397216430035,
-                "msSinceSessionStart": 2143,
+                "id": 2274755264035,
+                "msSinceSessionStart": 2139,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -531,21 +531,21 @@
                 ]
               }
             ],
-            "cursor": "11397216431-11397216430035"
+            "cursor": "2274755265-2274755264035"
           }
         },
         {
           "tool": "list_events",
           "args": {
-            "since": "11397216431-11397216430001",
+            "since": "2274755265-2274755264001",
             "path": "Shop.cart",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 11397216430006,
-                "msSinceSessionStart": 865,
+                "id": 2274755264006,
+                "msSinceSessionStart": 866,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -570,7 +570,7 @@
                 ]
               },
               {
-                "id": 11397216430015,
+                "id": 2274755264015,
                 "msSinceSessionStart": 1267,
                 "type": "redux/Shop",
                 "action": {
@@ -596,7 +596,7 @@
                 ]
               },
               {
-                "id": 11397216430030,
+                "id": 2274755264030,
                 "msSinceSessionStart": 1970,
                 "type": "redux/Shop",
                 "action": {
@@ -617,8 +617,8 @@
                 ]
               },
               {
-                "id": 11397216430031,
-                "msSinceSessionStart": 1971,
+                "id": 2274755264031,
+                "msSinceSessionStart": 1970,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/totalsRecalculated"
@@ -632,7 +632,7 @@
                 ]
               }
             ],
-            "cursor": "11397216431-11397216430035"
+            "cursor": "2274755265-2274755264035"
           }
         },
         {
@@ -641,7 +641,7 @@
             "path": "Shop.cart"
           },
           "result": {
-            "cursor": "11397216431-11397216430035",
+            "cursor": "2274755265-2274755264035",
             "path": "Shop.cart",
             "state": {
               "items": [
@@ -676,13 +676,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58288",
-            "appsReportTo": "http://127.0.0.1:58288/events",
+            "url": "http://127.0.0.1:58574",
+            "appsReportTo": "http://127.0.0.1:58574/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:53:35.483Z",
-            "lastReportReceived": "2026-12-12T05:53:35.498Z",
-            "cursor": "50443908692-50443908691001",
+            "sessionStarted": "2026-12-12T06:02:02.169Z",
+            "lastReportReceived": "2026-12-12T06:02:02.184Z",
+            "cursor": "28922156619-28922156618001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -694,7 +694,7 @@
                 "label": "Shop",
                 "source": "redux",
                 "events": 1,
-                "msSinceLastChange": 601
+                "msSinceLastChange": 597
               }
             ],
             "labelledPods": [
@@ -707,13 +707,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58288",
-            "appsReportTo": "http://127.0.0.1:58288/events",
+            "url": "http://127.0.0.1:58574",
+            "appsReportTo": "http://127.0.0.1:58574/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:53:35.483Z",
-            "lastReportReceived": "2026-12-12T05:53:37.121Z",
-            "cursor": "50443908692-50443908691023",
+            "sessionStarted": "2026-12-12T06:02:02.169Z",
+            "lastReportReceived": "2026-12-12T06:02:03.799Z",
+            "cursor": "28922156619-28922156618023",
             "eventsHeld": 23,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -725,7 +725,7 @@
                 "label": "Shop",
                 "source": "redux",
                 "events": 23,
-                "msSinceLastChange": 36
+                "msSinceLastChange": 35
               }
             ],
             "labelledPods": [
@@ -736,7 +736,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "50443908692-50443908691023",
+            "since": "28922156619-28922156618023",
             "except": {
               "action": "heartbeat"
             },
@@ -746,8 +746,8 @@
           "result": {
             "events": [
               {
-                "id": 50443908691030,
-                "msSinceSessionStart": 1976,
+                "id": 28922156618030,
+                "msSinceSessionStart": 1966,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/couponApplied",
@@ -767,29 +767,29 @@
                 ]
               },
               {
-                "id": 50443908691031,
-                "msSinceSessionStart": 1977,
+                "id": 28922156618031,
+                "msSinceSessionStart": 1967,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/totalsRecalculated"
                 }
               }
             ],
-            "cursor": "50443908692-50443908691035",
+            "cursor": "28922156619-28922156618035",
             "timedOut": false
           }
         },
         {
           "tool": "list_events",
           "args": {
-            "since": "50443908692-50443908691001",
+            "since": "28922156619-28922156618001",
             "limit": 100
           },
           "result": {
             "events": [
               {
-                "id": 50443908691002,
-                "msSinceSessionStart": 671,
+                "id": 28922156618002,
+                "msSinceSessionStart": 664,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -799,8 +799,8 @@
                 ]
               },
               {
-                "id": 50443908691003,
-                "msSinceSessionStart": 721,
+                "id": 28922156618003,
+                "msSinceSessionStart": 714,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -810,8 +810,8 @@
                 ]
               },
               {
-                "id": 50443908691004,
-                "msSinceSessionStart": 772,
+                "id": 28922156618004,
+                "msSinceSessionStart": 766,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -821,8 +821,8 @@
                 ]
               },
               {
-                "id": 50443908691005,
-                "msSinceSessionStart": 824,
+                "id": 28922156618005,
+                "msSinceSessionStart": 816,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -832,8 +832,8 @@
                 ]
               },
               {
-                "id": 50443908691006,
-                "msSinceSessionStart": 871,
+                "id": 28922156618006,
+                "msSinceSessionStart": 864,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -848,8 +848,8 @@
                 ]
               },
               {
-                "id": 50443908691007,
-                "msSinceSessionStart": 873,
+                "id": 28922156618007,
+                "msSinceSessionStart": 866,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -859,8 +859,8 @@
                 ]
               },
               {
-                "id": 50443908691008,
-                "msSinceSessionStart": 924,
+                "id": 28922156618008,
+                "msSinceSessionStart": 917,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -870,8 +870,8 @@
                 ]
               },
               {
-                "id": 50443908691009,
-                "msSinceSessionStart": 974,
+                "id": 28922156618009,
+                "msSinceSessionStart": 969,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -881,8 +881,8 @@
                 ]
               },
               {
-                "id": 50443908691010,
-                "msSinceSessionStart": 1026,
+                "id": 28922156618010,
+                "msSinceSessionStart": 1019,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -892,8 +892,8 @@
                 ]
               },
               {
-                "id": 50443908691011,
-                "msSinceSessionStart": 1077,
+                "id": 28922156618011,
+                "msSinceSessionStart": 1071,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -903,8 +903,8 @@
                 ]
               },
               {
-                "id": 50443908691012,
-                "msSinceSessionStart": 1127,
+                "id": 28922156618012,
+                "msSinceSessionStart": 1122,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -914,8 +914,8 @@
                 ]
               },
               {
-                "id": 50443908691013,
-                "msSinceSessionStart": 1178,
+                "id": 28922156618013,
+                "msSinceSessionStart": 1173,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -925,8 +925,8 @@
                 ]
               },
               {
-                "id": 50443908691014,
-                "msSinceSessionStart": 1229,
+                "id": 28922156618014,
+                "msSinceSessionStart": 1224,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -936,8 +936,8 @@
                 ]
               },
               {
-                "id": 50443908691015,
-                "msSinceSessionStart": 1273,
+                "id": 28922156618015,
+                "msSinceSessionStart": 1265,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -952,8 +952,8 @@
                 ]
               },
               {
-                "id": 50443908691016,
-                "msSinceSessionStart": 1279,
+                "id": 28922156618016,
+                "msSinceSessionStart": 1275,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -963,8 +963,8 @@
                 ]
               },
               {
-                "id": 50443908691017,
-                "msSinceSessionStart": 1331,
+                "id": 28922156618017,
+                "msSinceSessionStart": 1325,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -974,8 +974,8 @@
                 ]
               },
               {
-                "id": 50443908691018,
-                "msSinceSessionStart": 1383,
+                "id": 28922156618018,
+                "msSinceSessionStart": 1376,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -985,8 +985,8 @@
                 ]
               },
               {
-                "id": 50443908691019,
-                "msSinceSessionStart": 1434,
+                "id": 28922156618019,
+                "msSinceSessionStart": 1427,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -996,8 +996,8 @@
                 ]
               },
               {
-                "id": 50443908691020,
-                "msSinceSessionStart": 1486,
+                "id": 28922156618020,
+                "msSinceSessionStart": 1478,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1007,8 +1007,8 @@
                 ]
               },
               {
-                "id": 50443908691021,
-                "msSinceSessionStart": 1536,
+                "id": 28922156618021,
+                "msSinceSessionStart": 1528,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1018,8 +1018,8 @@
                 ]
               },
               {
-                "id": 50443908691022,
-                "msSinceSessionStart": 1587,
+                "id": 28922156618022,
+                "msSinceSessionStart": 1579,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1029,8 +1029,8 @@
                 ]
               },
               {
-                "id": 50443908691023,
-                "msSinceSessionStart": 1637,
+                "id": 28922156618023,
+                "msSinceSessionStart": 1629,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1040,8 +1040,8 @@
                 ]
               },
               {
-                "id": 50443908691024,
-                "msSinceSessionStart": 1688,
+                "id": 28922156618024,
+                "msSinceSessionStart": 1680,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1051,8 +1051,8 @@
                 ]
               },
               {
-                "id": 50443908691025,
-                "msSinceSessionStart": 1739,
+                "id": 28922156618025,
+                "msSinceSessionStart": 1731,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1062,8 +1062,8 @@
                 ]
               },
               {
-                "id": 50443908691026,
-                "msSinceSessionStart": 1790,
+                "id": 28922156618026,
+                "msSinceSessionStart": 1782,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1073,8 +1073,8 @@
                 ]
               },
               {
-                "id": 50443908691027,
-                "msSinceSessionStart": 1841,
+                "id": 28922156618027,
+                "msSinceSessionStart": 1832,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1084,8 +1084,8 @@
                 ]
               },
               {
-                "id": 50443908691028,
-                "msSinceSessionStart": 1892,
+                "id": 28922156618028,
+                "msSinceSessionStart": 1883,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1095,8 +1095,8 @@
                 ]
               },
               {
-                "id": 50443908691029,
-                "msSinceSessionStart": 1943,
+                "id": 28922156618029,
+                "msSinceSessionStart": 1934,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1106,8 +1106,8 @@
                 ]
               },
               {
-                "id": 50443908691030,
-                "msSinceSessionStart": 1976,
+                "id": 28922156618030,
+                "msSinceSessionStart": 1966,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/couponApplied",
@@ -1119,16 +1119,16 @@
                 ]
               },
               {
-                "id": 50443908691031,
-                "msSinceSessionStart": 1977,
+                "id": 28922156618031,
+                "msSinceSessionStart": 1967,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/totalsRecalculated"
                 }
               },
               {
-                "id": 50443908691032,
-                "msSinceSessionStart": 1994,
+                "id": 28922156618032,
+                "msSinceSessionStart": 1985,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1138,8 +1138,8 @@
                 ]
               },
               {
-                "id": 50443908691033,
-                "msSinceSessionStart": 2045,
+                "id": 28922156618033,
+                "msSinceSessionStart": 2036,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1149,8 +1149,8 @@
                 ]
               },
               {
-                "id": 50443908691034,
-                "msSinceSessionStart": 2096,
+                "id": 28922156618034,
+                "msSinceSessionStart": 2087,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1160,8 +1160,8 @@
                 ]
               },
               {
-                "id": 50443908691035,
-                "msSinceSessionStart": 2147,
+                "id": 28922156618035,
+                "msSinceSessionStart": 2138,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ui/heartbeat"
@@ -1171,21 +1171,21 @@
                 ]
               }
             ],
-            "cursor": "50443908692-50443908691035"
+            "cursor": "28922156619-28922156618035"
           }
         },
         {
           "tool": "list_events",
           "args": {
-            "since": "50443908692-50443908691001",
+            "since": "28922156619-28922156618001",
             "path": "Shop.cart",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 50443908691006,
-                "msSinceSessionStart": 871,
+                "id": 28922156618006,
+                "msSinceSessionStart": 864,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -1210,8 +1210,8 @@
                 ]
               },
               {
-                "id": 50443908691015,
-                "msSinceSessionStart": 1273,
+                "id": 28922156618015,
+                "msSinceSessionStart": 1265,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -1236,8 +1236,8 @@
                 ]
               },
               {
-                "id": 50443908691030,
-                "msSinceSessionStart": 1976,
+                "id": 28922156618030,
+                "msSinceSessionStart": 1966,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/couponApplied",
@@ -1257,7 +1257,7 @@
                 ]
               }
             ],
-            "cursor": "50443908692-50443908691035"
+            "cursor": "28922156619-28922156618035"
           }
         },
         {
@@ -1266,7 +1266,7 @@
             "path": "Shop.cart"
           },
           "result": {
-            "cursor": "50443908692-50443908691035",
+            "cursor": "28922156619-28922156618035",
             "path": "Shop.cart",
             "state": {
               "items": [

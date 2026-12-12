@@ -9,7 +9,7 @@ if (process.env.NODE_ENV !== 'production') {
 const wait = (/** @type {number} */ milliseconds) =>
   new Promise((done) => setTimeout(done, milliseconds));
 
-/** @param {typeof import('./store.mjs')} cart */
+/** @param {typeof import('./store.ts')} cart */
 export function openShop(cart) {
   const { store } = cart;
   const screen = () => console.log(`screen: total ${store.getState().cart.total}`);

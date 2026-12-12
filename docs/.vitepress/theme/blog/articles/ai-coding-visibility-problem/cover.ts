@@ -102,7 +102,7 @@ export function cover(): string {
   ].join('');
 
   // The reducer, and the one name it reads that the payload does not have
-  const code = editorWindow(palette, { x: 36, y: 388, width: 400, height: 176 }, 'shop-app.mjs', [
+  const code = editorWindow(palette, { x: 36, y: 388, width: 400, height: 176 }, 'shop-app.ts', [
     '.addCase(loadProducts.fulfilled,',
     '  (state, action) => {',
     '    state.list = action.payload',

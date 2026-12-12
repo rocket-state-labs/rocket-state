@@ -3,7 +3,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { rocketStateMcp } from 'rocket-state/adapters';
 import { reduxReporter } from 'rocket-state/adapters/redux';
-import { cart, session } from './cart-slice.mjs';
+import { cart, session } from './cart-slice.ts';
 
 // #region store
 if (process.env.NODE_ENV !== 'production') {

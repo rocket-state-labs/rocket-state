@@ -49,9 +49,9 @@ The cart holds a fuel cell (25) and an antenna (15). A SAVE10 coupon takes 10 pe
 
 A reducer is a function that returns the next state from the current state and an action. Here it applies the coupon. A listener, code that runs when a given action is dispatched, also reacts to `cart/couponApplied` and dispatches a recalculation that applies it again:
 
-<<< @/../recipes/blog/redux-devtools-for-ai-agents/store.mjs#reducers
+<<< @/../recipes/blog/redux-devtools-for-ai-agents/store.ts#reducers
 
-<<< @/../recipes/blog/redux-devtools-for-ai-agents/store.mjs#listener
+<<< @/../recipes/blog/redux-devtools-for-ai-agents/store.ts#listener
 
 The full example is in the repository:
 
@@ -85,7 +85,7 @@ Our script kept a cursor, waited for the next event that was not a heartbeat, an
 
 The coupon worked: <Fact name="reduxagent.appliedBefore" /> became <Fact name="reduxagent.appliedAfter" />. Then a second action, dispatched by the listener in the same millisecond, took <Fact name="reduxagent.appliedAfter" /> to <Fact name="reduxagent.recalculatedAfter" />. The events come in the order the reducers ran them, so the listener's dispatch follows the action that woke it. Compute the recalculation from the items, not from the total, and the same call returns the same two events with no `changes` on the second: it ran and changed nothing, and the total ends at <Fact name="reduxagent.fixedTotal" />.
 
-<<< @/../recipes/blog/redux-devtools-for-ai-agents/store-fixed.mjs#fix
+<<< @/../recipes/blog/redux-devtools-for-ai-agents/store-fixed.ts#fix
 
 <BlogVisual id="reduxagent.fix" />
 

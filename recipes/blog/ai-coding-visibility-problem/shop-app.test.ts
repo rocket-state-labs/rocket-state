@@ -103,20 +103,20 @@ describe('the product list of the article', () => {
   }
 
   it('prints what the capture says each run showed', async () => {
-    expect(await screenOf('./shop-app.mjs', 'empty')).toEqual(capture.runs.empty.screen);
+    expect(await screenOf('./shop-app.ts', 'empty')).toEqual(capture.runs.empty.screen);
     vi.resetModules();
-    expect(await screenOf('./shop-app.mjs', 'renamed')).toEqual(capture.runs.renamed.screen);
+    expect(await screenOf('./shop-app.ts', 'renamed')).toEqual(capture.runs.renamed.screen);
     vi.resetModules();
-    expect(await screenOf('./shop-app-fixed.mjs', 'renamed')).toEqual(capture.runs.fixed.screen);
+    expect(await screenOf('./shop-app-fixed.ts', 'renamed')).toEqual(capture.runs.fixed.screen);
     process.env.NODE_ENV = environment;
   });
 
   it('differs from the fixed app by the one name alone', () => {
-    const bug = readHere('./shop-app.mjs').split('\n');
-    const fixed = readHere('./shop-app-fixed.mjs').split('\n');
+    const bug = readHere('./shop-app.ts').split('\n');
+    const fixed = readHere('./shop-app-fixed.ts').split('\n');
     const onlyFixed = fixed.filter((line) => !bug.includes(line));
     expect(onlyFixed.map((line) => line.trim())).toEqual([
-      '// shop-app-fixed.mjs: a product list that loads from a server, and a "screen" that prints what it shows.',
+      '// shop-app-fixed.ts: a product list that loads from a server, and a "screen" that prints what it shows.',
       'state.list = action.payload.filter((product) => product.in_stock);',
     ]);
   });

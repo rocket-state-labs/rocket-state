@@ -1,6 +1,6 @@
-// The run "pods": the same loop against the checkout on Rocket State's own engine (shop-pods.mjs).
+// The run "pods": the same loop against the checkout on Rocket State's own engine (shop-pods.ts).
 // A script makes the calls; no model takes part.
-import { add, panelLog, setGiftWrap, setQuantity } from '../shop-pods.mjs';
+import { add, panelLog, setGiftWrap, setQuantity } from '../shop-pods.ts';
 
 /** @param {{ call: (tool: string, args?: object) => Promise<any>, settle: (ms?: number) => Promise<void> }} session */
 export async function play(session) {

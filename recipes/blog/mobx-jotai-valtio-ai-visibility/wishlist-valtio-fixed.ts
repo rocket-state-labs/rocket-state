@@ -1,11 +1,11 @@
-// wishlist-valtio-fixed.mjs: a wishlist in Valtio, reported to the Rocket State MCP session, with the write to seen made one the library watches.
+// wishlist-valtio-fixed.ts: a wishlist in Valtio, reported to the Rocket State MCP session, with the write to seen made one the library watches.
 import { proxy } from 'valtio';
 import { proxySet } from 'valtio/utils';
 import { rocketStateMcp } from 'rocket-state/adapters';
 import { reportValtioProxy } from 'rocket-state/adapters/valtio';
 
 export const wishlist = proxy({
-  items: /** @type {string[]} */ ([]),
+  items: [] as string[],
   seen: proxySet(),
   get count() {
     return this.items.length;

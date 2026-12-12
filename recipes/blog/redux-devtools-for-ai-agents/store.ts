@@ -1,31 +1,35 @@
-// store-fixed.mjs: store.mjs with the fix: the recalculation starts from the items, so the
-// coupon's discount is taken off once, whatever recalculates it.
-import { configureStore, createListenerMiddleware, createSlice } from '@reduxjs/toolkit';
+// store.ts: a Redux Toolkit cart, a heartbeat that keeps the timeline busy, and one bug: the
+// coupon's discount is taken off twice (once by the reducer, once by a listener that recalculates).
+import {
+  configureStore,
+  createListenerMiddleware,
+  createSlice,
+  type PayloadAction,
+} from '@reduxjs/toolkit';
 import { reduxReporter } from 'rocket-state/adapters/redux';
 
 const cart = createSlice({
   name: 'cart',
   initialState: {
-    items: /** @type {Array<{ id: string, price: number }>} */ ([]),
+    items: [] as Array<{ id: string; price: number }>,
     coupon: '',
     total: 0,
   },
   reducers: {
-    added(state, /** @type {{ payload: { id: string, price: number } }} */ action) {
+    added(state, action: PayloadAction<{ id: string; price: number }>) {
       state.items.push(action.payload);
       state.total += action.payload.price;
     },
-    couponApplied(state, /** @type {{ payload: string }} */ action) {
+    // #region reducers
+    couponApplied(state, action) {
       state.coupon = action.payload;
       state.total = Math.round(state.total * 0.9);
     },
-    // #region fix
     totalsRecalculated(state) {
-      // Recomputes from the items, so a coupon is taken off once
-      const sum = state.items.reduce((total, item) => total + item.price, 0);
-      state.total = Math.round(sum * (state.coupon === '' ? 1 : 0.9));
+      // Recomputes from the total it already holds, so a coupon is taken off a second time
+      state.total = Math.round(state.total * (state.coupon === '' ? 1 : 0.9));
     },
-    // #endregion fix
+    // #endregion reducers
   },
 });
 
@@ -42,6 +46,7 @@ const ui = createSlice({
 export const { added, couponApplied, totalsRecalculated } = cart.actions;
 export const { heartbeat } = ui.actions;
 
+// #region listener
 // When couponApplied is dispatched, dispatch totalsRecalculated
 const listeners = createListenerMiddleware();
 listeners.startListening({
@@ -50,6 +55,7 @@ listeners.startListening({
     api.dispatch(totalsRecalculated());
   },
 });
+// #endregion listener
 
 export const store = configureStore({
   reducer: { cart: cart.reducer, ui: ui.reducer },

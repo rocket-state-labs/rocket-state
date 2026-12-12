@@ -159,7 +159,7 @@ The identical empty answer meant a bug before the repair and correctness after i
 
 If you build on Rocket State's own engine, the derived value is a computed pod. A pod is a reactive value, a computed pod is a read-only one worked out from other pods and recalculated when an input changes ([derive state from other state](/learn/state/derive)), and a satellite is a function that re-runs when the pods it read change. We built the same checkout that way:
 
-<<< @/../recipes/blog/why-vibe-coded-apps-get-harder-to-maintain/shop-pods.mjs#pods
+<<< @/../recipes/blog/why-vibe-coded-apps-get-harder-to-maintain/shop-pods.ts#pods
 
 The same quantity change returned <Fact name="drift.podEvents" /> events, in order. The write carried `"origin"` <Fact name="drift.podOrigin" /> (origin names the code that made a change) and changed <Fact name="drift.podPath" /> from <Fact name="drift.podBefore" /> to <Fact name="drift.podAfter" />. Then came <Fact name="drift.summaryType" />, `triggeredBy` <Fact name="drift.summaryTriggeredBy" /> (`triggeredBy` lists what woke a reaction), with `Summary.total` going from <Fact name="drift.summaryTotalBefore" /> to <Fact name="drift.summaryTotalAfter" />. Then the panel's satellite ran, triggered by <Fact name="drift.panelTriggeredBy" />.
 

@@ -3,7 +3,31 @@
 // left unlabelled (`evidence-unlabelled`), after the repair (`evidence-after`), and on Rocket
 // State's own engine (`pods`); `tests` runs the checkout's tests before and after. A script plays
 // the shopper and the agent: no model takes part.
+import { createRequire, register } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
 const folder = 'recipes/blog/why-vibe-coded-apps-get-harder-to-maintain/capture';
+
+// The checkout on the engine (`shop-pods.ts`) is TypeScript, as the article shows it.
+// Node runs those files through TypeScript's own transpiler (hooks below), so the capture runs the very
+// files `pnpm recipes:check` type-checks and tests. The hooks run off the main thread
+// (`register`): they read a `.ts` file of this article's folder and hand Node what TypeScript's
+// transpiler makes of it. Nothing else is touched.
+const typescript = pathToFileURL(createRequire(import.meta.url).resolve('typescript')).href;
+const hooks = `
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { default: ts } = await import(${JSON.stringify(typescript)});
+export async function load(url, context, nextLoad) {
+  if (!url.includes(${JSON.stringify('/recipes/blog/why-vibe-coded-apps-get-harder-to-maintain/')}) || !/\\.ts$/.test(url)) return nextLoad(url, context);
+  const fileName = fileURLToPath(url);
+  const { outputText } = ts.transpileModule(readFileSync(fileName, 'utf8'), {
+    fileName,
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  return { format: 'module', source: outputText, shortCircuit: true };
+}`;
+register(`data:text/javascript,${encodeURIComponent(hooks)}`);
 
 export const libraries = ['zustand'];
 

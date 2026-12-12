@@ -94,9 +94,9 @@ One write, every atom it changed, each as its own event. Reporting an atom also 
 
 ## How does an agent read a Valtio proxy?
 
-Valtio is the one that says nothing about intent. You write to the proxy like an object, and the adapter's documentation says Valtio does not say which code wrote, so the event has no action. The essential lines of `wishlist-valtio.mjs`:
+Valtio is the one that says nothing about intent. You write to the proxy like an object, and the adapter's documentation says Valtio does not say which code wrote, so the event has no action. The essential lines of `wishlist-valtio.ts`:
 
-<<< @/../recipes/blog/mobx-jotai-valtio-ai-visibility/wishlist-valtio.mjs#proxy
+<<< @/../recipes/blog/mobx-jotai-valtio-ai-visibility/wishlist-valtio.ts#proxy
 
 The same removal:
 

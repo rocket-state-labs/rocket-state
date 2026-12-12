@@ -57,9 +57,9 @@ The first three rows follow documentation. VS Code's page on agent context lists
 
 Reading the code gives a total computed from the code's own starting values. The cart below uses Redux Toolkit, a library that holds an app's state in a store and changes it through reducers: functions that take the current state and an action (a description of what happened) and return the next state. These are the lines that matter:
 
-<<< @/../recipes/blog/runtime-context-in-ai-coding/cart-slice.mjs#total
+<<< @/../recipes/blog/runtime-context-in-ai-coding/cart-slice.ts#total
 
-<<< @/../recipes/blog/runtime-context-in-ai-coding/cart-slice.mjs#reducers
+<<< @/../recipes/blog/runtime-context-in-ai-coding/cart-slice.ts#reducers
 
 A reader starts from `initialState`, where `percentOff` is `0`, and works out what `added` does. Our script `static-reading.mjs` does that working-out by running the reducer on its own initial state:
 
@@ -158,7 +158,7 @@ claude mcp add rocket-state -- npx rocket-state mcp
 node shop-live.mjs     # press Enter in this terminal to click "Add a fuel cell"
 ```
 
-The full example is in the repository: `cart-slice.mjs`, `shop.mjs` and `shop-live.mjs`, which keeps the shop running and clicks once when you press Enter.
+The full example is in the repository: `cart-slice.ts`, `shop.mjs` and `shop-live.mjs`, which keeps the shop running and clicks once when you press Enter.
 
 <RecipeSource path="blog/runtime-context-in-ai-coding" />
 

@@ -47,7 +47,7 @@ Take an Orbit Supply product list built on Redux Toolkit, a library that holds a
 
 Two causes fit that. The server may have answered with an empty list, and the app is right to say "No products found". Or the server answered with products, and the app threw them away. A reducer, the function that decides how the state changes for each action (a named message saying what happened), stores the answer. It is the same in both cases:
 
-<<< @/../recipes/blog/ai-coding-visibility-problem/shop-app.mjs#reducer{js}
+<<< @/../recipes/blog/ai-coding-visibility-problem/shop-app.ts#reducer{ts}
 
 <BlogVisual id="vis.worlds" />
 
@@ -108,9 +108,9 @@ claude mcp add rocket-state -- npx rocket-state mcp
 
 The essential lines of the app we ran (Node <Fact name="vis.node" />, @reduxjs/toolkit <Fact name="vis.toolkit" />, rocket-state <Fact name="vis.release" />) are the session switch, the request and the store with its reporter:
 
-<<< @/../recipes/blog/ai-coding-visibility-problem/shop-app.mjs#session{js}
+<<< @/../recipes/blog/ai-coding-visibility-problem/shop-app.ts#session{ts}
 
-<<< @/../recipes/blog/ai-coding-visibility-problem/shop-app.mjs#store{js}
+<<< @/../recipes/blog/ai-coding-visibility-problem/shop-app.ts#store{ts}
 
 The full example is in the repository:
 

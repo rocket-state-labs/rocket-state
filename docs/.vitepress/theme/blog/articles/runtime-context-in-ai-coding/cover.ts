@@ -50,7 +50,7 @@ export function cover(): string {
   const glowId = `${PREFIX}-store-glow`;
 
   // The code, and what it works out
-  const editor = editorWindow(palette, { x: 48, y: 188, width: 520, height: 232 }, 'cart-slice.mjs', EDITOR_LINES);
+  const editor = editorWindow(palette, { x: 48, y: 188, width: 520, height: 232 }, 'cart-slice.ts', EDITOR_LINES);
   const chip = { x: 48, y: 96 };
   const predicted = { x: chip.x + 176, y: chip.y + 46 };
   const pulse = move('pulse', [[0.3, 'opacity:0.4'], [0.6, 'opacity:1'], [0.9, 'opacity:0.7'], [1.2, 'opacity:1']]);

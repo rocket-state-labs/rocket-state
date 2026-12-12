@@ -1,4 +1,4 @@
-// shop-pods.mjs: the same checkout on Rocket State's own engine. The summary is a computed pod:
+// shop-pods.ts: the same checkout on Rocket State's own engine. The summary is a computed pod:
 // it is worked out from the cart and the gift-wrap choice, so there is no copy of it to forget.
 import { pod, satellite, origin } from 'rocket-state';
 import { rocketStateReduxDevTools } from 'rocket-state/devtools';
@@ -8,8 +8,7 @@ if (process.env.NODE_ENV !== 'production') {
   rocketStateReduxDevTools.enable({ name: 'Orbit Supply', mcp: {} });
 }
 
-/** @type {Array<{ id: string; price: number; quantity: number }>} */
-const noItems = [];
+const noItems: Array<{ id: string; price: number; quantity: number }> = [];
 
 // #region pods
 export const cart$ = pod(noItems, { identify: 'Cart' });
@@ -19,8 +18,7 @@ export const summary$ = pod(() => orderSummary(cart$.get(), giftWrap$.get()), {
 });
 
 // The checkout panel: a satellite re-runs when the pods it read change.
-/** @type {number[]} */
-export const panelLog = [];
+export const panelLog: number[] = [];
 satellite(
   () => {
     panelLog.push(summary$.get().total);

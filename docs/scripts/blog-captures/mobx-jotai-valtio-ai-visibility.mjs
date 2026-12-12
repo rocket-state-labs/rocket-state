@@ -3,14 +3,39 @@
 // antenna, remove the fuel cell, mark the antenna seen, add a heat shield); then each app again
 // with the one-line fix for the write that makes no event. The agent's side is played by a
 // script with the calls the server tells an agent to make: no model takes part.
+import { createRequire, register } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
 const folder = 'recipes/blog/mobx-jotai-valtio-ai-visibility';
+
+// The Valtio wishlist (`wishlist-valtio.ts`, `wishlist-valtio-fixed.ts`) is TypeScript, as the
+// article shows it (the reader's script, run as its own process, loads it as Node itself does).
+// Here Node runs those files through TypeScript's own transpiler (hooks below), so the capture runs the very
+// files `pnpm recipes:check` type-checks and tests. The hooks run off the main thread
+// (`register`): they read a `.ts` file of this article's folder and hand Node what TypeScript's
+// transpiler makes of it. Nothing else is touched.
+const typescript = pathToFileURL(createRequire(import.meta.url).resolve('typescript')).href;
+const hooks = `
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { default: ts } = await import(${JSON.stringify(typescript)});
+export async function load(url, context, nextLoad) {
+  if (!url.includes(${JSON.stringify(`/${folder}/`)}) || !/\\.ts$/.test(url)) return nextLoad(url, context);
+  const fileName = fileURLToPath(url);
+  const { outputText } = ts.transpileModule(readFileSync(fileName, 'utf8'), {
+    fileName,
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  return { format: 'module', source: outputText, shortCircuit: true };
+}`;
+register(`data:text/javascript,${encodeURIComponent(hooks)}`);
 
 export const libraries = ['mobx', 'jotai', 'valtio'];
 
 export const runs = [
   ...['mobx', 'jotai', 'valtio', 'mobx-fixed', 'jotai-fixed', 'valtio-fixed'].map((name) => ({
     name,
-    app: `${folder}/wishlist-${name}.mjs`,
+    app: `${folder}/wishlist-${name}.${name.startsWith('valtio') ? 'ts' : 'mjs'}`,
   })),
   // The reader's script, run.mjs, as its own process for each library against the same server
   { name: 'reader', app: `${folder}/reader-runs.mjs` },

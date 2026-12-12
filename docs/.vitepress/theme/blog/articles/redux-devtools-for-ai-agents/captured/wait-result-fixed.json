@@ -1,8 +1,8 @@
 {
   "events": [
     {
-      "id": 50443908691030,
-      "msSinceSessionStart": 1976,
+      "id": 28922156618030,
+      "msSinceSessionStart": 1966,
       "type": "redux/Shop",
       "action": { "type": "cart/couponApplied", "payload": "SAVE10" },
       "changes": [
@@ -11,8 +11,8 @@
       ]
     },
     {
-      "id": 50443908691031,
-      "msSinceSessionStart": 1977,
+      "id": 28922156618031,
+      "msSinceSessionStart": 1967,
       "type": "redux/Shop",
       "action": { "type": "cart/totalsRecalculated" }
     }

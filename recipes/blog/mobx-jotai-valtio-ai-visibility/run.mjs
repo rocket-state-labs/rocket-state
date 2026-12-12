@@ -1,6 +1,11 @@
 // run.mjs: acts like a user, one step every few seconds, so an agent can watch.
 // usage: node run.mjs mobx   (or jotai, or valtio)
-const { userActions } = await import(`./wishlist-${process.argv[2]}.mjs`);
+const stores = {
+  mobx: './wishlist-mobx.mjs',
+  jotai: './wishlist-jotai.mjs',
+  valtio: './wishlist-valtio.ts',
+};
+const { userActions } = await import(stores[process.argv[2]]);
 
 const steps = [
   ['add', 'fuel-cell'],

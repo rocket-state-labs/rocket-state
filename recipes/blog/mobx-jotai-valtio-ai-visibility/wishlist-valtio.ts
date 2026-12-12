@@ -1,11 +1,11 @@
-// wishlist-valtio.mjs: a wishlist in Valtio, reported to the Rocket State MCP session.
+// wishlist-valtio.ts: a wishlist in Valtio, reported to the Rocket State MCP session.
 import { proxy } from 'valtio';
 import { rocketStateMcp } from 'rocket-state/adapters';
 import { reportValtioProxy } from 'rocket-state/adapters/valtio';
 
 // #region proxy
 export const wishlist = proxy({
-  items: /** @type {string[]} */ ([]),
+  items: [] as string[],
   seen: new Set(), // a Set of the language, changed in place below: the write that makes no event
   get count() {
     return this.items.length;

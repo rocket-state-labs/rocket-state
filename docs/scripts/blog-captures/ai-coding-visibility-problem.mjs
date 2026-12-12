@@ -4,14 +4,38 @@
 // the one-name fix runs on the second (`fixed`); and a promotion whose write is exact but whose
 // rule is a question of reasoning (`promo`). The agent's side is played by a script with the
 // calls the server tells an agent to make: no model takes part.
+import { createRequire, register } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
 const folder = 'recipes/blog/ai-coding-visibility-problem';
+
+// The shop app (`shop-app.ts`, `shop-app-fixed.ts`) is TypeScript, as the article shows it.
+// Node runs those files through TypeScript's own transpiler (hooks below), so the capture runs the very
+// files `pnpm recipes:check` type-checks and tests. The hooks run off the main thread
+// (`register`): they read a `.ts` file of this article's folder and hand Node what TypeScript's
+// transpiler makes of it. Nothing else is touched.
+const typescript = pathToFileURL(createRequire(import.meta.url).resolve('typescript')).href;
+const hooks = `
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { default: ts } = await import(${JSON.stringify(typescript)});
+export async function load(url, context, nextLoad) {
+  if (!url.includes(${JSON.stringify(`/${folder}/`)}) || !/\\.ts$/.test(url)) return nextLoad(url, context);
+  const fileName = fileURLToPath(url);
+  const { outputText } = ts.transpileModule(readFileSync(fileName, 'utf8'), {
+    fileName,
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  return { format: 'module', source: outputText, shortCircuit: true };
+}`;
+register(`data:text/javascript,${encodeURIComponent(hooks)}`);
 
 export const libraries = ['@reduxjs/toolkit', 'redux'];
 
 export const runs = [
-  { name: 'empty', app: `${folder}/shop-app.mjs`, answer: 'empty' },
-  { name: 'renamed', app: `${folder}/shop-app.mjs`, answer: 'renamed' },
-  { name: 'fixed', app: `${folder}/shop-app-fixed.mjs`, answer: 'renamed' },
+  { name: 'empty', app: `${folder}/shop-app.ts`, answer: 'empty' },
+  { name: 'renamed', app: `${folder}/shop-app.ts`, answer: 'renamed' },
+  { name: 'fixed', app: `${folder}/shop-app-fixed.ts`, answer: 'renamed' },
   { name: 'promo', app: `${folder}/promo-app.mjs` },
 ];
 

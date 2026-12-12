@@ -1,4 +1,4 @@
-// cart-slice.mjs: the cart's reducers. Nothing here knows about Rocket State.
+// cart-slice.ts: the cart's reducers. Nothing here knows about Rocket State.
 import { createSlice } from '@reduxjs/toolkit';
 
 // #region total
@@ -9,12 +9,17 @@ export function totalOf(items, percentOff) {
 }
 // #endregion total
 
-/** @typedef {{ items: Array<{ id: string, price: number }>, coupon: string | null, percentOff: number, total: number }} Cart */
+type Cart = {
+  items: Array<{ id: string; price: number }>;
+  coupon: string | null;
+  percentOff: number;
+  total: number;
+};
 
 export const cart = createSlice({
   name: 'cart',
   // #region reducers
-  initialState: /** @type {Cart} */ ({ items: [], coupon: null, percentOff: 0, total: 0 }),
+  initialState: { items: [], coupon: null, percentOff: 0, total: 0 } as Cart,
   reducers: {
     // A coupon saved by an earlier visit is put back when the page opens.
     couponRestored(state, action) {

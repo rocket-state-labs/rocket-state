@@ -2,7 +2,32 @@
 // whose coupon is taken off twice (a listener recalculates from the discounted total), with a
 // heartbeat action every 50 ms, run with the bug (`bug`) and with the fix (`fixed`). The agent's
 // side is played by a script with the calls the server tells an agent to make: no model takes part.
+import { createRequire, register } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
 const folder = 'recipes/blog/redux-devtools-for-ai-agents';
+
+// The store (`store.ts`, `store-fixed.ts`) is TypeScript, as the article shows it, and the shop
+// imports it.
+// Node runs those files through TypeScript's own transpiler (hooks below), so the capture runs the very
+// files `pnpm recipes:check` type-checks and tests. The hooks run off the main thread
+// (`register`): they read a `.ts` file of this article's folder and hand Node what TypeScript's
+// transpiler makes of it. Nothing else is touched.
+const typescript = pathToFileURL(createRequire(import.meta.url).resolve('typescript')).href;
+const hooks = `
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { default: ts } = await import(${JSON.stringify(typescript)});
+export async function load(url, context, nextLoad) {
+  if (!url.includes(${JSON.stringify(`/${folder}/`)}) || !/\\.ts$/.test(url)) return nextLoad(url, context);
+  const fileName = fileURLToPath(url);
+  const { outputText } = ts.transpileModule(readFileSync(fileName, 'utf8'), {
+    fileName,
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  return { format: 'module', source: outputText, shortCircuit: true };
+}`;
+register(`data:text/javascript,${encodeURIComponent(hooks)}`);
 
 export const libraries = ['@reduxjs/toolkit', 'redux'];
 

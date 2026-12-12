@@ -1,5 +1,5 @@
 // #region file
-// shop-app.mjs: a product list that loads from a server, and a "screen" that prints what it shows.
+// shop-app.ts: a product list that loads from a server, and a "screen" that prints what it shows.
 // #region session
 import { configureStore, createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { rocketStateMcp } from 'rocket-state/adapters';
@@ -30,7 +30,7 @@ export const loadProducts = createAsyncThunk('products/load', fetchProducts);
 
 const products = createSlice({
   name: 'products',
-  initialState: { list: /** @type {Array<{ name: string }>} */ ([]), loading: false },
+  initialState: { list: [] as Array<{ name: string }>, loading: false },
   reducers: {},
   extraReducers: (builder) => {
     builder

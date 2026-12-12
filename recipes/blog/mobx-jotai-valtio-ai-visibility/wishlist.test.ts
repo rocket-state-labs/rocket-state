@@ -139,8 +139,9 @@ describe('the wishlists of the article', () => {
       valtio: ["import { proxySet } from 'valtio/utils';", 'seen: proxySet(),'],
     };
     for (const name of LIBRARIES) {
-      const bug = readHere(`./wishlist-${name}.mjs`).split('\n');
-      const fixed = readHere(`./wishlist-${name}-fixed.mjs`).split('\n');
+      const extension = name === 'valtio' ? 'ts' : 'mjs';
+      const bug = readHere(`./wishlist-${name}.${extension}`).split('\n');
+      const fixed = readHere(`./wishlist-${name}-fixed.${extension}`).split('\n');
       const onlyFixed = fixed.filter(
         (line) => !bug.includes(line) && !line.startsWith('// wishlist-'),
       );
