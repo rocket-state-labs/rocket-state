@@ -1,0 +1,3 @@
+{"id":41143883443003,"msSinceSessionStart":615,"type":"zustand/Catalog","action":{"type":"catalog/selected"},"changes":[{"path":"Catalog.selectedProductId","before":null,"after":"fuel-cell"}]}
+{"id":41143883443004,"msSinceSessionStart":818,"type":"zustand/Cart","action":{"type":"cart/added"},"changes":[{"path":"Cart.items[0]","after":"fuel-cell"}]}
+{"id":41143883443005,"msSinceSessionStart":1020,"type":"zustand/Cart","action":{"type":"cart/lineInspected"},"changes":[{"path":"Cart.inspectedLine","before":null,"after":0}]}
