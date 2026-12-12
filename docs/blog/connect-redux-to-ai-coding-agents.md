@@ -47,9 +47,9 @@ A note on the example: Redux's repository has a `shopping-cart` example, but its
 
 ## How do you add the reporter to a Redux Toolkit store?
 
-`reduxReporter()` takes a label and reports the store's state and every action to the session, the connection your stores report to. The lines that matter in `store.mjs`:
+`reduxReporter()` takes a label and reports the store's state and every action to the session, the connection your stores report to. The lines that matter in `store.ts`:
 
-<<< @/../recipes/blog/connect-redux-to-ai-coding-agents/store.mjs#store
+<<< @/../recipes/blog/connect-redux-to-ai-coding-agents/store.ts#store
 
 The full example is in the repository:
 
@@ -61,7 +61,7 @@ The full example is in the repository:
 
 Turn the session on once, in your app's entry, in development:
 
-<<< @/../recipes/blog/connect-redux-to-ai-coding-agents/main.mjs#enable
+<<< @/../recipes/blog/connect-redux-to-ai-coding-agents/main.ts#enable
 
 Order does not matter: in our capture the store was created before the session started, and the server still showed it. Until a session is on, the reporter sends nothing. Vite writes the check as `import.meta.env.DEV`; the other bundlers are in [Out of your production build](/agent/production).
 
@@ -83,7 +83,7 @@ The server listens on `127.0.0.1`, port <Fact name="mcp.port" />, where the app 
 
 ## What do the tool results show when `cart/added` is dispatched?
 
-The loop is two calls around each action: `status`, whose `cursor` marks "now"; the action, made by a click or a test; then `wait_for_event` with that cursor and `detail: "changes"`. Our script made the calls below, the way an MCP client does, against the real server (`main.mjs`); no model took part, so this shows what the tools return, not what an agent does with it. `status`, trimmed to the fields that matter:
+The loop is two calls around each action: `status`, whose `cursor` marks "now"; the action, made by a click or a test; then `wait_for_event` with that cursor and `detail: "changes"`. Our script made the calls below, the way an MCP client does, against the real server (`main.ts`); no model took part, so this shows what the tools return, not what an agent does with it. `status`, trimmed to the fields that matter:
 
 <<< @/.vitepress/theme/blog/articles/connect-redux-to-ai-coding-agents/captured/status-cart.json
 
@@ -99,7 +99,7 @@ Whoever reads this result learns three things no screenshot gives. The click rea
 
 ## Where does the reporter go in the middleware chain?
 
-Last. The reporter reports what reaches it, and that should be what reaches your reducers. We tested the difference with a middleware of our own that refuses a second cart item (`placement.mjs`), once with the reporter before it and once after. Both stores received `cart/added` for `fuel-cell`, then for `antenna`:
+Last. The reporter reports what reaches it, and that should be what reaches your reducers. We tested the difference with a middleware of our own that refuses a second cart item (`placement.ts`), once with the reporter before it and once after. Both stores received `cart/added` for `fuel-cell`, then for `antenna`:
 
 | Reporter position | Events for the second add | Cart in the store |
 | :-- | :-- | :-- |
@@ -114,7 +114,7 @@ With the reporter first, the result reads as an action that changed nothing, tho
 
 Redaction works on the name of a key. Before anything leaves your app, the value under a key that names a secret is replaced with `{ "__type": "Redacted" }`, in the state, in every action and in `meta`. The default list covers `password`, `secret`, `credential`, `authorization`, `api_key`, `private_key`, `jwt`, cookies and any key that ends in `token`. The report goes to `127.0.0.1` and is kept in memory, but what a tool returns is read by your agent and so reaches its model provider: treat it as you would any file you let the agent open.
 
-A key-based guard cannot see a value that has no key. We ran two actions against a store labelled `Account`, with synthetic values (`account.mjs`). A sign-in whose payload is an object was reported as:
+A key-based guard cannot see a value that has no key. We ran two actions against a store labelled `Account`, with synthetic values (`account.ts`). A sign-in whose payload is an object was reported as:
 
 <<< @/.vitepress/theme/blog/articles/connect-redux-to-ai-coding-agents/captured/action-signed-in.json
 
@@ -124,7 +124,7 @@ A refresh whose payload is the bare token string was reported as written:
 
 Two ways to fix it: pass secrets in an object under a key the list names, or give the reporter an `actionSanitizer` that removes the payload. With this one, the same event read <code><Fact name="reduxConnect.sanitizedAction" /></code>:
 
-<<< @/../recipes/blog/connect-redux-to-ai-coding-agents/account.mjs#sanitizer
+<<< @/../recipes/blog/connect-redux-to-ai-coding-agents/account.ts#sanitizer
 
 <BlogVisual id="reduxConnect.leaves" />
 
@@ -134,9 +134,9 @@ The reporter also takes Redux DevTools' option names: `actionsDenylist`, `action
 
 The reporter works on plain Redux the same way: last in `applyMiddleware`. `legacy_createStore` is Redux 5's name for `createStore`. Our store follows the shape of the Redux repository's cart example (a thunk that checks stock, then dispatches `ADD_TO_CART`); we wrote the code again and used none of the example's:
 
-<<< @/../recipes/blog/connect-redux-to-ai-coding-agents/legacy-store.mjs#store
+<<< @/../recipes/blog/connect-redux-to-ai-coding-agents/legacy-store.ts#store
 
-The full example is in the repository, in the same folder (`legacy-store.mjs`). Dispatching `addToCart('rocket')` gave one event, `ADD_TO_CART`, with the changes `Shop.cart.addedIds[0]` and `Shop.inventory.stock.rocket` from 2 to 1; the thunk itself produced none (Redux <Fact name="reduxConnect.redux" />). Before Redux 3.1, write `applyMiddleware(reporter)(createStore)(reducer)`; under Redux 3's TypeScript types, cast the reporter to `Middleware`.
+The full example is in the repository, in the same folder (`legacy-store.ts`). Dispatching `addToCart('rocket')` gave one event, `ADD_TO_CART`, with the changes `Shop.cart.addedIds[0]` and `Shop.inventory.stock.rocket` from 2 to 1; the thunk itself produced none (Redux <Fact name="reduxConnect.redux" />). Before Redux 3.1, write `applyMiddleware(reporter)(createStore)(reducer)`; under Redux 3's TypeScript types, cast the reporter to `Middleware`.
 
 Plain Redux is also where a hand-written reducer can change its state in place. Redux's style guide says "Mutating state is the most common cause of bugs in Redux applications", because subscribers that compare objects are never told. When a reducer pushed into its state in our run, the event carried `changedInPlace: true`, and `get_event` added a hint in words. `createSlice` does not produce this, because Immer makes a new state for every change. For a store you cannot add a middleware to, `reportReduxStore(store, { identify })` reports each change but names no action.
 
@@ -154,7 +154,7 @@ Some causes are specific to Redux. For `connected: false`, a wait that timed out
 
 <BlogVisual id="reduxConnect.noEvent" />
 
-The warning in the fourth row is real: in development our run printed <code><Fact name="reduxConnect.duplicateWarning" /></code> (`two-stores.mjs`).
+The warning in the fourth row is real: in development our run printed <code><Fact name="reduxConnect.duplicateWarning" /></code> (`two-stores.ts`).
 
 ## What does it not do, and when are your current tools enough?
 

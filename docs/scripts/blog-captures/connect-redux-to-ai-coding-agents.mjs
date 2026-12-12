@@ -5,22 +5,44 @@
 // store made twice under one label (`twoStores`), and what a production bundle of the cart holds
 // (`production`). The app's actions are played by this script through what each app exports; the
 // agent's side is played by the calls the server tells an agent to make: no model takes part.
-import { createRequire } from 'node:module';
+import { createRequire, register } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { repoRoot } from './session.mjs';
 
 const folder = 'recipes/blog/connect-redux-to-ai-coding-agents';
 
+// The shown files are TypeScript, as the article's reader writes them. Node runs the files of this
+// article's folder through TypeScript's own transpiler (hooks below), so the capture runs the very
+// files `pnpm recipes:check` type-checks and tests. The hooks run off the main thread
+// (`register`): they read a `.ts` or `.tsx` file of this folder and hand Node what TypeScript's
+// transpiler makes of it. Nothing else is touched.
+const typescript = pathToFileURL(createRequire(import.meta.url).resolve('typescript')).href;
+const hooks = `
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { default: ts } = await import(${JSON.stringify(typescript)});
+export async function load(url, context, nextLoad) {
+  if (!url.includes(${JSON.stringify(`/${folder}/`)}) || !/\\.tsx?$/.test(url)) return nextLoad(url, context);
+  const fileName = fileURLToPath(url);
+  const { outputText } = ts.transpileModule(readFileSync(fileName, 'utf8'), {
+    fileName,
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
+  });
+  return { format: 'module', source: outputText, shortCircuit: true };
+}`;
+const hooksUrl = `data:text/javascript,${encodeURIComponent(hooks)}`;
+register(hooksUrl);
+
 export const libraries = ['@reduxjs/toolkit', 'redux'];
 
 export const runs = [
-  { name: 'cart', app: `${folder}/main.mjs` },
-  { name: 'secrets', app: `${folder}/account-app.mjs` },
-  { name: 'placement', app: `${folder}/placement.mjs` },
-  { name: 'legacy', app: `${folder}/legacy-app.mjs` },
-  { name: 'twoStores', app: `${folder}/two-stores.mjs` },
-  { name: 'production', app: `${folder}/main.mjs` },
+  { name: 'cart', app: `${folder}/main.ts` },
+  { name: 'secrets', app: `${folder}/account-app.ts` },
+  { name: 'placement', app: `${folder}/placement.ts` },
+  { name: 'legacy', app: `${folder}/legacy-app.ts` },
+  { name: 'twoStores', app: `${folder}/two-stores.ts` },
+  { name: 'production', app: `${folder}/main.ts` },
 ];
 
 /** A value as JSON on one line, spaced the way a reader writes it. */
@@ -115,7 +137,7 @@ async function bundleTheCart() {
     ['production', true],
   ]) {
     const result = await build({
-      entryPoints: [join(repoRoot, folder, 'main.mjs')],
+      entryPoints: [join(repoRoot, folder, 'main.ts')],
       bundle: true,
       write: false,
       format: 'esm',

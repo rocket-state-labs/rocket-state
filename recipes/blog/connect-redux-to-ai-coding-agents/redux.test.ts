@@ -133,14 +133,14 @@ describe('the stores of the article', () => {
   });
 
   it('adds to the cart', async () => {
-    const app = await import('./main.mjs');
-    const { store } = await import('./store.mjs');
+    const app = await import('./main.ts');
+    const { store } = await import('./store.ts');
     app.addToCart('fuel-cell', 40);
     expect(store.getState().cart).toEqual({ items: [{ id: 'fuel-cell', price: 40 }], total: 40 });
   });
 
   it('refuses the second item in both orders', async () => {
-    const { added, reporterFirst, reporterLast } = await import('./placement.mjs');
+    const { added, reporterFirst, reporterLast } = await import('./placement.ts');
     for (const store of [reporterFirst, reporterLast]) {
       store.dispatch(added('fuel-cell'));
       store.dispatch(added('antenna'));
@@ -149,7 +149,7 @@ describe('the stores of the article', () => {
   });
 
   it('runs the thunk, which takes one from the stock', async () => {
-    const { addToCart, store } = await import('./legacy-store.mjs');
+    const { addToCart, store } = await import('./legacy-store.ts');
     store.dispatch(addToCart('rocket'));
     expect(store.getState()).toEqual({
       cart: { addedIds: ['rocket'] },
