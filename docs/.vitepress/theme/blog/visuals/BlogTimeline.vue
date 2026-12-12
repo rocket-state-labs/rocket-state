@@ -118,8 +118,14 @@ function isReached(step: number, run: number, event: number): boolean {
           >{{ event.label }}</text>
           <circle class="bv-marker" :cx="layout.runs[runIndex].events[eventIndex].x" :cy="layout.runs[runIndex].axisY" r="6.5" />
           <g class="bv-badge">
-            <rect :x="layout.runs[runIndex].events[eventIndex].x - 36" :y="layout.runs[runIndex].badgeY" width="72" height="22" rx="11" />
-            <text :x="layout.runs[runIndex].events[eventIndex].x" :y="layout.runs[runIndex].badgeY + 15" text-anchor="middle">{{ event.badge }}</text>
+            <rect
+              :x="layout.runs[runIndex].events[eventIndex].badgeX - layout.runs[runIndex].events[eventIndex].badgeWidth / 2"
+              :y="layout.runs[runIndex].badgeY"
+              :width="layout.runs[runIndex].events[eventIndex].badgeWidth"
+              height="22"
+              rx="11"
+            />
+            <text :x="layout.runs[runIndex].events[eventIndex].badgeX" :y="layout.runs[runIndex].badgeY + 15" text-anchor="middle">{{ event.badge }}</text>
           </g>
         </g>
         <line class="bv-cursor" :x1="cursors[runIndex]" :x2="cursors[runIndex]" :y1="layout.runs[runIndex].actionY + 6" :y2="layout.runs[runIndex].axisY + 10" />

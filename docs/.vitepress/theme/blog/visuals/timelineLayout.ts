@@ -16,6 +16,9 @@ export interface PlacedEvent {
   changesX: number;
   /** The y of each change line, top to bottom. */
   changeYs: number[];
+  /** Its badge's pill: wide enough for the badge's text, centred on the marker, moved in from an edge. */
+  badgeX: number;
+  badgeWidth: number;
 }
 
 export interface PlacedRun {
@@ -41,6 +44,8 @@ export interface TimelineLayout {
 
 /** A code type's letter is about this share of its size wide. */
 const LETTER = 0.6;
+/** A badge's letter, in the text face at its weight, is at most this share of its size wide. */
+const BADGE_LETTER = 0.62;
 
 /** The centre of a text of `width` near `x`, moved in so that it stays between the edges. */
 function centreWithin(x: number, width: number, left: number, right: number): number {
@@ -71,11 +76,15 @@ export function layOutTimeline(data: TimelineData): TimelineLayout {
       events: run.events.map((event) => {
         const x = xOf(event.at);
         const longest = Math.max(10, ...event.changes.map((change) => change.length));
+        // The badge's text is 11.5px and semibold: a little wider than the code type's letter
+        const badgeWidth = Math.max(72, Math.ceil(event.badge.length * 11.5 * BADGE_LETTER) + 24);
         return {
           x,
           actionX: centreWithin(x, event.label.length * 12 * LETTER, left, right),
           changesX: centreWithin(x, longest * 11.5 * LETTER, left, right),
           changeYs: event.changes.map((_, index) => top + 10 + index * LINE),
+          badgeX: centreWithin(x, badgeWidth, left, right),
+          badgeWidth,
         };
       }),
     };
