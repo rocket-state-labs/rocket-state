@@ -25,8 +25,11 @@ const READS = ['status', 'wait_for_event', 'list_events', 'get_state', 'find_in_
   TOOL_DEFINITIONS.some((tool) => tool.name === name),
 );
 
-const CARD = { x: 8, width: 236, height: 46 };
-const cardY = (index: number) => 26 + index * 60;
+const CARD = { x: 8, width: 236, height: 54 };
+const cardY = (index: number) => 22 + index * 62;
+/** The chip of a card's call sits on the store's line, at the right, below the library's name. */
+const CHIP = { width: 136, height: 20, top: 26 };
+const chipX = CARD.x + CARD.width - 8 - CHIP.width;
 const JOIN = { x: 284, y: 140 };
 const SERVER = { x: 344, y: 112, width: 154, height: 56 };
 const AGENT = { x: 512, y: 40, width: 120, height: 200 };
@@ -39,7 +42,7 @@ const wireOf = (index: number) => {
 
 <template>
   <StepFrame :title="data.title" :steps="steps" v-slot="{ step }">
-    <svg viewBox="0 0 640 264" role="img" :aria-label="data.alt" class="os-drawing">
+    <svg viewBox="0 0 640 268" role="img" :aria-label="data.alt" class="os-drawing">
       <VisualWire
         v-for="(entry, index) in STORES"
         :key="`wire-${entry.library}`"
@@ -63,10 +66,10 @@ const wireOf = (index: number) => {
       <g v-for="(entry, index) in STORES" :key="entry.library" class="os-card">
         <rect :x="CARD.x" :y="cardY(index)" :width="CARD.width" :height="CARD.height" rx="10" />
         <text class="os-library" :x="CARD.x + 12" :y="cardY(index) + 17">{{ entry.library }}</text>
-        <text class="os-store" :x="CARD.x + 12" :y="cardY(index) + 36">{{ entry.store }}</text>
+        <text class="os-store" :x="CARD.x + 12" :y="cardY(index) + 42">{{ entry.store }}</text>
         <g class="os-call" :class="{ 'is-shown': step >= 1 }" :style="{ '--os-order': index }">
-          <rect :x="CARD.x + CARD.width - 136" :y="cardY(index) + 13" width="126" height="21" rx="10.5" />
-          <text :x="CARD.x + CARD.width - 73" :y="cardY(index) + 27.5" text-anchor="middle">{{ entry.call }}</text>
+          <rect :x="chipX" :y="cardY(index) + CHIP.top" :width="CHIP.width" :height="CHIP.height" :rx="CHIP.height / 2" />
+          <text :x="chipX + CHIP.width / 2" :y="cardY(index) + CHIP.top + 14" text-anchor="middle">{{ entry.call }}</text>
         </g>
       </g>
 
