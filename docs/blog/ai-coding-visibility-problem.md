@@ -1,7 +1,7 @@
 ---
 title: "AI Coding's Limit Isn't Only Intelligence: It's Visibility"
 description: A coding agent can reason well and still be unable to choose between two causes. One empty product list, two fixes that fit it, and the event that decides.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

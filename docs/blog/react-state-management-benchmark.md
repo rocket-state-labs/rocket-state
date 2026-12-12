@@ -1,7 +1,7 @@
 ---
 title: 'React State Management Benchmark: All Rows and Method'
 description: Nine React state libraries build one table app in real Chrome. Every row, version and setting is public, and one command runs our own benchmark again.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: state-management
 keywords:

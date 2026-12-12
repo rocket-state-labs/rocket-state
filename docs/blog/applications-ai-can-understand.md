@@ -1,7 +1,7 @@
 ---
 title: 'AI-Native State Observability: Apps an Agent Can Read'
 description: Logs, traces, snapshots and tests tell an agent a lot, but not what your state did. A four-library checkout shows the labels, redaction and limits to design in.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: engineering
 keywords:

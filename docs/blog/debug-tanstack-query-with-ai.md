@@ -1,7 +1,7 @@
 ---
 title: Debug TanStack Query With an AI Coding Agent and MCP
 description: "A stock count stays stale after a mutation. Read what the TanStack Query cache did: each invalidation, refetch and error, as an AI coding agent sees it."
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: integrations
 keywords:

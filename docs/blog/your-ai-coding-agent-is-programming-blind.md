@@ -1,7 +1,7 @@
 ---
 title: Your AI Coding Agent Is Programming Blind
 description: A coding agent reads what your code means to do, not what it did. One cart bug, three suspects in the file, and the one state event that names the culprit.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

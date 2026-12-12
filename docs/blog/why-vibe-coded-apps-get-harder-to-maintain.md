@@ -1,7 +1,7 @@
 ---
 title: Why Vibe-Coded Apps Become Harder to Maintain as They Grow
 description: Duplicate state, hidden effects and missing tests make AI-built apps hard to change. One checkout bug, shown with real output, then the five-step repair.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: vibe-coding
 keywords:

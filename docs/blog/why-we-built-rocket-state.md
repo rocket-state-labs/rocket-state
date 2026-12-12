@@ -1,7 +1,7 @@
 ---
 title: 'State Management in the AI Era: Why We Built Rocket State'
 description: A coding agent can read all your code and still not see your app's state. Why we built Rocket State, with a cart you can run and the real events it returns.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: state-management
 keywords:

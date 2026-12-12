@@ -1,7 +1,7 @@
 ---
 title: 'Rocket State vs Zustand: Speed, DX and AI Debugging'
 description: 'The same cart in Zustand and Rocket State: render counts, every stored benchmark row, the cost of moving, and where each fits best. By the Rocket State team.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: state-management
 keywords:

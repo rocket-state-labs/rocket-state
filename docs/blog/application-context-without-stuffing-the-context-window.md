@@ -1,7 +1,7 @@
 ---
 title: Give AI Coding Agents App Context Without the Bloat
 description: Ask for one path or one event. Real MCP replies from a demo app show an unfiltered call many times the size of a filtered one. Characters, not tokens.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

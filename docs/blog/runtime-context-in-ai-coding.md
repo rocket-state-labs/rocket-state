@@ -1,7 +1,7 @@
 ---
 title: What Is Runtime Context in AI Coding, and Why It Matters
 description: Runtime context is the data a running app holds and what changed it. How it differs from prompt context, a repository index and test runs, shown on a cart.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

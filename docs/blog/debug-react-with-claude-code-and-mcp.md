@@ -1,7 +1,7 @@
 ---
 title: 'Debug React With Claude Code and MCP: A Cart Bug, Fixed'
 description: Add an MCP server to Claude Code, let your React app report its state in development, and fix a real cart bug with before and after state and a test.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

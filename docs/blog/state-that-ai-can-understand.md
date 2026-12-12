@@ -1,7 +1,7 @@
 ---
 title: 'State That AI Can Understand: Why Engine and Adapters'
 description: Why we built a state engine and also adapters for Redux, Zustand, Valtio and others, with the trade-offs and one click read from both in a single session.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: state-management
 keywords:

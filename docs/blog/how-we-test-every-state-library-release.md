@@ -1,7 +1,7 @@
 ---
 title: How We Test Every State Library Release, and What It Proves
 description: Every release of 11 state libraries, from the oldest supported, and every stable React from 16.8.0, each tested alone in a container, and what that proves.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: engineering
 keywords:

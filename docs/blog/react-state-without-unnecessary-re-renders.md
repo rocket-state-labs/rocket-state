@@ -1,7 +1,7 @@
 ---
 title: React State Management Without Unnecessary Re-Renders
 description: Why a React component re-renders, and how Context, selectors, memo and pods narrow it, with real Profiler counts for one todo tree built eight ways.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: state-management
 keywords:

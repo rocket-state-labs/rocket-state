@@ -1,7 +1,7 @@
 ---
 title: "Redux MCP Server: Connect Redux to Claude Code and Cursor"
 description: Add one development-only middleware to a Redux or Redux Toolkit store, and Claude Code, Cursor or any MCP client reads each action and the state it changed.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: integrations
 keywords:

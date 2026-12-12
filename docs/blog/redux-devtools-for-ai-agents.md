@@ -1,7 +1,7 @@
 ---
 title: 'Redux DevTools for AI Agents: What an Agent Reads'
 description: Redux DevTools is built for people who scroll a list. What would the same timeline be if the reader were a coding agent? A cart bug, real queries, real output.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: integrations
 keywords:

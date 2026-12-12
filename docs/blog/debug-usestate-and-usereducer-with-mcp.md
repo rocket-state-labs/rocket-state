@@ -1,7 +1,7 @@
 ---
 title: How to Debug React useState and useReducer With MCP
 description: 'Give your coding agent the state of useState and useReducer: label the hooks you want read, reproduce one bug, read each change in order, fix it and test it.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: integrations
 keywords:

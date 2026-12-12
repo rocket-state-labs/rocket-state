@@ -1,7 +1,7 @@
 ---
 title: Browser MCP Shows the Page. State MCP Shows What Saved
 description: A page can say Gift note saved while the state never changed. One click read by a browser tool and by a state tool, and when the browser alone is enough.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

@@ -1,7 +1,7 @@
 ---
 title: The sample article every post on this blog is built on
 description: The sample the blog is designed against. Every heading, list, table, sample, quote, figure and live demo an article can use, set the way a reader sees it.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

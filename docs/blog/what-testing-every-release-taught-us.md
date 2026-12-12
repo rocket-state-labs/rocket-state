@@ -1,7 +1,7 @@
 ---
 title: What Testing Every Library Release Taught Us About Tools
 description: 'Eight releases that cannot load, a dual-package trap and a test helper that moved: what daily testing of new library releases recorded for us.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: engineering
 keywords:

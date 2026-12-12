@@ -1,7 +1,7 @@
 ---
 title: Stop Making Your AI Coding Agent Guess
 description: 'One prompt that makes your coding agent reproduce, observe, hypothesize, patch and verify, shown on a bug: a shop total stuck at $80 after a $15 fee.'
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: ai-coding
 keywords:

@@ -1,7 +1,7 @@
 ---
 title: Keep Your State Library. Give Your AI Superpowers.
 description: Keep Redux and Zustand and still let a coding agent read your app's state over MCP. See one click traced across both stores and one new pod, with real output.
-date: 2026-12-11
+date: 2026-12-12
 author: rocket-state-team
 topic: integrations
 keywords:
