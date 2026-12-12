@@ -1,0 +1,1899 @@
+{
+  "article": "from-user-interaction-to-root-cause",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "c2edd81",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0",
+      "@tanstack/query-core": "5.108.7"
+    }
+  },
+  "runs": {
+    "article": {
+      "name": "article",
+      "app": "recipes/blog/from-user-interaction-to-root-cause/app.mjs",
+      "screen": [
+        "2 ms screen: 1 item(s), shipping -, total 40",
+        "203 ms screen: 2 item(s), shipping -, total 65",
+        "504 ms screen: 2 item(s), shipping 9, total 74",
+        "853 ms screen: 2 item(s), shipping 9, total 74",
+        "903 ms screen: 2 item(s), shipping 5, total 70"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51743",
+            "appsReportTo": "http://127.0.0.1:51743/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:41:04.747Z",
+            "lastReportReceived": "2026-12-12T04:41:04.762Z",
+            "cursor": "30628923007-30628923006003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Queries mutations",
+                "source": "tanstackQuery",
+                "events": 1,
+                "msSinceLastChange": 498
+              },
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 498
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 498
+              }
+            ],
+            "labelledPods": [
+              "Queries mutations",
+              "Cart",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "30628923007-30628923006003",
+            "detail": "changes",
+            "settleMs": 1500,
+            "timeoutMs": 5000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 30628923006004,
+                "msSinceSessionStart": 514,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 30628923006005,
+                "msSinceSessionStart": 515,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "added"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"]",
+                    "after": {
+                      "queryKey": [
+                        "shipping",
+                        1
+                      ],
+                      "state": "inactive",
+                      "status": "pending",
+                      "fetchStatus": "idle",
+                      "isStale": true,
+                      "isInvalidated": false,
+                      "observers": 0,
+                      "dataUpdatedAt": 0,
+                      "error": null,
+                      "errorUpdatedAt": 0,
+                      "fetchFailureCount": 0,
+                      "fetchFailureReason": null
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 30628923006006,
+                "msSinceSessionStart": 516,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "fetch"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].state",
+                    "before": "inactive",
+                    "after": "fetching"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].fetchStatus",
+                    "before": "idle",
+                    "after": "fetching"
+                  }
+                ]
+              },
+              {
+                "id": 30628923006007,
+                "msSinceSessionStart": 717,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": "antenna"
+                  }
+                ]
+              },
+              {
+                "id": 30628923006008,
+                "msSinceSessionStart": 717,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "added"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"]",
+                    "after": {
+                      "queryKey": [
+                        "shipping",
+                        2
+                      ],
+                      "state": "inactive",
+                      "status": "pending",
+                      "fetchStatus": "idle",
+                      "isStale": true,
+                      "isInvalidated": false,
+                      "observers": 0,
+                      "dataUpdatedAt": 0,
+                      "error": null,
+                      "errorUpdatedAt": 0,
+                      "fetchFailureCount": 0,
+                      "fetchFailureReason": null
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 30628923006009,
+                "msSinceSessionStart": 717,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "fetch"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].state",
+                    "before": "inactive",
+                    "after": "fetching"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].fetchStatus",
+                    "before": "idle",
+                    "after": "fetching"
+                  }
+                ]
+              },
+              {
+                "id": 30628923006010,
+                "msSinceSessionStart": 1018,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "success"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].state",
+                    "before": "fetching",
+                    "after": "inactive"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].status",
+                    "before": "pending",
+                    "after": "success"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].fetchStatus",
+                    "before": "fetching",
+                    "after": "idle"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].isStale",
+                    "before": true,
+                    "after": false
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].dataUpdatedAt",
+                    "before": 0,
+                    "after": 1797050465765
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].data",
+                    "after": {
+                      "count": 2,
+                      "cost": 9
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 30628923006011,
+                "msSinceSessionStart": 1018,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/shippingCopied"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.shipping",
+                    "before": null,
+                    "after": {
+                      "count": 2,
+                      "cost": 9
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 30628923006012,
+                "msSinceSessionStart": 1367,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/stepChanged"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.step",
+                    "before": "cart",
+                    "after": "review"
+                  }
+                ]
+              },
+              {
+                "id": 30628923006013,
+                "msSinceSessionStart": 1417,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "success"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].state",
+                    "before": "fetching",
+                    "after": "inactive"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].status",
+                    "before": "pending",
+                    "after": "success"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].fetchStatus",
+                    "before": "fetching",
+                    "after": "idle"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].isStale",
+                    "before": true,
+                    "after": false
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].dataUpdatedAt",
+                    "before": 0,
+                    "after": 1797050466163
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].data",
+                    "after": {
+                      "count": 1,
+                      "cost": 5
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 30628923006014,
+                "msSinceSessionStart": 1417,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/shippingCopied"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.shipping.count",
+                    "before": 2,
+                    "after": 1
+                  },
+                  {
+                    "path": "Ui.shipping.cost",
+                    "before": 9,
+                    "after": 5
+                  }
+                ]
+              }
+            ],
+            "cursor": "30628923007-30628923006014",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Cart.items",
+              "Ui",
+              "[\"Queries [\\\"shipping\\\",1]\"].data",
+              "[\"Queries [\\\"shipping\\\",2]\"].data"
+            ]
+          },
+          "result": {
+            "cursor": "30628923007-30628923006014",
+            "values": {
+              "Cart.items": [
+                "fuel-cell",
+                "antenna"
+              ],
+              "Ui": {
+                "step": "review",
+                "shipping": {
+                  "count": 1,
+                  "cost": 5
+                },
+                "goTo": {
+                  "__type": "Function",
+                  "value": "goTo"
+                },
+                "setShipping": {
+                  "__type": "Function",
+                  "value": "setShipping"
+                }
+              },
+              "[\"Queries [\\\"shipping\\\",1]\"].data": {
+                "count": 1,
+                "cost": 5
+              },
+              "[\"Queries [\\\"shipping\\\",2]\"].data": {
+                "count": 2,
+                "cost": 9
+              }
+            }
+          }
+        }
+      ]
+    },
+    "repeat2": {
+      "name": "repeat2",
+      "app": "recipes/blog/from-user-interaction-to-root-cause/app.mjs",
+      "screen": [
+        "2 ms screen: 1 item(s), shipping -, total 40",
+        "204 ms screen: 2 item(s), shipping -, total 65",
+        "508 ms screen: 2 item(s), shipping 9, total 74",
+        "854 ms screen: 2 item(s), shipping 9, total 74",
+        "904 ms screen: 2 item(s), shipping 5, total 70"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51748",
+            "appsReportTo": "http://127.0.0.1:51748/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:41:07.738Z",
+            "lastReportReceived": "2026-12-12T04:41:07.756Z",
+            "cursor": "15433892446-15433892445003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Queries mutations",
+                "source": "tanstackQuery",
+                "events": 1,
+                "msSinceLastChange": 496
+              },
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 496
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 496
+              }
+            ],
+            "labelledPods": [
+              "Queries mutations",
+              "Cart",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "15433892446-15433892445003",
+            "detail": "changes",
+            "settleMs": 1500,
+            "timeoutMs": 5000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 15433892445004,
+                "msSinceSessionStart": 515,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 15433892445005,
+                "msSinceSessionStart": 516,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "added"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"]",
+                    "after": {
+                      "queryKey": [
+                        "shipping",
+                        1
+                      ],
+                      "state": "inactive",
+                      "status": "pending",
+                      "fetchStatus": "idle",
+                      "isStale": true,
+                      "isInvalidated": false,
+                      "observers": 0,
+                      "dataUpdatedAt": 0,
+                      "error": null,
+                      "errorUpdatedAt": 0,
+                      "fetchFailureCount": 0,
+                      "fetchFailureReason": null
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 15433892445006,
+                "msSinceSessionStart": 517,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "fetch"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].state",
+                    "before": "inactive",
+                    "after": "fetching"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].fetchStatus",
+                    "before": "idle",
+                    "after": "fetching"
+                  }
+                ]
+              },
+              {
+                "id": 15433892445007,
+                "msSinceSessionStart": 719,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": "antenna"
+                  }
+                ]
+              },
+              {
+                "id": 15433892445008,
+                "msSinceSessionStart": 719,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "added"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"]",
+                    "after": {
+                      "queryKey": [
+                        "shipping",
+                        2
+                      ],
+                      "state": "inactive",
+                      "status": "pending",
+                      "fetchStatus": "idle",
+                      "isStale": true,
+                      "isInvalidated": false,
+                      "observers": 0,
+                      "dataUpdatedAt": 0,
+                      "error": null,
+                      "errorUpdatedAt": 0,
+                      "fetchFailureCount": 0,
+                      "fetchFailureReason": null
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 15433892445009,
+                "msSinceSessionStart": 719,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "fetch"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].state",
+                    "before": "inactive",
+                    "after": "fetching"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].fetchStatus",
+                    "before": "idle",
+                    "after": "fetching"
+                  }
+                ]
+              },
+              {
+                "id": 15433892445010,
+                "msSinceSessionStart": 1021,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "success"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].state",
+                    "before": "fetching",
+                    "after": "inactive"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].status",
+                    "before": "pending",
+                    "after": "success"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].fetchStatus",
+                    "before": "fetching",
+                    "after": "idle"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].isStale",
+                    "before": true,
+                    "after": false
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].dataUpdatedAt",
+                    "before": 0,
+                    "after": 1797050468759
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].data",
+                    "after": {
+                      "count": 2,
+                      "cost": 9
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 15433892445011,
+                "msSinceSessionStart": 1023,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/shippingCopied"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.shipping",
+                    "before": null,
+                    "after": {
+                      "count": 2,
+                      "cost": 9
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 15433892445012,
+                "msSinceSessionStart": 1369,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/stepChanged"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.step",
+                    "before": "cart",
+                    "after": "review"
+                  }
+                ]
+              },
+              {
+                "id": 15433892445013,
+                "msSinceSessionStart": 1419,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "success"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].state",
+                    "before": "fetching",
+                    "after": "inactive"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].status",
+                    "before": "pending",
+                    "after": "success"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].fetchStatus",
+                    "before": "fetching",
+                    "after": "idle"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].isStale",
+                    "before": true,
+                    "after": false
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].dataUpdatedAt",
+                    "before": 0,
+                    "after": 1797050469157
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].data",
+                    "after": {
+                      "count": 1,
+                      "cost": 5
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 15433892445014,
+                "msSinceSessionStart": 1419,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/shippingCopied"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.shipping.count",
+                    "before": 2,
+                    "after": 1
+                  },
+                  {
+                    "path": "Ui.shipping.cost",
+                    "before": 9,
+                    "after": 5
+                  }
+                ]
+              }
+            ],
+            "cursor": "15433892446-15433892445014",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Cart.items",
+              "Ui",
+              "[\"Queries [\\\"shipping\\\",1]\"].data",
+              "[\"Queries [\\\"shipping\\\",2]\"].data"
+            ]
+          },
+          "result": {
+            "cursor": "15433892446-15433892445014",
+            "values": {
+              "Cart.items": [
+                "fuel-cell",
+                "antenna"
+              ],
+              "Ui": {
+                "step": "review",
+                "shipping": {
+                  "count": 1,
+                  "cost": 5
+                },
+                "goTo": {
+                  "__type": "Function",
+                  "value": "goTo"
+                },
+                "setShipping": {
+                  "__type": "Function",
+                  "value": "setShipping"
+                }
+              },
+              "[\"Queries [\\\"shipping\\\",1]\"].data": {
+                "count": 1,
+                "cost": 5
+              },
+              "[\"Queries [\\\"shipping\\\",2]\"].data": {
+                "count": 2,
+                "cost": 9
+              }
+            }
+          }
+        }
+      ]
+    },
+    "repeat3": {
+      "name": "repeat3",
+      "app": "recipes/blog/from-user-interaction-to-root-cause/app.mjs",
+      "screen": [
+        "2 ms screen: 1 item(s), shipping -, total 40",
+        "203 ms screen: 2 item(s), shipping -, total 65",
+        "507 ms screen: 2 item(s), shipping 9, total 74",
+        "853 ms screen: 2 item(s), shipping 9, total 74",
+        "905 ms screen: 2 item(s), shipping 5, total 70"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51765",
+            "appsReportTo": "http://127.0.0.1:51765/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:41:10.756Z",
+            "lastReportReceived": "2026-12-12T04:41:10.771Z",
+            "cursor": "36065313696-36065313695003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Queries mutations",
+                "source": "tanstackQuery",
+                "events": 1,
+                "msSinceLastChange": 498
+              },
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 498
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 498
+              }
+            ],
+            "labelledPods": [
+              "Queries mutations",
+              "Cart",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "36065313696-36065313695003",
+            "detail": "changes",
+            "settleMs": 1500,
+            "timeoutMs": 5000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 36065313695004,
+                "msSinceSessionStart": 514,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 36065313695005,
+                "msSinceSessionStart": 515,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "added"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"]",
+                    "after": {
+                      "queryKey": [
+                        "shipping",
+                        1
+                      ],
+                      "state": "inactive",
+                      "status": "pending",
+                      "fetchStatus": "idle",
+                      "isStale": true,
+                      "isInvalidated": false,
+                      "observers": 0,
+                      "dataUpdatedAt": 0,
+                      "error": null,
+                      "errorUpdatedAt": 0,
+                      "fetchFailureCount": 0,
+                      "fetchFailureReason": null
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 36065313695006,
+                "msSinceSessionStart": 515,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "fetch"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].state",
+                    "before": "inactive",
+                    "after": "fetching"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].fetchStatus",
+                    "before": "idle",
+                    "after": "fetching"
+                  }
+                ]
+              },
+              {
+                "id": 36065313695007,
+                "msSinceSessionStart": 717,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": "antenna"
+                  }
+                ]
+              },
+              {
+                "id": 36065313695008,
+                "msSinceSessionStart": 717,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "added"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"]",
+                    "after": {
+                      "queryKey": [
+                        "shipping",
+                        2
+                      ],
+                      "state": "inactive",
+                      "status": "pending",
+                      "fetchStatus": "idle",
+                      "isStale": true,
+                      "isInvalidated": false,
+                      "observers": 0,
+                      "dataUpdatedAt": 0,
+                      "error": null,
+                      "errorUpdatedAt": 0,
+                      "fetchFailureCount": 0,
+                      "fetchFailureReason": null
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 36065313695009,
+                "msSinceSessionStart": 717,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "fetch"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].state",
+                    "before": "inactive",
+                    "after": "fetching"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].fetchStatus",
+                    "before": "idle",
+                    "after": "fetching"
+                  }
+                ]
+              },
+              {
+                "id": 36065313695010,
+                "msSinceSessionStart": 1018,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "success"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].state",
+                    "before": "fetching",
+                    "after": "inactive"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].status",
+                    "before": "pending",
+                    "after": "success"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].fetchStatus",
+                    "before": "fetching",
+                    "after": "idle"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].isStale",
+                    "before": true,
+                    "after": false
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].dataUpdatedAt",
+                    "before": 0,
+                    "after": 1797050471774
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].data",
+                    "after": {
+                      "count": 2,
+                      "cost": 9
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 36065313695011,
+                "msSinceSessionStart": 1020,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/shippingCopied"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.shipping",
+                    "before": null,
+                    "after": {
+                      "count": 2,
+                      "cost": 9
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 36065313695012,
+                "msSinceSessionStart": 1367,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/stepChanged"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.step",
+                    "before": "cart",
+                    "after": "review"
+                  }
+                ]
+              },
+              {
+                "id": 36065313695013,
+                "msSinceSessionStart": 1417,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "success"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].state",
+                    "before": "fetching",
+                    "after": "inactive"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].status",
+                    "before": "pending",
+                    "after": "success"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].fetchStatus",
+                    "before": "fetching",
+                    "after": "idle"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].isStale",
+                    "before": true,
+                    "after": false
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].dataUpdatedAt",
+                    "before": 0,
+                    "after": 1797050472173
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].data",
+                    "after": {
+                      "count": 1,
+                      "cost": 5
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 36065313695014,
+                "msSinceSessionStart": 1419,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/shippingCopied"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.shipping.count",
+                    "before": 2,
+                    "after": 1
+                  },
+                  {
+                    "path": "Ui.shipping.cost",
+                    "before": 9,
+                    "after": 5
+                  }
+                ]
+              }
+            ],
+            "cursor": "36065313696-36065313695014",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Cart.items",
+              "Ui",
+              "[\"Queries [\\\"shipping\\\",1]\"].data",
+              "[\"Queries [\\\"shipping\\\",2]\"].data"
+            ]
+          },
+          "result": {
+            "cursor": "36065313696-36065313695014",
+            "values": {
+              "Cart.items": [
+                "fuel-cell",
+                "antenna"
+              ],
+              "Ui": {
+                "step": "review",
+                "shipping": {
+                  "count": 1,
+                  "cost": 5
+                },
+                "goTo": {
+                  "__type": "Function",
+                  "value": "goTo"
+                },
+                "setShipping": {
+                  "__type": "Function",
+                  "value": "setShipping"
+                }
+              },
+              "[\"Queries [\\\"shipping\\\",1]\"].data": {
+                "count": 1,
+                "cost": 5
+              },
+              "[\"Queries [\\\"shipping\\\",2]\"].data": {
+                "count": 2,
+                "cost": 9
+              }
+            }
+          }
+        }
+      ]
+    },
+    "flipped": {
+      "name": "flipped",
+      "app": "recipes/blog/from-user-interaction-to-root-cause/app.mjs",
+      "screen": [
+        "3 ms screen: 1 item(s), shipping -, total 40",
+        "209 ms screen: 2 item(s), shipping -, total 65",
+        "306 ms screen: 2 item(s), shipping 5, total 70",
+        "855 ms screen: 2 item(s), shipping 5, total 70",
+        "1111 ms screen: 2 item(s), shipping 9, total 74"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51768",
+            "appsReportTo": "http://127.0.0.1:51768/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:41:13.769Z",
+            "lastReportReceived": "2026-12-12T04:41:13.783Z",
+            "cursor": "62977292003-62977292002003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Queries mutations",
+                "source": "tanstackQuery",
+                "events": 1,
+                "msSinceLastChange": 499
+              },
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 499
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 499
+              }
+            ],
+            "labelledPods": [
+              "Queries mutations",
+              "Cart",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "62977292003-62977292002003",
+            "detail": "changes",
+            "settleMs": 1500,
+            "timeoutMs": 5000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 62977292002004,
+                "msSinceSessionStart": 514,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 62977292002005,
+                "msSinceSessionStart": 516,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "added"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"]",
+                    "after": {
+                      "queryKey": [
+                        "shipping",
+                        1
+                      ],
+                      "state": "inactive",
+                      "status": "pending",
+                      "fetchStatus": "idle",
+                      "isStale": true,
+                      "isInvalidated": false,
+                      "observers": 0,
+                      "dataUpdatedAt": 0,
+                      "error": null,
+                      "errorUpdatedAt": 0,
+                      "fetchFailureCount": 0,
+                      "fetchFailureReason": null
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 62977292002006,
+                "msSinceSessionStart": 517,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "fetch"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].state",
+                    "before": "inactive",
+                    "after": "fetching"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].fetchStatus",
+                    "before": "idle",
+                    "after": "fetching"
+                  }
+                ]
+              },
+              {
+                "id": 62977292002007,
+                "msSinceSessionStart": 722,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": "antenna"
+                  }
+                ]
+              },
+              {
+                "id": 62977292002008,
+                "msSinceSessionStart": 722,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "added"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"]",
+                    "after": {
+                      "queryKey": [
+                        "shipping",
+                        2
+                      ],
+                      "state": "inactive",
+                      "status": "pending",
+                      "fetchStatus": "idle",
+                      "isStale": true,
+                      "isInvalidated": false,
+                      "observers": 0,
+                      "dataUpdatedAt": 0,
+                      "error": null,
+                      "errorUpdatedAt": 0,
+                      "fetchFailureCount": 0,
+                      "fetchFailureReason": null
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 62977292002009,
+                "msSinceSessionStart": 722,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "fetch"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].state",
+                    "before": "inactive",
+                    "after": "fetching"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].fetchStatus",
+                    "before": "idle",
+                    "after": "fetching"
+                  }
+                ]
+              },
+              {
+                "id": 62977292002010,
+                "msSinceSessionStart": 819,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "success"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].state",
+                    "before": "fetching",
+                    "after": "inactive"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].status",
+                    "before": "pending",
+                    "after": "success"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].fetchStatus",
+                    "before": "fetching",
+                    "after": "idle"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].isStale",
+                    "before": true,
+                    "after": false
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].dataUpdatedAt",
+                    "before": 0,
+                    "after": 1797050474588
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].data",
+                    "after": {
+                      "count": 1,
+                      "cost": 5
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 62977292002011,
+                "msSinceSessionStart": 820,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/shippingCopied"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.shipping",
+                    "before": null,
+                    "after": {
+                      "count": 1,
+                      "cost": 5
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 62977292002012,
+                "msSinceSessionStart": 1368,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/stepChanged"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.step",
+                    "before": "cart",
+                    "after": "review"
+                  }
+                ]
+              },
+              {
+                "id": 62977292002013,
+                "msSinceSessionStart": 1624,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "success"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].state",
+                    "before": "fetching",
+                    "after": "inactive"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].status",
+                    "before": "pending",
+                    "after": "success"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].fetchStatus",
+                    "before": "fetching",
+                    "after": "idle"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].isStale",
+                    "before": true,
+                    "after": false
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].dataUpdatedAt",
+                    "before": 0,
+                    "after": 1797050475393
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].data",
+                    "after": {
+                      "count": 2,
+                      "cost": 9
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 62977292002014,
+                "msSinceSessionStart": 1625,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/shippingCopied"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.shipping.count",
+                    "before": 1,
+                    "after": 2
+                  },
+                  {
+                    "path": "Ui.shipping.cost",
+                    "before": 5,
+                    "after": 9
+                  }
+                ]
+              }
+            ],
+            "cursor": "62977292003-62977292002014",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Cart.items",
+              "Ui",
+              "[\"Queries [\\\"shipping\\\",1]\"].data",
+              "[\"Queries [\\\"shipping\\\",2]\"].data"
+            ]
+          },
+          "result": {
+            "cursor": "62977292003-62977292002014",
+            "values": {
+              "Cart.items": [
+                "fuel-cell",
+                "antenna"
+              ],
+              "Ui": {
+                "step": "review",
+                "shipping": {
+                  "count": 2,
+                  "cost": 9
+                },
+                "goTo": {
+                  "__type": "Function",
+                  "value": "goTo"
+                },
+                "setShipping": {
+                  "__type": "Function",
+                  "value": "setShipping"
+                }
+              },
+              "[\"Queries [\\\"shipping\\\",1]\"].data": {
+                "count": 1,
+                "cost": 5
+              },
+              "[\"Queries [\\\"shipping\\\",2]\"].data": {
+                "count": 2,
+                "cost": 9
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/from-user-interaction-to-root-cause/fixed/app.mjs",
+      "screen": [
+        "3 ms screen: 1 item(s), shipping -, total 40",
+        "205 ms screen: 2 item(s), shipping -, total 65",
+        "507 ms screen: 2 item(s), shipping 9, total 74",
+        "855 ms screen: 2 item(s), shipping 9, total 74"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51771",
+            "appsReportTo": "http://127.0.0.1:51771/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:41:16.990Z",
+            "lastReportReceived": "2026-12-12T04:41:17.005Z",
+            "cursor": "37844785927-37844785926003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Queries mutations",
+                "source": "tanstackQuery",
+                "events": 1,
+                "msSinceLastChange": 498
+              },
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 498
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 498
+              }
+            ],
+            "labelledPods": [
+              "Queries mutations",
+              "Cart",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "37844785927-37844785926003",
+            "detail": "changes",
+            "settleMs": 1500,
+            "timeoutMs": 5000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 37844785926004,
+                "msSinceSessionStart": 515,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 37844785926005,
+                "msSinceSessionStart": 516,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "added"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"]",
+                    "after": {
+                      "queryKey": [
+                        "shipping",
+                        1
+                      ],
+                      "state": "inactive",
+                      "status": "pending",
+                      "fetchStatus": "idle",
+                      "isStale": true,
+                      "isInvalidated": false,
+                      "observers": 0,
+                      "dataUpdatedAt": 0,
+                      "error": null,
+                      "errorUpdatedAt": 0,
+                      "fetchFailureCount": 0,
+                      "fetchFailureReason": null
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 37844785926006,
+                "msSinceSessionStart": 517,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "fetch"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].state",
+                    "before": "inactive",
+                    "after": "fetching"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].fetchStatus",
+                    "before": "idle",
+                    "after": "fetching"
+                  }
+                ]
+              },
+              {
+                "id": 37844785926007,
+                "msSinceSessionStart": 719,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": "antenna"
+                  }
+                ]
+              },
+              {
+                "id": 37844785926008,
+                "msSinceSessionStart": 719,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "added"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"]",
+                    "after": {
+                      "queryKey": [
+                        "shipping",
+                        2
+                      ],
+                      "state": "inactive",
+                      "status": "pending",
+                      "fetchStatus": "idle",
+                      "isStale": true,
+                      "isInvalidated": false,
+                      "observers": 0,
+                      "dataUpdatedAt": 0,
+                      "error": null,
+                      "errorUpdatedAt": 0,
+                      "fetchFailureCount": 0,
+                      "fetchFailureReason": null
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 37844785926009,
+                "msSinceSessionStart": 719,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "fetch"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].state",
+                    "before": "inactive",
+                    "after": "fetching"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].fetchStatus",
+                    "before": "idle",
+                    "after": "fetching"
+                  }
+                ]
+              },
+              {
+                "id": 37844785926010,
+                "msSinceSessionStart": 1020,
+                "type": "tanstackQuery/Queries [\"shipping\",2]",
+                "action": {
+                  "type": "success"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].state",
+                    "before": "fetching",
+                    "after": "inactive"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].status",
+                    "before": "pending",
+                    "after": "success"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].fetchStatus",
+                    "before": "fetching",
+                    "after": "idle"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].isStale",
+                    "before": true,
+                    "after": false
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].dataUpdatedAt",
+                    "before": 0,
+                    "after": 1797050478010
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",2]\"].data",
+                    "after": {
+                      "count": 2,
+                      "cost": 9
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 37844785926011,
+                "msSinceSessionStart": 1021,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/shippingCopied"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.shipping",
+                    "before": null,
+                    "after": {
+                      "count": 2,
+                      "cost": 9
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 37844785926012,
+                "msSinceSessionStart": 1369,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "ui/stepChanged"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.step",
+                    "before": "cart",
+                    "after": "review"
+                  }
+                ]
+              },
+              {
+                "id": 37844785926013,
+                "msSinceSessionStart": 1418,
+                "type": "tanstackQuery/Queries [\"shipping\",1]",
+                "action": {
+                  "type": "success"
+                },
+                "changes": [
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].state",
+                    "before": "fetching",
+                    "after": "inactive"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].status",
+                    "before": "pending",
+                    "after": "success"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].fetchStatus",
+                    "before": "fetching",
+                    "after": "idle"
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].isStale",
+                    "before": true,
+                    "after": false
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].dataUpdatedAt",
+                    "before": 0,
+                    "after": 1797050478408
+                  },
+                  {
+                    "path": "[\"Queries [\\\"shipping\\\",1]\"].data",
+                    "after": {
+                      "count": 1,
+                      "cost": 5
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "37844785927-37844785926013",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Cart.items",
+              "Ui",
+              "[\"Queries [\\\"shipping\\\",1]\"].data",
+              "[\"Queries [\\\"shipping\\\",2]\"].data"
+            ]
+          },
+          "result": {
+            "cursor": "37844785927-37844785926013",
+            "values": {
+              "Cart.items": [
+                "fuel-cell",
+                "antenna"
+              ],
+              "Ui": {
+                "step": "review",
+                "shipping": {
+                  "count": 2,
+                  "cost": 9
+                },
+                "goTo": {
+                  "__type": "Function",
+                  "value": "goTo"
+                },
+                "setShipping": {
+                  "__type": "Function",
+                  "value": "setShipping"
+                }
+              },
+              "[\"Queries [\\\"shipping\\\",1]\"].data": {
+                "count": 1,
+                "cost": 5
+              },
+              "[\"Queries [\\\"shipping\\\",2]\"].data": {
+                "count": 2,
+                "cost": 9
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

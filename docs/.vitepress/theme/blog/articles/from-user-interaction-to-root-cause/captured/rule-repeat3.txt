@@ -1,0 +1,13 @@
+event                                  cart items Ui.shipping.count rule holds
+Cart cart/added                        1          -                 yes
+query Queries ["shipping",1] added     1          -                 yes
+query Queries ["shipping",1] fetch     1          -                 yes
+Cart cart/added                        2          -                 yes
+query Queries ["shipping",2] added     2          -                 yes
+query Queries ["shipping",2] fetch     2          -                 yes
+query Queries ["shipping",2] success   2          -                 yes
+Ui ui/shippingCopied                   2          2                 yes
+Ui ui/stepChanged                      2          2                 yes
+query Queries ["shipping",1] success   2          2                 yes
+Ui ui/shippingCopied                   2          1                 NO
+first event after which the rule fails: ui/shippingCopied, event 11

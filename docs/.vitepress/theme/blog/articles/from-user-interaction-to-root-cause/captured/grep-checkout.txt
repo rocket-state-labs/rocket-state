@@ -1,0 +1,3 @@
+$ grep -n "shippingCopied\|setShipping" checkout.mjs
+37:        setShipping: (shipping) => set({ shipping }, false, 'ui/shippingCopied'),
+49:    ui.getState().setShipping(quote);
