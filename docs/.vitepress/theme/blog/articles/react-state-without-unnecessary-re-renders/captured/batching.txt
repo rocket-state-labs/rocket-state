@@ -1,0 +1,4 @@
+rocket-state, nine writes, no launchPods: satellite ran 9 time(s) and saw open counts [8,7,6,5,4,3,2,1,0]; onChange listener called 9 time(s)
+rocket-state, the same nine writes inside launchPods(): satellite ran 1 time(s) and saw open counts [0]; onChange listener called 1 time(s)
+zustand, nine set() calls, one per todo: subscribe listener called 9 time(s) and saw open counts [8,7,6,5,4,3,2,1,0]
+zustand, one set() call for all nine: subscribe listener called 1 time(s) and saw open counts [0]
