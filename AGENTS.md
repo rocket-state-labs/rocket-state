@@ -89,7 +89,7 @@ and do not raise a limit without a maintainer's decision.
 | core + devtools | 8.0 kB |
 | collections (`rocket-state/collections`) | 7.1 kB |
 | collections + react rows (`rocket-state/collections/react`) | 10.25 kB |
-| adapters: the switch, `broadcast` and `reportStore` (`rocket-state/adapters`), with the sender | 3.6 kB |
+| adapters: the switch, `broadcast` and `reportStore` (`rocket-state/adapters`), with the sender | 3.65 kB |
 | adapters: `redux` | 1.5 kB |
 | adapters: `zustand` | 1.05 kB |
 | adapters: `mobx` | 2.0 kB |

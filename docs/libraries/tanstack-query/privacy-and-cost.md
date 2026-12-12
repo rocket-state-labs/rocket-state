@@ -31,7 +31,7 @@ The value under a key that names a secret is written `{ "__type": "Redacted" }` 
 }
 ```
 
-- **The default list**, `defaultRedactedKeys`: `password`, `passwd`, `pwd`, `secret`, `credential`, `authorization`, `api_key`, `private_key`, `jwt`, any key that ends in `token`, and cookies. A key matches in any case, and `_` or `-` in a name matches either or none. [The list, and how to change it](/agent/redaction#defaultredactedkeys).
+- **The default list**, `defaultRedactedKeys`: `password`, `passwd`, `pwd`, `secret`, `credential`, `authorization`, `api_key`, `private_key`, `jwt`, `card_number`, `cvc`, `cvv`, any key that ends in `token`, and cookies. A key matches in any case, and `_` or `-` in a name matches either or none. [The list, and how to change it](/agent/redaction#defaultredactedkeys).
 - **It covers everything the adapter sends**: each query's data and `meta`, each mutation's `variables` and `data`, the calls' filters, and the whole state sent again after a lost request.
 - **An error leaves as `"<name>: <message>"`.** An `AxiosError` holds the request, with its `Authorization` header, and the response: neither is sent, only the name and the message.
 - **Never sent at all**: the `Query` and `Mutation` objects, their options and observers, a query's `fetchMeta` (which can hold a copy of its options), and a mutation's `context`, the value `onMutate` returned.

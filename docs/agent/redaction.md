@@ -52,10 +52,10 @@ rocketStateReduxDevTools.enable({
 
 ## `defaultRedactedKeys` {#defaultredactedkeys}
 
-Passwords, secrets, credentials, `authorization`, API and private keys, JWTs, keys that end in `token`, and cookies: `'password'`, `'passwd'`, `'pwd'`, `'secret'`, `'credential'`, `'authorization'`, `'api_key'`, `'private_key'`, `'jwt'`, `/token$/` and `/^(set-)?cookies?$/`. Exported by `rocket-state/adapters` and by `rocket-state/devtools`.
+Passwords, secrets, credentials, `authorization`, API and private keys, JWTs, card numbers and their security codes, keys that end in `token`, and cookies: `'password'`, `'passwd'`, `'pwd'`, `'secret'`, `'credential'`, `'authorization'`, `'api_key'`, `'private_key'`, `'jwt'`, `'card_number'`, `'cvc'`, `'cvv'`, `/token$/` and `/^(set-)?cookies?$/`. Exported by `rocket-state/adapters` and by `rocket-state/devtools`.
 
 - **A string matches every key it is part of**, in any case, and a `_` or `-` in it matches either or none: `'api_key'` takes `apiKey` and `x-api-key`. A `RegExp` is tested against the key, in any case.
-- **It leaves ordinary state alone.** `/token$/` takes `accessToken` and `refresh_token`, not `maxTokens` or a design system's `tokens`; the cookie pattern takes `cookie` and `set-cookie`, not `cookieConsent`. `session`, `user`, `key`, `id` and `auth` are not on the list.
+- **It leaves ordinary state alone.** `/token$/` takes `accessToken` and `refresh_token`, not `maxTokens` or a design system's `tokens`; the cookie pattern takes `cookie` and `set-cookie`, not `cookieConsent`; `'card_number'`, `'cvc'` and `'cvv'` take `cardNumber`, `cardCvc` and `cvv2`, not `card`, `cardholder` or a card's brand and last four digits. `session`, `user`, `key`, `id` and `auth` are not on the list.
 - **A field of an object, an entry of a `Map` by its key, and a field of a `FormData`** are kept. Labels, paths and the names of events never are, so the agent still sees that the value is there.
 - **Two kept values are the same tag**, so a change from one to another is no change: the server never sees either.
 - **Errors are sent as their name and message**, never the stack nor the error itself, which may hold a request's headers.

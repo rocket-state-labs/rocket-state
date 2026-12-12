@@ -121,7 +121,7 @@ payload, or the whole state sent again. `get_state` with `path: "Account"` then 
 
 | `redact` | What is redacted |
 | :-- | :-- |
-| not given | `defaultRedactedKeys`: `'password'`, `'passwd'`, `'pwd'`, `'secret'`, `'credential'`, `'authorization'`, `'api_key'`, `'private_key'`, `'jwt'`, `/token$/` and `/^(set-)?cookies?$/` |
+| not given | `defaultRedactedKeys`: `'password'`, `'passwd'`, `'pwd'`, `'secret'`, `'credential'`, `'authorization'`, `'api_key'`, `'private_key'`, `'jwt'`, `'card_number'`, `'cvc'`, `'cvv'`, `/token$/` and `/^(set-)?cookies?$/` |
 | a list | That list, in place of the default. Spread `defaultRedactedKeys` into it to add to it |
 | `false` | Nothing: every value is sent |
 
