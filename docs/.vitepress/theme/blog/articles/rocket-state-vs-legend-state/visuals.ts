@@ -137,21 +137,18 @@ const choose: MatrixData = {
     { label: 'Only what changed to render', cells: [yes, yes] },
     { label: 'Offline-first, synced with a server', cells: [{ text: 'its sync engine' }, { text: 'reads it with `useSyncedPod()`' }] },
     { label: 'Derived values you can write to', cells: [{ text: 'built in' }, { text: 'a recipe: `linked()`' }] },
+    { label: 'The smallest React bindings', cells: [{ text: 'Legend-State 2' }, { text: 'bytes for concurrent-safe rows' }] },
     { label: 'Values compared by `===` (`React.memo`, undo)', cells: [{ text: 'one object, changed in place' }, yes] },
     {
       label: 'An agent that reads origins and what woke each reaction',
       cells: [{ text: 'origins `sync` and `persist`' }, { text: 'any origin, and what woke each reaction' }],
     },
-    {
-      label: 'The smallest React bindings',
-      cells: [{ text: 'Legend-State 2' }, { text: 'carry concurrent-render safety and granular rows' }],
-    },
   ],
   steps: [
     { caption: 'Both render only what changed: that does not decide it.', rows: 1, columns: 2, lit: [0] },
     { caption: 'Sync and writable computeds are Legend-State’s; Rocket State reads its sync and has a recipe for writable ones.', rows: 3, columns: 2, lit: [1, 2] },
-    { caption: 'Values that never change under you, and an agent that reads causes, are reasons to try Rocket State.', rows: 5, columns: 2, lit: [3, 4] },
-    { caption: 'Legend-State 2’s React bindings are smaller; Rocket State’s carry the engine’s per-field subscriptions.', rows: 6, columns: 2, lit: [5] },
+    { caption: 'Legend-State 2’s React bindings are smaller; Rocket State’s spend their bytes on concurrent-render safety and granular rows.', rows: 4, columns: 2, lit: [3] },
+    { caption: 'Values that never change under you, and an agent that reads causes, are reasons to try Rocket State.', rows: 6, columns: 2, lit: [4, 5] },
   ],
 };
 
