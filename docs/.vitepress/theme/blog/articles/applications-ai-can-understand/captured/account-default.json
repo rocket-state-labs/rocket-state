@@ -1,0 +1,5 @@
+{
+  "user": "ada",
+  "accessToken": { "__type": "Redacted" },
+  "payment": { "cardNumber": "0000 0000 0000 0000", "cvc": "000" }
+}
