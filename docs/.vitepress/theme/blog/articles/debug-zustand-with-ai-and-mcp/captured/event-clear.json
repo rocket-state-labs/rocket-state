@@ -1,2 +1,2 @@
-{ "id": 7883597740006, "msSinceSessionStart": 989, "type": "zustand/Cart",
+{ "id": 61493131735006, "msSinceSessionStart": 1006, "type": "zustand/Cart",
   "changes": [{ "path": "Cart.items[0]", "before": "fuel-cell" }] }

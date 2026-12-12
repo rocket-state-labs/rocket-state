@@ -41,7 +41,7 @@ Everything here ran on `rocket-state` <Fact name="zustandDebug.release" />, Zust
 
 Put `zustandReporter()` around the function that makes your state, inside your other middlewares, and give it a label: the store's name in the tools. This is the hook store of the tutorial:
 
-<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/stores.mjs#hook
+<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/stores.ts#hook
 
 The full example is in the repository:
 
@@ -49,7 +49,7 @@ The full example is in the repository:
 
 Turn reporting on once, in your app's entry, in development only. Until you do, the reporter sends nothing and reads nothing of your store:
 
-<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/page-two-stores.mjs#enable
+<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/page-two-stores.ts#enable
 
 Then give the agent the server. In Claude Code:
 
@@ -71,9 +71,9 @@ The difference that matters in the bug below is how components read them. A comp
 
 The cart exists twice. The page's Add button and the header's count read the hook store `useCart`, made once when the module loads. The drawer reads a store from a provider (a React component that shares a value with everything under it), and the provider makes a new store of its own from the same factory:
 
-<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/stores.mjs#factory
+<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/stores.ts#factory
 
-<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/provider-two-stores.mjs#provider
+<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/provider-two-stores.tsx#provider
 
 We mounted the app in jsdom (a browser simulation for Node) under React <Fact name="zustandDebug.react" />, opened the drawer and clicked "Add a fuel cell" once. The page read: header count <code><Fact name="zustandDebug.badgeTwo" /></code>, drawer <code><Fact name="zustandDebug.drawerTwo" /></code>. A screenshot shows that. It does not say whether one store is wrong or two stores exist.
 
@@ -109,7 +109,7 @@ Each answers one question, and the bug is settled when they agree.
 
 The server keeps one value per label and shows the store that changed last ([Stores, labels and reloads](/libraries/zustand/stores#made-again)), so the events came from the store the Add button writes to. The test, written from the symptom:
 
-<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/drawer.test.mjs#test
+<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/drawer.spec.ts#test
 
 It fails on the last assertion and passes the first two, the same finding as the event:
 
@@ -119,7 +119,7 @@ It fails on the last assertion and passes the first two, the same finding as the
 
 Keep one store. The provider no longer makes one, and the drawer reads the store the Add button writes to:
 
-<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/provider-one-store.mjs#fix
+<<< @/../recipes/blog/debug-zustand-with-ai-and-mcp/provider-one-store.tsx#fix
 
 The same test passes, and the page reads count <code><Fact name="zustandDebug.badgeOne" /></code>, drawer <code><Fact name="zustandDebug.drawerOne" /></code>. We ran the whole scenario against both versions. The events were the same apart from ids, timings and cursors: the write was never wrong. What differed: the `unchangedRepeats` line is gone, `unchangedReportsNotStored` is <Fact name="zustandDebug.notStoredOne" /> where it was <Fact name="zustandDebug.notStoredTwo" />, and the console warning does not appear. The test and the screen prove the fix; the events show where the fault was not.
 

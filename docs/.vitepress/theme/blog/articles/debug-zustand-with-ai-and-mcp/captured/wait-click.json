@@ -1,12 +1,12 @@
 {
  "events": [
-  { "id": 7883597740004, "msSinceSessionStart": 683, "type": "zustand/Ui",
+  { "id": 61493131735004, "msSinceSessionStart": 690, "type": "zustand/Ui",
     "action": { "type": "ui/toggledCart" },
     "changes": [{ "path": "Ui.cartOpen", "before": false, "after": true }] },
-  { "id": 7883597740005, "msSinceSessionStart": 684, "type": "zustand/Cart",
+  { "id": 61493131735005, "msSinceSessionStart": 694, "type": "zustand/Cart",
     "action": { "type": "cart/add" },
     "changes": [{ "path": "Cart.items[0]", "after": "fuel-cell" }] }
  ],
- "cursor": "7883597741-7883597740005",
+ "cursor": "61493131736-61493131735005",
  "timedOut": false
 }

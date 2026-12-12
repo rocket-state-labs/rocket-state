@@ -123,13 +123,13 @@ describe('the capture the article reads', () => {
 
 describe('the page of the article', () => {
   it('shows the drawer at 0 with two stores, and at 1 with one', async () => {
-    const { mountApp } = await import('./mount.mjs');
+    const { mountApp } = await import('./mount.tsx');
     const shown: string[] = [];
     for (const parts of [
-      await import('./provider-two-stores.mjs'),
-      await import('./provider-one-store.mjs'),
+      await import('./provider-two-stores.tsx'),
+      await import('./provider-one-store.tsx'),
     ]) {
-      const { uiStore, useCart } = await import('./stores.mjs');
+      const { uiStore, useCart } = await import('./stores.ts');
       useCart.setState({ items: [] });
       uiStore.setState({ cartOpen: false });
       const page = await mountApp(parts);

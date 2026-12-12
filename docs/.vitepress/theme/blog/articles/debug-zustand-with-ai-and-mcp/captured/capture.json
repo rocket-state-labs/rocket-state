@@ -3,7 +3,7 @@
   "capturedWith": {
     "release": "0.1.0-alpha.0",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "8c67375",
+    "commit": "6507ebb",
     "node": "24.5.0",
     "libraries": {
       "zustand": "5.1.0",
@@ -15,7 +15,7 @@
   "runs": {
     "twoStores": {
       "name": "twoStores",
-      "app": "recipes/blog/debug-zustand-with-ai-and-mcp/page-two-stores.mjs",
+      "app": "recipes/blog/debug-zustand-with-ai-and-mcp/page-two-stores.ts",
       "screen": [
         "console.warn: Rocket State: two stores are reported as \"Cart\" (zustand, then zustand); the server shows the one that changed last. Give each its own label, or stop reporting the one not in use. (Under React's StrictMode, a store made in a useState initializer is made twice.)",
         "screen: badge 1, drawer Cart (0)"
@@ -26,13 +26,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53966",
-            "appsReportTo": "http://127.0.0.1:53966/events",
+            "url": "http://127.0.0.1:57179",
+            "appsReportTo": "http://127.0.0.1:57179/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:48:31.585Z",
-            "lastReportReceived": "2026-12-12T04:48:31.672Z",
-            "cursor": "7883597741-7883597740003",
+            "sessionStarted": "2026-12-12T05:30:54.126Z",
+            "lastReportReceived": "2026-12-12T05:30:54.204Z",
+            "cursor": "61493131736-61493131735003",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -44,14 +44,14 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 597,
+                "msSinceLastChange": 637,
                 "unchangedRepeats": "Reported 1 more times with the same content since its last change, the last 1 s ago (not stored as events): a value made anew on every render, an unstable memo or dependency, reads like this"
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 597
+                "msSinceLastChange": 637
               }
             ],
             "labelledPods": [
@@ -63,15 +63,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "7883597741-7883597740003",
+            "since": "61493131736-61493131735003",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 7883597740004,
-                "msSinceSessionStart": 683,
+                "id": 61493131735004,
+                "msSinceSessionStart": 690,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/toggledCart"
@@ -85,8 +85,8 @@
                 ]
               },
               {
-                "id": 7883597740005,
-                "msSinceSessionStart": 684,
+                "id": 61493131735005,
+                "msSinceSessionStart": 694,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/add"
@@ -99,7 +99,7 @@
                 ]
               }
             ],
-            "cursor": "7883597741-7883597740005",
+            "cursor": "61493131736-61493131735005",
             "timedOut": false
           }
         },
@@ -109,7 +109,7 @@
             "path": "Cart"
           },
           "result": {
-            "cursor": "7883597741-7883597740005",
+            "cursor": "61493131736-61493131735005",
             "path": "Cart",
             "state": {
               "items": [
@@ -131,13 +131,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53966",
-            "appsReportTo": "http://127.0.0.1:53966/events",
+            "url": "http://127.0.0.1:57179",
+            "appsReportTo": "http://127.0.0.1:57179/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:48:31.585Z",
-            "lastReportReceived": "2026-12-12T04:48:32.271Z",
-            "cursor": "7883597741-7883597740005",
+            "sessionStarted": "2026-12-12T05:30:54.126Z",
+            "lastReportReceived": "2026-12-12T05:30:54.823Z",
+            "cursor": "61493131736-61493131735005",
             "eventsHeld": 4,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -149,13 +149,13 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 2,
-                "msSinceLastChange": 302
+                "msSinceLastChange": 309
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 2,
-                "msSinceLastChange": 302
+                "msSinceLastChange": 310
               }
             ],
             "labelledPods": [
@@ -167,15 +167,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "7883597741-7883597740005",
+            "since": "61493131736-61493131735005",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 7883597740006,
-                "msSinceSessionStart": 989,
+                "id": 61493131735006,
+                "msSinceSessionStart": 1006,
                 "type": "zustand/Cart",
                 "changes": [
                   {
@@ -185,7 +185,7 @@
                 ]
               }
             ],
-            "cursor": "7883597741-7883597740006",
+            "cursor": "61493131736-61493131735006",
             "timedOut": false
           }
         }
@@ -193,7 +193,7 @@
     },
     "oneStore": {
       "name": "oneStore",
-      "app": "recipes/blog/debug-zustand-with-ai-and-mcp/page-one-store.mjs",
+      "app": "recipes/blog/debug-zustand-with-ai-and-mcp/page-one-store.ts",
       "screen": [
         "screen: badge 1, drawer Cart (1)fuel-cell"
       ],
@@ -203,13 +203,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53977",
-            "appsReportTo": "http://127.0.0.1:53977/events",
+            "url": "http://127.0.0.1:57182",
+            "appsReportTo": "http://127.0.0.1:57182/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:48:33.104Z",
-            "lastReportReceived": "2026-12-12T04:48:33.185Z",
-            "cursor": "50841602458-50841602457002",
+            "sessionStarted": "2026-12-12T05:30:55.890Z",
+            "lastReportReceived": "2026-12-12T05:30:55.932Z",
+            "cursor": "41649031033-41649031032002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -221,13 +221,13 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 598
+                "msSinceLastChange": 636
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 598
+                "msSinceLastChange": 636
               }
             ],
             "labelledPods": [
@@ -239,15 +239,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "50841602458-50841602457002",
+            "since": "41649031033-41649031032002",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 50841602457003,
-                "msSinceSessionStart": 682,
+                "id": 41649031032003,
+                "msSinceSessionStart": 687,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "ui/toggledCart"
@@ -261,8 +261,8 @@
                 ]
               },
               {
-                "id": 50841602457004,
-                "msSinceSessionStart": 684,
+                "id": 41649031032004,
+                "msSinceSessionStart": 692,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/add"
@@ -275,7 +275,7 @@
                 ]
               }
             ],
-            "cursor": "50841602458-50841602457004",
+            "cursor": "41649031033-41649031032004",
             "timedOut": false
           }
         },
@@ -285,7 +285,7 @@
             "path": "Cart"
           },
           "result": {
-            "cursor": "50841602458-50841602457004",
+            "cursor": "41649031033-41649031032004",
             "path": "Cart",
             "state": {
               "items": [
@@ -307,13 +307,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53977",
-            "appsReportTo": "http://127.0.0.1:53977/events",
+            "url": "http://127.0.0.1:57182",
+            "appsReportTo": "http://127.0.0.1:57182/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:48:33.104Z",
-            "lastReportReceived": "2026-12-12T04:48:33.791Z",
-            "cursor": "50841602458-50841602457004",
+            "sessionStarted": "2026-12-12T05:30:55.890Z",
+            "lastReportReceived": "2026-12-12T05:30:56.589Z",
+            "cursor": "41649031033-41649031032004",
             "eventsHeld": 4,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -325,13 +325,13 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 2,
-                "msSinceLastChange": 305
+                "msSinceLastChange": 308
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 2,
-                "msSinceLastChange": 306
+                "msSinceLastChange": 311
               }
             ],
             "labelledPods": [
@@ -343,15 +343,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "50841602458-50841602457004",
+            "since": "41649031033-41649031032004",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 50841602457005,
-                "msSinceSessionStart": 992,
+                "id": 41649031032005,
+                "msSinceSessionStart": 1008,
                 "type": "zustand/Cart",
                 "changes": [
                   {
@@ -361,7 +361,7 @@
                 ]
               }
             ],
-            "cursor": "50841602458-50841602457005",
+            "cursor": "41649031033-41649031032005",
             "timedOut": false
           }
         }
@@ -369,10 +369,10 @@
     },
     "testTwoStores": {
       "name": "testTwoStores",
-      "app": "recipes/blog/debug-zustand-with-ai-and-mcp/drawer.test.mjs",
+      "app": "recipes/blog/debug-zustand-with-ai-and-mcp/drawer.spec.ts",
       "screen": [
         "Rocket State: two stores are reported as \"Cart\" (zustand, then zustand); the server shows the one that changed last. Give each its own label, or stop reporting the one not in use. (Under React's StrictMode, a store made in a useState initializer is made twice.)",
-        "✖ an item added from the page is in the drawer (72.793625ms)",
+        "✖ an item added from the page is in the drawer (71.2675ms)",
         "ℹ tests 1",
         "ℹ suites 0",
         "ℹ pass 0",
@@ -380,17 +380,17 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 274.669333",
+        "ℹ duration_ms 480.899417",
         "",
         "✖ failing tests:",
         "",
-        "test at recipes/blog/debug-zustand-with-ai-and-mcp/drawer.test.mjs:15:1",
-        "✖ an item added from the page is in the drawer (72.793625ms)",
+        "test at recipes/blog/debug-zustand-with-ai-and-mcp/drawer.spec.ts:11:1",
+        "✖ an item added from the page is in the drawer (71.2675ms)",
         "  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Cart \\(1\\)/. Input:",
         "  ",
         "  'Cart (0)'",
         "  ",
-        "      at TestContext.<anonymous> (file:///Users/sameer/rocket-state/.claude/worktrees/agent-adaac22fef0c424a0/recipes/blog/debug-zustand-with-ai-and-mcp/drawer.test.mjs:22:10)",
+        "      at TestContext.<anonymous> (file:///Users/sameer/rocket-state/.claude/worktrees/agent-adaac22fef0c424a0/recipes/blog/debug-zustand-with-ai-and-mcp/drawer.spec.ts:17:12)",
         "      at async Test.run (node:internal/test_runner/test:1088:7)",
         "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:332:3) {",
         "    generatedMessage: true,",
@@ -405,9 +405,9 @@
     },
     "testOneStore": {
       "name": "testOneStore",
-      "app": "recipes/blog/debug-zustand-with-ai-and-mcp/drawer.test.mjs",
+      "app": "recipes/blog/debug-zustand-with-ai-and-mcp/drawer.spec.ts",
       "screen": [
-        "✔ an item added from the page is in the drawer (69.663333ms)",
+        "✔ an item added from the page is in the drawer (72.362958ms)",
         "ℹ tests 1",
         "ℹ suites 0",
         "ℹ pass 1",
@@ -415,14 +415,14 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 261.377209",
+        "ℹ duration_ms 470.858417",
         ""
       ],
       "calls": []
     },
     "noEvent": {
       "name": "noEvent",
-      "app": "recipes/blog/debug-zustand-with-ai-and-mcp/no-event.mjs",
+      "app": "recipes/blog/debug-zustand-with-ai-and-mcp/no-event.ts",
       "screen": [],
       "calls": [
         {
@@ -430,13 +430,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53984",
-            "appsReportTo": "http://127.0.0.1:53984/events",
+            "url": "http://127.0.0.1:57187",
+            "appsReportTo": "http://127.0.0.1:57187/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:48:35.184Z",
-            "lastReportReceived": "2026-12-12T04:48:35.198Z",
-            "cursor": "813665332-813665331003",
+            "sessionStarted": "2026-12-12T05:30:58.934Z",
+            "lastReportReceived": "2026-12-12T05:30:58.949Z",
+            "cursor": "46449848643-46449848642003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -448,19 +448,19 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 600
+                "msSinceLastChange": 599
               },
               {
                 "label": "HookUi",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 600
+                "msSinceLastChange": 599
               },
               {
                 "label": "VanillaShop",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 600
+                "msSinceLastChange": 599
               }
             ],
             "labelledPods": [
@@ -473,14 +473,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "813665332-813665331003",
+            "since": "46449848643-46449848642003",
             "timeoutMs": 1500,
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [],
-            "cursor": "813665332-813665331003",
+            "cursor": "46449848643-46449848642003",
             "timedOut": true
           }
         },
@@ -490,7 +490,7 @@
             "path": "Cart.items"
           },
           "result": {
-            "cursor": "813665332-813665331003",
+            "cursor": "46449848643-46449848642003",
             "path": "Cart.items",
             "state": []
           }
@@ -498,15 +498,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "813665332-813665331003",
+            "since": "46449848643-46449848642003",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 813665331004,
-                "msSinceSessionStart": 2121,
+                "id": 46449848642004,
+                "msSinceSessionStart": 2117,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/add"
@@ -523,7 +523,7 @@
                 ]
               }
             ],
-            "cursor": "813665332-813665331004",
+            "cursor": "46449848643-46449848642004",
             "timedOut": false
           }
         },
@@ -532,13 +532,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:53984",
-            "appsReportTo": "http://127.0.0.1:53984/events",
+            "url": "http://127.0.0.1:57187",
+            "appsReportTo": "http://127.0.0.1:57187/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:48:35.184Z",
-            "lastReportReceived": "2026-12-12T04:48:37.307Z",
-            "cursor": "813665332-813665331004",
+            "sessionStarted": "2026-12-12T05:30:58.934Z",
+            "lastReportReceived": "2026-12-12T05:31:01.052Z",
+            "cursor": "46449848643-46449848642004",
             "eventsHeld": 4,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -556,13 +556,13 @@
                 "label": "HookUi",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 2412
+                "msSinceLastChange": 2406
               },
               {
                 "label": "VanillaShop",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 2412
+                "msSinceLastChange": 2406
               }
             ],
             "labelledPods": [
@@ -575,15 +575,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "813665332-813665331004",
+            "since": "46449848643-46449848642004",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 813665331005,
-                "msSinceSessionStart": 2426,
+                "id": 46449848642005,
+                "msSinceSessionStart": 2421,
                 "type": "zustand/HookUi",
                 "changes": [
                   {
@@ -594,8 +594,8 @@
                 ]
               },
               {
-                "id": 813665331006,
-                "msSinceSessionStart": 2426,
+                "id": 46449848642006,
+                "msSinceSessionStart": 2421,
                 "type": "zustand/VanillaShop",
                 "changes": [
                   {
@@ -606,7 +606,7 @@
                 ]
               }
             ],
-            "cursor": "813665332-813665331006",
+            "cursor": "46449848643-46449848642006",
             "timedOut": false
           }
         }
