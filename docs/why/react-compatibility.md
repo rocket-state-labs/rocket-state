@@ -13,7 +13,7 @@ Not a sample of React's versions: every stable release from 16.8.0 to the newest
 
 <VerifiedReleases lines="react" />
 
-The core (`rocket-state`), `rocket-state/async`, `rocket-state/reducer` and `rocket-state/devtools` do not depend on React at all. Only `rocket-state/react` does.
+The core (`rocket-state`), `rocket-state/async`, `rocket-state/reducer`, `rocket-state/collections` and `rocket-state/devtools` do not depend on React at all. Of the library's own entries only `rocket-state/react` and `rocket-state/collections/react` do, and of the adapters those of React's hooks and of Recoil.
 
 ## How one build covers every version
 

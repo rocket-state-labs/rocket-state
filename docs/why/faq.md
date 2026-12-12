@@ -9,7 +9,7 @@ description: Short, honest answers to what developers ask before adopting Rocket
 
 ## Can my coding agent use it? {#agents}
 
-Yes, and this is what it was built for. Add `enable({ mcp: {} })` to your app in development and run `npx rocket-state mcp`. Claude, Codex, Cursor or any other MCP client can then read your app's current state, every change since its last look, who made each one and what it woke up. No tool it is given can write your state. See [Give your agent your state](/agent/).
+Yes, and this is what it was built for. Add `enable({ mcp: {} })` to your app in development and run `npx rocket-state mcp`. Claude, Codex, Cursor or any other MCP client can then read your app's current state, every change since its last look, the origin of each one you name and what it woke up. No tool it is given can write your state. See [Give your agent your state](/agent/).
 
 ## Our state is in Redux or Zustand. Can the agent still see it? {#other-libraries}
 
@@ -43,7 +43,7 @@ It is the same family of idea: values that remember their readers. Three things 
 
 - **One pod holds a whole tree.** You do not create a signal per field. `pod({ user: { name: 'Ada' } })` gives you `state$.user.name` as its own pod, created the first time you reach for it.
 - **Values are plain immutable snapshots.** `.get()` returns ordinary objects and arrays, never proxies, and a changed value always has a new reference. `React.memo` and dependency arrays keep working. See [How it works](/learn/how-it-works#pod).
-- **It works through React's public API.** Components subscribe with `useSyncExternalStore`, on every React from 16.8 to 19.
+- **It works through React's public API.** Components subscribe with `useSyncExternalStore` (React's own on 18 and 19, the package's own version of it on 16.8 and 17), on every React from 16.8 to 19.
 
 ## Can I mutate state directly, as in MobX or Valtio? {#mutation}
 
@@ -82,7 +82,7 @@ Rocket State is new: it does not have years of production use behind it yet. Wha
 - **Randomized tests.** Seeded sequences of writes are checked against a plain model of what the state should be, for values, lists, computed pods and a list on screen.
 - **The published files, not only the source.** A Next.js app (with and without the React Compiler) and a React Native app are built from the packed library.
 - **Size limits** for every entry point, checked in CI.
-- **Semantic versioning**, with releases cut automatically from the commit history. The first releases are pre-releases (alpha, then beta), and until the first full release a new version may change the API.
+- **Semantic versioning**, with each version worked out from the commit history. The first releases are pre-releases (alpha, then beta), and until the first full release a new version may change the API.
 
 It is also cheap to find out for yourself. Pods need no provider and sit next to the library you have, so you can move one screen and leave everything else in the app as it is. See [Can I use it next to the library I have now?](#side-by-side)
 
