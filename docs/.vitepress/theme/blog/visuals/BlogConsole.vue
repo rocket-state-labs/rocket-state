@@ -34,7 +34,7 @@ function isLitLine(step: number, entry: number, line: number): boolean {
         </p>
         <div
           v-for="(entry, entryIndex) in data.entries"
-          :key="entry.tool"
+          :key="entryIndex"
           class="bv-call"
           :class="{ 'is-shown': entryIndex < data.steps[step].calls }"
         >
