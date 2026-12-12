@@ -51,8 +51,9 @@ const HEADINGS = ['One store, anonymous writes', 'One store, named writes', 'Sma
         <text class="as-field is-shared" :x="columnX(1) + 16" y="176">selected</text>
         <VisualWire :d="`M${columnX(1) + 30} 56 C${columnX(1) + 30} 90 ${columnX(1) + 60} 150 ${columnX(1) + 74} 170`" :state="step >= 1 ? 'lit' : 'idle'" />
         <VisualWire :d="`M${columnX(1) + 150} 56 C${columnX(1) + 150} 100 ${columnX(1) + 110} 160 ${columnX(1) + 92} 172`" :state="step >= 1 ? 'lit' : 'idle'" :pulse="step === 1" :beat="step" />
-        <text class="as-name" :x="columnX(1) + 4" y="74">{{ SELECTED }}</text>
-        <text class="as-name" :x="columnX(1) + 112" y="88">{{ INSPECTED }}</text>
+        <!-- The two names sit between the curves, each against its own: the cart's high, where they are furthest apart -->
+        <text class="as-name" :x="columnX(1) + 141" y="70" text-anchor="end">{{ INSPECTED }}</text>
+        <text class="as-name" :x="columnX(1) + 44" y="92">{{ SELECTED }}</text>
         <circle class="as-fault" :cx="columnX(1) + 128" cy="118" r="6" />
       </g>
 
