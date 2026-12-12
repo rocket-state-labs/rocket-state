@@ -1,0 +1,177 @@
+{
+  "article": "state-that-ai-can-understand",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "12ebea1",
+    "node": "24.5.0",
+    "libraries": {
+      "valtio": "2.3.2"
+    }
+  },
+  "runs": {
+    "save-for-later": {
+      "name": "save-for-later",
+      "app": "recipes/blog/state-that-ai-can-understand/orbit-app.mjs",
+      "screen": [
+        "screen: Saved for later (0)",
+        "screen: Saved for later (25)",
+        "screen: Saved for later (65)"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54871",
+            "appsReportTo": "http://127.0.0.1:54871/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:57:09.217Z",
+            "lastReportReceived": "2026-12-12T04:57:09.238Z",
+            "cursor": "24199676822-24199676821007",
+            "eventsHeld": 7,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "valtio",
+                "events": 2,
+                "msSinceLastChange": 594
+              },
+              {
+                "label": "Saved total",
+                "source": "computedPod",
+                "events": 2,
+                "msSinceLastChange": 594
+              },
+              {
+                "label": "Saved",
+                "source": "pod",
+                "events": 1,
+                "msSinceLastChange": 594
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Saved total",
+              "Saved"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "24199676822-24199676821007",
+            "detail": "changes",
+            "settleMs": 200
+          },
+          "result": {
+            "events": [
+              {
+                "id": 24199676821008,
+                "msSinceSessionStart": 616,
+                "type": "pod/Saved",
+                "origin": "SaveForLaterButton",
+                "changes": [
+                  {
+                    "path": "Saved.items[1]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "price": 40
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 24199676821009,
+                "msSinceSessionStart": 616,
+                "type": "computedPod/Saved total",
+                "triggeredBy": [
+                  "Saved.items"
+                ],
+                "changes": [
+                  {
+                    "path": "Saved total",
+                    "before": 25,
+                    "after": 65
+                  }
+                ]
+              },
+              {
+                "id": 24199676821010,
+                "msSinceSessionStart": 616,
+                "type": "satellite/Saved badge",
+                "triggeredBy": [
+                  "Saved total"
+                ]
+              },
+              {
+                "id": 24199676821011,
+                "msSinceSessionStart": 616,
+                "type": "valtio/Cart",
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "before": {
+                      "id": "fuel-cell",
+                      "price": 40
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 40,
+                    "after": 0
+                  }
+                ]
+              }
+            ],
+            "cursor": "24199676822-24199676821011",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Saved"
+          },
+          "result": {
+            "cursor": "24199676822-24199676821011",
+            "path": "Saved",
+            "state": {
+              "items": [
+                {
+                  "id": "antenna",
+                  "price": 25
+                },
+                {
+                  "id": "fuel-cell",
+                  "price": 40
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart"
+          },
+          "result": {
+            "cursor": "24199676822-24199676821011",
+            "path": "Cart",
+            "state": {
+              "items": [],
+              "total": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}
