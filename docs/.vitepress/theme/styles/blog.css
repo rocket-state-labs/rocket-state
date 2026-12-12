@@ -21,48 +21,6 @@
   display: none;
 }
 
-/*
- * The header bar, before the page has run. VitePress marks the bar `top` only once the page runs,
- * so the page as the server sends it shows the bar afloat (`landing.css`), and it would then draw
- * itself back out to the page's width as the page loads: the page would move. On the blog the bar
- * is drawn as it is at the top of the page until `BlogFooter.vue` marks the page live, a frame
- * after it runs.
- */
-html:not(.rs-blog-live) .rs-blog .VPNavBar:not(.screen-open) {
-  margin: 0;
-  border-color: transparent;
-  border-radius: 0;
-  background-color: transparent;
-  box-shadow: none;
-  transition: none;
-}
-
-html:not(.rs-blog-live) .rs-blog .VPNavBar:not(.screen-open) .wrapper,
-html:not(.rs-blog-live) .rs-blog .VPNavBar:not(.screen-open) .VPNavBarSearch {
-  --rs-nav-space: 32px;
-  transition: none;
-}
-
-html:not(.rs-blog-live) .rs-blog .VPNavBar:not(.screen-open) .VPNavBarTitle .title {
-  gap: calc(var(--rs-lockup-cap) * 0.42);
-  transition: none;
-}
-
-html:not(.rs-blog-live) .rs-blog .VPNavBar:not(.screen-open) .VPNavBarTitle .title > span {
-  max-width: 120px;
-  max-height: 14px;
-  overflow: visible;
-  opacity: 1;
-  transform: none;
-  transition: none;
-}
-
-html:not(.rs-blog-live) .rs-blog .VPNavBar:not(.screen-open) .VPNavBarTitle .title > .rs-mark {
-  height: calc(var(--rs-lockup-cap) * 2.7);
-  margin-right: calc(var(--rs-lockup-cap) * -0.2);
-  transition: none;
-}
-
 /* ------------------------------------------------------------------ headers */
 
 /*
