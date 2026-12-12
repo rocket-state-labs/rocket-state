@@ -75,7 +75,7 @@ While unwatched it still returns correct values: each read checks whether an inp
 
 ### Read-only
 
-A computed pod has no way to be written. `.set()`, `.restore()`, `.reset()`, `.hydrate()`, `.push()` and `.remove()` are not on it: TypeScript rejects them, and in plain JavaScript they are `undefined`. Assigning to one of its fields throws:
+A computed pod has no way to be written. `.set()`, `.restore()`, `.reset()` and `.hydrate()` are not on it: TypeScript rejects them, and in plain JavaScript they are `undefined`. `.push()` and `.remove()` are no methods of it either: TypeScript rejects them, and on a computed pod the two names are ordinary keys, so calling one in plain JavaScript throws a `TypeError`. Assigning to one of its fields throws:
 
 ```js
 summary$.total = 0; // Error: Rocket State: this pod is read-only

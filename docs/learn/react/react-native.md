@@ -138,7 +138,7 @@ await liftoff(settings$.isHydrated);
 
 ## Let your agent see the app {#agent}
 
-A phone has no Redux DevTools extension, and needs none. With `mcp`, the app reports to `npx rocket-state mcp` on your computer, and a coding agent reads every change, with what caused it, while it drives the simulator:
+A phone has no Redux DevTools extension, and needs none. With `mcp`, the app reports to `npx rocket-state mcp` on your computer, and a coding agent reads every change, with the origin you give it and what it woke, while it drives the simulator:
 
 <<< @/../recipes/apps/react-native/src/devtools.ts#snippet{ts}
 

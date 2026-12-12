@@ -66,7 +66,7 @@ See [Update many things, react once](/learn/state/launch-pods).
 
 ## And every change has a name {#named}
 
-Give a pod, a satellite or a hook a label, and each change is reported with who made it and what it woke: to Redux DevTools, and to your coding agent, which can then read your running app and never has to guess from the screen.
+Give a pod, a satellite or a hook a label, and each change is reported with what it woke and, where you name one, the origin that made it: to Redux DevTools, and to your coding agent, which can then read your running app and never has to guess from the screen.
 
 <LiveStage chapter="why" />
 

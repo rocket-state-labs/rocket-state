@@ -120,9 +120,11 @@ summary$.total = 50;
 // Error: Rocket State: this pod is read-only
 ```
 
-These pods have no write methods at all. `summary$.set`, `.restore`, `.reset`, `.hydrate`, `.push`
-and `.remove` are `undefined` on them, in the types and at run time, so calling one is a
-`TypeError: summary$.set is not a function`. You also meet that when you meant to store a function:
+These pods have no write methods at all. `summary$.set`, `.restore`, `.reset` and `.hydrate` are
+`undefined` on them, in the types and at run time, so calling one is a
+`TypeError: summary$.set is not a function`. `.push` and `.remove` are no methods of theirs either:
+`undefined` on a read-only view, a reducer pod and an async pod's pods, and ordinary keys on a
+computed pod, where calling one is the same `TypeError`. You also meet that when you meant to store a function:
 `pod(() => save())` does not hold the function, it creates a computed pod whose value is the
 function's result.
 
