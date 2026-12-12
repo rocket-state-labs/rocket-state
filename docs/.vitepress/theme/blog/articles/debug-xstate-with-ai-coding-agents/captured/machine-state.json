@@ -1,0 +1,3 @@
+{ "value": "pending", "status": "active",
+  "handles": ["PAYMENT_SUCCEEDED", "PAYMENT_FAILED"],
+  "context": { "items": ["fuel-cell"], "total": 40 } }
