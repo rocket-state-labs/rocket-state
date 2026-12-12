@@ -1,0 +1,6 @@
+{"type":"pod/Cart","origin":"saveForLater","changes":[{"path":"Cart.lines[0].sku","before":"fuel-cell","after":"antenna"},{"path":"Cart.lines[1]","before":{"sku":"antenna","quantity":1}}]}
+{"type":"pod/Cart","origin":"saveForLater","changes":[{"path":"Cart.savedForLater[0]","after":"fuel-cell"}]}
+{"type":"computedPod/Cart item count","triggeredBy":["Cart.lines"],"changes":[{"path":"Cart item count","before":2,"after":1}]}
+{"type":"satellite/Cart badge","triggeredBy":["Cart item count"]}
+{"type":"computedPod/Cart total","triggeredBy":["Cart.lines"],"changes":[{"path":"Cart total","before":6500,"after":2500}]}
+{"type":"satellite/Cart total label","triggeredBy":["Cart total"]}

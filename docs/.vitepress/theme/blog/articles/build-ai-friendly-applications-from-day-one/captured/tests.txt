@@ -1,0 +1,9 @@
+▶ the cart
+  ✔ counts two of the same item as two
+  ✔ adds up the total from the lines
+  ✔ moves a saved item out of the cart, it does not copy it
+  ✔ refuses to check out an empty cart, with a reason
+  ✔ starts every test from an empty cart
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
