@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 /**
  * The articles that have a cover of their own, found by convention: a folder of the article's
  * slug beside this file with a `cover.ts` that exports `cover()`, which returns the whole `<svg>`,

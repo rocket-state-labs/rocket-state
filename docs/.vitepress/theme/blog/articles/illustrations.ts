@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import type { VisualData } from '../visuals/types.ts';
 
 /**
