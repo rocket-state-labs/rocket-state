@@ -26,7 +26,7 @@ faq:
   - question: Can the agent change your state through the server?
     answer: No. The documentation says the tools that look at state only read. An agent changes state the way a user does, through the app.
   - question: "What if your state is in Rocket State's own pods rather than a library?"
-    answer: Pods report too, with the origin of each write and what each reaction woke. That is richer than an adapter reports, and it is optional. Nothing here needs a migration.
+    answer: 'Pods report too, with the origin of each write and what each reaction woke. That is richer than an adapter reports, and it is optional: nothing here needs a migration.'
 order: 4
 ---
 
