@@ -5,11 +5,36 @@
 // and the fixed key (`fixed`). The clicks are made by this script in jsdom, in place of a browser
 // tool; the agent's side is played by the calls the server tells an agent to make: no model
 // takes part.
+import { createRequire, register } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
 const folder = 'recipes/blog/debug-tanstack-query-with-ai';
+
+// The shown files are TypeScript, as the article's reader writes them. Node runs the files of this
+// article's folder through TypeScript's own transpiler (hooks below), so the capture runs the very
+// files `pnpm recipes:check` type-checks and tests. The hooks run off the main thread
+// (`register`): they read a `.ts` or `.tsx` file of this folder and hand Node what TypeScript's
+// transpiler makes of it. Nothing else is touched.
+const typescript = pathToFileURL(createRequire(import.meta.url).resolve('typescript')).href;
+const hooks = `
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { default: ts } = await import(${JSON.stringify(typescript)});
+export async function load(url, context, nextLoad) {
+  if (!url.includes(${JSON.stringify(`/${folder}/`)}) || !/\\.tsx?$/.test(url)) return nextLoad(url, context);
+  const fileName = fileURLToPath(url);
+  const { outputText } = ts.transpileModule(readFileSync(fileName, 'utf8'), {
+    fileName,
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
+  });
+  return { format: 'module', source: outputText, shortCircuit: true };
+}`;
+const hooksUrl = `data:text/javascript,${encodeURIComponent(hooks)}`;
+register(hooksUrl);
 
 export const libraries = ['@tanstack/react-query', '@tanstack/query-core', 'react', 'react-dom', 'jsdom'];
 
-export const runs = ['typo', 'defaultStale', 'lagging', 'soldOut', 'fixed'].map((name) => ({ name, app: `${folder}/page.mjs` }));
+export const runs = ['typo', 'defaultStale', 'lagging', 'soldOut', 'fixed'].map((name) => ({ name, app: `${folder}/page.tsx` }));
 
 /** A value as JSON on one line, spaced the way a reader writes it. */
 function compact(value) {

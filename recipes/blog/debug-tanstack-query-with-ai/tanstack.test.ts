@@ -140,8 +140,8 @@ describe('the stock badge of the article', () => {
     const { act, createElement } = await import('react');
     const { createRoot } = await import('react-dom/client');
     const { QueryClientProvider } = await import('@tanstack/react-query');
-    const { makeClient } = await import('./client.mjs');
-    const { makeServer } = await import('./server.mjs');
+    const { makeClient } = await import('./client.ts');
+    const { makeServer } = await import('./server.ts');
     const queryClient = makeClient();
     const root = createRoot(dom.window.document.getElementById('root') as HTMLElement);
     const pause = (milliseconds: number) =>
@@ -173,8 +173,8 @@ describe('the stock badge of the article', () => {
   }
 
   it('keeps 12 with the typo and shows 11 with the fix', async () => {
-    const { Stock: TypoStock } = await import('./stock-typo.mjs');
-    const { Stock: FixedStock } = await import('./stock.mjs');
+    const { Stock: TypoStock } = await import('./stock-typo.tsx');
+    const { Stock: FixedStock } = await import('./stock.tsx');
     expect(await reserveOnce(TypoStock as never)).toBe('Fuel cells in stock: 12');
     expect(await reserveOnce(FixedStock as never)).toBe('Fuel cells in stock: 11');
   });

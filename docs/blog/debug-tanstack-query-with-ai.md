@@ -67,11 +67,11 @@ claude mcp add rocket-state -- npx rocket-state mcp
 
 Where the client is made:
 
-<<< @/../recipes/blog/debug-tanstack-query-with-ai/client.mjs#client
+<<< @/../recipes/blog/debug-tanstack-query-with-ai/client.ts#client
 
 In the stock component:
 
-<<< @/../recipes/blog/debug-tanstack-query-with-ai/stock-typo.mjs#stock
+<<< @/../recipes/blog/debug-tanstack-query-with-ai/stock-typo.tsx#stock
 
 The full example is in the repository:
 

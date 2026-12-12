@@ -1,5 +1,5 @@
 {
-  "id": 39415637506011,
+  "id": 63633211091011,
   "msSinceSessionStart": 1081,
   "type": "tanstackQuery/Queries [\"stock\"]",
   "origin": "invalidateQueries",
@@ -10,8 +10,8 @@
   ]
 }
 {
-  "id": 39415637506012,
-  "msSinceSessionStart": 1232,
+  "id": 63633211091012,
+  "msSinceSessionStart": 1233,
   "type": "tanstackQuery/Queries [\"stock\"]",
   "action": { "type": "success" },
   "changes": [
@@ -19,6 +19,6 @@
     { "path": "[\"Queries [\\\"stock\\\"]\"].fetchStatus", "before": "fetching", "after": "idle" },
     { "path": "[\"Queries [\\\"stock\\\"]\"].isStale", "before": true, "after": false },
     { "path": "[\"Queries [\\\"stock\\\"]\"].isInvalidated", "before": true, "after": false },
-    { "path": "[\"Queries [\\\"stock\\\"]\"].dataUpdatedAt", "before": 1797051292245, "after": 1797051293254 }
+    { "path": "[\"Queries [\\\"stock\\\"]\"].dataUpdatedAt", "before": 1797053468779, "after": 1797053469788 }
   ]
 }
