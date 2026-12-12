@@ -12,7 +12,6 @@ import {
   BLOG_PATH,
   BLOG_TITLE,
   JSON_FEED_PATH,
-  markdownCopyPath,
   RSS_FEED_PATH,
   shareImagePath,
   SHARE_IMAGE_HEIGHT,
@@ -142,7 +141,6 @@ export async function transformBlogPage(pageData: PageData): Promise<SocialPage 
   frontmatter.aside = true;
   frontmatter.outline = [2, 3];
   frontmatter.blogArticle = true;
-  head.push(['link', { rel: 'alternate', type: 'text/markdown', title: `${post.title} (Markdown)`, href: markdownCopyPath(post.slug) }]);
   if (post.isDraft) head.push(['meta', { name: 'robots', content: 'noindex, nofollow' }]);
   const trail = [HOME, BLOG, { name: topic.name, path: topicPath(topic.id) }, { name: post.title, path: post.url }];
   head.push(jsonLd(blogPostingData(post, author, topic)), jsonLd(breadcrumbData(trail)));

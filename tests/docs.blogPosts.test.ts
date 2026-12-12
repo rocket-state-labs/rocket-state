@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   lastChanged,
   neighboursOf,
-  newestFirst,
+  inReadingOrder,
   relatedPosts,
   toBlogPost,
   toDay,
@@ -86,16 +86,31 @@ describe('an article as the blog reads it', () => {
 });
 
 describe('the order and the neighbours of articles', () => {
-  const first = makePost({ slug: 'first', date: '2026-11-01', topic: 'engine' });
-  const second = makePost({ slug: 'second', date: '2026-11-15', topic: 'agents' });
-  const third = makePost({ slug: 'third', date: '2026-12-01', topic: 'engine' });
-  const draft = makePost({ slug: 'draft', date: '2026-12-10', topic: 'engine', isDraft: true });
+  const first = makePost({ slug: 'first', date: '2026-11-01', topic: 'engineering', order: 1 });
+  const second = makePost({ slug: 'second', date: '2026-11-15', topic: 'ai-coding', order: 2 });
+  const third = makePost({ slug: 'third', date: '2026-12-01', topic: 'engineering', order: 3 });
+  const draft = makePost({
+    slug: 'draft',
+    date: '2026-12-10',
+    topic: 'engineering',
+    isDraft: true,
+  });
 
-  it('lists the newest first', () => {
-    expect(newestFirst([first, third, second]).map((post) => post.slug)).toEqual([
-      'third',
-      'second',
+  it('lists them in the order the articles file gives, the dates deciding nothing', () => {
+    expect(inReadingOrder([third, first, second]).map((post) => post.slug)).toEqual([
       'first',
+      'second',
+      'third',
+    ]);
+  });
+
+  it('puts an article without an order after those with one, by title', () => {
+    const zebra = makePost({ slug: 'zebra', title: 'Zebra' });
+    const apple = makePost({ slug: 'apple', title: 'Apple' });
+    expect(inReadingOrder([zebra, third, apple]).map((post) => post.slug)).toEqual([
+      'third',
+      'apple',
+      'zebra',
     ]);
   });
 
@@ -104,8 +119,8 @@ describe('the order and the neighbours of articles', () => {
       ['first'],
     );
     expect(visiblePosts([first, draft], { includeDrafts: true }).map((post) => post.slug)).toEqual([
-      'draft',
       'first',
+      'draft',
     ]);
   });
 
@@ -113,9 +128,9 @@ describe('the order and the neighbours of articles', () => {
     expect(relatedPosts(first, [first, second, third]).map((post) => post.slug)).toEqual(['third']);
   });
 
-  it('names the article published before and after', () => {
-    const { newer, older } = neighboursOf(second, [first, second, third]);
-    expect([newer?.slug, older?.slug]).toEqual(['third', 'first']);
-    expect(neighboursOf(third, [first, second, third]).newer).toBeUndefined();
+  it("names the article before and after, in the blog's order", () => {
+    const { previous, next } = neighboursOf(second, [first, second, third]);
+    expect([previous?.slug, next?.slug]).toEqual(['first', 'third']);
+    expect(neighboursOf(third, [first, second, third]).next).toBeUndefined();
   });
 });

@@ -3,7 +3,7 @@ title: The sample article every post on this blog is built on
 description: The sample the blog is designed against. Every heading, list, table, sample, quote, figure and live demo an article can use, set the way a reader sees it.
 date: 2026-12-11
 author: rocket-state-team
-topic: agents
+topic: ai-coding
 keywords:
   - coding agents
   - MCP server
@@ -20,6 +20,7 @@ faq:
     answer: Any component the docs register, such as the live stages, the benchmark races and the size figures. A component that draws a figure goes inside a BlogFigure, whose caption says what it shows.
   - question: How does a language model read an article?
     answer: Every published article is also written as clean Markdown next to its page, and the site's llms.txt lists each one with its address and description.
+order: 1
 draft: true
 ---
 

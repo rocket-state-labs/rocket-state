@@ -1,15 +1,16 @@
 <script setup lang="ts">
 /**
  * The top of an article, in the language of the home page's hero: the trail back to the blog and
- * the topic, the title, the description as the lede that answers it, who wrote it, when (both
- * dates, each a `<time>`), how long it takes to read, and the cover, drawn live beside the words.
+ * the topic, the title, the description as the lede that answers it, who wrote it, how long it
+ * takes to read, and the cover, drawn live beside the words. No date is shown: the articles are
+ * read in the blog's order (the real day of publication is the machines', in the head and feeds).
  * A draft says so in orange, on the dev server, the one place a draft is shown.
  */
 import { withBase } from 'vitepress';
 import BlogAvatar from './BlogAvatar.vue';
 import BlogCover from './BlogCover.vue';
 import { topicPath } from './site.ts';
-import { formatDay, useBlog } from './useBlog.ts';
+import { useBlog } from './useBlog.ts';
 
 const { post, topic, author } = useBlog();
 </script>
@@ -37,14 +38,6 @@ const { post, topic, author } = useBlog();
             </span>
           </a>
           <dl class="rs-bhead-facts">
-            <div>
-              <dt>Published</dt>
-              <dd><time :datetime="post.date">{{ formatDay(post.date) }}</time></dd>
-            </div>
-            <div v-if="post.updated">
-              <dt>Updated</dt>
-              <dd><time :datetime="post.updated">{{ formatDay(post.updated) }}</time></dd>
-            </div>
             <div>
               <dt>Reading time</dt>
               <dd>{{ post.readingMinutes }} min read</dd>

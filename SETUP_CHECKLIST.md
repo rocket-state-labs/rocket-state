@@ -12,7 +12,8 @@ The rules everything below serves:
   `release.yml` names, and approved by that account in the `npm` environment.
 - **No secret is ever near code from a pull request.** The two jobs that hold one (`release` and
   `deploy docs`) run for `main` only, inside an environment, and restore no Actions cache (any job
-  of `main` can write one).
+  of `main` can write one). The deploy's last job, `tell IndexNow`, holds no secret and needs no
+  setup: IndexNow accepts a submission on the key file the site serves (`docs/public/<key>.txt`).
 
 ## GitHub repository
 

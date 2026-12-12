@@ -704,6 +704,10 @@ a.rs-card:hover .rs-card-title svg {
 
 .rs-library-logo img {
   display: block;
+  /* The tag's size is the file's, for its shape (`logoSizes.ts`): how large it is drawn is this
+     rule's, or the place's that draws it */
+  width: auto;
+  height: auto;
   max-width: 16px;
   max-height: 16px;
   object-fit: contain;

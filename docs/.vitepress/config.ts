@@ -8,17 +8,24 @@ import { includesDrafts, loadPosts } from './blogPosts';
 import { blogExclusions, blogNavItem } from './blogVersion';
 import { darkCodeTheme, lightCodeTheme } from './codeThemes';
 import { readDocsVersion } from './docsVersion';
+import { markdownAddressOf } from './pageMarkdown';
+import type { PackageFacts } from './siteStructuredData';
+import {
+  docTrail,
+  organizationData,
+  softwareSourceCodeData,
+  techArticleData,
+  websiteData,
+} from './siteStructuredData';
+import { breadcrumbData, jsonLdText } from './theme/blog/structuredData';
 import { socialHead } from './socialHead';
 import { listArticleFiles } from './theme/blog/blogFiles';
 import { lastChanged } from './theme/blog/posts';
-import { authorPath, BLOG_PATH, SITE_URL, topicPath } from './theme/blog/site';
+import { authorPath, BLOG_PATH, SITE_DESCRIPTION, SITE_URL, topicPath } from './theme/blog/site';
 import { stageFrames } from './theme/hub/stage/stageFrames';
 import { nav, sidebar } from './sidebar';
 import type { RocketThemeConfig } from './theme/versions';
 
-const SITE_DESCRIPTION =
-  'State your AI can actually see. Reactive state for React and TypeScript: one command lets a ' +
-  'coding agent read what changed, who changed it and what that woke up.';
 
 /** Resolves a path inside the repository, relative to its root. */
 function fromRepoRoot(relativePath: string): string {
@@ -51,6 +58,23 @@ function readRepositoryUrl(): string | undefined {
 }
 
 const repositoryUrl = readRepositoryUrl();
+
+/** What the home page's structured data says of the project, read from `package.json`. */
+function readPackageFacts(): PackageFacts {
+  const packageJson = JSON.parse(readFileSync(fromRepoRoot('package.json'), 'utf8')) as {
+    name: string;
+    description?: string;
+    license: string;
+    repository?: string | { url?: string };
+  };
+  const repository = typeof packageJson.repository === 'string' ? packageJson.repository : (packageJson.repository?.url ?? '');
+  return { name: packageJson.name, description: packageJson.description ?? SITE_DESCRIPTION, license: packageJson.license, repository };
+}
+
+const packageFacts = readPackageFacts();
+
+/** The header's parts, as the docs pages' breadcrumbs name them. */
+const navParts = nav.flatMap((item) => ('text' in item && item.text !== undefined ? [{ text: item.text, link: 'link' in item ? item.link : undefined, activeMatch: item.activeMatch }] : []));
 const docsVersion = readDocsVersion();
 
 /**
@@ -137,6 +161,9 @@ export default defineConfigWithTheme<RocketThemeConfig>({
   // for previews of the whole site under a sub-path.
   base: docsVersion.base,
   cleanUrls: true,
+  // The map of every page's script is one file the pages share, not a copy inlined in each
+  // page's HTML (which was the same 85 kB on every page)
+  metaChunk: true,
   lastUpdated: true,
   // Dead-link checking stays on: a broken internal link fails the build.
   ignoreDeadLinks: false,
@@ -155,6 +182,9 @@ export default defineConfigWithTheme<RocketThemeConfig>({
     ['meta', { property: 'og:site_name', content: 'Rocket State' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    // For a browser or a crawler that asks for /favicon.ico, and for a phone's home screen
+    ['link', { rel: 'icon', href: '/favicon.ico', sizes: '48x48' }],
+    ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
     // The home page hides a section until the reader scrolls to it, which only a script can
     // undo. This marks the page as having scripts, so that without them nothing is hidden.
     ['script', {}, "document.documentElement.classList.add('rs-js')"],
@@ -168,8 +198,25 @@ export default defineConfigWithTheme<RocketThemeConfig>({
       ...socialHead(blogSocial ?? siteSocial(pageData, SITE_DESCRIPTION, url)),
     );
     if (docsVersion.isLatest) {
-      // One canonical URL per page, on the real domain, whatever host served the build
-      pageData.frontmatter.head.push(['link', { rel: 'canonical', href: `${SITE_URL}/${path}` }]);
+      // One canonical URL per page, on the real domain, whatever host served the build, and the
+      // page's Markdown copy beside it (`docs/scripts/build-page-copies.mjs`)
+      pageData.frontmatter.head.push(
+        ['link', { rel: 'canonical', href: `${SITE_URL}/${path}` }],
+        ['link', { rel: 'alternate', type: 'text/markdown', href: markdownAddressOf(`/${path}`) }],
+      );
+      // What the page is, for a search engine: the project on the home page, an article in the docs
+      // (the blog's pages carry their own, `blogPages.ts`)
+      const structured =
+        pageData.relativePath === 'index.md'
+          ? [websiteData(), organizationData(packageFacts), softwareSourceCodeData(packageFacts)]
+          : [];
+      if (blogSocial === undefined && pageData.relativePath !== 'index.md') {
+        const page = { title: pageData.title, description: pageData.description, url: `/${path}`, lastUpdated: pageData.lastUpdated };
+        structured.push(techArticleData(page), breadcrumbData(docTrail(page, navParts)));
+      }
+      for (const data of structured) {
+        pageData.frontmatter.head.push(['script', { type: 'application/ld+json' }, jsonLdText(data)]);
+      }
     } else {
       // An older version is kept out of search results, and its links are still followed.
       // No canonical link: the same page may not exist in the newest version.
@@ -188,7 +235,7 @@ export default defineConfigWithTheme<RocketThemeConfig>({
       pageData.frontmatter.aside ??= false;
     }
   },
-  // The newest build writes the blog's feeds and Markdown copies (`blogOutput.ts`); an older
+  // The newest build writes the blog's feeds (`blogOutput.ts`); an older
   // version's has no blog. The version menu reads the list of versions from the site root. A
   // build of the newest alone (`pnpm docs:build`) lists itself; `docs/scripts/build-versions.mjs`
   // writes the full list over it when it adds the older versions.
@@ -197,7 +244,7 @@ export default defineConfigWithTheme<RocketThemeConfig>({
       removeBlogFromOlderVersion(siteConfig.outDir);
       return;
     }
-    await writeBlogOutput(siteConfig.srcDir, siteConfig.outDir);
+    await writeBlogOutput(siteConfig.outDir);
     const versions = [{ label: docsVersion.label, path: '' }];
     writeFileSync(join(siteConfig.outDir, 'versions.json'), `${JSON.stringify({ versions })}\n`);
   },

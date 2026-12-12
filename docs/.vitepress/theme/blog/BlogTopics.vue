@@ -2,7 +2,9 @@
 /**
  * The topics that have an article, each a tile with its own cover (the drawing every article of
  * it shares), its name, its description and how many articles it has. `current` leaves out the
- * topic whose page this is.
+ * topic whose page this is. The row is composed for its count: one or two topics are wide tiles,
+ * the cover beside the words, filling the row; three to five share the row in columns; a phone
+ * stacks them, each a wide tile.
  */
 import { withBase } from 'vitepress';
 import { computed } from 'vue';
@@ -16,7 +18,12 @@ const shown = computed(() => topicsInUse.value.filter((entry) => entry.topic.id 
 </script>
 
 <template>
-  <ul v-if="shown.length > 0" class="rs-btopics">
+  <ul
+    v-if="shown.length > 0"
+    class="rs-btopics"
+    :class="{ 'is-few': shown.length <= 2, 'is-one': shown.length === 1 }"
+    :style="{ '--rs-topic-columns': Math.min(shown.length, 5) }"
+  >
     <li v-for="{ topic, count } in shown" :key="topic.id" class="rs-btopic">
       <BlogCover class="rs-btopic-cover" :slug="`topic-${topic.id}`" :motif="topic.motif" />
       <div class="rs-btopic-body">
@@ -33,7 +40,7 @@ const shown = computed(() => topicsInUse.value.filter((entry) => entry.topic.id 
 <style scoped>
 .rs-btopics {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(var(--rs-topic-columns), minmax(0, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -129,14 +136,62 @@ const shown = computed(() => topicsInUse.value.filter((entry) => entry.topic.id 
   color: var(--rs-orange-deep);
 }
 
-@media (max-width: 480px) {
-  .rs-btopics {
+/* One or two topics: wide tiles, the cover beside the words */
+.rs-btopics.is-few .rs-btopic {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+  padding: 12px;
+}
+
+/* One topic alone: its cover at the size of a card's, its words given the rest of the row */
+.rs-btopics.is-one .rs-btopic {
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 32px;
+}
+
+.rs-btopics.is-few .rs-btopic h3 {
+  font-size: 22px;
+}
+
+.rs-btopics.is-few .rs-btopic p {
+  font-size: 15px;
+  -webkit-line-clamp: 4;
+}
+
+@media (max-width: 960px) {
+  .rs-btopics:not(.is-few) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
   }
 
-  .rs-btopic p {
-    display: none;
+  .rs-btopics.is-few {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A phone: every topic a wide tile, one under another */
+@media (max-width: 560px) {
+  .rs-btopics:not(.is-few) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rs-btopic,
+  .rs-btopics.is-few .rs-btopic {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    padding: 10px;
+  }
+
+  .rs-btopics .rs-btopic h3 {
+    font-size: 17px;
+  }
+
+  .rs-btopics .rs-btopic p {
+    -webkit-line-clamp: 2;
+    font-size: 13.5px;
   }
 }
 

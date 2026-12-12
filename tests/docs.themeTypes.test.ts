@@ -20,6 +20,7 @@ const checkedFolders = [
   join(themeFolder, 'hub'),
   join(themeFolder, 'libraries'),
   join(themeFolder, 'blog'),
+  join(themeFolder, 'markdown'),
 ];
 
 function listTypeScript(folder: string): string[] {

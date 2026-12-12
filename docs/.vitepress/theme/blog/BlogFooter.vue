@@ -11,10 +11,10 @@ import { useBlog } from './useBlog.ts';
 const { isBlogPage } = useBlog();
 
 // The page has run and its header bar knows where it is: from now on the bar may move
-// (`styles/blog.css`, "The header bar, before the page has run")
+// (`styles/landing.css`, "The bar, before the page has run")
 onMounted(() => {
   requestAnimationFrame(() => {
-    requestAnimationFrame(() => document.documentElement.classList.add('rs-blog-live'));
+    requestAnimationFrame(() => document.documentElement.classList.add('rs-landing-live'));
   });
 });
 </script>

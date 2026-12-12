@@ -1,6 +1,6 @@
 import type { BlogAuthor } from './authors.ts';
 import type { BlogPost } from './posts.ts';
-import { lastChanged, newestFirst } from './posts.ts';
+import { lastChanged, inReadingOrder } from './posts.ts';
 import {
   absoluteUrl,
   authorPath,
@@ -33,7 +33,7 @@ export function isoDateTime(day: string): string {
   return `${day}T00:00:00+00:00`;
 }
 
-function publisher(): JsonLd {
+export function publisher(): JsonLd {
   return {
     '@type': 'Organization',
     name: SITE_NAME,
@@ -167,8 +167,8 @@ export function collectionPageData(topic: BlogTopic, posts: BlogPost[]): JsonLd 
  * shows (their bio, their picture, their profiles) and the dates of their first and latest article.
  */
 export function profilePageData(author: BlogAuthor, posts: BlogPost[]): JsonLd {
-  const ordered = newestFirst(posts);
-  const first = ordered[ordered.length - 1];
+  const ordered = inReadingOrder(posts);
+  const first = [...posts].sort((one, other) => one.date.localeCompare(other.date))[0];
   const latest = ordered.map(lastChanged).sort().reverse()[0];
   const image = author.portrait ?? PUBLISHER_LOGO;
   return {

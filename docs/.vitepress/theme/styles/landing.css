@@ -224,6 +224,48 @@
   margin-bottom: 0;
 }
 
+/*
+ * The bar, before the page has run. VitePress marks the bar `top` only once the page runs, so the
+ * page as the server sends it shows the bar afloat, and it then drew itself back out to the page's
+ * width as the page loaded: the page moved. Until the page marks itself live (`rs-landing-live`,
+ * set a frame after it runs by `LandingPage.vue` and the blog's `BlogFooter.vue`) the bar is drawn
+ * as it is at the top. Without scripts nothing changes: the class `rs-js` is not there.
+ */
+html.rs-js:not(.rs-landing-live) .rs-landing .VPNavBar:not(.screen-open) {
+  margin: 0;
+  border-color: transparent;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  transition: none;
+}
+
+html.rs-js:not(.rs-landing-live) .rs-landing .VPNavBar:not(.screen-open) .wrapper,
+html.rs-js:not(.rs-landing-live) .rs-landing .VPNavBar:not(.screen-open) .VPNavBarSearch {
+  --rs-nav-space: 32px;
+  transition: none;
+}
+
+html.rs-js:not(.rs-landing-live) .rs-landing .VPNavBar:not(.screen-open) .VPNavBarTitle .title {
+  gap: calc(var(--rs-lockup-cap) * 0.42);
+  transition: none;
+}
+
+html.rs-js:not(.rs-landing-live) .rs-landing .VPNavBar:not(.screen-open) .VPNavBarTitle .title > span {
+  max-width: 120px;
+  max-height: 14px;
+  overflow: visible;
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+html.rs-js:not(.rs-landing-live) .rs-landing .VPNavBar:not(.screen-open) .VPNavBarTitle .title > .rs-mark {
+  height: calc(var(--rs-lockup-cap) * 2.7);
+  margin-right: calc(var(--rs-lockup-cap) * -0.2);
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rs-landing .VPNavBar,
   .rs-landing .VPNavBar .wrapper,

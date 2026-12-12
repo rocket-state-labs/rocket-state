@@ -23,6 +23,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import RocketMark from '../RocketMark.vue';
 import { formatExtra, formatValue } from './benchTables';
 import type { BenchTable, Contender } from './benchTables';
+import { LOGO_SIZES } from '../../components/logoSizes';
 
 const props = defineProps<{
   table: BenchTable;
@@ -199,6 +200,8 @@ const rows = computed(() =>
           <img
             v-else-if="row.contender.logo"
             :src="withBase(row.contender.logo)"
+            :width="LOGO_SIZES[row.contender.logo]?.[0]"
+            :height="LOGO_SIZES[row.contender.logo]?.[1]"
             :class="`is-${row.contender.id}`"
             alt=""
             loading="lazy"
@@ -300,6 +303,9 @@ const rows = computed(() =>
 
 .rs-race-logo img {
   display: block;
+  /* The tag's size is the file's, for its shape: the box below decides how large it is drawn */
+  width: auto;
+  height: auto;
   max-width: 16px;
   max-height: 16px;
   object-fit: contain;

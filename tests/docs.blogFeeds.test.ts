@@ -19,6 +19,7 @@ const older = makePost({
   url: '/blog/older',
   title: 'Older & <wiser>',
   date: '2026-11-02',
+  order: 2,
 });
 const newer = makePost({
   slug: 'newer',
@@ -26,7 +27,8 @@ const newer = makePost({
   title: 'Newer',
   date: '2026-12-01',
   updated: '2026-12-08',
-  topic: 'engine',
+  topic: 'engineering',
+  order: 1,
 });
 const context = { posts: [older, newer], authorOf, topicOf };
 
@@ -41,12 +43,12 @@ describe('the RSS feed', () => {
     expect(xml).toContain('<link>https://rocket-state.com/blog/</link>');
   });
 
-  it('lists the newest first, each with its address, its day, its author and its topic', () => {
+  it("lists them in the blog's order, each with its address, its day, its author and its topic", () => {
     expect(xml.indexOf('<title>Newer</title>')).toBeLessThan(xml.indexOf('<title>Older'));
     expect(xml).toContain('<guid isPermaLink="true">https://rocket-state.com/blog/newer</guid>');
     expect(xml).toContain('<pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>');
     expect(xml).toContain('<dc:creator>The Rocket State team</dc:creator>');
-    expect(xml).toContain('<category>Inside the engine</category>');
+    expect(xml).toContain('<category>Engineering</category>');
   });
 
   it('escapes what XML would read as markup', () => {
@@ -82,7 +84,7 @@ describe('the JSON feed', () => {
       authors: [
         { name: 'The Rocket State team', url: 'https://github.com/rocket-state-labs/rocket-state' },
       ],
-      tags: ['Inside the engine', 'redux', 'mcp'],
+      tags: ['Engineering', 'redux', 'mcp'],
     });
   });
 

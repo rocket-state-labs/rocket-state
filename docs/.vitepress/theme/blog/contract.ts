@@ -29,6 +29,7 @@ const FIELDS = [
   'faq',
   'draft',
   'cover',
+  'order',
 ];
 
 export interface ArticleFile {
@@ -102,6 +103,8 @@ function checkLists(frontmatter: Record<string, unknown>, problems: string[]): v
 }
 
 function checkRest({ frontmatter, components }: ArticleFile, problems: string[]): void {
+  if (frontmatter.order !== undefined && !(Number.isInteger(frontmatter.order) && (frontmatter.order as number) >= 1))
+    problems.push('`order` must be a whole number from 1 up: lower comes first, and the lowest is the feature');
   if (frontmatter.draft !== undefined && typeof frontmatter.draft !== 'boolean')
     problems.push('`draft` must be true or false');
   const cover = frontmatter.cover as Record<string, unknown> | undefined;
@@ -135,7 +138,7 @@ function checkBody(source: string, problems: string[]): void {
   }
 }
 
-/** The value of a plain one-line field of a frontmatter (`topic: agents`), or ''. */
+/** The value of a plain one-line field of a frontmatter (`topic: ai-coding`), or ''. */
 export function plainLine(frontmatter: string, field: string): string {
   return new RegExp(`^${field}:[ \\t]*['"]?([\\w-]+)['"]?[ \\t]*$`, 'm').exec(frontmatter)?.[1] ?? '';
 }
@@ -153,6 +156,19 @@ function checkPlainLines({ source, frontmatter }: ArticleFile, problems: string[
   const draftLine = /^draft:[ \t]*(true|false)[ \t]*$/m.exec(head)?.[1];
   if ((draftLine === 'true') !== (frontmatter.draft === true))
     problems.push('`draft` must be written on one line: `draft: true`');
+}
+
+/** Each `order` at most once across the articles: the problems, by slug. */
+export function checkOrders(articles: Array<{ slug: string; order?: number }>): Array<{ slug: string; problem: string }> {
+  const seen = new Map<number, string>();
+  const problems: Array<{ slug: string; problem: string }> = [];
+  for (const { slug, order } of articles) {
+    if (order === undefined) continue;
+    const other = seen.get(order);
+    if (other !== undefined) problems.push({ slug, problem: `\`order: ${order}\` is also ${other}'s: each order is one article's` });
+    else seen.set(order, slug);
+  }
+  return problems;
 }
 
 export function checkArticle(file: ArticleFile): string[] {

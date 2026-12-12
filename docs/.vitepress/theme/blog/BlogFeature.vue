@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * The newest article, large, at the top of the index: its cover drawn live, and beside it the
- * topic, the title, the description, the author, the date and the reading time.
+ * The first article of the blog's order, large, at the top of the index: its cover drawn live,
+ * then its topic, title, description, author and reading time.
  */
 import { withBase } from 'vitepress';
 import { computed } from 'vue';
@@ -10,7 +10,6 @@ import BlogCover from './BlogCover.vue';
 import { authorOf } from './authors.ts';
 import type { BlogPost } from './posts.ts';
 import { topicOf } from './topics.ts';
-import { formatDay } from './useBlog.ts';
 
 const props = defineProps<{ post: BlogPost }>();
 const topic = computed(() => topicOf(props.post.topic));
@@ -29,7 +28,7 @@ const author = computed(() => authorOf(props.post.author));
     />
     <div class="rs-bfeature-body">
       <p class="rs-bfeature-eyebrow">
-        <span class="rs-bfeature-latest">Latest</span>
+        <span class="rs-bfeature-latest">Start here</span>
         {{ topic.name }}
         <span v-if="post.isDraft" class="rs-bfeature-draft">Draft</span>
       </p>
@@ -41,10 +40,7 @@ const author = computed(() => authorOf(props.post.author));
         <BlogAvatar :author="author" :size="32" />
         <span>
           <strong>{{ author.name }}</strong>
-          <span class="rs-bfeature-when">
-            <time :datetime="post.date">{{ formatDay(post.date) }}</time>
-            · {{ post.readingMinutes }} min read
-          </span>
+          <span class="rs-bfeature-when">{{ post.readingMinutes }} min read</span>
         </span>
       </div>
       <span class="rs-bfeature-go" aria-hidden="true">

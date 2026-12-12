@@ -9,7 +9,7 @@ export function makePost(changes: Partial<BlogPost> = {}): BlogPost {
     description: 'How an agent reads what every dispatched action did to a Redux store.',
     date: '2026-12-01',
     author: 'rocket-state-team',
-    topic: 'agents',
+    topic: 'ai-coding',
     keywords: ['redux', 'mcp'],
     takeaways: [
       'An agent reads what each action changed.',
@@ -38,7 +38,7 @@ export function validFrontmatter(): Record<string, unknown> {
       'How a coding agent reads what every dispatched action did to a Redux store, with one middleware and nothing else changed in the app.',
     date: new Date('2026-12-01T00:00:00Z'),
     author: 'rocket-state-team',
-    topic: 'agents',
+    topic: 'ai-coding',
     keywords: ['redux'],
     takeaways: [
       'A coding agent reads what every dispatched action changed in the store.',

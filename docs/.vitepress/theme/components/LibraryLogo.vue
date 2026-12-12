@@ -14,6 +14,7 @@ import { withBase } from 'vitepress';
 import { computed } from 'vue';
 import { LOGOS } from '../landing/bench/benchTables';
 import RocketMark from '../landing/RocketMark.vue';
+import { LOGO_SIZES } from './logoSizes';
 
 const ADAPTER_LOGOS: Record<string, string> = {
   xstate: '/libraries/xstate.svg',
@@ -23,6 +24,7 @@ const ADAPTER_LOGOS: Record<string, string> = {
 const props = defineProps<{ id: string }>();
 
 const source = computed(() => LOGOS[props.id] ?? ADAPTER_LOGOS[props.id]);
+const size = computed(() => LOGO_SIZES[source.value ?? '']);
 </script>
 
 <template>
@@ -40,6 +42,8 @@ const source = computed(() => LOGOS[props.id] ?? ADAPTER_LOGOS[props.id]);
       v-else-if="source"
       :class="{ 'is-ink': id === 'xstate' }"
       :src="withBase(source)"
+      :width="size?.[0]"
+      :height="size?.[1]"
       alt=""
       loading="lazy"
       decoding="async"

@@ -43,13 +43,18 @@ function listPages(items, pages = []) {
   return pages;
 }
 
+/** A page's Markdown copy (its address plus `.md`, a folder's at `index.md`), which every link names. */
+function markdownAddress(route) {
+  return route.endsWith('/') ? `${route}index.md` : `${route}.md`;
+}
+
 const { sidebar, nav } = await loadSidebar();
 const lines = [
   '# Rocket State',
   '',
   "> Rocket State lets a coding agent read the state of a running app. Its MCP server (`npx rocket-state mcp`) shows what every interaction changed, who changed it, what that woke up and what threw, for state kept in Redux, Redux Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query or React's own hooks (one adapter call per store), and for Rocket State's own reactive state engine for React and TypeScript, which is built around that server. Install: `npm install rocket-state`. Agent skills: `npx rocket-state skills`.",
   '',
-  'Every page below is plain documentation with runnable samples. Fetch the one for the task at hand. The Agent and Libraries sections cover any state library; the Engine section is Rocket State\'s own state.',
+  'Every page below is plain documentation with runnable samples, linked at its Markdown copy (its address plus `.md`; the HTML page is the same address without it). Fetch the one for the task at hand, or every page at once: https://rocket-state.com/llms-full.txt. The Agent and Libraries sections cover any state library; the Engine section is Rocket State\'s own state.',
 ];
 
 /** The sidebar a link of the header opens: the one whose prefix the link starts with. */
@@ -88,7 +93,7 @@ function addGroup(sectionName, groupName, items, belongs = () => true) {
   for (const page of pages) {
     listedRoutes.add(page.route);
     const description = readDescription(page.route);
-    lines.push(`- [${page.title}](${SITE}${page.route})${description === '' ? '' : `: ${description}`}`);
+    lines.push(`- [${page.title}](${SITE}${markdownAddress(page.route)})${description === '' ? '' : `: ${description}`}`);
   }
 }
 
@@ -110,15 +115,14 @@ for (const section of nav) {
     addGroup(section.text, group.text, group.items, (page) => ownAddress.test(page.route));
   }
 }
-// The blog: each published article, newest first, linked at its copy in plain Markdown (its
-// address plus `.md`, as llmstxt.org has it), with its dates and description (a draft is never
-// listed: it is not on the site)
+// The blog: each published article, in the blog's order, linked at its copy in plain Markdown (its
+// address plus `.md`, as llmstxt.org has it), with its description (a draft is never listed: it is
+// not on the site)
 const { modules, articles } = await readArticleFiles();
 const published = modules.posts.visiblePosts(articles.map(modules.posts.toBlogPost), { includeDrafts: false });
-lines.push('', '## Blog', '', `- [${modules.site.BLOG_TITLE}](${SITE}/blog/): ${modules.site.BLOG_DESCRIPTION}`);
+lines.push('', '## Blog', '', `- [${modules.site.BLOG_TITLE}](${SITE}/blog/index.md): ${modules.site.BLOG_DESCRIPTION}`);
 for (const post of published) {
-  const dates = post.updated === undefined ? `Published ${post.date}.` : `Published ${post.date}, updated ${post.updated}.`;
-  lines.push(`- [${post.title}](${SITE}${post.url}.md): ${dates} ${post.description}`);
+  lines.push(`- [${post.title}](${SITE}${post.url}.md): ${post.description}`);
 }
 const text = `${lines.join('\n')}\n`;
 
