@@ -69,7 +69,7 @@ It would stop being a view and become five things a caller can ask for. Each is 
 
 1. **A "now" it can hold.** `status` returns a cursor. The caller keeps it before the app acts.
 2. **A wait, not a watch.** `wait_for_event` returns when something after the cursor happens, and `settleMs` keeps collecting until the app is quiet, so a click and everything it caused return together.
-3. **Filters inside the call.** `source`, `label`, `path`, `action`, `error` and `except` say which events count.
+3. **Filters inside the call.** `source`, `label`, `path`, `action`, `error`, `match` and `except` say which events count.
 4. **Changes as data.** `detail: "changes"` returns each path with its value `before` and `after`. A side that is missing did not exist.
 5. **A result that fits.** A result that reads events or state has a budget of <Fact name="reduxagent.resultBudget" /> characters by default (`maxChars`, <Fact name="reduxagent.resultBudgetLargest" /> at most), because a model pays for every token it reads.
 

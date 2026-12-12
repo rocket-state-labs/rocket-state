@@ -66,7 +66,7 @@ rocketStateReduxDevTools.enable({
 - **`only` and `except` exclude each other.** TypeScript rejects both together, and at run time `enable()` throws `Rocket State: mcp takes "only" or "except", not both`.
 - **The filters apply in the app**, so the values of what they leave out never leave the page. The labels you name are part of the session, and `status` lists them (`notReporting`, `onlyReporting`). A reaction woken by a pod that is left out lists it as `(not reported)`.
 - **A name is matched whole.** `except: ['Catalog']` leaves out the label `Catalog`, with every path inside it, and still sends a pod labelled `Catalog.preview`.
-- **Each `enable()` starts a new session**, and so does a page reload. The server is told at once, before anything is reported, and forgets the session before it.
+- **Each `enable()` that starts a session starts a new one**, and so does a page reload (an `enable()` of `rocketStateMcp` called while a session is on joins it, as above). The server is told at once, before anything is reported, and forgets the session before it.
 
 ## Several libraries at once {#several-libraries}
 
@@ -161,7 +161,7 @@ if (process.env.NODE_ENV !== 'production') {
 | Once, in a module (most Redux, Zustand, MobX, Valtio and XState Store stores, a `QueryClient` made at module level) | Beside it, at module level, behind the development check |
 | In a component or a provider (`useState(() => new QueryClient())`, a Jotai `<Provider>`, `useActorRef()`) | From an effect in a component under it: the effect's cleanup ends the report |
 | Per request, on a server (`makeStore()`, a `QueryClient` on the server's branch of Next.js) | Not there: report the browser's store. Each request's store would take the label and stay subscribed |
-| In a test | Nothing to do: with no session on, nothing of the store is read |
+| In a test | Nothing to do: with no session on, nothing is sent or written down |
 
 ```tsx
 import { useEffect } from 'react';

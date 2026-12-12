@@ -65,6 +65,6 @@ Every other library's adapter leaves nothing in a production build. React's hook
 - **The check has to be known at build time.** Behind a value read at run time (a feature flag, a query parameter) the code ships, because the bundler cannot tell that it never runs.
 - **It follows the mode you build in.** A build run with `NODE_ENV=test` or `development` in its environment is not a production build to the bundler, and keeps the code.
 - **Metro does not drop an unused import**, so in React Native the `require` goes inside the `__DEV__` block: [the table on Debug with Redux DevTools](/learn/practice/devtools#production).
-- **With no session on, nothing is read.** An adapter left in a test build reports nothing and reads nothing of your store.
+- **With no session on, nothing is sent and nothing is written down.** An adapter left in a test build reports nothing. Most return at once; the Redux reporter still compares the state's top-level values around each action, the Recoil component still keeps the latest value of each atom a transaction changed, and the Jotai adapter still mounts the atoms it was given. Each library's cost page says what its adapter does then.
 
 <p class="next">Next <a href="/agent/troubleshooting">When something does not show up</a></p>
