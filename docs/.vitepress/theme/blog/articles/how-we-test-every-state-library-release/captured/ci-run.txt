@@ -1,0 +1,4 @@
+conclusion: success    event: push    commit: 2ae9477
+jobs: 75    adapters (...) jobs: 63, all success    react (...) jobs: 4, all success
+  zustand 8    jotai 7    mobx 5    tanstack-query 8    redux 5    redux-toolkit 3
+  recoil 2    xstate 4    legend-state-2 6    legend-state-3 4    xstate-store 8    valtio 3
