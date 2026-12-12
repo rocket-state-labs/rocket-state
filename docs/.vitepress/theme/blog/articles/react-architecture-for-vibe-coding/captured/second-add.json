@@ -1,0 +1,9 @@
+{
+  "events": [
+    {"type":"pod/Cart","origin":"cart/addToCart","changes":[{"path":"Cart.lines[0].quantity","before":1,"after":2}]},
+    {"type":"computedPod/Item count","triggeredBy":["Cart.lines"],"changes":[{"path":"Item count","before":1,"after":2}]},
+    {"type":"computedPod/Cart total","triggeredBy":["Cart.lines"],"changes":[{"path":"Cart total","before":4000,"after":8000}]},
+    {"type":"Satellite/Cart badge","triggeredBy":["Item count"]},
+    {"type":"Satellite/Cart total view","triggeredBy":["Cart total"]}
+  ]
+}
