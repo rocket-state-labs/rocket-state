@@ -103,7 +103,7 @@ An article's own drawing plays in steps when it is scrolled to. Who talks to who
 
 <BlogVisual id="sample.flow" />
 
-Without a browser tool the same drawing shows that the server only reads:
+Without a browser tool the same drawing shows that no tool of the server writes to the app:
 
 <BlogVisual id="sample.flowAlone" />
 

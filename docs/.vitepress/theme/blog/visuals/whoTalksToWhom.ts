@@ -27,7 +27,7 @@ export function whoTalksToWhom(parts: WhoTalksToWhom): FlowData {
   ];
   const links: FlowLink[] = [
     { from: 'store', to: 'server', label: 'each write, as an event' },
-    { from: 'client', to: 'server', label: 'status, list_events' },
+    { from: 'client', to: 'server', label: 'status, wait_for_event' },
   ];
   const steps: FlowStep[] = [
     { caption: `The app's ${parts.library} store reports each write to the server on your machine.`, links: 1 },
@@ -42,7 +42,10 @@ export function whoTalksToWhom(parts: WhoTalksToWhom): FlowData {
     steps.push({ caption: `It acts through ${parts.browserTool}, and the next events say what the click did.`, links: 4 });
   } else {
     links.push({ from: 'server', to: 'store', label: 'never writes to the app', isAbsent: true });
-    steps.push({ caption: 'The server only reads. The agent changes state the way a user does, through the app.', links: 3 });
+    steps.push({
+      caption: "The server's tools read what the app reported, and none writes to the app. The agent changes state the way a user does, through the app.",
+      links: 3,
+    });
   }
   return {
     kind: 'flow',
