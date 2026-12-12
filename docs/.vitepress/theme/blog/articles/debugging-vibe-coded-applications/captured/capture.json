@@ -1,0 +1,546 @@
+{
+  "article": "debugging-vibe-coded-applications",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "c2edd81",
+    "node": "24.5.0",
+    "libraries": {
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "zustand": "5.1.0",
+      "redux": "5.0.1",
+      "react-redux": "9.3.1",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "before": {
+      "name": "before",
+      "app": "recipes/blog/debugging-vibe-coded-applications/capture/before.mjs",
+      "screen": [
+        "before the click: badge \"Cart (0)\", cart panel \"Items: 0, total $0\"",
+        "after the click: badge \"Cart (0)\", cart panel \"Items: 0, total $0\""
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51506",
+            "appsReportTo": "http://127.0.0.1:51506/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:38:10.920Z",
+            "lastReportReceived": "2026-12-12T04:38:10.953Z",
+            "cursor": "12667782814-12667782813001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 599
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "12667782814-12667782813001",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [],
+            "cursor": "12667782814-12667782813001",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart"
+          },
+          "result": {
+            "cursor": "12667782814-12667782813001",
+            "path": "Cart",
+            "state": {
+              "items": [],
+              "total": 0,
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/debugging-vibe-coded-applications/capture/fixed.mjs",
+      "screen": [
+        "before the click: badge \"Cart (0)\", cart panel \"Items: 0, total $0\"",
+        "after the click: badge \"Cart (1)\", cart panel \"Items: 1, total $40\""
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51508",
+            "appsReportTo": "http://127.0.0.1:51508/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:38:13.445Z",
+            "lastReportReceived": "2026-12-12T04:38:13.478Z",
+            "cursor": "34598220514-34598220513001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 598
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "34598220514-34598220513001",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 34598220513002,
+                "msSinceSessionStart": 636,
+                "type": "zustand/Cart",
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "name": "Fuel cell",
+                      "price": 40
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              }
+            ],
+            "cursor": "34598220514-34598220513002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart"
+          },
+          "result": {
+            "cursor": "34598220514-34598220513002",
+            "path": "Cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "name": "Fuel cell",
+                  "price": 40
+                }
+              ],
+              "total": 40,
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tests": {
+      "name": "tests",
+      "app": "recipes/blog/debugging-vibe-coded-applications/capture/tests.mjs",
+      "screen": [
+        "# before the fix",
+        "▶ the shop, for a shopper who has not signed in",
+        "  ✔ starts with an empty cart and the Pay button switched off (11.752292ms)",
+        "  ✖ puts a fuel cell in the cart when the shopper clicks Add (3.805042ms)",
+        "✖ the shop, for a shopper who has not signed in (16.248792ms)",
+        "ℹ tests 2",
+        "ℹ suites 1",
+        "ℹ pass 1",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 381.596542",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at shop.spec.tsx:31:2",
+        "✖ puts a fuel cell in the cart when the shopper clicks Add (3.805042ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  + actual - expected",
+        "  ",
+        "  + 'Items: 0, total $0'",
+        "  - 'Items: 1, total $40'",
+        "            ^",
+        "  ",
+        "      at TestContext.<anonymous> (file:///Users/sameer/rocket-state/.claude/worktrees/agent-a68482c72d3f65127/recipes/blog/debugging-vibe-coded-applications/shop.spec.tsx:37:10)",
+        "      at async Test.run (node:internal/test_runner/test:1088:7)",
+        "      at async Suite.processPendingSubtests (node:internal/test_runner/test:763:7) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 'Items: 0, total $0',",
+        "    expected: 'Items: 1, total $40',",
+        "    operator: 'strictEqual'",
+        "  }",
+        "",
+        "# after the fix",
+        "▶ the shop, for a shopper who has not signed in",
+        "  ✔ starts with an empty cart and the Pay button switched off (11.041542ms)",
+        "  ✔ puts a fuel cell in the cart when the shopper clicks Add (4.805ms)",
+        "✔ the shop, for a shopper who has not signed in (16.293084ms)",
+        "ℹ tests 2",
+        "ℹ suites 1",
+        "ℹ pass 2",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 386.648042",
+        ""
+      ],
+      "calls": []
+    },
+    "redux-mutation": {
+      "name": "redux-mutation",
+      "app": "recipes/blog/debugging-vibe-coded-applications/capture/redux-mutation.mjs",
+      "screen": [
+        "screen: Add Fuel cell to cartCart (0)"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51511",
+            "appsReportTo": "http://127.0.0.1:51511/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:38:15.354Z",
+            "lastReportReceived": "2026-12-12T04:38:15.391Z",
+            "cursor": "44743333944-44743333943001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 594
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "44743333944-44743333943001",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 44743333943002,
+                "msSinceSessionStart": 633,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": "fuel-cell"
+                },
+                "changedInPlace": true,
+                "changes": [
+                  {
+                    "path": "Shop.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "44743333944-44743333943002",
+            "timedOut": false
+          }
+        }
+      ]
+    },
+    "text-price": {
+      "name": "text-price",
+      "app": "recipes/blog/debugging-vibe-coded-applications/capture/text-price.mjs",
+      "screen": [
+        "screen: Add Fuel cell to cartTotal: $040"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51529",
+            "appsReportTo": "http://127.0.0.1:51529/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:38:16.385Z",
+            "lastReportReceived": "2026-12-12T04:38:16.425Z",
+            "cursor": "20246135726-20246135725001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 603
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "20246135726-20246135725001",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 20246135725002,
+                "msSinceSessionStart": 646,
+                "type": "zustand/Cart",
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "name": "Fuel cell",
+                      "price": "40"
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 0,
+                    "after": "040"
+                  }
+                ]
+              }
+            ],
+            "cursor": "20246135726-20246135725002",
+            "timedOut": false
+          }
+        }
+      ]
+    },
+    "usestate-mutation": {
+      "name": "usestate-mutation",
+      "app": "recipes/blog/debugging-vibe-coded-applications/capture/usestate-mutation.mjs",
+      "screen": [
+        "screen: Add Fuel cell (mutates)Buggy cart: 0Add Fuel cell (copies)Fixed cart: 0",
+        "screen: Add Fuel cell (mutates)Buggy cart: 0Add Fuel cell (copies)Fixed cart: 1"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51531",
+            "appsReportTo": "http://127.0.0.1:51531/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:38:17.415Z",
+            "lastReportReceived": "2026-12-12T04:38:17.451Z",
+            "cursor": "25640642921-25640642920002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart (mutating)",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 595
+              },
+              {
+                "label": "Cart (copying)",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 595
+              }
+            ],
+            "labelledPods": [
+              "Cart (mutating)",
+              "Cart (copying)"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "25640642921-25640642920002",
+            "detail": "changes",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [],
+            "cursor": "25640642921-25640642920002",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "25640642921-25640642920002",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 25640642920003,
+                "msSinceSessionStart": 2140,
+                "type": "useState/Cart (copying)",
+                "origin": "FixedCart",
+                "changes": [
+                  {
+                    "path": "Cart (copying)[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "25640642921-25640642920003",
+            "timedOut": false
+          }
+        }
+      ]
+    },
+    "own-store": {
+      "name": "own-store",
+      "app": "recipes/blog/debugging-vibe-coded-applications/capture/own-store.mjs",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51549",
+            "appsReportTo": "http://127.0.0.1:51549/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:38:19.947Z",
+            "lastReportReceived": "2026-12-12T04:38:19.977Z",
+            "cursor": "34487591541-34487591540001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "store",
+                "events": 1,
+                "msSinceLastChange": 593
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "34487591541-34487591540001",
+            "detail": "changes",
+            "settleMs": 200
+          },
+          "result": {
+            "events": [
+              {
+                "id": 34487591540002,
+                "msSinceSessionStart": 623,
+                "type": "store/Cart",
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 34487591540003,
+                "msSinceSessionStart": 623,
+                "type": "broadcast/checkout started",
+                "origin": "PayButton",
+                "action": {
+                  "items": 1
+                }
+              }
+            ],
+            "cursor": "34487591541-34487591540003",
+            "timedOut": false
+          }
+        }
+      ]
+    }
+  }
+}

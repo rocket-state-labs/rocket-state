@@ -1,0 +1,3 @@
+ "type": "redux/Shop", "action": { "type": "cart/added", "payload": "fuel-cell" },
+ "changedInPlace": true,
+ "changes": [ { "path": "Shop.items[0]", "after": "fuel-cell" } ]

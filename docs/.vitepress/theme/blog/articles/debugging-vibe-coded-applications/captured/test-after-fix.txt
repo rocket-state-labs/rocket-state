@@ -1,0 +1,4 @@
+  ✔ starts with an empty cart and the Pay button switched off
+  ✔ puts a fuel cell in the cart when the shopper clicks Add
+ℹ pass 2
+ℹ fail 0
