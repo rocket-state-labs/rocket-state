@@ -1,0 +1,179 @@
+{
+  "article": "rocket-state-vs-zustand",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "c2edd81",
+    "node": "24.5.0",
+    "libraries": {
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "zustand": "5.1.0",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "counts": {
+      "name": "counts",
+      "app": "recipes/blog/rocket-state-vs-zustand/render-counts.tsx",
+      "screen": [
+        "A | add an item | ran: CartBadge, Total | computeCalls: 8",
+        "A | apply coupon ORBIT10 | ran: Total, CouponField | computeCalls: 5",
+        "A | rename the user | ran: UserName | computeCalls: 2",
+        "A | toggle the theme | ran: ThemeLabel | computeCalls: 2",
+        "A | apply ORBIT10 again (same value) | ran: none | computeCalls: 2",
+        "A | screen at the end: 136ORBIT10Gracelight",
+        "B | add an item | ran: CartBadge, Total, CouponField, UserName, ThemeLabel | computeCalls: 2",
+        "B | apply coupon ORBIT10 | ran: CartBadge, Total, CouponField, UserName, ThemeLabel | computeCalls: 2",
+        "B | rename the user | ran: CartBadge, Total, CouponField, UserName, ThemeLabel | computeCalls: 2",
+        "B | toggle the theme | ran: CartBadge, Total, CouponField, UserName, ThemeLabel | computeCalls: 2",
+        "B | apply ORBIT10 again (same value) | ran: CartBadge, Total, CouponField, UserName, ThemeLabel | computeCalls: 2",
+        "B | screen at the end: 136ORBIT10Gracelight",
+        "C | add an item | ran: CartBadge, Total | computeCalls: 3",
+        "C | apply coupon ORBIT10 | ran: Total, CouponField | computeCalls: 1",
+        "C | rename the user | ran: UserName | computeCalls: 0",
+        "C | toggle the theme | ran: ThemeLabel | computeCalls: 0",
+        "C | apply ORBIT10 again (same value) | ran: none | computeCalls: 0",
+        "C | screen at the end: 136ORBIT10Gracelight"
+      ],
+      "calls": []
+    },
+    "pitfall": {
+      "name": "pitfall",
+      "app": "recipes/blog/rocket-state-vs-zustand/selector-pitfall.tsx",
+      "screen": [
+        "Zustand, a selector that returns a new object | screen: caught: Maximum update depth exceeded. This can happen when a component repeatedly calls setState inside componentWillUpdate or componentDidUpdate. React limits the number of nested updates to prevent infinite loops. | first error: The result of getSnapshot should be cached to avoid an infinite loop",
+        "Zustand, the same selector inside useShallow | screen: 1 ORBIT10 | first error: none",
+        "Pods, two reads and no selector for the field | screen: 1 ORBIT10 | first error: none"
+      ],
+      "calls": []
+    },
+    "bridge": {
+      "name": "bridge",
+      "app": "recipes/blog/rocket-state-vs-zustand/bridge.tsx",
+      "screen": [
+        "first render | screen: Hello, Ada | {\"Greeting\":1,\"Banner\":1}",
+        "store: rename to Grace | screen: Hello, Grace | {\"Greeting\":2,\"Banner\":1}",
+        "pod: theme to light | store.theme: light | {\"Greeting\":2,\"Banner\":1}"
+      ],
+      "calls": []
+    },
+    "coupon": {
+      "name": "coupon",
+      "app": "recipes/blog/rocket-state-vs-zustand/coupon-both-routes.tsx",
+      "screen": [
+        "screen total: 40",
+        "screen total: 36"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51663",
+            "appsReportTo": "http://127.0.0.1:51663/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:39:12.712Z",
+            "lastReportReceived": "2026-12-12T04:39:12.736Z",
+            "cursor": "53253994568-53253994567006",
+            "eventsHeld": 6,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "ZustandCart",
+                "source": "zustand",
+                "events": 2,
+                "msSinceLastChange": 598
+              },
+              {
+                "label": "PodTotal",
+                "source": "computedPod",
+                "events": 2,
+                "msSinceLastChange": 598
+              },
+              {
+                "label": "PodCart",
+                "source": "pod",
+                "events": 1,
+                "msSinceLastChange": 598
+              }
+            ],
+            "labelledPods": [
+              "ZustandCart",
+              "PodTotal",
+              "PodCart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "53253994568-53253994567006",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 53253994567007,
+                "msSinceSessionStart": 622,
+                "type": "zustand/ZustandCart",
+                "changes": [
+                  {
+                    "path": "ZustandCart.coupon",
+                    "before": "",
+                    "after": "ORBIT10"
+                  }
+                ]
+              },
+              {
+                "id": 53253994567008,
+                "msSinceSessionStart": 623,
+                "type": "pod/PodCart",
+                "origin": "CouponForm",
+                "changes": [
+                  {
+                    "path": "PodCart.coupon",
+                    "before": "",
+                    "after": "ORBIT10"
+                  }
+                ]
+              },
+              {
+                "id": 53253994567009,
+                "msSinceSessionStart": 623,
+                "type": "computedPod/PodTotal",
+                "triggeredBy": [
+                  "PodCart.coupon"
+                ],
+                "changes": [
+                  {
+                    "path": "PodTotal",
+                    "before": 40,
+                    "after": 36
+                  }
+                ]
+              },
+              {
+                "id": 53253994567010,
+                "msSinceSessionStart": 623,
+                "type": "usePodValue/Total label",
+                "triggeredBy": [
+                  "PodTotal"
+                ]
+              }
+            ],
+            "cursor": "53253994568-53253994567010",
+            "timedOut": false
+          }
+        }
+      ]
+    }
+  }
+}

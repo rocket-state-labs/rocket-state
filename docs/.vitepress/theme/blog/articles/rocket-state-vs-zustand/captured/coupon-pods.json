@@ -1,0 +1,7 @@
+{ "type": "pod/PodCart", "origin": "CouponForm",
+  "changes": [{ "path": "PodCart.coupon", "before": "", "after": "ORBIT10" }] }
+{ "type": "computedPod/PodTotal",
+  "triggeredBy": ["PodCart.coupon"],
+  "changes": [{ "path": "PodTotal", "before": 40, "after": 36 }] }
+{ "type": "usePodValue/Total label",
+  "triggeredBy": ["PodTotal"] }
