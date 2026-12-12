@@ -579,7 +579,7 @@
     "docs:blog-images": "node docs/scripts/build-blog-images.mjs",
     "docs:hero-scenes": "node docs/scripts/capture-hero-scenes.mjs",
     "docs:dev": "vitepress dev docs",
-    "docs:build": "pnpm docs:check && vitepress build docs && node docs/scripts/check-built-site.mjs",
+    "docs:build": "pnpm docs:check && vitepress build docs && node docs/scripts/build-page-copies.mjs && node docs/scripts/check-built-site.mjs",
     "docs:preview": "vitepress preview docs",
     "docs:build:versions": "node docs/scripts/build-versions.mjs",
     "docs:serve:site": "node docs/scripts/serve-site.mjs",

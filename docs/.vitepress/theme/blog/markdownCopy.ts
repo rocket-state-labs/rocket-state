@@ -1,5 +1,5 @@
 import { pageToMarkdown } from '../../pageMarkdown.ts';
-import type { ReadSnippet } from '../../pageMarkdown.ts';
+import type { ComponentRenderer, ReadSnippet } from '../../pageMarkdown.ts';
 import type { BlogAuthor } from './authors.ts';
 import type { BlogPost } from './posts.ts';
 import { absoluteUrl, authorPath, markdownCopyPath } from './site.ts';
@@ -18,9 +18,11 @@ export interface CopyContext {
   /** The article's Markdown, with or without its frontmatter. */
   source: string;
   readSnippet: ReadSnippet;
+  /** How the article's components become Markdown (`theme/markdown/`). */
+  renderer?: ComponentRenderer;
 }
 
-export function markdownCopy({ post, author, topic, source, readSnippet }: CopyContext): string {
+export function markdownCopy({ post, author, topic, source, readSnippet, renderer }: CopyContext): string {
   const facts = [
     `Address: ${absoluteUrl(post.url)}`,
     `Markdown: ${absoluteUrl(markdownCopyPath(post.slug))}`,
@@ -38,6 +40,7 @@ export function markdownCopy({ post, author, topic, source, readSnippet }: CopyC
     description: post.description,
     source,
     readSnippet,
+    ...(renderer === undefined ? {} : { renderer }),
     facts,
     before: [takeaways],
     after: post.faq.length === 0 ? [] : [`## Questions people ask\n\n${questions}`],

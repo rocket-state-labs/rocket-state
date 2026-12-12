@@ -6,6 +6,10 @@
 export const SITE_URL = 'https://rocket-state.com';
 export const SITE_NAME = 'Rocket State';
 export const LANGUAGE = 'en-US';
+/** What the site says it is, where a page says nothing of its own. */
+export const SITE_DESCRIPTION =
+  'State your AI can actually see. Reactive state for React and TypeScript: one command lets a ' +
+  'coding agent read what changed, who changed it and what that woke up.';
 
 export const BLOG_PATH = '/blog/';
 export const BLOG_TITLE = 'The Rocket State blog';

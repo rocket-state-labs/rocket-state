@@ -8,17 +8,15 @@ import { includesDrafts, loadPosts } from './blogPosts';
 import { blogExclusions, blogNavItem } from './blogVersion';
 import { darkCodeTheme, lightCodeTheme } from './codeThemes';
 import { readDocsVersion } from './docsVersion';
+import { markdownAddressOf } from './pageMarkdown';
 import { socialHead } from './socialHead';
 import { listArticleFiles } from './theme/blog/blogFiles';
 import { lastChanged } from './theme/blog/posts';
-import { authorPath, BLOG_PATH, SITE_URL, topicPath } from './theme/blog/site';
+import { authorPath, BLOG_PATH, SITE_DESCRIPTION, SITE_URL, topicPath } from './theme/blog/site';
 import { stageFrames } from './theme/hub/stage/stageFrames';
 import { nav, sidebar } from './sidebar';
 import type { RocketThemeConfig } from './theme/versions';
 
-const SITE_DESCRIPTION =
-  'State your AI can actually see. Reactive state for React and TypeScript: one command lets a ' +
-  'coding agent read what changed, who changed it and what that woke up.';
 
 /** Resolves a path inside the repository, relative to its root. */
 function fromRepoRoot(relativePath: string): string {
@@ -168,8 +166,12 @@ export default defineConfigWithTheme<RocketThemeConfig>({
       ...socialHead(blogSocial ?? siteSocial(pageData, SITE_DESCRIPTION, url)),
     );
     if (docsVersion.isLatest) {
-      // One canonical URL per page, on the real domain, whatever host served the build
-      pageData.frontmatter.head.push(['link', { rel: 'canonical', href: `${SITE_URL}/${path}` }]);
+      // One canonical URL per page, on the real domain, whatever host served the build, and the
+      // page's Markdown copy beside it (`docs/scripts/build-page-copies.mjs`)
+      pageData.frontmatter.head.push(
+        ['link', { rel: 'canonical', href: `${SITE_URL}/${path}` }],
+        ['link', { rel: 'alternate', type: 'text/markdown', href: markdownAddressOf(`/${path}`) }],
+      );
     } else {
       // An older version is kept out of search results, and its links are still followed.
       // No canonical link: the same page may not exist in the newest version.
@@ -188,7 +190,7 @@ export default defineConfigWithTheme<RocketThemeConfig>({
       pageData.frontmatter.aside ??= false;
     }
   },
-  // The newest build writes the blog's feeds and Markdown copies (`blogOutput.ts`); an older
+  // The newest build writes the blog's feeds (`blogOutput.ts`); an older
   // version's has no blog. The version menu reads the list of versions from the site root. A
   // build of the newest alone (`pnpm docs:build`) lists itself; `docs/scripts/build-versions.mjs`
   // writes the full list over it when it adds the older versions.
@@ -197,7 +199,7 @@ export default defineConfigWithTheme<RocketThemeConfig>({
       removeBlogFromOlderVersion(siteConfig.outDir);
       return;
     }
-    await writeBlogOutput(siteConfig.srcDir, siteConfig.outDir);
+    await writeBlogOutput(siteConfig.outDir);
     const versions = [{ label: docsVersion.label, path: '' }];
     writeFileSync(join(siteConfig.outDir, 'versions.json'), `${JSON.stringify({ versions })}\n`);
   },

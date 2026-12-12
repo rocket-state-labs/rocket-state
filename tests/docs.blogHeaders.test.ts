@@ -5,8 +5,9 @@ import { describe, expect, it } from 'vitest';
  * The two files Cloudflare Pages reads from the site's root, read as Pages reads them
  * (https://developers.cloudflare.com/pages/configuration/headers/ and /redirects/): a rule's path
  * may hold one `*` (written again as `:splat`) and `:name` placeholders. A redirect always wins
- * over a file, so no redirect may reach the blog's Markdown copies, its feeds, `llms.txt` or
- * `robots.txt`; and each Markdown copy is sent as Markdown, naming its page as canonical.
+ * over a file, so no redirect may reach the pages' Markdown copies, the feeds, `llms.txt` or
+ * `robots.txt`. (The copies' own rules are exact paths, which the build adds:
+ * `tests/docs.pageCopies.test.ts`.)
  */
 const publicFolder = new URL('../docs/public/', import.meta.url);
 
@@ -61,6 +62,10 @@ function headersFor(path: string): Record<string, string> {
 const PROTECTED = [
   '/blog/an-article.md',
   '/blog/the-sample-article.md',
+  '/index.md',
+  '/why/index.md',
+  '/learn/install.md',
+  '/llms-full.txt',
   '/blog/feed.xml',
   '/blog/feed.json',
   '/blog/',
@@ -78,11 +83,11 @@ describe("the site's _redirects and _headers", () => {
     }
   });
 
-  it("send an article's Markdown copy as Markdown, naming its page as canonical", () => {
-    expect(headersFor('/blog/an-article.md')).toEqual({
-      'Content-Type': 'text/markdown; charset=utf-8',
-      Link: '<https://rocket-state.com/blog/an-article>; rel="canonical"',
-    });
+  it('rely on no splat or placeholder that Pages does not document: a splat ends a path', () => {
+    for (const rule of headerRules) {
+      expect(rule.path.indexOf('*') === -1 || rule.path.endsWith('*'), rule.path).toBe(true);
+      expect(/:\w+[^/\w]/.test(rule.path), rule.path).toBe(false);
+    }
   });
 
   it('send each feed with its own media type, and touch no page', () => {

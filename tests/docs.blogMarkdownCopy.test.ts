@@ -120,10 +120,38 @@ describe('the body of the copy', () => {
     );
   });
 
-  it('leaves out a component that stands on its own line, and links a counted figure in a sentence', () => {
+  it('leaves out a component nobody renders, and gives a renderer each component it meets', () => {
     expect(clean('<BenchRaces :tests="[]" />\n\nIt adds <AddedSize /> of gzip.')).toBe(
-      'It adds [the size measured in the benchmark report](https://rocket-state.com/why/bundle-size) of gzip.',
+      'It adds  of gzip.',
     );
+    const seen: string[] = [];
+    const renderer = {
+      block: (
+        name: string,
+        attributes: Record<string, string>,
+        inner: string,
+        again: (markdown: string) => string,
+      ) => {
+        seen.push(`${name} ${JSON.stringify(attributes)}`);
+        return name === 'Wrap' ? again(inner) : `| a table of ${attributes.tests} |`;
+      },
+      inline: (name: string, attributes: Record<string, string>) =>
+        name === 'AddedSize' ? `5 kB${attributes.smaller === 'true' ? ' (fewer)' : ''}` : undefined,
+    };
+    const body =
+      '<BenchRaces :tests="[[\'a\', \'b\']]"\n/>\n\n<Wrap title="x">\n\nIt adds <AddedSize smaller />.\n\n<Wrap>\nInner [link](/agent/).\n</Wrap>\n</Wrap>';
+    expect(cleanBody(body, '/x', noSnippets, renderer)).toBe(
+      "| a table of [['a', 'b']] |\n\nIt adds 5 kB (fewer).\n\nInner [link](https://rocket-state.com/agent/).",
+    );
+    expect(seen).toEqual([
+      'BenchRaces {"tests":"[[\'a\', \'b\']]"}',
+      'Wrap {"title":"x"}',
+      'Wrap {}',
+    ]);
+  });
+
+  it('writes a named slot of a component as its label', () => {
+    expect(clean('<template #why>\n\nBecause.\n\n</template>')).toBe('**Why**\n\nBecause.');
   });
 
   it('writes an imported sample as its code, in a fence of its language', () => {
