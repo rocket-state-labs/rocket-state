@@ -577,6 +577,7 @@
     "docs:check": "node docs/scripts/check-docs.mjs && node docs/scripts/build-llms.mjs --check && node docs/scripts/build-robots.mjs --check",
     "docs:images": "node docs/scripts/build-readme-charts.mjs && node docs/scripts/build-readme-devtools.mjs && node docs/scripts/build-readme-agent.mjs && node docs/scripts/build-readme-libraries.mjs && node docs/scripts/build-logo.mjs && node docs/scripts/build-og-image.mjs && node docs/scripts/build-blog-images.mjs",
     "docs:blog-images": "node docs/scripts/build-blog-images.mjs",
+    "docs:check:live": "node docs/scripts/check-live.mjs",
     "docs:hero-scenes": "node docs/scripts/capture-hero-scenes.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "pnpm docs:check && vitepress build docs && node docs/scripts/build-page-copies.mjs && node docs/scripts/check-built-site.mjs",

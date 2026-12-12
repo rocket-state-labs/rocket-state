@@ -2955,6 +2955,33 @@ zero-length round-capped strokes grouped by size, so a cover is about 10 kB. The
 committed with a manifest of what each was drawn from, which `docs:check` compares with the
 articles without Chrome.
 
+**Every page is also Markdown, for an agent** (2026-12-11; `docs/scripts/build-page-copies.mjs`,
+after `vitepress build` in `pnpm docs:build`). Each page is written at its address plus `.md` (a
+folder's page at its `index.md`), linked from its head and from `llms.txt`, by `pageToMarkdown` with
+the site's renderer (`theme/markdown/`): every registered component has a decided form
+(`componentForms.ts`, which `tests/docs.pageCopies.test.ts` holds to the list of registered
+components): figures read from the repository become those figures, read by the components' own
+functions (`figureMarkdown.ts`, bundled with the site's aliases); the page's own words are kept; a
+live demo or a drawing becomes one sentence that links to its page. The home page's copy is an
+overview of the product (`homeMarkdown.ts`). `llms-full.txt` is every copy in `llms.txt`'s order.
+Each copy gets an exact `_headers` rule (Markdown type, canonical `Link`): Pages documents exact
+paths, a splat that ends a path, and whole segments as placeholders, and reads at most 100 rules,
+so the copies that matter most get one (`copyHeaders.ts`) and the build says how many. The rest are
+served with Pages' own type for `.md`, which `pnpm docs:check:live` reads after a deploy.
+
+**The rest of what a crawler reads** (2026-12-11). The home page carries `WebSite`, `Organization`
+and `SoftwareSourceCode`, and every docs page a `TechArticle` and its `BreadcrumbList`
+(`siteStructuredData.ts`, every fact of the project read from `package.json`). The map of every
+page's script is one shared file (`metaChunk`), not 85 kB inlined in each page. `favicon.ico` and
+`apple-touch-icon.png` are drawn from the logo (`build-logo.mjs`). The built-site check reads every
+page's headings (one `<h1>`, first, no level skipped; VitePress's sidebar titles its groups with
+`<h2>`, which is counted apart as the theme's, not silenced). `pnpm docs:check:live [origin]` reads
+the deployed site by hand after a deploy, politely. After a deploy, `deploy-docs.yml`'s last job
+tells IndexNow which addresses changed (`indexNow.ts`, `docs/scripts/indexnow.mjs`): the build job
+works the list out before the deploy replaces the live sitemap, and the last job posts it with
+curl, holding no secret and running none of the repository's code; IndexNow trusts the key file the
+site serves.
+
 ## Release compatibility checks (`.github/scripts/compatibility/`)
 
 - **One engine, ten lines** (2026-12-10). A line is one library and series: React, Redux, Redux
