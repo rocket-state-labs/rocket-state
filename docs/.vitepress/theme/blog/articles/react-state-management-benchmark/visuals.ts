@@ -96,9 +96,8 @@ const scorecard: DrawingData = {
     {
       caption: `Speed and memory: Rocket State leads ${ledOf('duration')} speed tests and ${ledOf('memory')} memory tests.`,
     },
-    { caption: 'Startup and bytes, drawn at the same size: the rows where the lower mean belongs to a library with fewer bytes.' },
     {
-      caption: `${ahead} pairings ahead and ${FACTS.ties} tied. Another library has the lower mean in ${otherLower}, on ${rowsOtherLower.length} rows: ${spentList}, what per-field tracking spends to buy the rest.`,
+      caption: `Startup and bytes, drawn at the same size. ${ahead} pairings ahead and ${FACTS.ties} tied. Another library has the lower mean in ${otherLower}, on ${rowsOtherLower.length} rows: ${spentList}, what per-field tracking spends to buy the rest.`,
     },
   ],
 };

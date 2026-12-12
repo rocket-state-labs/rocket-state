@@ -2,8 +2,8 @@
 /**
  * The whole scorecard: every row of the report against each of the other libraries, a cell for
  * each pairing in the colour of its verdict, as `benchmarks/comparison.json` gives it. The speed
- * and memory rows fill first, then the startup and bytes rows, drawn at the same size, then the
- * cells where another library has the lower mean are outlined.
+ * and memory rows fill first, then the startup and bytes rows, drawn at the same size, and the
+ * whole grid stays at full strength.
  */
 import { computed } from 'vue';
 import StepFrame, { type VisualStep } from '../../../components/StepFrame.vue';
@@ -73,8 +73,6 @@ const LEGEND: Array<{ verdict: Verdict; x: number; line: number }> = [
   { verdict: 'behind', x: 0, line: 1 },
   { verdict: 'behind (within noise)', x: 196, line: 1 },
 ];
-
-const isBehind = (verdict: Verdict) => verdict.startsWith('behind');
 </script>
 
 <template>
@@ -97,7 +95,7 @@ const isBehind = (verdict: Verdict) => verdict.startsWith('behind');
           v-for="(library, index) in LIBRARIES"
           :key="library.id"
           class="sc-cell"
-          :class="[VERDICT_CLASS[row.metric.libraries[library.id].result.verdict], { 'is-quieted': step >= 2 && !isBehind(row.metric.libraries[library.id].result.verdict) }]"
+          :class="VERDICT_CLASS[row.metric.libraries[library.id].result.verdict]"
           :x="NAME_WIDTH + index * CELL + 2"
           :y="row.y + 1"
           :width="CELL - 4"
@@ -173,10 +171,6 @@ const isBehind = (verdict: Verdict) => verdict.startsWith('behind');
 .sc-row.is-shown .sc-cell.is-behind,
 .sc-cell.is-key.is-behind {
   fill: #6e8cb4;
-}
-
-.sc-cell.is-quieted {
-  opacity: 0.25;
 }
 
 .rv-stage svg .sc-key {

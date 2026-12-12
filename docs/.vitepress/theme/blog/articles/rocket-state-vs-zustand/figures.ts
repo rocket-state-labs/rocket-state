@@ -70,10 +70,6 @@ interface Added {
 }
 const ADDED = comparison.addedSize as Added[];
 const addedBy = (app: string) => `${(ADDED.find((entry) => entry.app === app)?.gzipBytes ?? 0).toLocaleString('en-US')} B`;
-export const ADDED_GZIP = {
-  rocket: ADDED.find((entry) => entry.app === 'rocket-keyed')?.gzipBytes ?? 0,
-  zustand: ADDED.find((entry) => entry.app === 'zustand')?.gzipBytes ?? 0,
-};
 
 const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const inWords = (count: number) => NUMBER_WORDS[count] ?? String(count);
