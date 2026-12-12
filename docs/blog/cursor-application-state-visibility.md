@@ -53,7 +53,7 @@ You add an `mcpServers` entry to a file called `mcp.json`, and the editor starts
 
 The vendor's page lists `type` as required for a local server, with the value `"stdio"`, so the entry carries it. The rest is the entry on Rocket State's [connect page](/agent/connect#clients). Save the file and restart the editor, as the documentation says. Then open Customize in the sidebar and look for `rocket-state` among your servers. If something fails, the documentation points to the Output panel, where you select MCP Logs. By default the editor asks you to approve a tool before it runs, so expect to approve the first few calls.
 
-The server listens on <Fact name="cursor.host" /> at port <Fact name="mcp.port" /> for your app to report, and answers the editor over standard input and output. We started the exact command from the entry, `npx rocket-state mcp`, and asked it for its tools: <Fact name="cursor.tools" />. Three matter here: `status`, `wait_for_event` and `get_state`.
+The server listens on <Fact name="cursor.host" /> at port <Fact name="mcp.port" /> for your app to report, and answers the editor over standard input and output. We started the `rocket-state mcp` server built from this repository, the one the entry's `npx rocket-state mcp` runs from the package, and asked it for its tools: <Fact name="cursor.tools" />. Three matter here: `status`, `wait_for_event` and `get_state`.
 
 <BlogVisual id="cursor.flow" />
 
