@@ -4,7 +4,7 @@
  * logarithmic axis, with the server's default cap as a dashed line and the whole state as a
  * marker off the bars (never a reply). The sizes are the capture's; a step only shows or lights.
  */
-import { DEFAULT_MOST_CHARACTERS } from '@rocket-internal/mcp/budget';
+import { DEFAULT_MOST_CHARACTERS } from '../../../../../../src/mcp/budget';
 import { computed } from 'vue';
 import StepFrame, { type VisualStep } from '../../../components/StepFrame.vue';
 import type { DrawingData } from '../../visuals/types.ts';

@@ -1,5 +1,5 @@
-import { DEFAULT_DEPTH } from '@rocket-internal/mcp/bounded';
-import { DEFAULT_MOST_CHARACTERS, LARGEST_MOST_CHARACTERS } from '@rocket-internal/mcp/budget';
+import { DEFAULT_DEPTH } from '../../../../../../src/mcp/bounded';
+import { DEFAULT_MOST_CHARACTERS, LARGEST_MOST_CHARACTERS } from '../../../../../../src/mcp/budget';
 import { inWords } from '../capture.ts';
 import {
   CALLS,
