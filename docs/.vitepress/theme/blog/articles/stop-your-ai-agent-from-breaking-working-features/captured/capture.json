@@ -1,0 +1,1206 @@
+{
+  "article": "stop-your-ai-agent-from-breaking-working-features",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "886133a",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0"
+    }
+  },
+  "runs": {
+    "tests": {
+      "name": "tests",
+      "app": "recipes/blog/stop-your-ai-agent-from-breaking-working-features/capture/tests.mjs",
+      "screen": [
+        "# tests in before",
+        "▶ baseline: add, add, remove",
+        "  ✔ keeps the totals it always had (1.065333ms)",
+        "✔ baseline: add, add, remove (1.375208ms)",
+        "▶ coupon ORBIT10",
+        "  ✖ takes 10% off a 40.00 cart (0.110625ms)",
+        "✖ coupon ORBIT10 (0.157667ms)",
+        "▶ invariant: total = price of the items, less the coupon",
+        "  ✔ holds after every step of every sequence of up to four actions (1.657084ms)",
+        "  ℹ actions, in the order they are tried: add fuel-cell, add antenna, remove fuel-cell, remove antenna, apply ORBIT10",
+        "  ℹ sequences checked: 780",
+        "✔ invariant: total = price of the items, less the coupon (1.715375ms)",
+        "ℹ tests 3",
+        "ℹ suites 3",
+        "ℹ pass 2",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 42.195792",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at cart.test.mjs:29:3",
+        "✖ takes 10% off a 40.00 cart (0.110625ms)",
+        "  TypeError [Error]: cart.getState(...).applyCoupon is not a function",
+        "      at TestContext.<anonymous> (file:///Users/sameer/rocket-state/.claude/worktrees/agent-a68482c72d3f65127/recipes/blog/stop-your-ai-agent-from-breaking-working-features/before/cart.test.mjs:31:21)",
+        "      at Test.runInAsyncScope (node:async_hooks:214:14)",
+        "      at Test.run (node:internal/test_runner/test:1081:25)",
+        "      at async Promise.all (index 0)",
+        "      at async Suite.run (node:internal/test_runner/test:1485:7)",
+        "      at async Test.processPendingSubtests (node:internal/test_runner/test:763:7)",
+        "",
+        "# tests in after",
+        "▶ baseline: add, add, remove",
+        "  ✔ keeps the totals it always had (0.958125ms)",
+        "✔ baseline: add, add, remove (1.273083ms)",
+        "▶ coupon ORBIT10",
+        "  ✔ takes 10% off a 40.00 cart (0.108916ms)",
+        "✔ coupon ORBIT10 (0.148667ms)",
+        "▶ invariant: total = price of the items, less the coupon",
+        "  ✖ holds after every step of every sequence of up to four actions (0.658708ms)",
+        "  ℹ actions, in the order they are tried: add fuel-cell, add antenna, remove fuel-cell, remove antenna, apply ORBIT10",
+        "✖ invariant: total = price of the items, less the coupon (0.720125ms)",
+        "ℹ tests 3",
+        "ℹ suites 3",
+        "ℹ pass 2",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 36.870625",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at cart.test.mjs:61:3",
+        "✖ holds after every step of every sequence of up to four actions (0.658708ms)",
+        "  AssertionError [ERR_ASSERTION]: after [add fuel-cell, apply ORBIT10, remove fuel-cell] the total is -400, expected 0",
+        "  ",
+        "  -400 !== 0",
+        "  ",
+        "      at TestContext.<anonymous> (file:///Users/sameer/rocket-state/.claude/worktrees/agent-a68482c72d3f65127/recipes/blog/stop-your-ai-agent-from-breaking-working-features/after/cart.test.mjs:74:18)",
+        "      at Test.runInAsyncScope (node:async_hooks:214:14)",
+        "      at Test.run (node:internal/test_runner/test:1081:25)",
+        "      at async Promise.all (index 0)",
+        "      at async Suite.run (node:internal/test_runner/test:1485:7)",
+        "      at async Test.processPendingSubtests (node:internal/test_runner/test:763:7) {",
+        "    generatedMessage: false,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: -400,",
+        "    expected: 0,",
+        "    operator: 'strictEqual'",
+        "  }",
+        "",
+        "# tests in fixed",
+        "▶ baseline: add, add, remove",
+        "  ✔ keeps the totals it always had (0.986ms)",
+        "✔ baseline: add, add, remove (1.311083ms)",
+        "▶ coupon ORBIT10",
+        "  ✔ takes 10% off a 40.00 cart (0.1185ms)",
+        "✔ coupon ORBIT10 (0.160875ms)",
+        "▶ invariant: total = price of the items, less the coupon",
+        "  ✔ holds after every step of every sequence of up to four actions (2.153792ms)",
+        "  ℹ actions, in the order they are tried: add fuel-cell, add antenna, remove fuel-cell, remove antenna, apply ORBIT10",
+        "  ℹ sequences checked: 780",
+        "✔ invariant: total = price of the items, less the coupon (2.236333ms)",
+        "ℹ tests 3",
+        "ℹ suites 3",
+        "ℹ pass 3",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 39.720167",
+        "",
+        "# tests in control",
+        "▶ baseline: add, add, remove",
+        "  ✖ keeps the totals it always had (1.357041ms)",
+        "✖ baseline: add, add, remove (1.671042ms)",
+        "▶ coupon ORBIT10",
+        "  ✔ takes 10% off a 40.00 cart (0.106625ms)",
+        "✔ coupon ORBIT10 (0.152541ms)",
+        "▶ invariant: total = price of the items, less the coupon",
+        "  ✖ holds after every step of every sequence of up to four actions (0.222ms)",
+        "  ℹ actions, in the order they are tried: add fuel-cell, add antenna, remove fuel-cell, remove antenna, apply ORBIT10",
+        "✖ invariant: total = price of the items, less the coupon (0.273542ms)",
+        "ℹ tests 3",
+        "ℹ suites 3",
+        "ℹ pass 1",
+        "ℹ fail 2",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 36.675375",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at cart.test.mjs:14:3",
+        "✖ keeps the totals it always had (1.357041ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+        "  + actual - expected",
+        "  ",
+        "    [",
+        "  +   3600,",
+        "  +   5850,",
+        "  +   3350",
+        "  -   4000,",
+        "  -   6500,",
+        "  -   4000",
+        "    ]",
+        "  ",
+        "      at TestContext.<anonymous> (file:///Users/sameer/rocket-state/.claude/worktrees/agent-a68482c72d3f65127/recipes/blog/stop-your-ai-agent-from-breaking-working-features/control/cart.test.mjs:22:12)",
+        "      at Test.runInAsyncScope (node:async_hooks:214:14)",
+        "      at Test.run (node:internal/test_runner/test:1081:25)",
+        "      at async Promise.all (index 0)",
+        "      at async Suite.run (node:internal/test_runner/test:1485:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:332:3) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: [ 3600, 5850, 3350 ],",
+        "    expected: [ 4000, 6500, 4000 ],",
+        "    operator: 'deepStrictEqual'",
+        "  }",
+        "",
+        "test at cart.test.mjs:61:3",
+        "✖ holds after every step of every sequence of up to four actions (0.222ms)",
+        "  AssertionError [ERR_ASSERTION]: after [add fuel-cell] the total is 3600, expected 4000",
+        "  ",
+        "  3600 !== 4000",
+        "  ",
+        "      at TestContext.<anonymous> (file:///Users/sameer/rocket-state/.claude/worktrees/agent-a68482c72d3f65127/recipes/blog/stop-your-ai-agent-from-breaking-working-features/control/cart.test.mjs:74:18)",
+        "      at Test.runInAsyncScope (node:async_hooks:214:14)",
+        "      at Test.run (node:internal/test_runner/test:1081:25)",
+        "      at async Promise.all (index 0)",
+        "      at async Suite.run (node:internal/test_runner/test:1485:7)",
+        "      at async Test.processPendingSubtests (node:internal/test_runner/test:763:7) {",
+        "    generatedMessage: false,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 3600,",
+        "    expected: 4000,",
+        "    operator: 'strictEqual'",
+        "  }",
+        "",
+        "# git diff before after",
+        "diff --git a/before/cart.mjs b/after/cart.mjs",
+        "index 2cc741c..c9640fb 100644",
+        "--- a/before/cart.mjs",
+        "+++ b/after/cart.mjs",
+        "@@ -6,2 +6,10 @@ import { zustandReporter } from 'rocket-state/adapters/zustand';",
+        " ",
+        "+const COUPON_PERCENT_OFF = { ORBIT10: 10 };",
+        "+",
+        "+function totalFor(items, coupon) {",
+        "+  const subtotal = items.reduce((sum, item) => sum + item.priceCents, 0);",
+        "+  const percentOff = COUPON_PERCENT_OFF[coupon] ?? 0;",
+        "+  return Math.round((subtotal * (100 - percentOff)) / 100);",
+        "+}",
+        "+",
+        " export const cart = createStore()(",
+        "@@ -11,5 +19,9 @@ export const cart = createStore()(",
+        "       total: 0,",
+        "+      coupon: null,",
+        "       add: (item) =>",
+        "         set(",
+        "-          (cart) => ({ items: [...cart.items, item], total: cart.total + item.priceCents }),",
+        "+          (cart) => {",
+        "+            const items = [...cart.items, item];",
+        "+            return { items, total: totalFor(items, cart.coupon) };",
+        "+          },",
+        "           false,",
+        "@@ -17,2 +29,8 @@ export const cart = createStore()(",
+        "         ),",
+        "+      applyCoupon: (code) =>",
+        "+        set(",
+        "+          (cart) => ({ coupon: code, total: totalFor(cart.items, code) }),",
+        "+          false,",
+        "+          'coupon/applied',",
+        "+        ),",
+        "       remove: (id) =>",
+        "",
+        "# git diff after fixed",
+        "diff --git a/after/cart.mjs b/fixed/cart.mjs",
+        "index c9640fb..81443a3 100644",
+        "--- a/after/cart.mjs",
+        "+++ b/fixed/cart.mjs",
+        "@@ -40,6 +40,4 @@ export const cart = createStore()(",
+        "             if (index === -1) return cart;",
+        "-            return {",
+        "-              items: cart.items.filter((_, position) => position !== index),",
+        "-              total: cart.total - cart.items[index].priceCents,",
+        "-            };",
+        "+            const items = cart.items.filter((_, position) => position !== index);",
+        "+            return { items, total: totalFor(items, cart.coupon) };",
+        "           },",
+        "",
+        "# git diff --numstat before after",
+        "19\t1\t{before => after}/cart.mjs",
+        ""
+      ],
+      "calls": []
+    },
+    "baseline-before": {
+      "name": "baseline-before",
+      "app": "recipes/blog/stop-your-ai-agent-from-breaking-working-features/capture/baseline-before.mjs",
+      "screen": [
+        "the user clicks: add fuel-cell",
+        "the user clicks: add antenna",
+        "the user clicks: remove antenna"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53842",
+            "appsReportTo": "http://127.0.0.1:53842/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:47:31.799Z",
+            "lastReportReceived": "2026-12-12T04:47:31.814Z",
+            "cursor": "21234191079-21234191078001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 599
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "21234191079-21234191078001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 21234191078002,
+                "msSinceSessionStart": 614,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "priceCents": 4000
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 0,
+                    "after": 4000
+                  }
+                ]
+              },
+              {
+                "id": 21234191078003,
+                "msSinceSessionStart": 816,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 4000,
+                    "after": 6500
+                  }
+                ]
+              },
+              {
+                "id": 21234191078004,
+                "msSinceSessionStart": 1018,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/removed"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "before": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 6500,
+                    "after": 4000
+                  }
+                ]
+              }
+            ],
+            "cursor": "21234191079-21234191078004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart",
+            "depth": 3
+          },
+          "result": {
+            "cursor": "21234191079-21234191078004",
+            "path": "Cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "priceCents": 4000
+                }
+              ],
+              "total": 4000,
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              },
+              "remove": {
+                "__type": "Function",
+                "value": "remove"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "baseline-after": {
+      "name": "baseline-after",
+      "app": "recipes/blog/stop-your-ai-agent-from-breaking-working-features/capture/baseline-after.mjs",
+      "screen": [
+        "the user clicks: add fuel-cell",
+        "the user clicks: add antenna",
+        "the user clicks: remove antenna"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53844",
+            "appsReportTo": "http://127.0.0.1:53844/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:47:33.412Z",
+            "lastReportReceived": "2026-12-12T04:47:33.427Z",
+            "cursor": "16440749152-16440749151001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 598
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "16440749152-16440749151001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 16440749151002,
+                "msSinceSessionStart": 614,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "priceCents": 4000
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 0,
+                    "after": 4000
+                  }
+                ]
+              },
+              {
+                "id": 16440749151003,
+                "msSinceSessionStart": 815,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 4000,
+                    "after": 6500
+                  }
+                ]
+              },
+              {
+                "id": 16440749151004,
+                "msSinceSessionStart": 1016,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/removed"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "before": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 6500,
+                    "after": 4000
+                  }
+                ]
+              }
+            ],
+            "cursor": "16440749152-16440749151004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart",
+            "depth": 3
+          },
+          "result": {
+            "cursor": "16440749152-16440749151004",
+            "path": "Cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "priceCents": 4000
+                }
+              ],
+              "total": 4000,
+              "coupon": null,
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              },
+              "applyCoupon": {
+                "__type": "Function",
+                "value": "applyCoupon"
+              },
+              "remove": {
+                "__type": "Function",
+                "value": "remove"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "baseline-fixed": {
+      "name": "baseline-fixed",
+      "app": "recipes/blog/stop-your-ai-agent-from-breaking-working-features/capture/baseline-fixed.mjs",
+      "screen": [
+        "the user clicks: add fuel-cell",
+        "the user clicks: add antenna",
+        "the user clicks: remove antenna"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53849",
+            "appsReportTo": "http://127.0.0.1:53849/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:47:35.017Z",
+            "lastReportReceived": "2026-12-12T04:47:35.032Z",
+            "cursor": "20222826964-20222826963001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 599
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "20222826964-20222826963001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 20222826963002,
+                "msSinceSessionStart": 615,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "priceCents": 4000
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 0,
+                    "after": 4000
+                  }
+                ]
+              },
+              {
+                "id": 20222826963003,
+                "msSinceSessionStart": 816,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 4000,
+                    "after": 6500
+                  }
+                ]
+              },
+              {
+                "id": 20222826963004,
+                "msSinceSessionStart": 1018,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/removed"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "before": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 6500,
+                    "after": 4000
+                  }
+                ]
+              }
+            ],
+            "cursor": "20222826964-20222826963004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart",
+            "depth": 3
+          },
+          "result": {
+            "cursor": "20222826964-20222826963004",
+            "path": "Cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "priceCents": 4000
+                }
+              ],
+              "total": 4000,
+              "coupon": null,
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              },
+              "applyCoupon": {
+                "__type": "Function",
+                "value": "applyCoupon"
+              },
+              "remove": {
+                "__type": "Function",
+                "value": "remove"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "baseline-control": {
+      "name": "baseline-control",
+      "app": "recipes/blog/stop-your-ai-agent-from-breaking-working-features/capture/baseline-control.mjs",
+      "screen": [
+        "the user clicks: add fuel-cell",
+        "the user clicks: add antenna",
+        "the user clicks: remove antenna"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53855",
+            "appsReportTo": "http://127.0.0.1:53855/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:47:36.612Z",
+            "lastReportReceived": "2026-12-12T04:47:36.626Z",
+            "cursor": "40527160509-40527160508001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 599
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "40527160509-40527160508001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 40527160508002,
+                "msSinceSessionStart": 615,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "priceCents": 4000
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 0,
+                    "after": 3600
+                  }
+                ]
+              },
+              {
+                "id": 40527160508003,
+                "msSinceSessionStart": 816,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 3600,
+                    "after": 5850
+                  }
+                ]
+              },
+              {
+                "id": 40527160508004,
+                "msSinceSessionStart": 1017,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/removed"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "before": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 5850,
+                    "after": 3350
+                  }
+                ]
+              }
+            ],
+            "cursor": "40527160509-40527160508004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart",
+            "depth": 3
+          },
+          "result": {
+            "cursor": "40527160509-40527160508004",
+            "path": "Cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "priceCents": 4000
+                }
+              ],
+              "total": 3350,
+              "coupon": null,
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              },
+              "applyCoupon": {
+                "__type": "Function",
+                "value": "applyCoupon"
+              },
+              "remove": {
+                "__type": "Function",
+                "value": "remove"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "coupon-after": {
+      "name": "coupon-after",
+      "app": "recipes/blog/stop-your-ai-agent-from-breaking-working-features/capture/coupon-after.mjs",
+      "screen": [
+        "the user clicks: add fuel-cell",
+        "the user clicks: add antenna",
+        "the user clicks: apply ORBIT10",
+        "the user clicks: remove antenna"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53872",
+            "appsReportTo": "http://127.0.0.1:53872/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:47:38.208Z",
+            "lastReportReceived": "2026-12-12T04:47:38.222Z",
+            "cursor": "2588030070-2588030069001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 599
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "2588030070-2588030069001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 2588030069002,
+                "msSinceSessionStart": 614,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "priceCents": 4000
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 0,
+                    "after": 4000
+                  }
+                ]
+              },
+              {
+                "id": 2588030069003,
+                "msSinceSessionStart": 815,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 4000,
+                    "after": 6500
+                  }
+                ]
+              },
+              {
+                "id": 2588030069004,
+                "msSinceSessionStart": 1016,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "coupon/applied"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.total",
+                    "before": 6500,
+                    "after": 5850
+                  },
+                  {
+                    "path": "Cart.coupon",
+                    "before": null,
+                    "after": "ORBIT10"
+                  }
+                ]
+              },
+              {
+                "id": 2588030069005,
+                "msSinceSessionStart": 1217,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/removed"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "before": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 5850,
+                    "after": 3350
+                  }
+                ]
+              }
+            ],
+            "cursor": "2588030070-2588030069005",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart",
+            "depth": 3
+          },
+          "result": {
+            "cursor": "2588030070-2588030069005",
+            "path": "Cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "priceCents": 4000
+                }
+              ],
+              "total": 3350,
+              "coupon": "ORBIT10",
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              },
+              "applyCoupon": {
+                "__type": "Function",
+                "value": "applyCoupon"
+              },
+              "remove": {
+                "__type": "Function",
+                "value": "remove"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "coupon-fixed": {
+      "name": "coupon-fixed",
+      "app": "recipes/blog/stop-your-ai-agent-from-breaking-working-features/capture/coupon-fixed.mjs",
+      "screen": [
+        "the user clicks: add fuel-cell",
+        "the user clicks: add antenna",
+        "the user clicks: apply ORBIT10",
+        "the user clicks: remove antenna"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:53875",
+            "appsReportTo": "http://127.0.0.1:53875/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:47:39.993Z",
+            "lastReportReceived": "2026-12-12T04:47:40.008Z",
+            "cursor": "22654684741-22654684740001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 600
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "22654684741-22654684740001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 22654684740002,
+                "msSinceSessionStart": 616,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "priceCents": 4000
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 0,
+                    "after": 4000
+                  }
+                ]
+              },
+              {
+                "id": 22654684740003,
+                "msSinceSessionStart": 817,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 4000,
+                    "after": 6500
+                  }
+                ]
+              },
+              {
+                "id": 22654684740004,
+                "msSinceSessionStart": 1019,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "coupon/applied"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.total",
+                    "before": 6500,
+                    "after": 5850
+                  },
+                  {
+                    "path": "Cart.coupon",
+                    "before": null,
+                    "after": "ORBIT10"
+                  }
+                ]
+              },
+              {
+                "id": 22654684740005,
+                "msSinceSessionStart": 1220,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/removed"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "before": {
+                      "id": "antenna",
+                      "priceCents": 2500
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 5850,
+                    "after": 3600
+                  }
+                ]
+              }
+            ],
+            "cursor": "22654684741-22654684740005",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart",
+            "depth": 3
+          },
+          "result": {
+            "cursor": "22654684741-22654684740005",
+            "path": "Cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "priceCents": 4000
+                }
+              ],
+              "total": 3600,
+              "coupon": "ORBIT10",
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              },
+              "applyCoupon": {
+                "__type": "Function",
+                "value": "applyCoupon"
+              },
+              "remove": {
+                "__type": "Function",
+                "value": "remove"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

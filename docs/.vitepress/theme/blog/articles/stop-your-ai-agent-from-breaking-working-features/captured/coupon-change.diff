@@ -1,0 +1,30 @@
+ 
++const COUPON_PERCENT_OFF = { ORBIT10: 10 };
++
++function totalFor(items, coupon) {
++  const subtotal = items.reduce((sum, item) => sum + item.priceCents, 0);
++  const percentOff = COUPON_PERCENT_OFF[coupon] ?? 0;
++  return Math.round((subtotal * (100 - percentOff)) / 100);
++}
++
+ export const cart = createStore()(
+ ...
+       total: 0,
++      coupon: null,
+       add: (item) =>
+         set(
+-          (cart) => ({ items: [...cart.items, item], total: cart.total + item.priceCents }),
++          (cart) => {
++            const items = [...cart.items, item];
++            return { items, total: totalFor(items, cart.coupon) };
++          },
+           false,
+ ...
+         ),
++      applyCoupon: (code) =>
++        set(
++          (cart) => ({ coupon: code, total: totalFor(cart.items, code) }),
++          false,
++          'coupon/applied',
++        ),
+       remove: (id) =>

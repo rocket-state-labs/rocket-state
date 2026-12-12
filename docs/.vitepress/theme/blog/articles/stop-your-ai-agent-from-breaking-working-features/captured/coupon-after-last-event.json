@@ -1,0 +1,22 @@
+{
+  "id": 2588030069005,
+  "msSinceSessionStart": 1217,
+  "type": "zustand/Cart",
+  "action": {
+    "type": "cart/removed"
+  },
+  "changes": [
+    {
+      "path": "Cart.items[1]",
+      "before": {
+        "id": "antenna",
+        "priceCents": 2500
+      }
+    },
+    {
+      "path": "Cart.total",
+      "before": 5850,
+      "after": 3350
+    }
+  ]
+}

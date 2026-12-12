@@ -1,0 +1,6 @@
+-cart/added: Cart.items[0] (none) -> {"id":"fuel-cell","priceCents":4000}; Cart.total 0 -> 4000
+-cart/added: Cart.items[1] (none) -> {"id":"antenna","priceCents":2500}; Cart.total 4000 -> 6500
+-cart/removed: Cart.items[1] {"id":"antenna","priceCents":2500} -> (none); Cart.total 6500 -> 4000
++cart/added: Cart.items[0] (none) -> {"id":"fuel-cell","priceCents":4000}; Cart.total 0 -> 3600
++cart/added: Cart.items[1] (none) -> {"id":"antenna","priceCents":2500}; Cart.total 3600 -> 5850
++cart/removed: Cart.items[1] {"id":"antenna","priceCents":2500} -> (none); Cart.total 5850 -> 3350

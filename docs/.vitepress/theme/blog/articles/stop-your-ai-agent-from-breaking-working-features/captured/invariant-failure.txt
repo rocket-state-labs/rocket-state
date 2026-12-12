@@ -1,0 +1,1 @@
+AssertionError: after [add fuel-cell, apply ORBIT10, remove fuel-cell] the total is -400, expected 0

@@ -1,0 +1,8 @@
+             if (index === -1) return cart;
+-            return {
+-              items: cart.items.filter((_, position) => position !== index),
+-              total: cart.total - cart.items[index].priceCents,
+-            };
++            const items = cart.items.filter((_, position) => position !== index);
++            return { items, total: totalFor(items, cart.coupon) };
+           },
