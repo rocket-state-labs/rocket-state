@@ -1,7 +1,7 @@
-// renders.mjs: the seven setups, each mounted fresh for each write, and how many times each part
-// rendered for it. Counts, never timings. Run: node renders.mjs
-import { rootElement } from './dom.mjs';
-import { act, createElement } from 'react';
+// renders.tsx: the seven setups, each mounted fresh for each write, and how many times each part
+// rendered for it. Counts, never timings. Run: npx tsx renders.tsx
+import { rootElement } from './dom.ts';
+import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   FOOTER,
@@ -12,35 +12,42 @@ import {
   resetCounts,
   sceneControls,
   variants,
-} from './variants.mjs';
+  type Variant,
+} from './variants.tsx';
 
-const writes = [
+interface Write {
+  id: string;
+  what: string;
+  run(): Promise<void>;
+}
+
+const writes: Write[] = [
   {
     id: 'theme',
     what: 'one theme change',
-    run: () => act(async () => sceneControls.current.toggleTheme()),
+    run: () => act(async () => sceneControls.current!.toggleTheme()),
   },
   {
     id: 'rename',
     what: 'one rename',
-    run: () => act(async () => sceneControls.current.rename('Grace')),
+    run: () => act(async () => sceneControls.current!.rename('Grace')),
   },
   {
     id: 'cart',
     what: 'one item added to the cart',
-    run: () => act(async () => sceneControls.current.addToCart()),
+    run: () => act(async () => sceneControls.current!.addToCart()),
   },
   {
     id: 'route',
     what: 'the provider renders for a reason the value does not carry (a route change)',
-    run: () => act(async () => sceneControls.current.navigate()),
+    run: () => act(async () => sceneControls.current!.navigate()),
   },
   {
     id: 'burst',
     what: '100 cart additions, each its own event',
     run: async () => {
       for (let addition = 0; addition < 100; addition += 1) {
-        await act(async () => sceneControls.current.addToCart());
+        await act(async () => sceneControls.current!.addToCart());
       }
     },
   },
@@ -49,9 +56,9 @@ const writes = [
 let disagreements = 0;
 
 /** Mounts the page fresh, makes one write, and returns how many times each part rendered for it. */
-async function measure(variant, write) {
+async function measure(variant: Variant, write: Write) {
   const root = createRoot(rootElement);
-  await act(async () => root.render(createElement(Scene, { variant })));
+  await act(async () => root.render(<Scene variant={variant} />));
   resetCounts();
   await write.run();
   const counted = { ...renderCounts };
@@ -63,7 +70,7 @@ async function measure(variant, write) {
   return { counted, screen };
 }
 
-const results = {};
+const results: Record<string, Record<string, Awaited<ReturnType<typeof measure>>>> = {};
 for (const variant of variants) {
   results[variant.id] = {};
   for (const write of writes) results[variant.id][write.id] = await measure(variant, write);

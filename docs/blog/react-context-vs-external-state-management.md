@@ -63,42 +63,42 @@ In our run, one context renders every reader on every write, memoizing helps onl
 
 Setups 5 and 7, trimmed:
 
-<<< @/../recipes/blog/react-context-vs-external-state-management/variants.mjs#split{js}
+<<< @/../recipes/blog/react-context-vs-external-state-management/variants.tsx#split
 
-<<< @/../recipes/blog/react-context-vs-external-state-management/variants.mjs#pods{js}
+<<< @/../recipes/blog/react-context-vs-external-state-management/variants.tsx#pods
 
 What we measured, after one write each:
 
-- **One context (setups 1 to 4):** a theme change, a rename and a cart addition each rendered all <Fact name="context.oneContextReaders" /> readers, so a cart write rendered the readers of the theme and the name too.
-- **`useMemo` on the value (setup 2):** a provider that re-rendered for a reason the value does not carry (a route change) rendered <Fact name="context.routePlain" /> readers with a plain value and <Fact name="context.routeMemo" /> with `useMemo`. For a write to the state in the value, nothing changed.
+- **One context (setups 1 to 4):** a theme change, a rename and a cart addition each rendered all <Fact name="reactContext.oneContextReaders" /> readers, so a cart write rendered the readers of the theme and the name too.
+- **`useMemo` on the value (setup 2):** a provider that re-rendered for a reason the value does not carry (a route change) rendered <Fact name="reactContext.routePlain" /> readers with a plain value and <Fact name="reactContext.routeMemo" /> with `useMemo`. For a write to the state in the value, nothing changed.
 - **`React.memo` on the readers (setup 3):** no change, as React's documentation says.
 - **A `React.memo` child (setup 4):** the reader still rendered; the child rendered only for its own value. It helps when the child is the costly part.
-- **Split contexts, Zustand and pods (setups 5 to 7):** each write rendered <Fact name="context.splitReaders" /> reader, and the route change rendered <Fact name="context.splitRoute" />.
-- **<Fact name="context.additions" /> cart additions, each its own event:** <Fact name="context.burstOneContext" /> reader renders in setups 1 to 4 and <Fact name="context.burstSplit" /> in setups 5 to 7.
-- **`Footer`:** <Fact name="context.footer" /> renders in every setup, because the provider receives it as `children`.
+- **Split contexts, Zustand and pods (setups 5 to 7):** each write rendered <Fact name="reactContext.splitReaders" /> reader, and the route change rendered <Fact name="reactContext.splitRoute" />.
+- **<Fact name="reactContext.additions" /> cart additions, each its own event:** <Fact name="reactContext.burstOneContext" /> reader renders in setups 1 to 4 and <Fact name="reactContext.burstSplit" /> in setups 5 to 7.
+- **`Footer`:** <Fact name="reactContext.footer" /> renders in every setup, because the provider receives it as `children`.
 
-<BlogVisual id="context.setups" />
+<BlogVisual id="reactContext.setups" />
 
 The mechanics behind each result are in [React state management without unnecessary re-renders](/blog/react-state-without-unnecessary-re-renders). The point here is the decision: with three separate values, a context for each renders as little as a selector does. The counts do not show cost, and React's documentation says `memo` is worth adding only when a component renders often with the same props and its render is expensive. Measure with the React Profiler before you change anything.
 
-<BlogVisual id="context.burst" />
+<BlogVisual id="reactContext.burst" />
 
 ## What can a store do that split contexts cannot?
 
 A selector can keep a reader still when the value it computes from the state is the same, while a context reader has only the value the provider gave it. Splitting works when the values are separate. It does not reach readers that need different views of one value, and a context for each row of a list is a context for each row.
 
-We held a cart as a list of lines, gave a badge the job of showing how many lines there are, and changed the quantity of one line from <Fact name="context.linesQuantityBefore" /> to <Fact name="context.linesQuantityAfter" />. The list changes; the number of lines does not.
+We held a cart as a list of lines, gave a badge the job of showing how many lines there are, and changed the quantity of one line from <Fact name="reactContext.linesQuantityBefore" /> to <Fact name="reactContext.linesQuantityAfter" />. The list changes; the number of lines does not.
 
 | How the lines are held | `LineCount` badge function ran | Its `React.memo` child ran |
 | :-- | :-- | :-- |
-| Context holding the lines | <Fact name="context.linesContext" /> | n/a |
-| Context, badge hands the count to a `React.memo` child | <Fact name="context.linesMemoBadge" /> | <Fact name="context.linesMemoChild" /> |
-| Zustand selector, `state.lines.length` | <Fact name="context.linesZustand" /> | n/a |
-| Rocket State selector, `usePodValue(() => lines$.get().length)` | <Fact name="context.linesPods" /> | n/a |
+| Context holding the lines | <Fact name="reactContext.linesContext" /> | n/a |
+| Context, badge hands the count to a `React.memo` child | <Fact name="reactContext.linesMemoBadge" /> | <Fact name="reactContext.linesMemoChild" /> |
+| Zustand selector, `state.lines.length` | <Fact name="reactContext.linesZustand" /> | n/a |
+| Rocket State selector, `usePodValue(() => lines$.get().length)` | <Fact name="reactContext.linesPods" /> | n/a |
 
-<BlogVisual id="context.derived" />
+<BlogVisual id="reactContext.derived" />
 
-In every setup the quantity reader rendered once, as it should. We then rendered <Fact name="context.scaleReaders" /> components that show only the user name. One cart write ran <Fact name="context.scaleCartOneContext" /> of them in setups 1 and 2 and <Fact name="context.scaleCartSplit" /> in setups 5, 6 and 7, while a rename ran all <Fact name="context.scaleRename" /> in every setup, because they all show it. A write renders the readers of what changed, plus every reader of the context that carries it.
+In every setup the quantity reader rendered once, as it should. We then rendered <Fact name="reactContext.scaleReaders" /> components that show only the user name. One cart write ran <Fact name="reactContext.scaleCartOneContext" /> of them in setups 1 and 2 and <Fact name="reactContext.scaleCartSplit" /> in setups 5, 6 and 7, while a rename ran all <Fact name="reactContext.scaleRename" /> in every setup, because they all show it. A write renders the readers of what changed, plus every reader of the context that carries it.
 
 ## Where is Context still the right tool, even beside a store?
 
@@ -123,7 +123,7 @@ Count what one write renders, then use these questions. They are our recommendat
 | Does each subtree, widget, request or test need its own copy? | Keep a context as the delivery, and put a store inside it. |
 | Is it data from a server? | Neither is a cache. Use a data-fetching library beside whichever you choose. |
 
-<BlogVisual id="context.decide" />
+<BlogVisual id="reactContext.decide" />
 
 You can stay on Context while your app is small. [React state management without unnecessary re-renders](/blog/react-state-without-unnecessary-re-renders) goes further into avoiding re-renders, and [the best React architecture for vibe coding](/blog/react-architecture-for-vibe-coding) covers where state lives in an app a coding agent also edits.
 
@@ -133,9 +133,9 @@ The cost is a dependency, a new way to write updates, and a migration you can do
 
 | Criterion | Context (with `useMemo`, split contexts) | Zustand | Rocket State pods |
 | :-- | :-- | :-- | :-- |
-| Dependency | None, it ships with React. | A package; its <Fact name="context.zustand" /> `package.json` lists React 18 or later as a peer dependency. | A package, for React 16.8 and later. Gzip limits the project checks, not measurements of your app: core <Fact name="size.rocket-state" />, React entry <Fact name="size.rocket-state/react" />. |
+| Dependency | None, it ships with React. | A package; its <Fact name="reactContext.zustand" /> `package.json` lists React 18 or later as a peer dependency. | A package, for React 16.8 and later. Gzip limits the project checks, not measurements of your app: core <Fact name="size.rocket-state" />, React entry <Fact name="size.rocket-state/react" />. |
 | What a reader subscribes to | The whole value of each context it reads. | The result of a selector. | A field or a selector. |
-| Updates in a transition (React's way to render a change in the background) | Supported for `useState`. | Zustand <Fact name="context.zustand" /> reads its store with `useSyncExternalStore`, and React's documentation says a store mutated during a transition makes React fall back to a blocking update. | The same: React renders an outside store's change at once ([from Context](/from/context#what-you-give-up)). |
+| Updates in a transition (React's way to render a change in the background) | Supported for `useState`. | Zustand <Fact name="reactContext.zustand" /> reads its store with `useSyncExternalStore`, and React's documentation says a store mutated during a transition makes React fall back to a blocking update. | The same: React renders an outside store's change at once ([from Context](/from/context#what-you-give-up)). |
 
 Rocket State is new: it is a pre-release, its API may change until the first full release, and its documentation says to pin the exact version you tried ([trade-offs](/why/trade-offs#new)). We did not assess Zustand's history or the cost of moving a Context to it. For Rocket State, the migration goes one provider at a time, with `useSyncedPod()` to bridge a Context value in and a small component to bridge back ([guide](/from/context#moving-over)). React recommends `useState` and `useReducer` where they are enough ([useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore)).
 
@@ -145,7 +145,7 @@ The MCP server (the protocol a coding agent uses to call outside tools) can repo
 
 <<< @/.vitepress/theme/blog/articles/react-context-vs-external-state-management/captured/wait-for-event.json
 
-<BlogVisual id="context.agent" />
+<BlogVisual id="reactContext.agent" />
 
 The event names the hook, the origin (the component whose button made the change), the action and the path. It reports the hook's state, not the context's value: to report a context's value, wrap it in `useReport()` ([docs](/libraries/react/use-report)). Reporting is for development: with no session turned on, the hooks send nothing.
 
@@ -155,20 +155,20 @@ Context is enough when the value changes rarely, when its readers all show what 
 
 - **The app is constructed.** Three values and three readers are a model, not your app. Renders are counted, not timed, so no table says any of them is slow.
 - **A development build, jsdom, no StrictMode, no React Compiler.** The compiler's documentation does not describe context, so we make no claim about it.
-- **One write per `act`.** React batches writes made in one event into one render; the <Fact name="context.additions" />-write test used a separate event for each.
+- **One write per `act`.** React batches writes made in one event into one render; the <Fact name="reactContext.additions" />-write test used a separate event for each.
 - **We build Rocket State.** Setup 6 shows that the counts belong to the selector pattern and not to our library.
 
 ## How do you try it yourself?
 
-Install `react`, `react-dom`, `rocket-state` and `jsdom`, and count renders around one write. These are the essential lines of the two setups we compared in `try-it.mjs`, written with `createElement` so that Node runs the file as it is:
+Install `react`, `react-dom`, `rocket-state`, `jsdom` and `tsx`, and count renders around one write. These are the essential lines of the two setups we compared in `try-it.tsx`:
 
-<<< @/../recipes/blog/react-context-vs-external-state-management/try-it.mjs#compare{js}
+<<< @/../recipes/blog/react-context-vs-external-state-management/try-it.tsx#compare
 
 The full example is in the repository:
 
 <RecipeSource path="blog/react-context-vs-external-state-management" />
 
-With a theme reader beside the cart badge, `node try-it.mjs` printed, on React <Fact name="context.react" /> and rocket-state <Fact name="context.release" />:
+With a theme reader beside the cart badge, `npx tsx try-it.tsx` printed, on React <Fact name="reactContext.react" /> and rocket-state <Fact name="reactContext.release" />:
 
 <<< @/.vitepress/theme/blog/articles/react-context-vs-external-state-management/captured/try-it.txt
 

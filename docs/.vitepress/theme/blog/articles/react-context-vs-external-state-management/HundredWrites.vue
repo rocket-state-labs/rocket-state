@@ -2,7 +2,7 @@
 /**
  * A burst of cart additions, each its own event, under one context and under the setups that
  * render one reader. A tick for each addition fills along the top of each panel, and three
- * counters say how many times each reader rendered, as the capture counted them (`renders.mjs`,
+ * counters say how many times each reader rendered, as the capture counted them (`renders.tsx`,
  * the burst). The ticks fill one after another by their own delay; under reduced motion each step
  * shows its end at once.
  */

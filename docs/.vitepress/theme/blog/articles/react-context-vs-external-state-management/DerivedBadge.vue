@@ -3,7 +3,7 @@
  * A badge that shows a value worked out from the list (how many lines it has), fed two ways: by a
  * context that holds the list, an open pipe, and by a selector, a gate that compares the badge's
  * answer. One line's quantity changes; the context runs the badge, the selector does not. The
- * counts are the capture's (`lines.mjs`).
+ * counts are the capture's (`lines.tsx`).
  */
 import { computed } from 'vue';
 import StepFrame, { type VisualStep } from '../../../components/StepFrame.vue';

@@ -30,7 +30,7 @@ export interface WriteCounts {
   setups: SetupCounts[];
 }
 
-/** The tables `renders.mjs` printed: `## cart: one item added to the cart`, then a row per setup. */
+/** The tables `renders.tsx` printed: `## cart: one item added to the cart`, then a row per setup. */
 function writesOf(screen: string[]): WriteCounts[] {
   const writes: WriteCounts[] = [];
   for (const line of screen) {
@@ -57,7 +57,7 @@ export const WRITES = writesOf(RUNS.renders.screen);
 
 export function writeOf(id: string): WriteCounts {
   const found = WRITES.find((write) => write.id === id);
-  if (found === undefined) throw new Error(`renders.mjs printed no write "${id}"`);
+  if (found === undefined) throw new Error(`renders.tsx printed no write "${id}"`);
   return found;
 }
 
@@ -77,7 +77,7 @@ export const BURST_ADDITIONS = Number(/^(\d+)/.exec(writeOf('burst').what)?.[1] 
 /** The 200-reader test, one line per setup: `cart write -> 200 of 200 readers rendered; rename -> 200`. */
 export const SCALE = RUNS.scale.screen.map((line) => {
   const parts = /^(\d) .+?: cart write -> (\d+) of (\d+) readers rendered; rename -> (\d+)$/.exec(line);
-  if (parts === null) throw new Error(`scale.mjs printed an unexpected line: ${line}`);
+  if (parts === null) throw new Error(`scale.tsx printed an unexpected line: ${line}`);
   return { id: parts[1], cartWrite: Number(parts[2]), readers: Number(parts[3]), rename: Number(parts[4]) };
 });
 export const scaleOf = (id: string) => SCALE.find((row) => row.id === id) ?? SCALE[0];
@@ -85,7 +85,7 @@ export const scaleOf = (id: string) => SCALE.find((row) => row.id === id) ?? SCA
 /** The line-count badge, one line per setup. */
 export const LINES = RUNS.lines.screen.map((line) => {
   const parts = /^(.+?): fuel cell quantity (\d+) -> (\d+): LineCount badge ran (\d+)x \(its memo child (\d+)x\), quantity reader ran (\d+)x; screen "(\d+) lines/.exec(line);
-  if (parts === null) throw new Error(`lines.mjs printed an unexpected line: ${line}`);
+  if (parts === null) throw new Error(`lines.tsx printed an unexpected line: ${line}`);
   return {
     setup: parts[1],
     before: Number(parts[2]),
@@ -97,10 +97,10 @@ export const LINES = RUNS.lines.screen.map((line) => {
   };
 });
 
-/** What try-it.mjs printed, by its setup: `{ ThemeLabel: 1, CartBadge: 1 }`. */
+/** What try-it.tsx printed, by its setup: `{ ThemeLabel: 1, CartBadge: 1 }`. */
 export const TRY_IT = RUNS['try-it'].screen.map((line) => {
   const parts = /^(.+?): one cart write rendered ThemeLabel (\d+)x, CartBadge (\d+)x$/.exec(line);
-  if (parts === null) throw new Error(`try-it.mjs printed an unexpected line: ${line}`);
+  if (parts === null) throw new Error(`try-it.tsx printed an unexpected line: ${line}`);
   return { setup: parts[1], themeLabel: Number(parts[2]), cartBadge: Number(parts[3]) };
 });
 
@@ -117,7 +117,7 @@ const memoChildLines = LINES[1];
 const zustandLines = LINES[2];
 const podLines = LINES[3];
 
-/** The figures the article's sentences read (`<Fact name="context.burstOneContext" />`). */
+/** The figures the article's sentences read (`<Fact name="reactContext.burstOneContext" />`). */
 export const FACTS: Record<string, string> = {
   oneContextReaders: String(readersRendered(CART_ONE_CONTEXT)),
   routePlain: String(readersRendered(setupOf('route', '1'))),

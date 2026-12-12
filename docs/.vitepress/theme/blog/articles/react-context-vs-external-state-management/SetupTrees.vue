@@ -2,7 +2,7 @@
 /**
  * The seven setups, one row each: the provider at the left, a wire to each of the three readers
  * and the footer, and how many renders the write caused at the right. A reader lights when it
- * rendered for the step's write, as the capture counted it (`renders.mjs`); setup 4 lights the
+ * rendered for the step's write, as the capture counted it (`renders.tsx`); setup 4 lights the
  * memo child under a reader too. Nothing moves but colour, and the wires' pulse.
  */
 import { computed } from 'vue';

@@ -3,7 +3,7 @@
   "capturedWith": {
     "release": "0.1.0-alpha.0",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "c2edd81",
+    "commit": "f620a6d",
     "node": "24.5.0",
     "libraries": {
       "react": "19.3.1",
@@ -15,7 +15,7 @@
   "runs": {
     "renders": {
       "name": "renders",
-      "app": "recipes/blog/react-context-vs-external-state-management/renders.mjs",
+      "app": "recipes/blog/react-context-vs-external-state-management/renders.tsx",
       "screen": [
         "## theme: one theme change",
         "setup | ThemeLabel | UserName | CartBadge | Footer (reads nothing)",
@@ -75,7 +75,7 @@
     },
     "scale": {
       "name": "scale",
-      "app": "recipes/blog/react-context-vs-external-state-management/scale.mjs",
+      "app": "recipes/blog/react-context-vs-external-state-management/scale.tsx",
       "screen": [
         "1 One context, value built in render: cart write -> 200 of 200 readers rendered; rename -> 200",
         "2 One context, value in useMemo: cart write -> 200 of 200 readers rendered; rename -> 200",
@@ -87,7 +87,7 @@
     },
     "lines": {
       "name": "lines",
-      "app": "recipes/blog/react-context-vs-external-state-management/lines.mjs",
+      "app": "recipes/blog/react-context-vs-external-state-management/lines.tsx",
       "screen": [
         "Context holding the lines: fuel cell quantity 1 -> 2: LineCount badge ran 1x (its memo child 0x), quantity reader ran 1x; screen \"2 lines2 fuel cells\"",
         "Context, the badge hands the count to a React.memo child: fuel cell quantity 1 -> 2: LineCount badge ran 1x (its memo child 0x), quantity reader ran 1x; screen \"2 lines2 fuel cells\"",
@@ -98,7 +98,7 @@
     },
     "try-it": {
       "name": "try-it",
-      "app": "recipes/blog/react-context-vs-external-state-management/try-it.mjs",
+      "app": "recipes/blog/react-context-vs-external-state-management/try-it.tsx",
       "screen": [
         "A, one context: one cart write rendered ThemeLabel 1x, CartBadge 1x",
         "B, pods in a context: one cart write rendered ThemeLabel 0x, CartBadge 1x"
@@ -107,7 +107,7 @@
     },
     "agent": {
       "name": "agent",
-      "app": "recipes/blog/react-context-vs-external-state-management/agent-app.mjs",
+      "app": "recipes/blog/react-context-vs-external-state-management/agent-app.tsx",
       "screen": [
         "screen: Cart (0)Add a fuel cell",
         "screen: Cart (1)Add a fuel cell"
@@ -118,13 +118,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:51081",
-            "appsReportTo": "http://127.0.0.1:51081/events",
+            "url": "http://127.0.0.1:57415",
+            "appsReportTo": "http://127.0.0.1:57415/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:32:39.164Z",
-            "lastReportReceived": "2026-12-12T04:32:39.186Z",
-            "cursor": "42009948826-42009948825002",
+            "sessionStarted": "2026-12-12T05:35:14.017Z",
+            "lastReportReceived": "2026-12-12T05:35:14.038Z",
+            "cursor": "41811749844-41811749843002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -154,15 +154,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "42009948826-42009948825002",
+            "since": "41811749844-41811749843002",
             "detail": "changes",
             "timeoutMs": 1000
           },
           "result": {
             "events": [
               {
-                "id": 42009948825003,
-                "msSinceSessionStart": 625,
+                "id": 41811749843003,
+                "msSinceSessionStart": 628,
                 "type": "useReducer/Cart",
                 "origin": "AddButton",
                 "action": {
@@ -177,7 +177,7 @@
                 ]
               }
             ],
-            "cursor": "42009948826-42009948825003",
+            "cursor": "41811749844-41811749843003",
             "timedOut": false
           }
         },
@@ -185,7 +185,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "42009948826-42009948825003",
+            "cursor": "41811749844-41811749843003",
             "state": {
               "Cart": [
                 "fuel-cell"

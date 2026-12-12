@@ -112,8 +112,8 @@ describe('the files of the article', () => {
 
   it('print what the capture printed', async () => {
     for (const run of ['renders', 'scale', 'lines']) {
-      expect(capture.runs[run].app).toMatch(new RegExp(`/${run}\\.mjs$`));
-      expect(await printedBy(`./${run}.mjs`), run).toEqual(capture.runs[run].screen);
+      expect(capture.runs[run].app).toMatch(new RegExp(`/${run}\\.tsx$`));
+      expect(await printedBy(`./${run}.tsx`), run).toEqual(capture.runs[run].screen);
       vi.restoreAllMocks();
     }
   });
@@ -123,7 +123,7 @@ describe('the files of the article', () => {
     process.env.NODE_ENV = 'production';
     const printed: string[] = [];
     vi.spyOn(console, 'log').mockImplementation((line: string) => printed.push(line));
-    const app = await import('./agent-app.mjs');
+    const app = await import('./agent-app.tsx');
     await app.clickAdd();
     process.env.NODE_ENV = environment;
     expect(printed).toEqual(capture.runs.agent.screen);
@@ -131,6 +131,6 @@ describe('the files of the article', () => {
 
   // Last: the reader's file makes a page of its own
   it("print, from the reader's own file, what the article shows", async () => {
-    expect(await printedBy('./try-it.mjs')).toEqual(capture.runs['try-it'].screen);
+    expect(await printedBy('./try-it.tsx')).toEqual(capture.runs['try-it'].screen);
   });
 });

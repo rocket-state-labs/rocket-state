@@ -1,9 +1,9 @@
-// scale.mjs: 200 components that show the user's name and never read the cart. How many of them
-// run for one cart write, and for one rename? A count of calls, never a time. Run: node scale.mjs
-import { rootElement } from './dom.mjs';
-import { act, createElement } from 'react';
+// scale.tsx: 200 components that show the user's name and never read the cart. How many of them
+// run for one cart write, and for one rename? A count of calls, never a time. Run: npx tsx scale.tsx
+import { rootElement } from './dom.ts';
+import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { sceneControls, variants } from './variants.mjs';
+import { sceneControls, variants } from './variants.tsx';
 
 const READER_COUNT = 200;
 // Setups 3 and 4 change the readers, not the provider: these five are the ways to hold the values
@@ -13,22 +13,22 @@ for (const variant of shown) {
   let renderCalls = 0;
   function UserTag() {
     renderCalls += 1;
-    return createElement('li', null, variant.useUserName());
+    return <li>{variant.useUserName()}</li>;
   }
-  const tags = Array.from({ length: READER_COUNT }, (_unused, index) =>
-    createElement(UserTag, { key: index }),
-  );
+  const tags = Array.from({ length: READER_COUNT }, (_unused, index) => <UserTag key={index} />);
   const root = createRoot(rootElement);
   await act(async () =>
     root.render(
-      createElement(variant.Provider, { controls: sceneControls }, createElement('ul', null, tags)),
+      <variant.Provider controls={sceneControls}>
+        <ul>{tags}</ul>
+      </variant.Provider>,
     ),
   );
   renderCalls = 0;
-  await act(async () => sceneControls.current.addToCart());
+  await act(async () => sceneControls.current!.addToCart());
   const afterCartWrite = renderCalls;
   renderCalls = 0;
-  await act(async () => sceneControls.current.rename('Grace'));
+  await act(async () => sceneControls.current!.rename('Grace'));
   const afterRename = renderCalls;
   console.log(
     `${variant.id} ${variant.title}: cart write -> ${afterCartWrite} of ${READER_COUNT} readers rendered; rename -> ${afterRename}`,

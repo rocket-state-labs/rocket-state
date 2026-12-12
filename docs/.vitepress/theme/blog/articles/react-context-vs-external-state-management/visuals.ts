@@ -13,7 +13,7 @@ import {
   WRITES,
 } from './story.ts';
 
-/** The article's visuals, by the id its Markdown names them with (`<BlogVisual id="context.setups" />`). */
+/** The article's visuals, by the id its Markdown names them with (`<BlogVisual id="reactContext.setups" />`). */
 const FROM_CAPTURE = 'Counted by the capture of this article: React in jsdom, a development build, one write per act()';
 
 const cartOne = setupOf('cart', '1');
@@ -67,7 +67,7 @@ const derived: DrawingData = {
   component: 'DerivedBadge',
   title: 'A badge that shows a derived value',
   alt: 'A quantity change flows through a context to a lines badge, and a selector stops it because the count of lines is the same.',
-  source: 'Counted by the capture of this article (lines.mjs)',
+  source: 'Counted by the capture of this article (lines.tsx)',
   markdown: `The fuel cell's quantity goes from ${throughContext.before} to ${throughContext.after}; the cart still has ${throughContext.lineCount} lines. Through a context, the LineCount badge ran ${throughContext.badge}x. Through a selector of lines.length, it ran ${throughPods.badge}x.`,
   steps: [
     { caption: `The fuel cell's quantity goes from ${throughContext.before} to ${throughContext.after}. The list changed. The number of lines did not.` },
