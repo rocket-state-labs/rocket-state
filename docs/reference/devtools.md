@@ -74,9 +74,9 @@ rocketStateReduxDevTools.enable({
 
 The keys whose values the MCP server is sent as `{ "__type": "Redacted" }` when `redact` is not
 given: `'password'`, `'passwd'`, `'pwd'`, `'secret'`, `'credential'`, `'authorization'`,
-`'api_key'`, `'private_key'`, `'jwt'`, `/token$/` and `/^(set-)?cookies?$/`. A list given as
-`redact` replaces it, so spread it to add to it. Also exported by `rocket-state/adapters`. The
-rules: [What is never sent](/reference/mcp#redact).
+`'api_key'`, `'private_key'`, `'jwt'`, `'card_number'`, `'cvc'`, `'cvv'`, `/token$/` and
+`/^(set-)?cookies?$/`. A list given as `redact` replaces it, so spread it to add to it. Also
+exported by `rocket-state/adapters`. The rules: [What is never sent](/reference/mcp#redact).
 
 - The extension (`__REDUX_DEVTOOLS_EXTENSION__`) is looked up inside `enable()`, never at import,
   so the module is safe on a server and in React Native.

@@ -58,7 +58,7 @@ Reports what each atom of `atoms` holds as it is connected, and every change of 
 - **The store's `set`** is replaced by a wrapper while any call reports atoms of the store, and put back when the last ends. With no session on, it only passes writes on. A write made inside another is part of the outer one. A store whose `set` cannot be replaced is reported with no actions.
 - **An `onMount` that throws** makes the call throw (the error itself up to Jotai 2.12.1; from 2.12.2 an `AggregateError` whose `errors` hold it; in Jotai 3 an `Error` with those `errors`), after it has ended every atom of the call.
 - **The function it returns** ends every atom once, also when called again, and, after ending all, throws the first error an `onUnmount` threw. While a session is on, the server is told each label it holds ended.
-- **Labels.** Two calls under the same labels report one value per label: the atom of the store that connected or changed last. In development a warning says so, once per label, for the first three labels of a program.
+- **Labels.** Two calls under the same labels report one value per label: the atom of the store that connected or changed last. In development, while a session is on, a warning says so, once per label, for the first three labels of a program.
 - It never throws into the store: the errors of your atoms reach your code as before.
 
 ## `reportJotaiFamily()` {#reportjotaifamily}

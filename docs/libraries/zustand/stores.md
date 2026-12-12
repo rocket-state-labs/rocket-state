@@ -67,7 +67,7 @@ A store made again under one reporter, as the store of the live stage is when yo
 <HubRow type="zustand/Cart" action='{ type: "cart/add" }' changes='Cart.items[0] → "antenna"' />
 </HubRows>
 
-In development, the first time a label is taken this way, the console says so:
+In development, the first time a label is taken this way while a session is on, the console says so:
 
 ```text
 Rocket State: two stores are reported as "Cart" (zustand, then zustand); the server shows the
@@ -75,7 +75,7 @@ one that changed last. Give each its own label, or stop reporting the one not in
 React's StrictMode, a store made in a useState initializer is made twice.)
 ```
 
-Once per label, for the first three labels of a program, then once that more are not listed. When the two stores come from two different libraries, `status` also warns under the label.
+Once per label, for the first three labels of a program, then once that more are not listed. With no session on it says nothing; if two stores still share the label when a session starts, it says so then. When the two stores come from two different libraries, `status` also warns under the label.
 
 Nothing piles up: the reporter holds no list of the stores it made, only the one shown. A store your app throws away goes with its subscription, however many are made.
 

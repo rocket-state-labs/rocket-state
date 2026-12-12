@@ -28,7 +28,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 ## Two clients under one name {#same-name}
 
-The server keeps one value per label. When two clients report under one name, each label shows the client that **made or changed it last**, and the other's goes quiet until it changes. That is what a client made again needs: hot reload running the module again, or a client made in a component the app keeps the second of. In development, the first time a label is taken this way, the console says so, once per label (for the first three labels of a program):
+The server keeps one value per label. When two clients report under one name, each label shows the client that **made or changed it last**, and the other's goes quiet until it changes. That is what a client made again needs: hot reload running the module again, or a client made in a component the app keeps the second of. In development, the first time a label is taken this way while a session is on, the console says so, once per label (for the first three labels of a program):
 
 ```text
 Rocket State: two stores are reported as "Queries mutations" (tanstackQuery, then tanstackQuery);

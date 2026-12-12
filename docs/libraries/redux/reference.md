@@ -70,7 +70,7 @@ Every option's function is called only while a session is on. One that throws ke
 - **Order.** Actions are reported in the order the reducers ran them, each with the state it left, also when one is dispatched while another is being dispatched (by a store listener, or a middleware after the reporter). An action that changed nothing is placed before the actions dispatched during its own dispatch. The reports leave as the outermost dispatch returns.
 - **Placement.** Last in the chain, after the thunk middleware and every other one; with RTK Query, after the API's middleware. [Why](/libraries/redux/async#rtk-query).
 - **Auto-batching.** Toolkit 2's `autoBatchEnhancer` delays listeners, not middleware: each action is reported on its own.
-- **One reporter, one store.** Given to several, it reports each under its one label, and the label shows the one made or changed last; in development a warning says so, once per label, for the first three labels of a program. It holds no list of the stores, only the one shown.
+- **One reporter, one store.** Given to several, it reports each under its one label, and the label shows the one made or changed last; in development, while a session is on, a warning says so, once per label, for the first three labels of a program. It holds no list of the stores, only the one shown.
 - **`stopReporting()`** ends the reports of every store the reporter was given: while a session is on, each label (and `<identify> selectors`) is told ended. Each store goes on working, and the reporter passes every action on as before; a store given to it afterwards is reported afresh.
 - It never changes a state or an action, and never throws into the store.
 

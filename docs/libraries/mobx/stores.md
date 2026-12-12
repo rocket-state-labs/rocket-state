@@ -112,7 +112,7 @@ The server keeps one value per label. When two stores report under one label, th
 
 MobX adds one condition. A MobX store is watched only for a session, so the quiet one takes its label back only if it was watched when it lost it: **turn the session on as the app starts**, before such stores are made, or give each its own label. A session that starts later is told of the label's holder alone.
 
-In development, the first time a label is taken this way, the console says so:
+In development, the first time a label is taken this way while a session is on, the console says so:
 
 ```text
 Rocket State: two stores are reported as "Counter" (mobx, then mobx); the server shows the one
@@ -120,7 +120,7 @@ that changed last. Give each its own label, or stop reporting the one not in use
 React's StrictMode, a store made in a useState initializer is made twice.)
 ```
 
-Once per label, for the first three labels of a program, then once that more are not listed.
+Once per label, for the first three labels of a program, then once that more are not listed. With no session on it says nothing; if two stores still share the label when a session starts, it says so then.
 
 ## Ending a report {#ending}
 

@@ -1094,7 +1094,8 @@ export interface McpConnectionOptions {
    * tested against the key, in any case.
    *
    * Default: `defaultRedactedKeys` (passwords, secrets, credentials, `Authorization`, API
-   * and private keys, JWTs, keys that end in `token`, cookies). A list replaces it:
+   * and private keys, JWTs, card numbers and their security codes, keys that end in
+   * `token`, cookies). A list replaces it:
    * `[...defaultRedactedKeys, 'iban']` adds to it, and `false` sends every value.
    *
    * A guard by the name of a key, not a guarantee: a secret under another name, or inside

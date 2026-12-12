@@ -190,6 +190,7 @@ Every result of `get_state`, `list_events`, `get_event` and `wait_for_event` fit
 - Long lists, wide objects and long strings are cut at every level, and every cut says how much it left out: `"… (+2980 more items)"`.
 - A result too large is shown less deep, and says the depth it used (`depthUsed`, `shallower`).
 - A whole state too large comes back as an outline: each label's source, kind, size and first keys, from which the agent asks for one part with `path`, or several with `paths`.
+- The largest result is still shown in the conversation: Claude Code saves a text result longer than 50,000 characters to a file unless the tool declares a size, and the tools that take `maxChars` declare 60,000.
 - A page of events too large keeps the events that fit and says how many it cut. Its cursor goes on from the last one shown.
 
 ## Good to know {#good-to-know}

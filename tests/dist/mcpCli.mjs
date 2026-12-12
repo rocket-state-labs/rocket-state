@@ -65,6 +65,11 @@ try {
       'wait_for_event',
     ],
   );
+  assert.equal(
+    tools.find((tool) => tool.name === 'get_state')._meta['anthropic/maxResultSizeChars'],
+    60000,
+    'a tool that takes "maxChars" declares its largest result, so that Claude Code shows it in line',
+  );
 
   // The built library reports to the built command
   const { pod, origin } = await fromDist('index.js');

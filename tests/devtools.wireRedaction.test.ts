@@ -28,6 +28,12 @@ describe('the default list of redacted keys', () => {
     ['private_key', ['privateKey', 'private_key', 'PRIVATE-KEY']],
     ['jwt', ['jwt', 'idJwt']],
     [
+      'card_number',
+      ['cardNumber', 'card_number', 'card-number', 'cardnumber', 'CARD_NUMBER', 'creditCardNumber'],
+    ],
+    ['cvc', ['cvc', 'CVC', 'cardCvc', 'card_cvc', 'cvc2']],
+    ['cvv', ['cvv', 'CVV', 'cardCvv', 'cvv2']],
+    [
       '/token$/',
       ['token', 'accessToken', 'refresh_token', 'id_token', 'x-auth-token', 'csrfToken'],
     ],
@@ -46,6 +52,13 @@ describe('the default list of redacted keys', () => {
     const tokenCounts = ['maxTokens', 'totalTokens', 'tokenCount', 'tokens', 'tokenizer'];
 
     expect(tokenCounts.filter(isRedactedByDefault)).toEqual([]);
+  });
+
+  it('leaves the rest of a payment card, and words that only sound like one, alone', () => {
+    const cardKeys = ['card', 'cards', 'cardholder', 'cardBrand', 'cardLast4', 'cardExpiry'];
+    const ordinaryWords = ['number', 'company', 'expand', 'pan', 'panel', 'discount', 'cv'];
+
+    expect([...cardKeys, ...ordinaryWords].filter(isRedactedByDefault)).toEqual([]);
   });
 
   it('leaves what a cookie banner holds alone', () => {

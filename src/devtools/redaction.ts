@@ -10,7 +10,11 @@
  * `auth` hold ordinary state in most apps, and are not on it; `/token$/` catches
  * `accessToken`, `refresh_token` and `x-auth-token`, and leaves `maxTokens`, `tokenCount`
  * and a design system's `tokens` alone; cookies are the header and its list, so that
- * `cookieConsent` is still shown.
+ * `cookieConsent` is still shown. A payment card is kept by its number and its security
+ * code (`card_number` takes `cardNumber` and `creditCardNumber`; `cvc` and `cvv` take
+ * `cardCvc` and `cvv2`), which no ordinary word holds: `card`, `cards`, `cardholder`,
+ * its brand, its last four digits and its expiry are still shown. `pan` is not on it: it
+ * is also how far a map or a canvas was moved.
  */
 export const defaultRedactedKeys: ReadonlyArray<string | RegExp> = [
   'password',
@@ -22,6 +26,9 @@ export const defaultRedactedKeys: ReadonlyArray<string | RegExp> = [
   'api_key',
   'private_key',
   'jwt',
+  'card_number',
+  'cvc',
+  'cvv',
   /token$/,
   /^(set-)?cookies?$/,
 ];

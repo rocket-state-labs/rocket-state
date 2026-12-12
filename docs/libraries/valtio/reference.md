@@ -60,7 +60,7 @@ A turn that leaves what is reported the same is sent and not stored by the serve
 - **One subscription**, with Valtio's `subscribe(proxy, callback)` and never its third argument: the adapter waits for the end of the turn itself. It does not read the list of operations Valtio may hand a subscriber, nor turn on `unstable_enableOp`: the server works out what changed from the values, before and after.
 - **A promise is waited on once**, only while a session is on, and only if it was reported. The handler handles a rejection: the app is not told of it as unhandled while a session watches it.
 - **The function it returns** stops listening to the proxy and, while a session is on, tells the server the label ended, if this report holds it. Nothing is reported of the turn it was called in, nor of a promise that settles after. A second call does nothing.
-- **Two reports under one label**: the label shows the one reported or changed last; in development a warning says so, once per label, for the first three labels of a program.
+- **Two reports under one label**: the label shows the one reported or changed last; in development, while a session is on, a warning says so, once per label, for the first three labels of a program.
 - **In Node**, it watches the proxy with the copy of Valtio the app loaded, whether the app `import`s Valtio or `require`s it.
 - It never writes to the proxy or its snapshot, and never throws into the app.
 

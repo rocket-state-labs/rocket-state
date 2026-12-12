@@ -109,6 +109,6 @@ A component that calls it with no label calls React's hook: the label must be gi
 
 ## A label another library reports under {#shared-label}
 
-The server keeps one value per label, whichever library reports it. A store of another library (a Zustand store, a Redux store) connected under a label a hook holds takes it, and the hook goes quiet; whichever changes next takes the label back. In development a warning names the label, once. Give each its own label, and the agent reads both.
+The server keeps one value per label, whichever library reports it. A store of another library (a Zustand store, a Redux store) connected under a label a hook holds takes it, and the hook goes quiet; whichever changes next takes the label back. In development, while a session is on, a warning names the label, once. Give each its own label, and the agent reads both.
 
 <p class="next">Next <a href="/libraries/react/use-report">Any value with useReport</a></p>

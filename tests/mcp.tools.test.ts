@@ -90,6 +90,28 @@ describe('the tools as a client lists them', () => {
     }
   });
 
+  it('declare the largest result "maxChars" allows, where they take it, so that Claude Code shows that result in line', () => {
+    for (const tool of TOOL_DEFINITIONS) {
+      const maxChars = tool.inputSchema.properties.maxChars as { maximum: number } | undefined;
+
+      expect([tool.name, tool._meta?.['anthropic/maxResultSizeChars']]).toEqual([
+        tool.name,
+        maxChars?.maximum,
+      ]);
+    }
+    expect(
+      TOOL_DEFINITIONS.filter((tool) => tool._meta !== undefined).map((tool) => tool.name),
+    ).toEqual(['get_state', 'list_events', 'get_event', 'wait_for_event']);
+  });
+
+  it('declare no more than the 500,000 characters Claude Code takes from a tool', () => {
+    const declared = TOOL_DEFINITIONS.flatMap((tool) =>
+      tool._meta === undefined ? [] : [Number(tool._meta['anthropic/maxResultSizeChars'])],
+    );
+
+    expect(declared.filter((size) => !(size <= 500000))).toEqual([]);
+  });
+
   it('are marked as only reading, but for the two that start and stop the server, which destroy nothing', () => {
     for (const tool of TOOL_DEFINITIONS) {
       const controlsTheServer = tool.name === 'start_server' || tool.name === 'stop_server';

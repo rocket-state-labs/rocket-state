@@ -62,7 +62,7 @@ Reports what the observable holds as it is connected, and after every change, as
 - **Versions 1 and 2 keep an observable placed inside another as the observable itself**, linked to nothing: while it is there, the outer observable is reported as `{ "__type": "Unserializable" }` (one of a primitive, as Legend-State's own object: its `_node`, and from 1.4.0 its bound methods). Before 1.9.0 the same is true of a `computed()` placed inside. Version 3 links it, and reports its value.
 - **A promise**: the observable's own is reported by its value once it settles. One inside it is reported by its value once something reads it (version 3), as soon as it settles (version 2), or as `{ "__type": "Promise" }` (version 1).
 - **The returned function** removes the listeners on the observable and on its sync state and the pending timer. While a session is on, the label (and `<identify> sync`) is told ended. Calling it again does nothing.
-- **One label shows one observable.** A second report under a live label takes it, and the first goes quiet until it changes. In development a warning says so, once per label, for the first three labels of a program.
+- **One label shows one observable.** A second report under a live label takes it, and the first goes quiet until it changes. In development, while a session is on, a warning says so, once per label, for the first three labels of a program.
 - It never writes to an observable, and never throws into one.
 
 ## Types {#types}
