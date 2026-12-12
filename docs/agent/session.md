@@ -64,7 +64,7 @@ rocketStateReduxDevTools.enable({
 
 - **Every option is optional.** `enable({ mcp: {} })` and `rocketStateMcp.enable()` are enough.
 - **`only` and `except` exclude each other.** TypeScript rejects both together, and at run time `enable()` throws `Rocket State: mcp takes "only" or "except", not both`.
-- **The filters apply in the app**, so what they leave out never leaves the page: not its value, and not its name. A reaction woken by a pod that is left out lists it as `(not reported)`.
+- **The filters apply in the app**, so the values of what they leave out never leave the page. The labels you name are part of the session, and `status` lists them (`notReporting`, `onlyReporting`). A reaction woken by a pod that is left out lists it as `(not reported)`.
 - **A name is matched whole.** `except: ['Catalog']` leaves out the label `Catalog`, with every path inside it, and still sends a pod labelled `Catalog.preview`.
 - **Each `enable()` starts a new session**, and so does a page reload. The server is told at once, before anything is reported, and forgets the session before it.
 

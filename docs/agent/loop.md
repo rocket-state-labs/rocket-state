@@ -185,7 +185,7 @@ Searches every label at once, by a part of a key or a value (`text`) or by a reg
 
 ## Results that fit {#sizes}
 
-Every result fits a budget, `maxChars` (24,000 characters by default, 60,000 at most), because an agent pays for every token it reads:
+Every result of `get_state`, `list_events`, `get_event` and `wait_for_event` fits a budget, `maxChars` (24,000 characters by default, 60,000 at most), because an agent pays for every token it reads:
 
 - Long lists, wide objects and long strings are cut at every level, and every cut says how much it left out: `"… (+2980 more items)"`.
 - A result too large is shown less deep, and says the depth it used (`depthUsed`, `shallower`).

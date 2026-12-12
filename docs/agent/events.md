@@ -67,7 +67,7 @@ What the library itself says caused a change, where it names one. Redux, Zustand
 The adapter sends what the store holds; the server works out what changed, path by path, as each event arrives. So the paths and the values before and after are the same for every library.
 
 - **The first report of a label** changes the whole label. To see a clean before and after, act twice.
-- **A report that changed nothing** is counted, not stored: a component that reports an object it makes anew on every render would otherwise fill the buffer. `status` counts them (`unchangedRepeats` per label), because a value made anew on every render is often the very bug: an unstable memo or dependency.
+- **A report that changed nothing, and names no action and no origin,** is counted, not stored (a named write that changed nothing, and every write of a pod, is kept: it is worth seeing): a component that reports an object it makes anew on every render would otherwise fill the buffer. `status` counts them (`unchangedRepeats` per label), because a value made anew on every render is often the very bug: an unstable memo or dependency.
 - **What a store holds is written down the moment it is reported**, so each event shows the store as it was then, also in a library that changes its objects in place.
 
 ### Lists whose items moved {#lists}

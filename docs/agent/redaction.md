@@ -76,7 +76,7 @@ A value passed on its own has no key to match, so it is sent as it is: a bare ar
 
 | | |
 | :-- | :-- |
-| **What is sent** | The value of each label when it changes (a store an adapter reports, a pod), each labelled reaction's run, each event you [`broadcast()`](/agent/broadcast) with what you send along, and what threw where an adapter or [`reportErrors()`](/agent/errors) reports it. Nothing without a label; nothing that `only` or `except` leaves out, not even its name |
+| **What is sent** | The value of each label when it changes (a store an adapter reports, a pod), each labelled reaction's run, each event you [`broadcast()`](/agent/broadcast) with what you send along, and what threw where an adapter or [`reportErrors()`](/agent/errors) reports it. Nothing without a label, and no value of a label that `only` or `except` leaves out (the labels you name there are sent with the session, so that `status` can list them) |
 | **What is never sent** | The value under a key `redact` names, written `{ "__type": "Redacted" }` in the app |
 | **When** | Only after `rocketStateMcp.enable()` or `enable({ mcp })`. Behind a build-time check, a production build has [none of the session or its sender](/agent/production) |
 | **Where to** | `127.0.0.1` on your own machine, unless you give a `host` |
