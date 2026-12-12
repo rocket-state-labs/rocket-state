@@ -42,17 +42,52 @@ function pathOf(link: FlowLink): string {
   return `M${startX} ${startY} C${middleX} ${startY} ${middleX} ${endY} ${endX} ${endY}`;
 }
 
+/** Where a link's words go: their anchor, and their lines from the top. */
+interface LabelPlace {
+  x: number;
+  y: number;
+  anchor: 'start' | 'middle' | 'end';
+  lines: string[];
+}
+
+/** How far a curved link's words keep from the curve, and the step between their lines. */
+const CURVE_CLEARANCE = 16;
+const LINE_HEIGHT = 13;
+/** Beside a curve the room is about a column's width: longer words go on two lines. */
+const LONGEST_LINE = 22;
+
+/** A label on one line, or on two broken at the comma (else the space) nearest its middle. */
+function linesOf(label: string): string[] {
+  if (label.length <= LONGEST_LINE) return [label];
+  const afterCommas = [...label.matchAll(/, /g)].map((match) => (match.index ?? 0) + 1);
+  const spaces = [...label.matchAll(/ /g)].map((match) => match.index ?? 0);
+  const breaks = afterCommas.length > 0 ? afterCommas : spaces;
+  if (breaks.length === 0) return [label];
+  const middle = label.length / 2;
+  const at = breaks.reduce((best, candidate) => (Math.abs(candidate - middle) < Math.abs(best - middle) ? candidate : best));
+  return [label.slice(0, at).trim(), label.slice(at).trim()];
+}
+
 /**
  * Where a link's words go. Between two tiles of a row the gap is narrow, so the words sit over
- * the tiles' tops (and a link back, under their feet); a link between rows has them at its middle.
+ * the tiles' tops (and a link back, under their feet). A link between rows bends through the
+ * band between them, nearly upright at its middle: its words sit beside that middle, on the side
+ * away from the drawing's centre, so that they cross neither their own curve nor another's.
  */
-function labelOf(link: FlowLink, index: number): { x: number; y: number } {
+function labelOf(link: FlowLink, index: number): LabelPlace {
   const from = boxOf(link.from);
   const to = boxOf(link.to);
   const middleX = (from.x + to.x) / 2 + TILE_WIDTH / 2;
-  if (from.y !== to.y) return { x: middleX, y: (from.y + to.y) / 2 + TILE_HEIGHT / 2 - 8 };
+  if (from.y !== to.y) {
+    const lines = linesOf(link.label);
+    const middleY = (from.y + to.y) / 2 + TILE_HEIGHT / 2;
+    // The first baseline, so that the lines' block is centred on the curve's middle
+    const y = middleY - ((lines.length - 1) * LINE_HEIGHT) / 2 + 4;
+    if (middleX < WIDTH / 2) return { x: middleX - CURVE_CLEARANCE, y, anchor: 'end', lines };
+    return { x: middleX + CURVE_CLEARANCE, y, anchor: 'start', lines };
+  }
   const isReturn = props.data.links.slice(0, index).some((other) => other.from === link.to && other.to === link.from);
-  return { x: middleX, y: isReturn ? from.y + TILE_HEIGHT + 18 : from.y - 10 };
+  return { x: middleX, y: isReturn ? from.y + TILE_HEIGHT + 18 : from.y - 10, anchor: 'middle', lines: [link.label] };
 }
 
 function wireState(step: number, index: number): 'idle' | 'lit' | 'dim' {
@@ -73,7 +108,16 @@ function wireState(step: number, index: number): 'idle' | 'lit' | 'dim' {
         :class="{ 'is-shown': index < data.steps[step].links, 'is-absent': link.isAbsent === true }"
       >
         <VisualWire :d="pathOf(link)" :state="wireState(step, index)" :pulse="index === data.steps[step].links - 1 && link.isAbsent !== true" :beat="step" />
-        <text class="bv-flow-label" :x="labelOf(link, index).x" :y="labelOf(link, index).y" text-anchor="middle">{{ link.label }}</text>
+        <text class="bv-flow-label" :x="labelOf(link, index).x" :y="labelOf(link, index).y" :text-anchor="labelOf(link, index).anchor">
+          <tspan
+            v-for="(line, lineIndex) in labelOf(link, index).lines"
+            :key="line"
+            :x="labelOf(link, index).x"
+            :dy="lineIndex === 0 ? 0 : LINE_HEIGHT"
+          >
+            {{ line }}
+          </tspan>
+        </text>
       </g>
       <VisualNode
         v-for="party in data.parties"
