@@ -97,7 +97,10 @@ describe('the capture the article reads', () => {
       ) ?? [];
     expect(Number(range[2])).toBe(LARGEST_MOST_CHARACTERS);
     expect(frontmatter).toContain(
-      `from ${inWords(Number(range[1]))} to ${inWords(LARGEST_MOST_CHARACTERS)} characters, and the server's default is ${inWords(DEFAULT_MOST_CHARACTERS)}`,
+      `from ${inWords(Number(range[1]))} to ${inWords(LARGEST_MOST_CHARACTERS)} characters`,
+    );
+    expect(frontmatter).toContain(
+      `the server's default of ${inWords(DEFAULT_MOST_CHARACTERS)} characters`,
     );
   });
 

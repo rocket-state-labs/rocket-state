@@ -136,7 +136,7 @@ A call can lower the limit for itself. `get_state` of `Shop` with `maxChars: 200
 
 <<< @/.vitepress/theme/blog/articles/application-context-without-stuffing-the-context-window/captured/shallower.json
 
-The note says how to read on: ask for the part you need, such as `Shop.products[7]`. Following it, the next call reads that part. When even two levels do not fit, the reply is an outline of every label (each label's source, kind, size and first keys). `maxChars` takes values from <Fact name="context.smallestMaxChars" /> to <Fact name="context.largestMaxChars" />. One caution for Claude Code: its page names a 50,000-character threshold for text results, so a call that asks for the largest value can be saved to a file.
+The note says how to read on: ask for the part you need, such as `Shop.products[7]`. Following it, the next call reads that part. When even two levels do not fit, the reply is an outline of every label (each label's source, kind, size and first keys). `maxChars` takes values from <Fact name="context.smallestMaxChars" /> to <Fact name="context.largestMaxChars" />. For Claude Code, whose page names a 50,000-character threshold for text results unless the tool declares its own limit: the four tools that take `maxChars` declare <Fact name="context.largestMaxChars" /> characters in the list of tools, so the largest value a call can ask for is within what they declare.
 
 ## How do you measure tokens for your own case?
 
