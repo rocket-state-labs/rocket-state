@@ -408,8 +408,11 @@ pnpm docs:blog-captures <slug>              # every article with a scenario, wit
 ```
 
 Each run is its own process (an app has one MCP session per program). It starts `dist/cli.js mcp`
-on a free port, points the app at it, lets the scenario's script make its calls over stdio as an
-agent's client does, and writes what came back. No model takes part, and the page says so where
+on a free port, lets the scenario's script make its calls over stdio as an agent's client does,
+and writes what came back. The app turns its session on as the docs write it, with no port:
+`docs/scripts/blog-captures/default-port.mjs` sends what it posts to the default port to the run's
+server instead, in the run and in every Node process the run starts, so a capture never reaches a
+server of yours on that port. A process that needs the port itself reads `ROCKET_STATE_PORT`. No model takes part, and the page says so where
 it shows the calls. Ids, times and cursors are kept as the server returned them: they change with
 every capture, so the page reads every one of them from the capture (through `<Fact>`, a visual or
 a quoted snippet), and a new capture changes the text and the drawings together. `pnpm docs:check`
@@ -479,6 +482,30 @@ from the vocabulary in `docs/.vitepress/theme/blog/covers/`:
 Put it in the article's folder as `cover.ts`, then run `pnpm docs:blog-images`, which writes the
 picture file and draws the share image from the rest. Without a cover of its own an article keeps the one
 drawn from its topic.
+
+**What the articles had to work out.**
+
+- *A scenario knows its run* from the command line: `run.mjs` is started as `run.mjs <slug> <run>
+  <output file>`, so `drive(session, startApp)` reads `process.argv[3]`, and `snippets(record)`
+  reads `record.name`.
+- *TypeScript and JSX recipes run as they are written.* The scenario registers a hook
+  (`register` from `node:module`) that hands Node what `ts.transpileModule` makes of a `.ts` or
+  `.tsx` file of the article's folder, and nothing else
+  (`docs/scripts/blog-captures/why-we-built-rocket-state.mjs`); a test runner it starts gets the
+  same hook through `--import`. The page imports the `.ts` file with `<<< ...#region`, so the
+  reader sees TypeScript, never a JSDoc cast.
+- *A reader's `node:test` file is `*.spec.*`* (`cart.spec.tsx`): `pnpm recipes:check` runs only
+  `*.test.*` files, with Vitest, and the article runs the spec as the reader does.
+- *`recorded/` holds a record of a run no command can repeat* (a session a person drove, a CI
+  run). It is never edited, the page says it was recorded by hand, and what an article reads of it
+  is derived into `captured/` by the scenario.
+- *An article's key is unique across the blog* (`blind`, `vis`): figures and visuals are found by
+  the first article with that key.
+- *A cover's imports load in plain Node*: `pnpm docs:blog-images` imports `cover.ts` without Vite,
+  so it and what it imports (`story.ts`, the capture) use relative paths with their extension and
+  JSON with `with { type: 'json' }`, no alias and no `import.meta.glob`.
+- *The frontmatter is plain text*: the title, the description, the takeaways and the FAQ are also
+  meta tags, feeds and structured data, so they hold no Markdown, no inline code and no HTML.
 
 **From a draft.** A draft's tokens become: `[[FIGURE: what | where | value]]` a `<Fact>` (a name
 above, or a figure the article's story adds); `[[ARTICLE: NN | text]]` a link when that article is
