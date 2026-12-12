@@ -20,7 +20,6 @@ faq:
     answer: Any component the docs register, such as the live stages, the benchmark races and the size figures. A component that draws a figure goes inside a BlogFigure, whose caption says what it shows.
   - question: How does a language model read an article?
     answer: Every published article is also written as clean Markdown next to its page, and the site's llms.txt lists each one with its address and description.
-order: 1
 draft: true
 ---
 
@@ -99,6 +98,20 @@ A live component runs on the page, as it does in the docs:
 <BlogFigure caption="One write and what it woke up, played step by step on the home page's stage." wide>
   <LiveStage chapter="why" />
 </BlogFigure>
+
+An article's own drawing plays in steps when it is scrolled to. Who talks to whom takes its parts as data, so every tutorial draws it with its own client and library:
+
+<BlogVisual id="sample.flow" />
+
+Without a browser tool the same drawing shows that the server only reads:
+
+<BlogVisual id="sample.flowAlone" />
+
+A drawing no kind of the kit makes is a component in the article's own folder, in the same frame:
+
+<BlogVisual id="sample.lights" />
+
+A figure in a sentence is read from the repository by name: the server listens on port <Fact name="mcp.port" />, keeps the last <Fact name="mcp.eventLimit" /> events, and lists <Fact name="mcp.tools" /> tools; the Zustand adapter adds at most <Fact name="size.rocket-state/adapters/zustand" />, and <Fact name="releases.zustand" /> releases of Zustand passed its tests.
 
 A sample from the recipes is imported from its file, so it is always the code that is tested:
 

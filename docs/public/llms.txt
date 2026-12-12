@@ -283,3 +283,4 @@ Every page below is plain documentation with runnable samples, linked at its Mar
 ## Blog
 
 - [The Rocket State blog](https://rocket-state.com/blog/index.md): How coding agents read the state of a running app, how the Rocket State engine works, what each release adds, and the numbers behind it.
+- [Your AI Coding Agent Is Programming Blind](https://rocket-state.com/blog/your-ai-coding-agent-is-programming-blind.md): A coding agent reads what your code means to do, not what it did. One cart bug, three suspects in the file, and the one state event that names the culprit.

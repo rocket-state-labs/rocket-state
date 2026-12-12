@@ -6,3 +6,5 @@ export { COMPONENT_FORMS } from './componentForms.ts';
 export { homeMarkdown } from './homeMarkdown.ts';
 export { siteRenderer } from './siteRenderer.ts';
 export { BLOCK_FIGURES, INLINE_FIGURES } from './figureMarkdown.ts';
+export { readFact } from '../blog/facts.ts';
+export { visualIds, visualOf } from '../blog/articles/illustrations.ts';

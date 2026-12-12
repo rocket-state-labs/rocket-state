@@ -2935,6 +2935,26 @@ Policy's signals, all allowed, under the policy's text. An author has a page
 main entity is the person or the team, which an article's `BlogPosting.author.url` names. Dates in
 the structured data are moments with their time zone (`T00:00:00+00:00`).
 
+**An article shows what the server returned, never what someone typed** (2026-12-11;
+`theme/blog/articles/`, `covers/`, `visuals/`, `facts.ts`; CONTRIBUTING.md, "Illustrating an
+article"). What an article shows of a running app is captured by `pnpm docs:blog-captures` from the
+server this repository builds (`dist/cli.js`), each run in a process of its own, the agent's side a
+script of tool calls over stdio; the capture is committed and never edited, and `docs:check` fails
+when it is missing or was made with another release than `package.json`'s. Its ids and times change
+with every capture, so they are not held to anything: the page reads each of them from the capture
+(a `<Fact>`, a visual, a quoted snippet), so a new capture moves the text and the drawings together,
+and the test beside the article's code (`recipes/blog/<slug>/`) holds what the text says of it
+(which write removed the item, what the screen ended on). Everything an article owns is under its
+slug, and the shared parts find it by its folder (`import.meta.glob` in the theme, a listing of the
+folders in the scripts, and the same listing written out for esbuild in `theme-bundle.mjs`), with
+one share-image record per article: articles are written side by side without touching one file
+in common. An article's own cover is one `<svg>` with its animation in its own
+`<style>`, so it plays through an `<img>` with no script and its rules reach nothing else on the page;
+every element is drawn at the frame its story ends on and animated from its first frame to that one,
+so the rest needs nothing to show it: reduced motion turns the animations off, and the share image is
+drawn with reduced motion emulated. A visual is data plus a kind drawn in `StepFrame`; a step changes
+only colour and opacity, so the first frame the server renders is its final size.
+
 **The built site is read as a crawler receives it** (`docs/scripts/check-built-site.mjs`, after
 every `pnpm docs:build`): every page has its `<title>`, its description and each tag of
 `REQUIRED_TAGS` exactly once, every blog page one canonical link and no refused snippet, no draft

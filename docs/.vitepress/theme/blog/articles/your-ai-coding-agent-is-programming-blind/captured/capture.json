@@ -1,0 +1,258 @@
+{
+  "article": "your-ai-coding-agent-is-programming-blind",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "2738425",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0"
+    }
+  },
+  "runs": {
+    "replace": {
+      "name": "replace",
+      "app": "recipes/blog/your-ai-coding-agent-is-programming-blind/cart-app.mjs",
+      "screen": [
+        "screen: Cart (0)",
+        "screen: Cart (1)",
+        "screen: Cart (1)",
+        "screen: Cart (0)"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:62258",
+            "appsReportTo": "http://127.0.0.1:62258/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T03:47:51.301Z",
+            "lastReportReceived": "2026-12-12T03:47:52.806Z",
+            "cursor": "26606000880-26606000879004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 4,
+                "msSinceLastChange": 808
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "action": "cart/",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 26606000879002,
+                "msSinceSessionStart": 504,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/add"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 26606000879003,
+                "msSinceSessionStart": 1003,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/stockChecked"
+                }
+              },
+              {
+                "id": 26606000879004,
+                "msSinceSessionStart": 1503,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/loaded"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "before": "fuel-cell"
+                  },
+                  {
+                    "path": "Cart.loaded",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              }
+            ],
+            "cursor": "26606000880-26606000879004"
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart",
+            "depth": 2
+          },
+          "result": {
+            "cursor": "26606000880-26606000879004",
+            "path": "Cart",
+            "state": {
+              "items": [],
+              "loaded": true,
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              },
+              "checkStock": {
+                "__type": "Function",
+                "value": "checkStock"
+              },
+              "loadSavedCart": {
+                "__type": "Function",
+                "value": "loadSavedCart"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "merge": {
+      "name": "merge",
+      "app": "recipes/blog/your-ai-coding-agent-is-programming-blind/cart-app-fixed.mjs",
+      "screen": [
+        "screen: Cart (0)",
+        "screen: Cart (1)",
+        "screen: Cart (1)",
+        "screen: Cart (1)"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:62260",
+            "appsReportTo": "http://127.0.0.1:62260/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T03:47:53.702Z",
+            "lastReportReceived": "2026-12-12T03:47:55.207Z",
+            "cursor": "3194264469-3194264468004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 4,
+                "msSinceLastChange": 810
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "action": "cart/",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 3194264468002,
+                "msSinceSessionStart": 503,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/add"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 3194264468003,
+                "msSinceSessionStart": 1002,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/stockChecked"
+                }
+              },
+              {
+                "id": 3194264468004,
+                "msSinceSessionStart": 1503,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/loaded"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.loaded",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              }
+            ],
+            "cursor": "3194264469-3194264468004"
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Cart",
+            "depth": 2
+          },
+          "result": {
+            "cursor": "3194264469-3194264468004",
+            "path": "Cart",
+            "state": {
+              "items": [
+                "fuel-cell"
+              ],
+              "loaded": true,
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              },
+              "checkStock": {
+                "__type": "Function",
+                "value": "checkStock"
+              },
+              "loadSavedCart": {
+                "__type": "Function",
+                "value": "loadSavedCart"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

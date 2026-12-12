@@ -8,6 +8,9 @@ import { countReleases, linesOf, sizeLimitOf } from '../hub/libraryFacts';
 import type { BenchTable } from '../landing/bench/benchTables';
 import { LIBRARIES, libraryOf } from '../libraries/libraries';
 import type { Attributes } from '../../pageMarkdown.ts';
+import { visualOf } from '../blog/articles/illustrations.ts';
+import { readFact } from '../blog/facts.ts';
+import { visualMarkdown } from '../blog/visuals/visualMarkdown.ts';
 
 /**
  * The figures a component shows, as Markdown, read from the same data the component reads: the
@@ -155,6 +158,11 @@ export const BLOCK_FIGURES: Record<string, Renderer> = {
     return race === undefined ? '' : raceTable(race);
   },
   BenchHeadline: headline,
+  BlogVisual: (attributes) => {
+    const data = visualOf(attributes.id ?? '');
+    if (data === undefined) throw new Error(`No article has a visual called "${attributes.id ?? ''}"`);
+    return visualMarkdown(data);
+  },
   BenchRaces: races,
   EntryPoints: () => sizeTable('library'),
   HubHero: (attributes) => {
@@ -177,5 +185,6 @@ export const BLOCK_FIGURES: Record<string, Renderer> = {
 export const INLINE_FIGURES: Record<string, Renderer> = {
   AddedSize: inlineAddedSize,
   BenchGap: inlineGap,
+  Fact: (attributes) => readFact(attributes.name ?? ''),
   BenchSampleCount: () => String(METRICS.find((metric) => metric.kind === 'duration')?.rocket?.count ?? ''),
 };

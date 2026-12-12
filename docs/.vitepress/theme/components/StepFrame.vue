@@ -31,6 +31,9 @@ const props = withDefaults(
   { interval: 3200, code: () => [] },
 );
 
+/** `step`: each step as it is shown, for a drawing that moves something of its own to it. */
+const emit = defineEmits<{ step: [step: number] }>();
+
 const frame = ref<HTMLElement>();
 const step = ref(0);
 const isPausedByReader = ref(false);
@@ -71,6 +74,7 @@ watch(
 );
 
 onBeforeUnmount(stopTimer);
+watch(step, (current) => emit('step', current));
 
 function goTo(nextStep: number): void {
   const count = props.steps.length;

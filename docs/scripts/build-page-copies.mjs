@@ -6,43 +6,24 @@
 //
 // A page's components are written by the site's renderer (`theme/markdown/`): figures as the
 // figures, the page's own words kept, a live demo as a sentence that links to it. That module
-// reads the repository's data through the site's aliases, so it is bundled first, as
-// `load-sidebar.mjs` bundles the sidebar.
+// reads the repository's data through the site's aliases, so it is bundled first
+// (`theme-bundle.mjs`), as `load-sidebar.mjs` bundles the sidebar.
 //
 //   node docs/scripts/build-page-copies.mjs
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { docsDir, readArticleFiles } from './blog-articles.mjs';
+import { loadThemeBundle } from './theme-bundle.mjs';
 
-const repoRoot = resolve(docsDir, '..');
 const distDir = join(docsDir, '.vitepress/dist');
 const SITE = 'https://rocket-state.com';
-
-async function loadRenderer() {
-  const tsupRequire = createRequire(createRequire(join(repoRoot, 'package.json')).resolve('tsup/package.json'));
-  const { build } = await import(pathToFileURL(tsupRequire.resolve('esbuild')).href);
-  const outfile = join(mkdtempSync(join(tmpdir(), 'rocket-copies-')), 'copyBundle.mjs');
-  await build({
-    entryPoints: [join(docsDir, '.vitepress/theme/markdown/copyBundle.ts')],
-    outfile,
-    bundle: true,
-    format: 'esm',
-    platform: 'node',
-    logLevel: 'silent',
-    alias: { '@benchmarks': join(repoRoot, 'benchmarks'), '@rocket-internal': join(repoRoot, 'src') },
-  });
-  return import(pathToFileURL(outfile).href);
-}
 
 const { modules } = await readArticleFiles();
 const { createContentLoader } = await import('vitepress');
 const { pageToMarkdown, markdownAddressOf, readRegion } = await import(join(docsDir, '.vitepress/pageMarkdown.ts'));
 const { markdownCopy } = await import(join(docsDir, '.vitepress/theme/blog/markdownCopy.ts'));
 const { headerRulesFor } = await import(join(docsDir, '.vitepress/copyHeaders.ts'));
-const { siteRenderer, homeMarkdown } = await loadRenderer();
+const { siteRenderer, homeMarkdown } = await loadThemeBundle();
 const { posts: postsModule, topics, authors, site, blogPosts } = modules;
 
 const readSnippet = (path, region) => {

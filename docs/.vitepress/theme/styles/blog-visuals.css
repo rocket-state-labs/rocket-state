@@ -1,0 +1,562 @@
+/*
+ * The look of an article's visuals (`theme/blog/visuals/`): a matrix, a timeline, an agent's
+ * console and who-talks-to-whom, each in the docs' StepFrame (`visuals.css`). A step only fills,
+ * lights or shows what is already in place, so nothing below a visual moves. Under reduced motion
+ * every change is made at once: each step is shown as it ends.
+ */
+
+.bv-visual {
+  margin: 28px 0;
+}
+
+.bv-visual .rs-visual {
+  margin: 0;
+}
+
+.bv-source {
+  margin: 10px 0 0;
+  font-family: var(--rs-font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--rs-text-faint);
+  text-align: center;
+}
+
+/* A figure in a sentence reads as the sentence does: it is only marked for a search of the page */
+.rs-fact {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ matrix */
+
+.bv-matrix-wrap {
+  overflow-x: auto;
+}
+
+.vp-doc table.bv-matrix,
+table.bv-matrix {
+  display: table;
+  width: 100%;
+  min-width: 520px;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.bv-matrix th,
+.bv-matrix td,
+.vp-doc .bv-matrix th,
+.vp-doc .bv-matrix td {
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--rs-border);
+  background: none;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.vp-doc .bv-matrix tr {
+  background: none;
+  border: 0;
+}
+
+.bv-matrix thead th {
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+  border-bottom-color: var(--rs-border-strong);
+}
+
+.bv-matrix tbody th,
+.vp-doc .bv-matrix tbody th {
+  font-family: var(--rs-font-body);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+  color: var(--rs-text);
+  transition:
+    opacity 0.45s ease,
+    color 0.45s ease;
+  transition-delay: calc(var(--bv-row) * 90ms);
+}
+
+.bv-matrix code,
+.vp-doc .bv-matrix code {
+  padding: 0;
+  font-size: 12.5px;
+  background: none;
+  color: inherit;
+}
+
+/* A row not shown yet keeps its place, faint, so the table is at its final size from the start */
+.bv-row:not(.is-shown) th {
+  opacity: 0.28;
+}
+
+.bv-row.is-quiet th,
+.bv-row.is-quiet .bv-cell {
+  opacity: 0.45;
+}
+
+.bv-row.is-lit th {
+  color: var(--rs-orange-deep);
+}
+
+.bv-row.is-lit th,
+.bv-row.is-lit td {
+  background: var(--rs-orange-soft);
+}
+
+.bv-cell {
+  transition: opacity 0.4s ease;
+}
+
+.bv-cell > * {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  /* Filled row by row, and a row's columns from the left */
+  transition-delay: calc(var(--bv-row) * 110ms + var(--bv-column) * 60ms);
+}
+
+.bv-cell.is-filled > * {
+  opacity: 1;
+}
+
+/* A text is typed in: uncovered from the left */
+.bv-cell.is-text > .bv-text {
+  display: inline-block;
+  clip-path: inset(0 100% 0 0);
+  transition:
+    clip-path 0.6s steps(18, end),
+    opacity 0.2s ease;
+  transition-delay: calc(var(--bv-row) * 160ms);
+}
+
+.bv-cell.is-text.is-filled > .bv-text {
+  clip-path: inset(0 0 0 0);
+}
+
+.bv-tick {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--rs-paper-tint);
+  border: 1px solid var(--rs-border-strong);
+}
+
+.rv-stage .bv-tick svg {
+  display: block;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--rs-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bv-row.is-lit .bv-tick {
+  background: var(--rs-orange);
+  border-color: var(--rs-orange);
+}
+
+.bv-row.is-lit .bv-tick svg {
+  stroke: #16181c;
+}
+
+.bv-empty {
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin-left: 5px;
+  border-radius: 1px;
+  background: var(--rs-border-strong);
+}
+
+/*
+ * On a phone a wide matrix scrolls sideways, as the docs' drawings do, and its first column stays
+ * where it is, so every row keeps its name while its cells go by.
+ */
+@media (max-width: 640px) {
+  .bv-matrix th:first-child,
+  .vp-doc .bv-matrix th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: 128px;
+    background: var(--rs-paper);
+    box-shadow: 1px 0 0 var(--rs-border);
+  }
+
+  .bv-row.is-lit th:first-child {
+    background: linear-gradient(var(--rs-orange-soft), var(--rs-orange-soft)), var(--rs-paper);
+  }
+
+  .rv-stage .bv-matrix-wrap {
+    margin: 0 -18px;
+    padding: 0 18px;
+  }
+}
+
+/* ---------------------------------------------------------------- timeline */
+
+.rv-stage svg.bv-timeline,
+.rv-stage svg.bv-flow {
+  min-width: 560px;
+}
+
+.bv-timeline text {
+  font-family: var(--rs-font-mono);
+}
+
+.rv-stage .bv-timeline .bv-run-label {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--rs-text-faint);
+}
+
+.bv-axis {
+  stroke: var(--rs-border-strong);
+  stroke-width: 2;
+}
+
+.bv-axis-run {
+  stroke: var(--rs-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.bv-cursor {
+  stroke: var(--rs-orange);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 3;
+}
+
+.bv-marker {
+  fill: var(--rs-paper);
+  stroke: var(--rs-border-strong);
+  stroke-width: 2;
+  transition:
+    fill 0.35s ease,
+    stroke 0.35s ease;
+}
+
+.bv-event.is-reached .bv-marker {
+  fill: var(--rs-text);
+  stroke: var(--rs-text);
+}
+
+.bv-event.is-reached.is-culprit .bv-marker {
+  fill: var(--rs-orange);
+  stroke: var(--rs-orange);
+}
+
+.rv-stage .bv-timeline .bv-action {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--rs-text-faint);
+  transition: fill 0.35s ease;
+}
+
+.rv-stage .bv-timeline .bv-event.is-reached .bv-action {
+  fill: var(--rs-text);
+}
+
+.rv-stage .bv-timeline .bv-change {
+  font-size: 11.5px;
+  fill: var(--rs-text-muted);
+}
+
+.bv-change,
+.bv-badge {
+  opacity: 0;
+  transition: opacity 0.4s ease 0.15s;
+}
+
+.bv-event.is-reached .bv-change,
+.bv-event.is-reached .bv-badge {
+  opacity: 1;
+}
+
+.rv-stage .bv-timeline .bv-change.is-none {
+  fill: var(--rs-text-faint);
+  font-style: italic;
+}
+
+.rv-stage .bv-timeline .bv-event.is-culprit .bv-change {
+  fill: var(--rs-orange-deep);
+}
+
+.rv-stage .bv-timeline .bv-event.is-focus .bv-change {
+  font-weight: 600;
+  fill: var(--rs-text);
+}
+
+.rv-stage .bv-timeline .bv-event.is-focus.is-culprit .bv-change {
+  fill: var(--rs-orange-deep);
+}
+
+.bv-badge rect {
+  fill: var(--rs-paper-tint);
+  stroke: var(--rs-border-strong);
+}
+
+.rv-stage .bv-timeline .bv-badge text {
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--rs-text);
+}
+
+.bv-event.is-culprit .bv-badge rect {
+  fill: var(--rs-orange-soft);
+  stroke: var(--rs-orange);
+}
+
+.bv-arrow line {
+  stroke: var(--rs-text-faint);
+  stroke-width: 1.3;
+  stroke-dasharray: 5 4;
+}
+
+.bv-arrow path {
+  fill: none;
+  stroke: var(--rs-text-faint);
+  stroke-width: 1.3;
+}
+
+.rv-stage .bv-timeline .bv-arrow text,
+.rv-stage .bv-timeline .bv-origin text {
+  font-size: 11px;
+  fill: var(--rs-text-faint);
+}
+
+.bv-origin rect {
+  fill: var(--rs-text-faint);
+}
+
+.rv-stage .bv-timeline .bv-ticks text {
+  font-size: 10.5px;
+  fill: var(--rs-text-faint);
+}
+
+/* ----------------------------------------------------------------- console */
+
+.bv-console {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--rs-panel-border);
+  border-radius: 10px;
+  background: var(--rs-panel);
+  color: var(--rs-panel-text);
+  font-family: var(--rs-font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.bv-console-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 34px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--rs-panel-border);
+  color: var(--rs-panel-label);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bv-console-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.bv-console-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #33363d;
+}
+
+.bv-console-server {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.bv-console-server i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rs-orange);
+  box-shadow: 0 0 0 3px rgba(246, 130, 31, 0.18);
+}
+
+.bv-console-body {
+  padding: 14px 16px 34px;
+  overflow-x: auto;
+}
+
+.bv-console p {
+  margin: 0;
+}
+
+.bv-prompt {
+  display: flex;
+  gap: 10px;
+  color: var(--rs-panel-bright);
+  font-family: var(--rs-font-body);
+  font-size: 14px;
+}
+
+.bv-prompt-mark {
+  color: var(--rs-orange);
+  font-weight: 700;
+}
+
+/* The question is typed when its step comes round */
+.bv-prompt.is-typing .bv-prompt-text {
+  animation: bv-type 1.4s steps(46, end) both;
+}
+
+@keyframes bv-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.bv-call {
+  margin-top: 12px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bv-call.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+.bv-call-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--rs-panel-bright);
+}
+
+.bv-call-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rs-panel-accent);
+  transform: translateY(-1px);
+}
+
+.bv-call-args {
+  color: var(--rs-panel-label);
+}
+
+.vp-doc .bv-console pre.bv-call-result,
+.bv-call-result {
+  margin: 6px 0 0 15px;
+  padding: 0;
+  background: none;
+  font: inherit;
+  white-space: pre;
+  color: var(--rs-panel-text);
+}
+
+.bv-call-line {
+  display: block;
+  padding: 0 8px;
+  margin-left: -8px;
+  border-left: 2px solid transparent;
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.bv-call-line.is-lit {
+  border-left-color: var(--rs-orange);
+  background: rgba(246, 130, 31, 0.16);
+  color: var(--rs-panel-bright);
+}
+
+.bv-call-trimmed {
+  margin: 4px 0 0 15px;
+  color: var(--rs-panel-label);
+  font-size: 11px;
+  font-style: italic;
+}
+
+.bv-console-note {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  color: var(--rs-panel-label);
+  font-size: 10.5px;
+}
+
+/* -------------------------------------------------------------------- flow */
+
+.rv-stage .bv-flow .bv-flow-heading {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--rs-text-faint);
+}
+
+.rv-stage .bv-flow .bv-flow-label {
+  font-size: 11px;
+  fill: var(--rs-text-muted);
+}
+
+.bv-flow-link {
+  opacity: 0.18;
+  transition: opacity 0.45s ease;
+}
+
+.bv-flow-link.is-shown {
+  opacity: 1;
+}
+
+.bv-flow-link.is-absent .rv-wire-line {
+  stroke-dasharray: 4 5;
+}
+
+.rv-stage .bv-flow .bv-flow-link.is-absent .bv-flow-label {
+  text-decoration: line-through;
+  fill: var(--rs-text-faint);
+}
+
+/* ------------------------------------------------------------ less motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .bv-visual *,
+  .bv-visual *::before,
+  .bv-visual *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

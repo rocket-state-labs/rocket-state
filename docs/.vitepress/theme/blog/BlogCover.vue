@@ -6,11 +6,16 @@
  * itself, in the page, where the site's styles move it (`styles/blog.css`, "Covers that move")
  * unless the reader asked for less motion. An article that names a component of its own as its
  * cover (`cover: { component: ... }`) is drawn by that component instead.
+ *
+ * An article with a cover of its own (`articles/covers.ts`) is always its picture file, in a card
+ * and in a header alike: the story's animation is inside the file, so it plays the same in both,
+ * and its styles stay inside it.
  */
 import { withBase } from 'vitepress';
 import { computed } from 'vue';
 import type { CoverMotif } from './cover/composition.ts';
 import { COVER_HEIGHT, COVER_WIDTH, drawCover } from './cover/drawCover.ts';
+import { ARTICLE_COVERS } from './articles/covers.ts';
 import { coverPath } from './site.ts';
 
 const props = withDefaults(
@@ -28,15 +33,18 @@ const props = withDefaults(
   { variant: undefined, component: undefined, isInline: false, isEager: false },
 );
 
+const hasOwnCover = computed(() => props.slug in ARTICLE_COVERS);
+const isDrawnInPage = computed(() => props.isInline && !hasOwnCover.value);
+
 const markup = computed(() =>
-  props.isInline ? drawCover({ slug: props.slug, motif: props.motif, variant: props.variant }) : '',
+  isDrawnInPage.value ? drawCover({ slug: props.slug, motif: props.motif, variant: props.variant }) : '',
 );
 </script>
 
 <template>
   <div class="rs-bcover" :data-motif="motif">
     <component :is="component" v-if="component !== undefined" />
-    <div v-else-if="isInline" class="rs-bcover-art" v-html="markup" />
+    <div v-else-if="isDrawnInPage" class="rs-bcover-art" v-html="markup" />
     <img
       v-else
       class="rs-bcover-art"
@@ -44,8 +52,8 @@ const markup = computed(() =>
       :width="COVER_WIDTH"
       :height="COVER_HEIGHT"
       alt=""
-      :loading="isEager ? 'eager' : 'lazy'"
-      :fetchpriority="isEager ? 'high' : 'auto'"
+      :loading="isEager || isInline ? 'eager' : 'lazy'"
+      :fetchpriority="isEager || isInline ? 'high' : 'auto'"
       decoding="async"
     />
   </div>

@@ -7,18 +7,22 @@
 //      as it loads).
 //   3. Its pictures are up to date, without Chrome: its cover file is what `drawCover` draws now,
 //      and its share image exists and was drawn from its title, topic and cover as they are now
-//      (the manifest `pnpm docs:blog-images` writes). The topics' covers are checked the same way.
+//      (`theme/blog/articles/<slug>/share-image.json`, which `pnpm docs:blog-images` writes). The topics' covers are checked the same way.
+//   4. Every figure it names (`<Fact name>`) and every visual (`<BlogVisual id>`) exists, and every
+//      article with a scenario (docs/scripts/blog-captures/) has its capture, made with the release
+//      package.json names (`pnpm docs:blog-captures` makes it again).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import {
   blogPublicDir,
   coverOf,
   docsDir,
   imageSourceOf,
-  manifestFile,
   readArticleFiles,
+  shareManifestOf,
   topicCovers,
 } from './blog-articles.mjs';
+import { loadThemeBundle } from './theme-bundle.mjs';
 
 const themeDir = join(docsDir, '.vitepress/theme');
 const RUN_IMAGES = 'run `pnpm docs:blog-images`';
@@ -50,7 +54,49 @@ function checkComponentsAndPictures(body, components) {
   return problems;
 }
 
-function checkPictures(modules, post, manifest) {
+/** Each `<Fact name>` and `<BlogVisual id>` of a body names a figure and a visual that exist. */
+function checkIllustrations(body, bundle) {
+  const problems = [];
+  const withoutCode = body.replace(/^(```|~~~)[\s\S]*?^\1\s*$/gm, '');
+  for (const match of withoutCode.matchAll(/<Fact\b[^>]*\bname="([^"]*)"/g)) {
+    try {
+      bundle.readFact(match[1]);
+    } catch {
+      problems.push(`<Fact name="${match[1]}"> names no figure: the names are in theme/blog/facts.ts and CONTRIBUTING.md`);
+    }
+  }
+  for (const match of withoutCode.matchAll(/<BlogVisual\b[^>]*\bid="([^"]*)"/g)) {
+    if (bundle.visualOf(match[1]) === undefined) {
+      problems.push(`<BlogVisual id="${match[1]}"> names no visual: an article's visuals are in theme/blog/articles/<slug>/`);
+    }
+  }
+  return problems;
+}
+
+const RUN_CAPTURES = 'run `pnpm build`, then `pnpm docs:blog-captures`';
+
+/** Every article with a scenario has its capture, made with the release package.json names now. */
+function checkCaptures() {
+  const scenarios = join(docsDir, 'scripts/blog-captures');
+  const release = JSON.parse(readFileSync(resolve(docsDir, '../package.json'), 'utf8')).version;
+  const problems = [];
+  for (const name of readdirSync(scenarios)) {
+    if (!name.endsWith('.mjs') || name === 'session.mjs' || name === 'run.mjs') continue;
+    const slug = name.replace(/\.mjs$/, '');
+    const file = join(themeDir, 'blog/articles', slug, 'captured/capture.json');
+    if (!existsSync(file)) {
+      problems.push({ file, message: `the capture of ${slug} is missing: ${RUN_CAPTURES}` });
+      continue;
+    }
+    const captured = JSON.parse(readFileSync(file, 'utf8')).capturedWith?.release;
+    if (captured !== release) {
+      problems.push({ file, message: `the capture of ${slug} was made with ${captured}, and this is ${release}: ${RUN_CAPTURES}` });
+    }
+  }
+  return problems;
+}
+
+function checkPictures(modules, post) {
   const problems = [];
   const coverFile = join(blogPublicDir, 'covers', `${post.slug}.svg`);
   if (!existsSync(coverFile) || readFileSync(coverFile, 'utf8') !== coverOf(modules, post)) {
@@ -60,7 +106,8 @@ function checkPictures(modules, post, manifest) {
     problems.push(`it has no share image (public/blog/share/${post.slug}.png): ${RUN_IMAGES}`);
     return problems;
   }
-  const drawnFrom = manifest[post.slug];
+  const manifestFile = shareManifestOf(post.slug);
+  const drawnFrom = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : undefined;
   const now = imageSourceOf(modules, post);
   for (const field of ['title', 'topic', 'cover']) {
     if (drawnFrom?.[field] !== now[field]) {
@@ -74,7 +121,7 @@ function checkPictures(modules, post, manifest) {
 export async function checkBlog() {
   const { modules, articles } = await readArticleFiles();
   const components = registeredComponents();
-  const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : {};
+  const bundle = await loadThemeBundle();
   const problems = [];
   for (const article of articles) {
     const file = join(docsDir, `${article.url}.md`);
@@ -83,8 +130,9 @@ export async function checkBlog() {
     const messages = [
       ...modules.contract.checkArticle({ slug: post.slug, frontmatter: article.frontmatter, source, components }),
       ...checkComponentsAndPictures(source, components),
+      ...checkIllustrations(source, bundle),
     ];
-    if (modules.topics.topicOf(post.topic) !== undefined) messages.push(...checkPictures(modules, post, manifest));
+    if (modules.topics.topicOf(post.topic) !== undefined) messages.push(...checkPictures(modules, post));
     problems.push(...messages.map((message) => ({ file, message })));
   }
   // Each order belongs to one article: it decides the feature, the cards and each pillar's list
@@ -98,6 +146,7 @@ export async function checkBlog() {
       problems.push({ file: coverFile, message: `the topic's cover is missing or out of date: ${RUN_IMAGES}` });
     }
   }
+  problems.push(...checkCaptures());
   if (!existsSync(join(blogPublicDir, 'share', 'publisher-logo.png'))) {
     problems.push({ file: join(blogPublicDir, 'share'), message: `the publisher's logo is missing: ${RUN_IMAGES}` });
   }

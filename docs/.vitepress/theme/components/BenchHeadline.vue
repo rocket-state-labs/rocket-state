@@ -6,48 +6,9 @@
  * many measured runs. The whole result, test by test, is on /why/speed.
  */
 import { computed } from 'vue';
-import comparison from '@benchmarks/comparison.json';
-
-interface Stat {
-  mean: number;
-  count?: number;
-}
-
-interface Metric {
-  kind: string;
-  rocket?: Stat;
-  libraries: Record<string, { stat?: Stat }>;
-}
+import { againstTheNextBest, BENCH_LIBRARY_IDS, countLed, samplesPerTest } from './benchHeadline';
 
 const props = withDefaults(defineProps<{ show?: 'case' | 'scorecard' }>(), { show: 'scorecard' });
-
-const metrics = comparison.metrics as unknown as Metric[];
-const libraryIds = (comparison.libraries as Array<{ id: string }>).map((library) => library.id);
-
-function countLed(kind: string): { led: number; total: number } {
-  const ofKind = metrics.filter((metric) => metric.kind === kind && metric.rocket !== undefined);
-  const led = ofKind.filter((metric) =>
-    libraryIds.every((id) => {
-      const stat = metric.libraries[id]?.stat;
-      return stat === undefined || (metric.rocket as Stat).mean <= stat.mean;
-    }),
-  );
-  return { led: led.length, total: ofKind.length };
-}
-
-/** How Rocket State stands against the best of the others on one test: their figure over ours. */
-function againstTheNextBest(metricId: string): number | undefined {
-  const metric = metrics.find((other) => (other as Metric & { id: string }).id === metricId);
-  const ours = metric?.rocket?.mean;
-  if (metric === undefined || ours === undefined) {
-    return undefined;
-  }
-  const others = libraryIds.flatMap((id) => {
-    const mean = metric.libraries[id]?.stat?.mean;
-    return mean === undefined ? [] : [mean];
-  });
-  return others.length === 0 ? undefined : Math.min(...others) / ours;
-}
 
 interface Figure {
   value: string;
@@ -57,9 +18,9 @@ interface Figure {
 const figures = computed<Figure[]>(() => {
   const speed = countLed('duration');
   const memory = countLed('memory');
-  const samples = metrics.find((metric) => metric.kind === 'duration')?.rocket?.count;
+  const samples = samplesPerTest();
   const led: Figure = { value: `${speed.led} of ${speed.total}`, label: 'speed tests where it is the fastest' };
-  const against: Figure = { value: String(libraryIds.length), label: 'state libraries it was measured against' };
+  const against: Figure = { value: String(BENCH_LIBRARY_IDS.length), label: 'state libraries it was measured against' };
   if (props.show === 'scorecard') {
     return [
       led,

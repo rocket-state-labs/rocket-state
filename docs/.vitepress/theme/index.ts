@@ -84,6 +84,7 @@ import './styles/landing.css';
 import './styles/syntax.css';
 import './styles/blog.css';
 import './styles/blog-article.css';
+import './styles/blog-visuals.css';
 
 /** The default VitePress theme, restyled, plus the components the pages use by name. */
 const theme: Theme = {

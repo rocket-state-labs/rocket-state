@@ -10,11 +10,14 @@ import BlogIndex from './BlogIndex.vue';
 import BlogProgress from './BlogProgress.vue';
 import BlogTakeaways from './BlogTakeaways.vue';
 import BlogTopicPage from './BlogTopicPage.vue';
+import Fact from './Fact.vue';
+import BlogVisual from './visuals/BlogVisual.vue';
 
 /**
  * The blog's parts. Its pages name three of them (`docs/blog/index.md`, `blog/topics/[topic].md`,
  * `blog/authors/[author].md`),
- * an article may use `<BlogFigure>`, and the rest go into the slots of VitePress's layout around
+ * an article may use `<BlogFigure>`, `<BlogVisual>` (its own drawings, `visuals/`) and `<Fact>` (a figure
+ * in a sentence, `facts.ts`), and the rest go into the slots of VitePress's layout around
  * an article (each draws nothing on a page that is not the blog's):
  *
  *   layout-top     the reading-progress line
@@ -29,6 +32,8 @@ export function registerBlogComponents(app: App): void {
   app.component('BlogTopicPage', BlogTopicPage);
   app.component('BlogAuthorPage', BlogAuthorPage);
   app.component('BlogFigure', BlogFigure);
+  app.component('BlogVisual', BlogVisual);
+  app.component('Fact', Fact);
 }
 
 export const blogLayoutSlots = {
