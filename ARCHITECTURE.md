@@ -1928,8 +1928,16 @@ name, that the long name is gone from them, and that no built-in prototype (`Str
 - **Every result has a total budget** (2026-12-11, `src/mcp/budget.ts`): `maxChars`, 24,000
   characters by default and 60,000 at most, measured as the text the client is sent. Cutting
   each level is not enough: twenty items of forty keys, four levels deep, are a million values,
-  and nine stores side by side nine times that. Claude Code puts a result above about 25,000
-  tokens in a file instead of showing it, and JSON runs at about three characters a token. A
+  and nine stores side by side nine times that. Claude Code saves a text result to a file
+  instead of showing it once it is longer than 25,000 tokens or than 50,000 characters, and
+  JSON runs at about three characters a token: the default is a third of the tokens. The most a
+  caller may ask for is above the characters, which was missed at first (the comment spoke of
+  the tokens alone, and a result asked for with `maxChars: 60000` came back as a file). So the
+  four tools that take `maxChars` declare `_meta["anthropic/maxResultSizeChars"]`
+  (`LARGEST_RESULT` in `toolDefinitions.ts`, the value of `LARGEST_MOST_CHARACTERS`), which
+  Claude Code takes in place of both limits, up to 500,000; `_meta` is a field of a tool in the
+  protocol, and a client that does not know the key ignores it. Declared and not capped at
+  50,000: a part too large for the default is what a caller raises `maxChars` for. A
   result that does not fit is made again one level shallower until it does (`fitDepth`), and
   says the depth it used (`depthUsed`, `shallower`). A whole state stops at two levels and then
   becomes an outline (`stateOutline.ts`: each label's source, kind, size and first twenty keys),

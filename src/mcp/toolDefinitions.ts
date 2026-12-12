@@ -1,3 +1,4 @@
+import { LARGEST_MOST_CHARACTERS } from './budget';
 import {
   CURSOR,
   DEPTH,
@@ -23,6 +24,11 @@ export interface ToolDefinition {
   /** What the tool takes: `callTool` refuses any other argument. */
   inputSchema: ObjectSchema;
   annotations: Record<string, unknown>;
+  /**
+   * What a client is told beyond the protocol's own fields, each key for the client that
+   * knows it: another ignores it.
+   */
+  _meta?: Record<string, unknown>;
 }
 
 /** Nothing here writes, deletes, or reaches beyond this machine. */
@@ -40,6 +46,14 @@ const SERVER_CONTROL = {
   idempotentHint: true,
   openWorldHint: false,
 };
+
+/**
+ * For the tools that take `maxChars`. Claude Code saves a text result longer than 50,000
+ * characters to a file instead of showing it, unless the tool declares under this key
+ * how long its results may be (500,000 at most). The most `maxChars` allows is above
+ * 50,000, so it is declared: a caller that asks for the largest result is shown it.
+ */
+const LARGEST_RESULT = { 'anthropic/maxResultSizeChars': LARGEST_MOST_CHARACTERS };
 
 export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
   {
@@ -95,6 +109,7 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
       maxChars: MAX_CHARS,
     }),
     annotations: { title: 'Current state', ...READ_ONLY },
+    _meta: LARGEST_RESULT,
   },
   {
     name: 'find_in_state',
@@ -143,6 +158,7 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
       maxChars: MAX_CHARS,
     }),
     annotations: { title: 'Events since a cursor', ...READ_ONLY },
+    _meta: LARGEST_RESULT,
   },
   {
     name: 'get_event',
@@ -163,6 +179,7 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
       ['id'],
     ),
     annotations: { title: 'One event in full', ...READ_ONLY },
+    _meta: LARGEST_RESULT,
   },
   {
     name: 'wait_for_event',
@@ -191,6 +208,7 @@ export const TOOL_DEFINITIONS: ReadonlyArray<ToolDefinition> = [
       maxChars: MAX_CHARS,
     }),
     annotations: { title: 'Wait for the next event', ...READ_ONLY },
+    _meta: LARGEST_RESULT,
   },
 ];
 

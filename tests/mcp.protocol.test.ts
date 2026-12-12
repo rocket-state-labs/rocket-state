@@ -102,6 +102,20 @@ describe('the protocol with a handshake (revisions up to 2025-11-25)', () => {
     expect(result.resultType).toBeUndefined();
   });
 
+  it('lists with a tool what it declares to a client beyond the protocol, which another client ignores', async () => {
+    const { handleRpc } = createHandler();
+
+    const outcome = await handleRpc(request(2, 'tools/list'));
+
+    const { tools } = (
+      outcome.reply as { result: { tools: Array<{ name: string; _meta?: unknown }> } }
+    ).result;
+    expect(tools.find((tool) => tool.name === 'get_state')?._meta).toEqual({
+      'anthropic/maxResultSizeChars': 60000,
+    });
+    expect(tools.find((tool) => tool.name === 'status')).not.toHaveProperty('_meta');
+  });
+
   it('returns what a tool found as text for the model and as it is', async () => {
     const { handleRpc } = createHandler();
 

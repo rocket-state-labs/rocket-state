@@ -380,6 +380,10 @@ says what it left out:
   `"Shown 1 levels deep instead of 6 to fit \"maxChars\": ask for a deeper part with \"path\", or raise \"maxChars\" (up to 60000)"`.
 - A whole state that does not fit two levels deep comes back as an outline: each label's
   `source`, its `kind` and `size`, and its first twenty keys, with `tooLarge` saying how to read on.
+- The four tools that take `maxChars` declare its largest value in the list of tools, as
+  `_meta["anthropic/maxResultSizeChars"]: 60000`. Claude Code saves a text result longer than
+  50,000 characters to a file unless the tool declares a size, so a result asked for with
+  `maxChars: 60000` is shown in the conversation. A client that does not know the key ignores it.
 - A page of events that does not fit one level deep keeps the events that fit, and `cut` says how
   many more there are: the cursor goes on from the last one shown.
 

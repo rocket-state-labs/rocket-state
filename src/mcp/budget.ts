@@ -7,9 +7,13 @@ import { readInteger } from './toolArguments';
  * stores side by side are nine times that. So a result that reads values has a size it
  * must fit in, as the text the client is sent, and is made shallower until it does.
  *
- * Claude Code puts a result above about 25,000 tokens in a file instead of showing it,
- * and JSON runs at about three characters a token: 24,000 characters is a third of that,
- * and the most a caller may ask for, 60,000, still under it.
+ * Claude Code saves a text result to a file instead of showing it once it is longer than
+ * 25,000 tokens or than 50,000 characters, unless the tool declares in its `tools/list`
+ * entry how long its results may be, which then stands for both
+ * (`anthropic/maxResultSizeChars`). JSON runs at about three characters a token: the
+ * default, 24,000 characters, is a third of the tokens. The most a caller may ask for,
+ * 60,000, is above the characters, so the tools that take `maxChars` declare it
+ * (`LARGEST_RESULT` in `toolDefinitions.ts`).
  */
 export const DEFAULT_MOST_CHARACTERS = 24000;
 export const LARGEST_MOST_CHARACTERS = 60000;
