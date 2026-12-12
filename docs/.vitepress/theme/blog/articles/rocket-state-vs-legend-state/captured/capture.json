@@ -3,7 +3,7 @@
   "capturedWith": {
     "release": "0.1.0-alpha.0",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "381734a",
+    "commit": "1f4f3c1",
     "node": "24.5.0",
     "libraries": {
       "@legendapp/state": "2.1.15",
@@ -97,13 +97,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:55331",
-            "appsReportTo": "http://127.0.0.1:55331/events",
+            "url": "http://127.0.0.1:58297",
+            "appsReportTo": "http://127.0.0.1:58297/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:00:55.638Z",
-            "lastReportReceived": "2026-12-12T05:00:56.253Z",
-            "cursor": "49924238282-49924238281007",
+            "sessionStarted": "2026-12-12T05:53:40.388Z",
+            "lastReportReceived": "2026-12-12T05:53:41.010Z",
+            "cursor": "28301235488-28301235487007",
             "eventsHeld": 7,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -115,19 +115,19 @@
                 "label": "Cart (Legend)",
                 "source": "legend",
                 "events": 2,
-                "msSinceLastChange": 601
+                "msSinceLastChange": 599
               },
               {
                 "label": "ItemCount (Legend)",
                 "source": "legend",
                 "events": 2,
-                "msSinceLastChange": 601
+                "msSinceLastChange": 599
               },
               {
                 "label": "Wishlist (pod)",
                 "source": "pod",
                 "events": 1,
-                "msSinceLastChange": 601
+                "msSinceLastChange": 599
               }
             ],
             "labelledPods": [
@@ -140,15 +140,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "49924238282-49924238281007",
+            "since": "28301235488-28301235487007",
             "detail": "changes",
             "settleMs": 150
           },
           "result": {
             "events": [
               {
-                "id": 49924238281008,
-                "msSinceSessionStart": 1218,
+                "id": 28301235487008,
+                "msSinceSessionStart": 1223,
                 "type": "legend/ItemCount (Legend)",
                 "changes": [
                   {
@@ -159,8 +159,8 @@
                 ]
               },
               {
-                "id": 49924238281009,
-                "msSinceSessionStart": 1218,
+                "id": 28301235487009,
+                "msSinceSessionStart": 1223,
                 "type": "legend/Cart (Legend)",
                 "changes": [
                   {
@@ -173,7 +173,7 @@
                 ]
               }
             ],
-            "cursor": "49924238282-49924238281009",
+            "cursor": "28301235488-28301235487009",
             "timedOut": false
           }
         },
@@ -182,13 +182,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:55331",
-            "appsReportTo": "http://127.0.0.1:55331/events",
+            "url": "http://127.0.0.1:58297",
+            "appsReportTo": "http://127.0.0.1:58297/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:00:55.638Z",
-            "lastReportReceived": "2026-12-12T05:00:56.858Z",
-            "cursor": "49924238282-49924238281009",
+            "sessionStarted": "2026-12-12T05:53:40.388Z",
+            "lastReportReceived": "2026-12-12T05:53:41.613Z",
+            "cursor": "28301235488-28301235487009",
             "eventsHeld": 9,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -200,13 +200,13 @@
                 "label": "Cart (Legend)",
                 "source": "legend",
                 "events": 3,
-                "msSinceLastChange": 153
+                "msSinceLastChange": 155
               },
               {
                 "label": "ItemCount (Legend)",
                 "source": "legend",
                 "events": 3,
-                "msSinceLastChange": 153
+                "msSinceLastChange": 155
               },
               {
                 "label": "Wishlist (pod)",
@@ -225,15 +225,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "49924238282-49924238281009",
+            "since": "28301235488-28301235487009",
             "detail": "changes",
             "settleMs": 150
           },
           "result": {
             "events": [
               {
-                "id": 49924238281010,
-                "msSinceSessionStart": 1373,
+                "id": 28301235487010,
+                "msSinceSessionStart": 1380,
                 "type": "pod/Wishlist (pod)",
                 "origin": "WishlistButton",
                 "changes": [
@@ -244,15 +244,15 @@
                 ]
               },
               {
-                "id": 49924238281011,
-                "msSinceSessionStart": 1374,
+                "id": 28301235487011,
+                "msSinceSessionStart": 1381,
                 "type": "satellite/WishlistBadge",
                 "triggeredBy": [
                   "Wishlist (pod).items"
                 ]
               }
             ],
-            "cursor": "49924238282-49924238281011",
+            "cursor": "28301235488-28301235487011",
             "timedOut": false
           }
         }
@@ -271,8 +271,8 @@
           "result": {
             "events": [
               {
-                "id": 14268078671001,
-                "msSinceSessionStart": 2,
+                "id": 13362632265001,
+                "msSinceSessionStart": 1,
                 "type": "legend/Todos",
                 "changes": [
                   {
@@ -284,7 +284,7 @@
                 ]
               },
               {
-                "id": 14268078671002,
+                "id": 13362632265002,
                 "msSinceSessionStart": 2,
                 "type": "legend/Todos sync",
                 "changes": [
@@ -305,8 +305,8 @@
                 ]
               },
               {
-                "id": 14268078671003,
-                "msSinceSessionStart": 43,
+                "id": 13362632265003,
+                "msSinceSessionStart": 42,
                 "type": "legend/Todos sync",
                 "changes": [
                   {
@@ -317,8 +317,8 @@
                 ]
               },
               {
-                "id": 14268078671004,
-                "msSinceSessionStart": 43,
+                "id": 13362632265004,
+                "msSinceSessionStart": 42,
                 "type": "legend/Todos",
                 "origin": "sync",
                 "changes": [
@@ -329,7 +329,7 @@
                 ]
               },
               {
-                "id": 14268078671005,
+                "id": 13362632265005,
                 "msSinceSessionStart": 43,
                 "type": "legend/Todos sync",
                 "changes": [
@@ -346,7 +346,7 @@
                 ]
               }
             ],
-            "cursor": "14268078672-14268078671005"
+            "cursor": "13362632266-13362632265005"
           }
         },
         {
@@ -354,13 +354,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:55333",
-            "appsReportTo": "http://127.0.0.1:55333/events",
+            "url": "http://127.0.0.1:58299",
+            "appsReportTo": "http://127.0.0.1:58299/events",
             "connected": true,
             "app": "Orbit Tasks",
-            "sessionStarted": "2026-12-12T05:00:57.430Z",
-            "lastReportReceived": "2026-12-12T05:00:57.474Z",
-            "cursor": "14268078672-14268078671005",
+            "sessionStarted": "2026-12-12T05:53:42.196Z",
+            "lastReportReceived": "2026-12-12T05:53:42.240Z",
+            "cursor": "13362632266-13362632265005",
             "eventsHeld": 5,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -372,13 +372,13 @@
                 "label": "Todos",
                 "source": "legend",
                 "events": 2,
-                "msSinceLastChange": 571
+                "msSinceLastChange": 573
               },
               {
                 "label": "Todos sync",
                 "source": "legend",
                 "events": 3,
-                "msSinceLastChange": 571
+                "msSinceLastChange": 573
               }
             ],
             "labelledPods": [
@@ -390,15 +390,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "14268078672-14268078671005",
+            "since": "13362632266-13362632265005",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 14268078671006,
-                "msSinceSessionStart": 615,
+                "id": 13362632265006,
+                "msSinceSessionStart": 619,
                 "type": "legend/Todos",
                 "changes": [
                   {
@@ -408,8 +408,8 @@
                 ]
               },
               {
-                "id": 14268078671007,
-                "msSinceSessionStart": 616,
+                "id": 13362632265007,
+                "msSinceSessionStart": 622,
                 "type": "legend/Todos sync",
                 "changes": [
                   {
@@ -427,8 +427,8 @@
                 ]
               },
               {
-                "id": 14268078671008,
-                "msSinceSessionStart": 616,
+                "id": 13362632265008,
+                "msSinceSessionStart": 622,
                 "type": "legend/Todos sync",
                 "changes": [
                   {
@@ -439,8 +439,8 @@
                 ]
               },
               {
-                "id": 14268078671009,
-                "msSinceSessionStart": 657,
+                "id": 13362632265009,
+                "msSinceSessionStart": 665,
                 "type": "legend/Todos sync",
                 "changes": [
                   {
@@ -453,7 +453,7 @@
                 ]
               }
             ],
-            "cursor": "14268078672-14268078671009",
+            "cursor": "13362632266-13362632265009",
             "timedOut": false
           }
         },
@@ -463,7 +463,7 @@
             "path": "Todos sync"
           },
           "result": {
-            "cursor": "14268078672-14268078671009",
+            "cursor": "13362632266-13362632265009",
             "path": "Todos sync",
             "state": {
               "isPersistLoaded": true,

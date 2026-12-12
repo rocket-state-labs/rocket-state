@@ -84,7 +84,7 @@ function checkCaptures() {
   const release = JSON.parse(readFileSync(resolve(docsDir, '../package.json'), 'utf8')).version;
   const problems = [];
   for (const name of readdirSync(scenarios)) {
-    if (!name.endsWith('.mjs') || name === 'session.mjs' || name === 'run.mjs') continue;
+    if (!name.endsWith('.mjs') || name === 'session.mjs' || name === 'run.mjs' || name === 'default-port.mjs') continue;
     const slug = name.replace(/\.mjs$/, '');
     const file = join(themeDir, 'blog/articles', slug, 'captured/capture.json');
     if (!existsSync(file)) {

@@ -1,8 +1,8 @@
-{ "id": 31156833936010, "type": "useState/Coupon draft", "ended": true },
-{ "id": 31156833936011, "type": "useState/Coupon draft",
+{ "id": 12321907725010, "type": "useState/Coupon draft", "ended": true },
+{ "id": 12321907725011, "type": "useState/Coupon draft",
   "changes": [{ "path": "Coupon draft", "after": "" }] },
-{ "id": 31156833936012, "type": "useReducer/Cart", "origin": "AddButton",
+{ "id": 12321907725012, "type": "useReducer/Cart", "origin": "AddButton",
   "action": { "type": "added", "item": "antenna" },
   "changes": [{ "path": "Cart[1]", "after": "antenna" }] },
-{ "id": 31156833936013, "type": "useMemo/Total",
+{ "id": 12321907725013, "type": "useMemo/Total",
   "changes": [{ "path": "Total", "before": 40, "after": 60 }] }

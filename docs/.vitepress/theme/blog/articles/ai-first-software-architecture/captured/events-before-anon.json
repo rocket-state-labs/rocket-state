@@ -1,3 +1,3 @@
-{"id":38158534459002,"msSinceSessionStart":615,"type":"zustand/Shop","changes":[{"path":"Shop.selected","before":null,"after":"fuel-cell"}]}
-{"id":38158534459003,"msSinceSessionStart":817,"type":"zustand/Shop","changes":[{"path":"Shop.items[0]","after":"fuel-cell"}]}
-{"id":38158534459004,"msSinceSessionStart":1020,"type":"zustand/Shop","changes":[{"path":"Shop.selected","before":"fuel-cell","after":0}]}
+{"id":47955502294002,"msSinceSessionStart":613,"type":"zustand/Shop","changes":[{"path":"Shop.selected","before":null,"after":"fuel-cell"}]}
+{"id":47955502294003,"msSinceSessionStart":814,"type":"zustand/Shop","changes":[{"path":"Shop.items[0]","after":"fuel-cell"}]}
+{"id":47955502294004,"msSinceSessionStart":1015,"type":"zustand/Shop","changes":[{"path":"Shop.selected","before":"fuel-cell","after":0}]}

@@ -25,7 +25,7 @@ import { machinePathIn, repoRoot, withoutMachinePaths } from './blog-captures/se
 
 const scenariosDir = join(repoRoot, 'docs/scripts/blog-captures');
 const articlesDir = join(repoRoot, 'docs/.vitepress/theme/blog/articles');
-const ownFiles = new Set(['session.mjs', 'run.mjs']);
+const ownFiles = new Set(['session.mjs', 'run.mjs', 'default-port.mjs']);
 
 const requested = process.argv.slice(2);
 const available = readdirSync(scenariosDir)

@@ -3,7 +3,7 @@
   "capturedWith": {
     "release": "0.1.0-alpha.0",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "e69ba9c",
+    "commit": "1f4f3c1",
     "node": "24.5.0",
     "libraries": {
       "xstate": "5.33.5",
@@ -21,13 +21,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:57850",
-            "appsReportTo": "http://127.0.0.1:57850/events",
+            "url": "http://127.0.0.1:58187",
+            "appsReportTo": "http://127.0.0.1:58187/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:42:16.640Z",
-            "lastReportReceived": "2026-12-12T05:42:16.656Z",
-            "cursor": "58555504247-58555504246002",
+            "sessionStarted": "2026-12-12T05:52:19.356Z",
+            "lastReportReceived": "2026-12-12T05:52:19.372Z",
+            "cursor": "65672329766-65672329765002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -39,13 +39,13 @@
                 "label": "Checkout",
                 "source": "xstate",
                 "events": 1,
-                "msSinceLastChange": 598
+                "msSinceLastChange": 599
               },
               {
                 "label": "Checkout store",
                 "source": "xstateStore",
                 "events": 1,
-                "msSinceLastChange": 598
+                "msSinceLastChange": 599
               }
             ],
             "labelledPods": [
@@ -57,15 +57,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "58555504247-58555504246002",
+            "since": "65672329766-65672329765002",
             "detail": "changes",
             "settleMs": 500
           },
           "result": {
             "events": [
               {
-                "id": 58555504246003,
-                "msSinceSessionStart": 615,
+                "id": 65672329765003,
+                "msSinceSessionStart": 618,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "ADD",
@@ -85,8 +85,8 @@
                 ]
               },
               {
-                "id": 58555504246004,
-                "msSinceSessionStart": 615,
+                "id": 65672329765004,
+                "msSinceSessionStart": 619,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "CHECKOUT"
@@ -110,8 +110,8 @@
                 ]
               },
               {
-                "id": 58555504246005,
-                "msSinceSessionStart": 616,
+                "id": 65672329765005,
+                "msSinceSessionStart": 619,
                 "type": "xstateStore/Checkout store",
                 "action": {
                   "item": "fuel-cell",
@@ -131,8 +131,8 @@
                 ]
               },
               {
-                "id": 58555504246006,
-                "msSinceSessionStart": 616,
+                "id": 65672329765006,
+                "msSinceSessionStart": 619,
                 "type": "xstateStore/Checkout store",
                 "action": {
                   "type": "checkout"
@@ -146,8 +146,8 @@
                 ]
               },
               {
-                "id": 58555504246007,
-                "msSinceSessionStart": 1017,
+                "id": 65672329765007,
+                "msSinceSessionStart": 1020,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "PAYMENT_SUCCEEDED",
@@ -156,8 +156,8 @@
                 }
               },
               {
-                "id": 58555504246008,
-                "msSinceSessionStart": 1017,
+                "id": 65672329765008,
+                "msSinceSessionStart": 1020,
                 "type": "xstateStore/Checkout store",
                 "action": {
                   "amountPaid": 4000,
@@ -165,8 +165,8 @@
                 }
               },
               {
-                "id": 58555504246009,
-                "msSinceSessionStart": 1318,
+                "id": 65672329765009,
+                "msSinceSessionStart": 1322,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "PAYMENT_SUCCESS",
@@ -175,8 +175,8 @@
                 }
               },
               {
-                "id": 58555504246010,
-                "msSinceSessionStart": 1318,
+                "id": 65672329765010,
+                "msSinceSessionStart": 1322,
                 "type": "xstateStore/Checkout store",
                 "action": {
                   "type": "paymentSucceded",
@@ -184,7 +184,7 @@
                 }
               }
             ],
-            "cursor": "58555504247-58555504246010",
+            "cursor": "65672329766-65672329765010",
             "timedOut": false
           }
         },
@@ -197,7 +197,7 @@
             ]
           },
           "result": {
-            "cursor": "58555504247-58555504246010",
+            "cursor": "65672329766-65672329765010",
             "values": {
               "Checkout": {
                 "value": "pending",
@@ -238,13 +238,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:57852",
-            "appsReportTo": "http://127.0.0.1:57852/events",
+            "url": "http://127.0.0.1:58189",
+            "appsReportTo": "http://127.0.0.1:58189/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:42:19.024Z",
-            "lastReportReceived": "2026-12-12T05:42:19.039Z",
-            "cursor": "57623533316-57623533315001",
+            "sessionStarted": "2026-12-12T05:52:21.762Z",
+            "lastReportReceived": "2026-12-12T05:52:21.776Z",
+            "cursor": "10072284590-10072284589001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -256,7 +256,7 @@
                 "label": "Checkout",
                 "source": "xstate",
                 "events": 1,
-                "msSinceLastChange": 598
+                "msSinceLastChange": 601
               }
             ],
             "labelledPods": [
@@ -267,15 +267,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "57623533316-57623533315001",
+            "since": "10072284590-10072284589001",
             "detail": "changes",
             "settleMs": 500
           },
           "result": {
             "events": [
               {
-                "id": 57623533315002,
-                "msSinceSessionStart": 614,
+                "id": 10072284589002,
+                "msSinceSessionStart": 617,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "ADD",
@@ -295,8 +295,8 @@
                 ]
               },
               {
-                "id": 57623533315003,
-                "msSinceSessionStart": 614,
+                "id": 10072284589003,
+                "msSinceSessionStart": 617,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "CHECKOUT"
@@ -320,8 +320,8 @@
                 ]
               },
               {
-                "id": 57623533315004,
-                "msSinceSessionStart": 1016,
+                "id": 10072284589004,
+                "msSinceSessionStart": 1020,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "PAYMENT_SUCCEEDED",
@@ -350,7 +350,7 @@
                 ]
               }
             ],
-            "cursor": "57623533316-57623533315004",
+            "cursor": "10072284590-10072284589004",
             "timedOut": false
           }
         },
@@ -362,7 +362,7 @@
             ]
           },
           "result": {
-            "cursor": "57623533316-57623533315004",
+            "cursor": "10072284590-10072284589004",
             "values": {
               "Checkout": {
                 "value": "confirmed",
@@ -385,8 +385,8 @@
       "app": "recipes/blog/debug-xstate-with-ai-coding-agents/checkout.spec.ts",
       "screen": [
         "== machine, original",
-        "✖ a payment in full, in cents, confirms the order (1.90975ms)",
-        "✔ a payment short of the total leaves the order pending (0.238875ms)",
+        "✖ a payment in full, in cents, confirms the order (2.427583ms)",
+        "✔ a payment short of the total leaves the order pending (0.314084ms)",
         "ℹ tests 2",
         "ℹ suites 0",
         "ℹ pass 1",
@@ -394,12 +394,12 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 228.239875",
+        "ℹ duration_ms 229.701333",
         "",
         "✖ failing tests:",
         "",
         "test at checkout.spec.ts:16:1",
-        "✖ a payment in full, in cents, confirms the order (1.90975ms)",
+        "✖ a payment in full, in cents, confirms the order (2.427583ms)",
         "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
         "  + actual - expected",
         "  ",
@@ -419,8 +419,8 @@
         "  }",
         "",
         "== machine, fixed",
-        "✔ a payment in full, in cents, confirms the order (1.638042ms)",
-        "✔ a payment short of the total leaves the order pending (0.211291ms)",
+        "✔ a payment in full, in cents, confirms the order (1.531792ms)",
+        "✔ a payment short of the total leaves the order pending (0.236458ms)",
         "ℹ tests 2",
         "ℹ suites 0",
         "ℹ pass 2",
@@ -428,10 +428,10 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 223.761042",
+        "ℹ duration_ms 228.868666",
         "",
         "== store, original",
-        "✖ a payment in full, in cents, confirms the order (0.722291ms)",
+        "✖ a payment in full, in cents, confirms the order (0.722292ms)",
         "ℹ tests 1",
         "ℹ suites 0",
         "ℹ pass 0",
@@ -439,12 +439,12 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 273.245041",
+        "ℹ duration_ms 226.909625",
         "",
         "✖ failing tests:",
         "",
         "test at checkout-store.spec.ts:7:1",
-        "✖ a payment in full, in cents, confirms the order (0.722291ms)",
+        "✖ a payment in full, in cents, confirms the order (0.722292ms)",
         "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
         "  + actual - expected",
         "  ",
@@ -464,7 +464,7 @@
         "  }",
         "",
         "== store, fixed",
-        "✔ a payment in full, in cents, confirms the order (0.425708ms)",
+        "✔ a payment in full, in cents, confirms the order (0.555166ms)",
         "ℹ tests 1",
         "ℹ suites 0",
         "ℹ pass 1",
@@ -472,7 +472,7 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 224.143833",
+        "ℹ duration_ms 219.242542",
         ""
       ],
       "calls": []

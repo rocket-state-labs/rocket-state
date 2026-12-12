@@ -19,11 +19,10 @@ import { zustandReporter } from 'rocket-state/adapters/zustand';
 // REDACT=checked adds the two keys the default list does not know about.
 const redact =
   process.env.REDACT === 'checked' ? [...defaultRedactedKeys, 'cardNumber', 'cvc'] : undefined;
-const port = Number(process.env.ROCKET_STATE_PORT ?? 7717);
 
 if (process.env.NODE_ENV !== 'production') {
   // the session
-  rocketStateMcp.enable({ name: 'Orbit Supply checkout', port, redact });
+  rocketStateMcp.enable({ name: 'Orbit Supply checkout', redact });
 }
 
 // Cart: Redux Toolkit

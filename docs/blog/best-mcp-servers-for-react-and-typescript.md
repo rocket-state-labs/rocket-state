@@ -111,7 +111,7 @@ The bug is in the store's failure path (React <Fact name="mcpservers.react" />, 
 
 <<< @/../recipes/blog/best-mcp-servers-for-react-and-typescript/stuck-button.mjs#add
 
-The full example is in the repository. In your app the session is one line behind a development check, `rocketStateMcp.enable({ name: 'Orbit Supply' })`; the example also reads a port from `ROCKET_STATE_PORT`, because our capture starts the server on a free one.
+The full example is in the repository. In your app the session is one line behind a development check, `rocketStateMcp.enable({ name: 'Orbit Supply' })`, and the example turns it on with that line.
 
 <RecipeSource path="blog/best-mcp-servers-for-react-and-typescript" />
 

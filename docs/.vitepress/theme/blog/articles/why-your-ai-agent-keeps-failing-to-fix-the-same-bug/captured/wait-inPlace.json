@@ -1,8 +1,8 @@
 {
   "events": [
     {
-      "id": 47526572149002,
-      "msSinceSessionStart": 621,
+      "id": 51545712587002,
+      "msSinceSessionStart": 626,
       "type": "redux/Shop",
       "action": {
         "type": "cart/added",
@@ -17,6 +17,6 @@
       ]
     }
   ],
-  "cursor": "47526572150-47526572149002",
+  "cursor": "51545712588-51545712587002",
   "timedOut": false
 }

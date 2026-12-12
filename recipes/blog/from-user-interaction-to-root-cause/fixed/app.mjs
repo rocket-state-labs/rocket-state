@@ -5,10 +5,7 @@ import { rocketStateMcp } from 'rocket-state/adapters';
 import { createCheckout } from './checkout.mjs';
 
 if (process.env.NODE_ENV !== 'production') {
-  rocketStateMcp.enable({
-    name: 'Orbit Supply',
-    port: Number(process.env.ROCKET_STATE_PORT ?? 7717),
-  });
+  rocketStateMcp.enable({ name: 'Orbit Supply' });
 }
 
 // The shipping service answers after a delay. The delays are fixed so that every run has the

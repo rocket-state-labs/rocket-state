@@ -3,7 +3,7 @@
   "capturedWith": {
     "release": "0.1.0-alpha.0",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "494f450",
+    "commit": "1f4f3c1",
     "node": "24.5.0",
     "libraries": {
       "@reduxjs/toolkit": "2.15.0",
@@ -25,13 +25,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:54579",
-            "appsReportTo": "http://127.0.0.1:54579/events",
+            "url": "http://127.0.0.1:58077",
+            "appsReportTo": "http://127.0.0.1:58077/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:54:26.471Z",
-            "lastReportReceived": "2026-12-12T04:54:26.776Z",
-            "cursor": "33256092176-33256092175003",
+            "sessionStarted": "2026-12-12T05:49:13.465Z",
+            "lastReportReceived": "2026-12-12T05:49:13.773Z",
+            "cursor": "68715371089-68715371088003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -43,7 +43,7 @@
                 "label": "Shop",
                 "source": "redux",
                 "events": 3,
-                "msSinceLastChange": 910
+                "msSinceLastChange": 907
               }
             ],
             "labelledPods": [
@@ -60,13 +60,13 @@
           "result": {
             "events": [
               {
-                "id": 33256092175002,
+                "id": 68715371088002,
                 "msSinceSessionStart": 3,
                 "type": "redux/Shop",
                 "action": {
                   "type": "products/load/pending",
                   "meta": {
-                    "requestId": "hR3WW0U7-EIGl8yQ1Tm11",
+                    "requestId": "WXMPnvKA9aCoZuFRwVPrP",
                     "requestStatus": "pending"
                   }
                 },
@@ -79,14 +79,14 @@
                 ]
               },
               {
-                "id": 33256092175003,
-                "msSinceSessionStart": 305,
+                "id": 68715371088003,
+                "msSinceSessionStart": 306,
                 "type": "redux/Shop",
                 "action": {
                   "type": "products/load/fulfilled",
                   "payload": [],
                   "meta": {
-                    "requestId": "hR3WW0U7-EIGl8yQ1Tm11",
+                    "requestId": "WXMPnvKA9aCoZuFRwVPrP",
                     "requestStatus": "fulfilled"
                   }
                 },
@@ -99,7 +99,7 @@
                 ]
               }
             ],
-            "cursor": "33256092176-33256092175003"
+            "cursor": "68715371089-68715371088003"
           }
         }
       ]
@@ -118,13 +118,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:54584",
-            "appsReportTo": "http://127.0.0.1:54584/events",
+            "url": "http://127.0.0.1:58079",
+            "appsReportTo": "http://127.0.0.1:58079/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:54:27.769Z",
-            "lastReportReceived": "2026-12-12T04:54:28.079Z",
-            "cursor": "29523859305-29523859304003",
+            "sessionStarted": "2026-12-12T05:49:14.744Z",
+            "lastReportReceived": "2026-12-12T05:49:15.051Z",
+            "cursor": "58211876861-58211876860003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -136,7 +136,7 @@
                 "label": "Shop",
                 "source": "redux",
                 "events": 3,
-                "msSinceLastChange": 905
+                "msSinceLastChange": 909
               }
             ],
             "labelledPods": [
@@ -153,13 +153,13 @@
           "result": {
             "events": [
               {
-                "id": 29523859304002,
+                "id": 58211876860002,
                 "msSinceSessionStart": 2,
                 "type": "redux/Shop",
                 "action": {
                   "type": "products/load/pending",
                   "meta": {
-                    "requestId": "1_FSLzfRdVilWRAhVoenF",
+                    "requestId": "vifm_-jtMsAOaQOucPzOB",
                     "requestStatus": "pending"
                   }
                 },
@@ -172,116 +172,7 @@
                 ]
               },
               {
-                "id": 29523859304003,
-                "msSinceSessionStart": 306,
-                "type": "redux/Shop",
-                "action": {
-                  "type": "products/load/fulfilled",
-                  "payload": [
-                    {
-                      "id": "fuel-cell",
-                      "name": "Fuel cell",
-                      "in_stock": true
-                    },
-                    {
-                      "id": "antenna",
-                      "name": "Antenna",
-                      "in_stock": true
-                    },
-                    {
-                      "id": "helmet",
-                      "name": "Helmet",
-                      "in_stock": false
-                    }
-                  ],
-                  "meta": {
-                    "requestId": "1_FSLzfRdVilWRAhVoenF",
-                    "requestStatus": "fulfilled"
-                  }
-                },
-                "changes": [
-                  {
-                    "path": "Shop.products.loading",
-                    "before": true,
-                    "after": false
-                  }
-                ]
-              }
-            ],
-            "cursor": "29523859305-29523859304003"
-          }
-        }
-      ]
-    },
-    "fixed": {
-      "name": "fixed",
-      "app": "recipes/blog/ai-coding-visibility-problem/shop-app-fixed.mjs",
-      "screen": [
-        "screen: No products found",
-        "screen: Loading...",
-        "screen: Fuel cell, Antenna"
-      ],
-      "calls": [
-        {
-          "tool": "status",
-          "args": {},
-          "result": {
-            "running": true,
-            "url": "http://127.0.0.1:54586",
-            "appsReportTo": "http://127.0.0.1:54586/events",
-            "connected": true,
-            "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:54:29.063Z",
-            "lastReportReceived": "2026-12-12T04:54:29.368Z",
-            "cursor": "43030620253-43030620252003",
-            "eventsHeld": 3,
-            "eventLimit": 100,
-            "eventsDroppedOverLimit": 0,
-            "eventsNeverReceived": 0,
-            "unchangedReportsNotStored": 0,
-            "errorEvents": 0,
-            "labels": [
-              {
-                "label": "Shop",
-                "source": "redux",
-                "events": 3,
-                "msSinceLastChange": 910
-              }
-            ],
-            "labelledPods": [
-              "Shop"
-            ]
-          }
-        },
-        {
-          "tool": "list_events",
-          "args": {
-            "action": "products/",
-            "detail": "changes"
-          },
-          "result": {
-            "events": [
-              {
-                "id": 43030620252002,
-                "msSinceSessionStart": 2,
-                "type": "redux/Shop",
-                "action": {
-                  "type": "products/load/pending",
-                  "meta": {
-                    "requestId": "nlv1BYZCUfvsTwa49GBJq",
-                    "requestStatus": "pending"
-                  }
-                },
-                "changes": [
-                  {
-                    "path": "Shop.products.loading",
-                    "before": false,
-                    "after": true
-                  }
-                ]
-              },
-              {
-                "id": 43030620252003,
+                "id": 58211876860003,
                 "msSinceSessionStart": 304,
                 "type": "redux/Shop",
                 "action": {
@@ -304,7 +195,116 @@
                     }
                   ],
                   "meta": {
-                    "requestId": "nlv1BYZCUfvsTwa49GBJq",
+                    "requestId": "vifm_-jtMsAOaQOucPzOB",
+                    "requestStatus": "fulfilled"
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.products.loading",
+                    "before": true,
+                    "after": false
+                  }
+                ]
+              }
+            ],
+            "cursor": "58211876861-58211876860003"
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/ai-coding-visibility-problem/shop-app-fixed.mjs",
+      "screen": [
+        "screen: No products found",
+        "screen: Loading...",
+        "screen: Fuel cell, Antenna"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:58081",
+            "appsReportTo": "http://127.0.0.1:58081/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:49:16.048Z",
+            "lastReportReceived": "2026-12-12T05:49:16.355Z",
+            "cursor": "51374514184-51374514183003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 3,
+                "msSinceLastChange": 911
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "action": "products/",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 51374514183002,
+                "msSinceSessionStart": 2,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "products/load/pending",
+                  "meta": {
+                    "requestId": "mgSvJnMr6bubRg8HvO228",
+                    "requestStatus": "pending"
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.products.loading",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              },
+              {
+                "id": 51374514183003,
+                "msSinceSessionStart": 306,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "products/load/fulfilled",
+                  "payload": [
+                    {
+                      "id": "fuel-cell",
+                      "name": "Fuel cell",
+                      "in_stock": true
+                    },
+                    {
+                      "id": "antenna",
+                      "name": "Antenna",
+                      "in_stock": true
+                    },
+                    {
+                      "id": "helmet",
+                      "name": "Helmet",
+                      "in_stock": false
+                    }
+                  ],
+                  "meta": {
+                    "requestId": "mgSvJnMr6bubRg8HvO228",
                     "requestStatus": "fulfilled"
                   }
                 },
@@ -333,7 +333,7 @@
                 ]
               }
             ],
-            "cursor": "43030620253-43030620252003"
+            "cursor": "51374514184-51374514183003"
           }
         }
       ]
@@ -352,7 +352,7 @@
           "result": {
             "events": [
               {
-                "id": 38885631131002,
+                "id": 61331607633002,
                 "msSinceSessionStart": 2,
                 "type": "redux/Shop",
                 "action": {
@@ -367,7 +367,7 @@
                 ]
               }
             ],
-            "cursor": "38885631132-38885631131002"
+            "cursor": "61331607634-61331607633002"
           }
         }
       ]

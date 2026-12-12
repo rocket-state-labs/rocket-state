@@ -93,7 +93,7 @@ export async function drive(session, startApp) {
   const run = runs.find((candidate) => candidate.name === process.argv[3]);
   const module = await startApp();
   if (run.name === 'limits') return limits(session);
-  const app = module.startShop({ port: Number(process.env.ROCKET_STATE_PORT), ...run.options });
+  const app = module.startShop({ ...run.options });
   try {
     if (run.name === 'measure') await measure(session, app);
     else await buffer(session, app);

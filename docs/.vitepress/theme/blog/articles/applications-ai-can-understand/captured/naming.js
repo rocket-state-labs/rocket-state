@@ -1,5 +1,5 @@
 // the session
-rocketStateMcp.enable({ name: 'Orbit Supply checkout', port, redact });
+rocketStateMcp.enable({ name: 'Orbit Supply checkout', redact });
 // a middleware: a hook in the Redux store's pipeline
 middleware: (defaults) => defaults().concat(reduxReporter({ identify: 'Cart' })),
 // a middleware around the Zustand state creator

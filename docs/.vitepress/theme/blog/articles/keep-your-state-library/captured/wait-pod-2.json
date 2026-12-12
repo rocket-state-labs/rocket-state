@@ -1,18 +1,18 @@
 {
   "events": [
-    { "id": 9544170070005, "msSinceSessionStart": 721, "type": "pod/SavedForLater",
+    { "id": 62284883804005, "msSinceSessionStart": 723, "type": "pod/SavedForLater",
       "origin": "MoveToCartButton",
       "changes": [ { "path": "SavedForLater.items[0]", "before": "fuel-cell" } ] },
-    { "id": 9544170070006, "msSinceSessionStart": 721, "type": "satellite/Saved badge",
+    { "id": 62284883804006, "msSinceSessionStart": 723, "type": "satellite/Saved badge",
       "triggeredBy": ["SavedForLater.items"] },
-    { "id": 9544170070007, "msSinceSessionStart": 722, "type": "redux/Shop",
+    { "id": 62284883804007, "msSinceSessionStart": 724, "type": "redux/Shop",
       "action": { "type": "cart/added", "payload": { "id": "fuel-cell", "price": 40 } },
       "changes": [ { "path": "Shop.cart.items[0]", "after": "fuel-cell" },
                    { "path": "Shop.cart.total", "before": 0, "after": 40 } ] },
-    { "id": 9544170070008, "msSinceSessionStart": 723, "type": "zustand/Ui",
+    { "id": 62284883804008, "msSinceSessionStart": 724, "type": "zustand/Ui",
       "action": { "type": "cart/opened" },
       "changes": [ { "path": "Ui.cartOpen", "before": false, "after": true } ] }
   ],
-  "cursor": "9544170071-9544170070008",
+  "cursor": "62284883805-62284883804008",
   "timedOut": false
 }

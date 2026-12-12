@@ -1,6 +1,6 @@
-{ "id": 62066782104004, "msSinceSessionStart": 1216,
+{ "id": 31839423233004, "msSinceSessionStart": 1219,
   "type": "zustand/Cart", "action": { "type": "cart/add" },
   "changes": [{ "path": "Cart.items[1]", "after": { "id": "antenna", "price": 20 } }] }
-{ "id": 62066782104005, "msSinceSessionStart": 1216,
+{ "id": 31839423233005, "msSinceSessionStart": 1220,
   "type": "pod/Shipping", "origin": "AddButton",
   "changes": [{ "path": "Shipping.fee", "before": 5, "after": 0 }] }

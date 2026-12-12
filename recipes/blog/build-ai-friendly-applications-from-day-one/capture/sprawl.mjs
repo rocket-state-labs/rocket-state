@@ -6,10 +6,7 @@ import { rocketStateReduxDevTools } from 'rocket-state/devtools';
 
 /** @param {{ call: (tool: string, args?: object) => Promise<any>, settle: (ms?: number) => Promise<void> }} session */
 export async function play(session) {
-  rocketStateReduxDevTools.enable({
-    name: 'Orbit Supply (sprawl)',
-    mcp: { port: Number(process.env.ROCKET_STATE_PORT) },
-  });
+  rocketStateReduxDevTools.enable({ name: 'Orbit Supply (sprawl)', mcp: {} });
   const cart$ = pod(
     { lines: ['fuel-cell', 'antenna'], savedForLater: /** @type {string[]} */ ([]) },
     { identify: 'Cart' },

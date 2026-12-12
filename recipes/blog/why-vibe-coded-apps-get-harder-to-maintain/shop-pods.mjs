@@ -5,10 +5,7 @@ import { rocketStateReduxDevTools } from 'rocket-state/devtools';
 import { orderSummary } from './order-summary.mjs';
 
 if (process.env.NODE_ENV !== 'production') {
-  rocketStateReduxDevTools.enable({
-    name: 'Orbit Supply',
-    mcp: { port: Number(process.env.ROCKET_STATE_PORT ?? 7717) },
-  });
+  rocketStateReduxDevTools.enable({ name: 'Orbit Supply', mcp: {} });
 }
 
 /** @type {Array<{ id: string; price: number; quantity: number }>} */

@@ -1,12 +1,12 @@
 {
-  "id": 25628402206012,
-  "msSinceSessionStart": 2435,
+  "id": 54712940574012,
+  "msSinceSessionStart": 2449,
   "type": "tanstackQuery/Queries [\"stock\"]",
   "action": { "type": "success" },
   "changes": [
     { "path": "[\"Queries [\\\"stock\\\"]\"].state", "before": "fetching", "after": "stale" },
     { "path": "[\"Queries [\\\"stock\\\"]\"].fetchStatus", "before": "fetching", "after": "idle" },
     { "path": "[\"Queries [\\\"stock\\\"]\"].data.fuelCells", "before": 12, "after": 11 },
-    { "path": "[\"Queries [\\\"stock\\\"]\"].dataUpdatedAt", "before": 1797053465111, "after": 1797053467324 }
+    { "path": "[\"Queries [\\\"stock\\\"]\"].dataUpdatedAt", "before": 1797054716495, "after": 1797054718718 }
   ]
 }

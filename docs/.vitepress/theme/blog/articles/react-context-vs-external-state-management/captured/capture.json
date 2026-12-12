@@ -3,7 +3,7 @@
   "capturedWith": {
     "release": "0.1.0-alpha.0",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "f620a6d",
+    "commit": "1f4f3c1",
     "node": "24.5.0",
     "libraries": {
       "react": "19.3.1",
@@ -118,13 +118,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:57415",
-            "appsReportTo": "http://127.0.0.1:57415/events",
+            "url": "http://127.0.0.1:58283",
+            "appsReportTo": "http://127.0.0.1:58283/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:35:14.017Z",
-            "lastReportReceived": "2026-12-12T05:35:14.038Z",
-            "cursor": "41811749844-41811749843002",
+            "sessionStarted": "2026-12-12T05:53:31.306Z",
+            "lastReportReceived": "2026-12-12T05:53:31.328Z",
+            "cursor": "5772107997-5772107996002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -136,13 +136,13 @@
                 "label": "Cart",
                 "source": "useReducer",
                 "events": 1,
-                "msSinceLastChange": 595
+                "msSinceLastChange": 594
               },
               {
                 "label": "Theme",
                 "source": "useState",
                 "events": 1,
-                "msSinceLastChange": 595
+                "msSinceLastChange": 594
               }
             ],
             "labelledPods": [
@@ -154,15 +154,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "41811749844-41811749843002",
+            "since": "5772107997-5772107996002",
             "detail": "changes",
             "timeoutMs": 1000
           },
           "result": {
             "events": [
               {
-                "id": 41811749843003,
-                "msSinceSessionStart": 628,
+                "id": 5772107996003,
+                "msSinceSessionStart": 620,
                 "type": "useReducer/Cart",
                 "origin": "AddButton",
                 "action": {
@@ -177,7 +177,7 @@
                 ]
               }
             ],
-            "cursor": "41811749844-41811749843003",
+            "cursor": "5772107997-5772107996003",
             "timedOut": false
           }
         },
@@ -185,7 +185,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "41811749844-41811749843003",
+            "cursor": "5772107997-5772107996003",
             "state": {
               "Cart": [
                 "fuel-cell"

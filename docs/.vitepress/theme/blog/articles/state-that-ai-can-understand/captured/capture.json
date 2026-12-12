@@ -3,7 +3,7 @@
   "capturedWith": {
     "release": "0.1.0-alpha.0",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "12ebea1",
+    "commit": "1f4f3c1",
     "node": "24.5.0",
     "libraries": {
       "valtio": "2.3.2"
@@ -24,13 +24,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:54871",
-            "appsReportTo": "http://127.0.0.1:54871/events",
+            "url": "http://127.0.0.1:58324",
+            "appsReportTo": "http://127.0.0.1:58324/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T04:57:09.217Z",
-            "lastReportReceived": "2026-12-12T04:57:09.238Z",
-            "cursor": "24199676822-24199676821007",
+            "sessionStarted": "2026-12-12T05:53:55.571Z",
+            "lastReportReceived": "2026-12-12T05:53:55.590Z",
+            "cursor": "16732742362-16732742361007",
             "eventsHeld": 7,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -42,19 +42,19 @@
                 "label": "Cart",
                 "source": "valtio",
                 "events": 2,
-                "msSinceLastChange": 594
+                "msSinceLastChange": 596
               },
               {
                 "label": "Saved total",
                 "source": "computedPod",
                 "events": 2,
-                "msSinceLastChange": 594
+                "msSinceLastChange": 596
               },
               {
                 "label": "Saved",
                 "source": "pod",
                 "events": 1,
-                "msSinceLastChange": 594
+                "msSinceLastChange": 596
               }
             ],
             "labelledPods": [
@@ -67,15 +67,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "24199676822-24199676821007",
+            "since": "16732742362-16732742361007",
             "detail": "changes",
             "settleMs": 200
           },
           "result": {
             "events": [
               {
-                "id": 24199676821008,
-                "msSinceSessionStart": 616,
+                "id": 16732742361008,
+                "msSinceSessionStart": 617,
                 "type": "pod/Saved",
                 "origin": "SaveForLaterButton",
                 "changes": [
@@ -89,8 +89,8 @@
                 ]
               },
               {
-                "id": 24199676821009,
-                "msSinceSessionStart": 616,
+                "id": 16732742361009,
+                "msSinceSessionStart": 617,
                 "type": "computedPod/Saved total",
                 "triggeredBy": [
                   "Saved.items"
@@ -104,16 +104,16 @@
                 ]
               },
               {
-                "id": 24199676821010,
-                "msSinceSessionStart": 616,
+                "id": 16732742361010,
+                "msSinceSessionStart": 617,
                 "type": "satellite/Saved badge",
                 "triggeredBy": [
                   "Saved total"
                 ]
               },
               {
-                "id": 24199676821011,
-                "msSinceSessionStart": 616,
+                "id": 16732742361011,
+                "msSinceSessionStart": 617,
                 "type": "valtio/Cart",
                 "changes": [
                   {
@@ -131,7 +131,7 @@
                 ]
               }
             ],
-            "cursor": "24199676822-24199676821011",
+            "cursor": "16732742362-16732742361011",
             "timedOut": false
           }
         },
@@ -141,7 +141,7 @@
             "path": "Saved"
           },
           "result": {
-            "cursor": "24199676822-24199676821011",
+            "cursor": "16732742362-16732742361011",
             "path": "Saved",
             "state": {
               "items": [
@@ -163,7 +163,7 @@
             "path": "Cart"
           },
           "result": {
-            "cursor": "24199676822-24199676821011",
+            "cursor": "16732742362-16732742361011",
             "path": "Cart",
             "state": {
               "items": [],

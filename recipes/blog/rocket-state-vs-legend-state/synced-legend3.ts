@@ -25,10 +25,7 @@ export const todos$ = observable(
 );
 
 if (process.env.NODE_ENV !== 'production') {
-  rocketStateMcp.enable({
-    name: 'Orbit Tasks',
-    port: Number(process.env.ROCKET_STATE_PORT ?? 7717),
-  });
+  rocketStateMcp.enable({ name: 'Orbit Tasks' });
   reportLegendObservable(todos$, { identify: 'Todos', syncState: syncState(todos$) });
 }
 

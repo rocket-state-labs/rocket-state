@@ -105,7 +105,7 @@ Components read through `Satellite`. The badge below re-renders only its number.
 
 <<< @/../recipes/blog/react-architecture-for-vibe-coding/src/cart/CartBadge.tsx#badge
 
-The entry switches reporting on first, behind a development check; in a Vite app the check is `import.meta.env.DEV`, [as the docs show](/agent/production#production). Our runs also passed a port so they would not meet a server you already have; `mcp: {}` is enough on its own.
+The entry switches reporting on first, behind a development check; in a Vite app the check is `import.meta.env.DEV`, [as the docs show](/agent/production#production).
 
 <<< @/../recipes/blog/react-architecture-for-vibe-coding/src/devtools.ts#enable
 

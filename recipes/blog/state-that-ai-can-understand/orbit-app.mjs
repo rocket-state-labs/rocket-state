@@ -6,10 +6,7 @@ import { rocketStateReduxDevTools } from 'rocket-state/devtools';
 import { reportValtioProxy } from 'rocket-state/adapters/valtio';
 
 if (process.env.NODE_ENV !== 'production') {
-  rocketStateReduxDevTools.enable({
-    name: 'Orbit Supply',
-    mcp: { port: Number(process.env.ROCKET_STATE_PORT ?? 7717) },
-  });
+  rocketStateReduxDevTools.enable({ name: 'Orbit Supply', mcp: {} });
 }
 
 /** @typedef {{ id: string, price: number }} Item */

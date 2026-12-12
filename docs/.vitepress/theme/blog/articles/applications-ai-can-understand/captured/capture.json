@@ -3,7 +3,7 @@
   "capturedWith": {
     "release": "0.1.0-alpha.0",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "a9d44eb",
+    "commit": "1f4f3c1",
     "node": "24.5.0",
     "libraries": {
       "@reduxjs/toolkit": "2.15.0",
@@ -23,13 +23,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:56319",
-            "appsReportTo": "http://127.0.0.1:56319/events",
+            "url": "http://127.0.0.1:58104",
+            "appsReportTo": "http://127.0.0.1:58104/events",
             "connected": true,
             "app": "Orbit Supply checkout",
-            "sessionStarted": "2026-12-12T05:14:48.944Z",
-            "lastReportReceived": "2026-12-12T05:14:48.961Z",
-            "cursor": "54208799730-54208799729005",
+            "sessionStarted": "2026-12-12T05:49:44.762Z",
+            "lastReportReceived": "2026-12-12T05:49:44.779Z",
+            "cursor": "2413132829-2413132828005",
             "eventsHeld": 5,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -41,31 +41,31 @@
                 "label": "Cart",
                 "source": "redux",
                 "events": 1,
-                "msSinceLastChange": 699
+                "msSinceLastChange": 700
               },
               {
                 "label": "Account",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 699
+                "msSinceLastChange": 700
               },
               {
                 "label": "Queries calls",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 699
+                "msSinceLastChange": 700
               },
               {
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 699
+                "msSinceLastChange": 700
               },
               {
                 "label": "Checkout",
                 "source": "xstate",
                 "events": 1,
-                "msSinceLastChange": 699
+                "msSinceLastChange": 700
               }
             ],
             "labelledPods": [
@@ -80,15 +80,15 @@
         {
           "tool": "list_events",
           "args": {
-            "since": "54208799730-54208799729005",
+            "since": "2413132829-2413132828005",
             "detail": "changes",
             "limit": 30
           },
           "result": {
             "events": [
               {
-                "id": 54208799729006,
-                "msSinceSessionStart": 718,
+                "id": 2413132828006,
+                "msSinceSessionStart": 720,
                 "type": "zustand/Account",
                 "action": {
                   "type": "account/signedIn"
@@ -102,8 +102,8 @@
                 ]
               },
               {
-                "id": 54208799729007,
-                "msSinceSessionStart": 718,
+                "id": 2413132828007,
+                "msSinceSessionStart": 720,
                 "type": "zustand/Account",
                 "action": {
                   "type": "account/cardSaved"
@@ -122,8 +122,8 @@
                 ]
               },
               {
-                "id": 54208799729008,
-                "msSinceSessionStart": 819,
+                "id": 2413132828008,
+                "msSinceSessionStart": 820,
                 "type": "redux/Cart",
                 "action": {
                   "type": "cart/itemAdded",
@@ -145,8 +145,8 @@
                 ]
               },
               {
-                "id": 54208799729009,
-                "msSinceSessionStart": 919,
+                "id": 2413132828009,
+                "msSinceSessionStart": 921,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "PROCEED",
@@ -171,8 +171,8 @@
                 ]
               },
               {
-                "id": 54208799729010,
-                "msSinceSessionStart": 920,
+                "id": 2413132828010,
+                "msSinceSessionStart": 922,
                 "type": "tanstackQuery/Queries [\"shippingQuote\",\"90210\"]",
                 "action": {
                   "type": "added"
@@ -201,8 +201,8 @@
                 ]
               },
               {
-                "id": 54208799729011,
-                "msSinceSessionStart": 921,
+                "id": 2413132828011,
+                "msSinceSessionStart": 923,
                 "type": "tanstackQuery/Queries [\"shippingQuote\",\"90210\"]",
                 "action": {
                   "type": "fetch"
@@ -221,16 +221,16 @@
                 ]
               },
               {
-                "id": 54208799729012,
-                "msSinceSessionStart": 1119,
+                "id": 2413132828012,
+                "msSinceSessionStart": 1120,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "PAY"
                 }
               },
               {
-                "id": 54208799729013,
-                "msSinceSessionStart": 1723,
+                "id": 2413132828013,
+                "msSinceSessionStart": 1726,
                 "type": "tanstackQuery/Queries [\"shippingQuote\",\"90210\"]",
                 "action": {
                   "type": "success"
@@ -259,7 +259,7 @@
                   {
                     "path": "[\"Queries [\\\"shippingQuote\\\",\\\"90210\\\"]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797052490667
+                    "after": 1797054586488
                   },
                   {
                     "path": "[\"Queries [\\\"shippingQuote\\\",\\\"90210\\\"]\"].data",
@@ -271,7 +271,7 @@
                 ]
               },
               {
-                "id": 54208799729014,
+                "id": 2413132828014,
                 "msSinceSessionStart": 2020,
                 "type": "broadcast/payment handed to provider",
                 "origin": "CheckoutMachine",
@@ -281,7 +281,7 @@
                 }
               },
               {
-                "id": 54208799729015,
+                "id": 2413132828015,
                 "msSinceSessionStart": 2021,
                 "type": "xstate/Checkout",
                 "origin": "checkout",
@@ -294,7 +294,7 @@
                 }
               },
               {
-                "id": 54208799729016,
+                "id": 2413132828016,
                 "msSinceSessionStart": 2021,
                 "type": "xstate/Checkout",
                 "action": {
@@ -331,7 +331,7 @@
                 ]
               },
               {
-                "id": 54208799729017,
+                "id": 2413132828017,
                 "msSinceSessionStart": 2623,
                 "type": "redux/Cart",
                 "action": {
@@ -350,8 +350,8 @@
                 ]
               },
               {
-                "id": 54208799729018,
-                "msSinceSessionStart": 2624,
+                "id": 2413132828018,
+                "msSinceSessionStart": 2623,
                 "type": "xstate/Checkout",
                 "origin": "charge",
                 "action": {
@@ -401,7 +401,7 @@
                 ]
               },
               {
-                "id": 54208799729019,
+                "id": 2413132828019,
                 "msSinceSessionStart": 2624,
                 "type": "xstate/Checkout",
                 "origin": "charge",
@@ -413,17 +413,17 @@
                 }
               }
             ],
-            "cursor": "54208799730-54208799729019"
+            "cursor": "2413132829-2413132828019"
           }
         },
         {
           "tool": "get_event",
           "args": {
-            "id": 54208799729012
+            "id": 2413132828012
           },
           "result": {
-            "id": 54208799729012,
-            "msSinceSessionStart": 1119,
+            "id": 2413132828012,
+            "msSinceSessionStart": 1120,
             "type": "xstate/Checkout",
             "action": {
               "type": "PAY"
@@ -438,7 +438,7 @@
             "in": "values"
           },
           "result": {
-            "cursor": "54208799730-54208799729019",
+            "cursor": "2413132829-2413132828019",
             "matches": [
               {
                 "path": "Account.payment.cardNumber",
@@ -454,7 +454,7 @@
             "depth": 3
           },
           "result": {
-            "cursor": "54208799730-54208799729019",
+            "cursor": "2413132829-2413132828019",
             "state": {
               "Cart": {
                 "items": [],
@@ -504,7 +504,7 @@
                   "days": 3,
                   "price": 5
                 },
-                "dataUpdatedAt": 1797052490667,
+                "dataUpdatedAt": 1797054586488,
                 "error": null,
                 "errorUpdatedAt": 0,
                 "fetchFailureCount": 0,
@@ -518,13 +518,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:56319",
-            "appsReportTo": "http://127.0.0.1:56319/events",
+            "url": "http://127.0.0.1:58104",
+            "appsReportTo": "http://127.0.0.1:58104/events",
             "connected": true,
             "app": "Orbit Supply checkout",
-            "sessionStarted": "2026-12-12T05:14:48.944Z",
-            "lastReportReceived": "2026-12-12T05:14:51.569Z",
-            "cursor": "54208799730-54208799729019",
+            "sessionStarted": "2026-12-12T05:49:44.762Z",
+            "lastReportReceived": "2026-12-12T05:49:47.388Z",
+            "cursor": "2413132829-2413132828019",
             "eventsHeld": 19,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -536,37 +536,37 @@
                 "label": "Cart",
                 "source": "redux",
                 "events": 3,
-                "msSinceLastChange": 1602
+                "msSinceLastChange": 1599
               },
               {
                 "label": "Checkout",
                 "source": "xstate",
                 "events": 7,
-                "msSinceLastChange": 1602
+                "msSinceLastChange": 1599
               },
               {
                 "label": "Queries [\"shippingQuote\",\"90210\"]",
                 "source": "tanstackQuery",
                 "events": 3,
-                "msSinceLastChange": 2501
+                "msSinceLastChange": 2496
               },
               {
                 "label": "Account",
                 "source": "zustand",
                 "events": 3,
-                "msSinceLastChange": 3508
+                "msSinceLastChange": 3504
               },
               {
                 "label": "Queries calls",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 4210
+                "msSinceLastChange": 4208
               },
               {
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 4210
+                "msSinceLastChange": 4208
               }
             ],
             "labelledPods": [
@@ -591,13 +591,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:56321",
-            "appsReportTo": "http://127.0.0.1:56321/events",
+            "url": "http://127.0.0.1:58106",
+            "appsReportTo": "http://127.0.0.1:58106/events",
             "connected": true,
             "app": "Orbit Supply checkout",
-            "sessionStarted": "2026-12-12T05:14:53.264Z",
-            "lastReportReceived": "2026-12-12T05:14:53.283Z",
-            "cursor": "604001867-604001866005",
+            "sessionStarted": "2026-12-12T05:49:49.074Z",
+            "lastReportReceived": "2026-12-12T05:49:49.092Z",
+            "cursor": "15287700798-15287700797005",
             "eventsHeld": 5,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -609,31 +609,31 @@
                 "label": "Cart",
                 "source": "redux",
                 "events": 1,
-                "msSinceLastChange": 700
+                "msSinceLastChange": 699
               },
               {
                 "label": "Account",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 700
+                "msSinceLastChange": 699
               },
               {
                 "label": "Queries calls",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 700
+                "msSinceLastChange": 699
               },
               {
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 700
+                "msSinceLastChange": 699
               },
               {
                 "label": "Checkout",
                 "source": "xstate",
                 "events": 1,
-                "msSinceLastChange": 700
+                "msSinceLastChange": 699
               }
             ],
             "labelledPods": [
@@ -648,15 +648,15 @@
         {
           "tool": "list_events",
           "args": {
-            "since": "604001867-604001866005",
+            "since": "15287700798-15287700797005",
             "detail": "changes",
             "limit": 30
           },
           "result": {
             "events": [
               {
-                "id": 604001866006,
-                "msSinceSessionStart": 723,
+                "id": 15287700797006,
+                "msSinceSessionStart": 720,
                 "type": "zustand/Account",
                 "action": {
                   "type": "account/signedIn"
@@ -670,16 +670,16 @@
                 ]
               },
               {
-                "id": 604001866007,
-                "msSinceSessionStart": 723,
+                "id": 15287700797007,
+                "msSinceSessionStart": 720,
                 "type": "zustand/Account",
                 "action": {
                   "type": "account/cardSaved"
                 }
               },
               {
-                "id": 604001866008,
-                "msSinceSessionStart": 823,
+                "id": 15287700797008,
+                "msSinceSessionStart": 821,
                 "type": "redux/Cart",
                 "action": {
                   "type": "cart/itemAdded",
@@ -701,8 +701,8 @@
                 ]
               },
               {
-                "id": 604001866009,
-                "msSinceSessionStart": 925,
+                "id": 15287700797009,
+                "msSinceSessionStart": 920,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "PROCEED",
@@ -727,8 +727,8 @@
                 ]
               },
               {
-                "id": 604001866010,
-                "msSinceSessionStart": 926,
+                "id": 15287700797010,
+                "msSinceSessionStart": 921,
                 "type": "tanstackQuery/Queries [\"shippingQuote\",\"90210\"]",
                 "action": {
                   "type": "added"
@@ -757,8 +757,8 @@
                 ]
               },
               {
-                "id": 604001866011,
-                "msSinceSessionStart": 927,
+                "id": 15287700797011,
+                "msSinceSessionStart": 921,
                 "type": "tanstackQuery/Queries [\"shippingQuote\",\"90210\"]",
                 "action": {
                   "type": "fetch"
@@ -777,16 +777,16 @@
                 ]
               },
               {
-                "id": 604001866012,
-                "msSinceSessionStart": 1123,
+                "id": 15287700797012,
+                "msSinceSessionStart": 1120,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "PAY"
                 }
               },
               {
-                "id": 604001866013,
-                "msSinceSessionStart": 1730,
+                "id": 15287700797013,
+                "msSinceSessionStart": 1723,
                 "type": "tanstackQuery/Queries [\"shippingQuote\",\"90210\"]",
                 "action": {
                   "type": "success"
@@ -815,7 +815,7 @@
                   {
                     "path": "[\"Queries [\\\"shippingQuote\\\",\\\"90210\\\"]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797052494994
+                    "after": 1797054590797
                   },
                   {
                     "path": "[\"Queries [\\\"shippingQuote\\\",\\\"90210\\\"]\"].data",
@@ -827,8 +827,8 @@
                 ]
               },
               {
-                "id": 604001866014,
-                "msSinceSessionStart": 2024,
+                "id": 15287700797014,
+                "msSinceSessionStart": 2020,
                 "type": "broadcast/payment handed to provider",
                 "origin": "CheckoutMachine",
                 "action": {
@@ -839,8 +839,8 @@
                 }
               },
               {
-                "id": 604001866015,
-                "msSinceSessionStart": 2025,
+                "id": 15287700797015,
+                "msSinceSessionStart": 2021,
                 "type": "xstate/Checkout",
                 "origin": "checkout",
                 "action": {
@@ -854,8 +854,8 @@
                 }
               },
               {
-                "id": 604001866016,
-                "msSinceSessionStart": 2025,
+                "id": 15287700797016,
+                "msSinceSessionStart": 2022,
                 "type": "xstate/Checkout",
                 "action": {
                   "type": "PAY"
@@ -893,8 +893,8 @@
                 ]
               },
               {
-                "id": 604001866017,
-                "msSinceSessionStart": 2629,
+                "id": 15287700797017,
+                "msSinceSessionStart": 2624,
                 "type": "redux/Cart",
                 "action": {
                   "type": "cart/cleared"
@@ -912,8 +912,8 @@
                 ]
               },
               {
-                "id": 604001866018,
-                "msSinceSessionStart": 2629,
+                "id": 15287700797018,
+                "msSinceSessionStart": 2625,
                 "type": "xstate/Checkout",
                 "origin": "charge",
                 "action": {
@@ -965,8 +965,8 @@
                 ]
               },
               {
-                "id": 604001866019,
-                "msSinceSessionStart": 2629,
+                "id": 15287700797019,
+                "msSinceSessionStart": 2625,
                 "type": "xstate/Checkout",
                 "origin": "charge",
                 "action": {
@@ -977,17 +977,17 @@
                 }
               }
             ],
-            "cursor": "604001867-604001866019"
+            "cursor": "15287700798-15287700797019"
           }
         },
         {
           "tool": "get_event",
           "args": {
-            "id": 604001866012
+            "id": 15287700797012
           },
           "result": {
-            "id": 604001866012,
-            "msSinceSessionStart": 1123,
+            "id": 15287700797012,
+            "msSinceSessionStart": 1120,
             "type": "xstate/Checkout",
             "action": {
               "type": "PAY"
@@ -1002,7 +1002,7 @@
             "in": "values"
           },
           "result": {
-            "cursor": "604001867-604001866019",
+            "cursor": "15287700798-15287700797019",
             "matches": []
           }
         },
@@ -1012,7 +1012,7 @@
             "depth": 3
           },
           "result": {
-            "cursor": "604001867-604001866019",
+            "cursor": "15287700798-15287700797019",
             "state": {
               "Cart": {
                 "items": [],
@@ -1066,7 +1066,7 @@
                   "days": 3,
                   "price": 5
                 },
-                "dataUpdatedAt": 1797052494994,
+                "dataUpdatedAt": 1797054590797,
                 "error": null,
                 "errorUpdatedAt": 0,
                 "fetchFailureCount": 0,
@@ -1080,13 +1080,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:56321",
-            "appsReportTo": "http://127.0.0.1:56321/events",
+            "url": "http://127.0.0.1:58106",
+            "appsReportTo": "http://127.0.0.1:58106/events",
             "connected": true,
             "app": "Orbit Supply checkout",
-            "sessionStarted": "2026-12-12T05:14:53.264Z",
-            "lastReportReceived": "2026-12-12T05:14:55.895Z",
-            "cursor": "604001867-604001866019",
+            "sessionStarted": "2026-12-12T05:49:49.074Z",
+            "lastReportReceived": "2026-12-12T05:49:51.700Z",
+            "cursor": "15287700798-15287700797019",
             "eventsHeld": 19,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1098,37 +1098,37 @@
                 "label": "Cart",
                 "source": "redux",
                 "events": 3,
-                "msSinceLastChange": 1603
+                "msSinceLastChange": 1601
               },
               {
                 "label": "Checkout",
                 "source": "xstate",
                 "events": 7,
-                "msSinceLastChange": 1603
+                "msSinceLastChange": 1601
               },
               {
                 "label": "Queries [\"shippingQuote\",\"90210\"]",
                 "source": "tanstackQuery",
                 "events": 3,
-                "msSinceLastChange": 2501
+                "msSinceLastChange": 2502
               },
               {
                 "label": "Account",
                 "source": "zustand",
                 "events": 3,
-                "msSinceLastChange": 3508
+                "msSinceLastChange": 3504
               },
               {
                 "label": "Queries calls",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 4215
+                "msSinceLastChange": 4209
               },
               {
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 4215
+                "msSinceLastChange": 4209
               }
             ],
             "labelledPods": [
