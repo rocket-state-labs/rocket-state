@@ -140,7 +140,7 @@ The full test is in the repository:
 
 <RecipeSource path="blog/debug-usestate-and-usereducer-with-mcp/coupon.test.jsx" />
 
-Run with `npx tsx coupon.test.jsx`. Against the nested version it fails with `'' !== 'ORBIT10'`. Against the fixed file both tests pass.
+We ran it with Node's own test runner, from the example's folder: `node --import ./page.mjs --import ./jsx.mjs --test coupon.test.jsx`, with `CHECKOUT=./CheckoutFixed.jsx` in front to test the fixed file. Against the nested version it fails with `'' !== 'ORBIT10'`. Against the fixed file both tests pass.
 
 <BlogVisual id="usestate.tests" />
 
