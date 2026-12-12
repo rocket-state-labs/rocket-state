@@ -1,0 +1,453 @@
+{
+  "article": "keep-your-state-library",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "c2edd81",
+    "node": "24.5.0",
+    "libraries": {
+      "@reduxjs/toolkit": "2.15.0",
+      "redux": "5.0.1",
+      "zustand": "5.1.0"
+    }
+  },
+  "runs": {
+    "adapters": {
+      "name": "adapters",
+      "app": "recipes/blog/keep-your-state-library/shop-adapters-only.mjs",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51463",
+            "appsReportTo": "http://127.0.0.1:51463/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:37:41.216Z",
+            "lastReportReceived": "2026-12-12T04:37:41.231Z",
+            "cursor": "22883129264-22883129263002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 599
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 599
+              }
+            ],
+            "labelledPods": [
+              "Shop",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "22883129264-22883129263002",
+            "detail": "changes",
+            "settleMs": 100
+          },
+          "result": {
+            "events": [
+              {
+                "id": 22883129263003,
+                "msSinceSessionStart": 616,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "fuel-cell",
+                    "price": 40
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": "fuel-cell"
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              },
+              {
+                "id": 22883129263004,
+                "msSinceSessionStart": 617,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "cart/opened"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.cartOpen",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              }
+            ],
+            "cursor": "22883129264-22883129263004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "22883129264-22883129263004",
+            "state": {
+              "Shop": {
+                "cart": {
+                  "items": [
+                    "fuel-cell"
+                  ],
+                  "total": 40
+                },
+                "session": {
+                  "user": null,
+                  "accessToken": {
+                    "__type": "Redacted"
+                  }
+                }
+              },
+              "Ui": {
+                "cartOpen": true,
+                "openCart": {
+                  "__type": "Function",
+                  "value": "openCart"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "pod": {
+      "name": "pod",
+      "app": "recipes/blog/keep-your-state-library/shop-with-pod.mjs",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51466",
+            "appsReportTo": "http://127.0.0.1:51466/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:37:42.015Z",
+            "lastReportReceived": "2026-12-12T04:37:42.029Z",
+            "cursor": "54492873958-54492873957002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 599
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 599
+              }
+            ],
+            "labelledPods": [
+              "Shop",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "54492873958-54492873957002",
+            "detail": "changes",
+            "settleMs": 100
+          },
+          "result": {
+            "events": [
+              {
+                "id": 54492873957003,
+                "msSinceSessionStart": 614,
+                "type": "pod/SavedForLater",
+                "origin": "SaveForLaterButton",
+                "changes": [
+                  {
+                    "path": "SavedForLater",
+                    "after": {
+                      "items": [
+                        "fuel-cell"
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 54492873957004,
+                "msSinceSessionStart": 615,
+                "type": "satellite/Saved badge",
+                "triggeredBy": [
+                  "SavedForLater.items"
+                ]
+              }
+            ],
+            "cursor": "54492873958-54492873957004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "fuel-cell"
+          },
+          "result": {
+            "cursor": "54492873958-54492873957004",
+            "matches": [
+              {
+                "path": "SavedForLater.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51466",
+            "appsReportTo": "http://127.0.0.1:51466/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:37:42.015Z",
+            "lastReportReceived": "2026-12-12T04:37:42.631Z",
+            "cursor": "54492873958-54492873957004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "SavedForLater",
+                "source": "pod",
+                "events": 1,
+                "msSinceLastChange": 103
+              },
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 705
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 705
+              }
+            ],
+            "labelledPods": [
+              "Shop",
+              "Ui",
+              "SavedForLater"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "54492873958-54492873957004",
+            "detail": "changes",
+            "settleMs": 100
+          },
+          "result": {
+            "events": [
+              {
+                "id": 54492873957005,
+                "msSinceSessionStart": 719,
+                "type": "pod/SavedForLater",
+                "origin": "MoveToCartButton",
+                "changes": [
+                  {
+                    "path": "SavedForLater.items[0]",
+                    "before": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 54492873957006,
+                "msSinceSessionStart": 720,
+                "type": "satellite/Saved badge",
+                "triggeredBy": [
+                  "SavedForLater.items"
+                ]
+              },
+              {
+                "id": 54492873957007,
+                "msSinceSessionStart": 721,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "fuel-cell",
+                    "price": 40
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": "fuel-cell"
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              },
+              {
+                "id": 54492873957008,
+                "msSinceSessionStart": 721,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "cart/opened"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.cartOpen",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              }
+            ],
+            "cursor": "54492873958-54492873957008",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "fuel-cell"
+          },
+          "result": {
+            "cursor": "54492873958-54492873957008",
+            "matches": [
+              {
+                "path": "Shop.cart.items[0]",
+                "on": "value",
+                "value": "fuel-cell"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "54492873958-54492873957008",
+            "state": {
+              "Shop": {
+                "cart": {
+                  "items": [
+                    "fuel-cell"
+                  ],
+                  "total": 40
+                },
+                "session": {
+                  "user": null,
+                  "accessToken": {
+                    "__type": "Redacted"
+                  }
+                }
+              },
+              "Ui": {
+                "cartOpen": true,
+                "openCart": {
+                  "__type": "Function",
+                  "value": "openCart"
+                }
+              },
+              "SavedForLater": {
+                "items": []
+              }
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51466",
+            "appsReportTo": "http://127.0.0.1:51466/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:37:42.015Z",
+            "lastReportReceived": "2026-12-12T04:37:42.737Z",
+            "cursor": "54492873958-54492873957008",
+            "eventsHeld": 8,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 2,
+                "msSinceLastChange": 103
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 2,
+                "msSinceLastChange": 103
+              },
+              {
+                "label": "SavedForLater",
+                "source": "pod",
+                "events": 2,
+                "msSinceLastChange": 103
+              }
+            ],
+            "labelledPods": [
+              "Shop",
+              "Ui",
+              "SavedForLater"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

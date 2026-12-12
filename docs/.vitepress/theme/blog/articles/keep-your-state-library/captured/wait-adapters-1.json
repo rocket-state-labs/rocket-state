@@ -1,0 +1,13 @@
+{
+  "events": [
+    { "id": 22883129263003, "msSinceSessionStart": 616, "type": "redux/Shop",
+      "action": { "type": "cart/added", "payload": { "id": "fuel-cell", "price": 40 } },
+      "changes": [ { "path": "Shop.cart.items[0]", "after": "fuel-cell" },
+                   { "path": "Shop.cart.total", "before": 0, "after": 40 } ] },
+    { "id": 22883129263004, "msSinceSessionStart": 617, "type": "zustand/Ui",
+      "action": { "type": "cart/opened" },
+      "changes": [ { "path": "Ui.cartOpen", "before": false, "after": true } ] }
+  ],
+  "cursor": "22883129264-22883129263004",
+  "timedOut": false
+}
