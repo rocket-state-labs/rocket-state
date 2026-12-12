@@ -74,9 +74,9 @@ function roundClass(step: number, index: number): Record<string, boolean> {
         <rect class="tr-panel" :x="xOf(index)" y="48" :width="COLUMN" height="58" rx="9" />
         <line class="tr-bar" :x1="xOf(index)" :x2="xOf(index) + COLUMN" y1="62" y2="62" />
         <text class="tr-screen-text" :x="xOf(index) + 14" y="90">Cart</text>
-        <circle class="tr-badge" :class="{ 'is-one': round.badge !== rounds[0].badge }" :cx="xOf(index) + 64" cy="85" r="12" />
-        <text class="tr-badge-text" :x="xOf(index) + 64" y="89.5" text-anchor="middle">{{ round.badge }}</text>
-        <text v-if="index === 1" class="tr-doubt" :x="xOf(index) + COLUMN - 10" y="89" text-anchor="end">did it work?</text>
+        <circle class="tr-badge" :class="{ 'is-one': round.badge !== rounds[0].badge }" :cx="xOf(index) + 58" cy="85" r="12" />
+        <text class="tr-badge-text" :x="xOf(index) + 58" y="89.5" text-anchor="middle">{{ round.badge }}</text>
+        <text v-if="index === 1" class="tr-doubt" :x="xOf(index) + COLUMN - 8" y="89" text-anchor="end">did it work?</text>
 
         <!-- The event after the click -->
         <template v-if="round.action === undefined">
@@ -168,7 +168,7 @@ function roundClass(step: number, index: number): Record<string, boolean> {
 }
 
 .tr-rounds .tr-doubt {
-  font-size: 10px;
+  font-size: 9.5px;
   fill: var(--rs-text-faint);
   font-style: italic;
 }
