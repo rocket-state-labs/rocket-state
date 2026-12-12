@@ -279,3 +279,7 @@ Every page below is plain documentation with runnable samples. Fetch the one for
 - [rocket-state/adapters](https://rocket-state.com/reference/adapters): Reference for what every adapter shares - rocketStateMcp, broadcast(), reportStore(), reportErrors(), redaction, the rules every adapter keeps and recipes for stores with no adapter - and a link to each library's own reference.
 - [Types](https://rocket-state.com/reference/types): Every exported type of Rocket State, grouped, with its definition.
 - [Caveats](https://rocket-state.com/reference/caveats): The details of Rocket State that are easy to trip over, grouped, each with its reason and what to write instead.
+
+## Blog
+
+- [The Rocket State blog](https://rocket-state.com/blog/): How coding agents read the state of a running app, how the Rocket State engine works, what each release adds, and the numbers behind it.

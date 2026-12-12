@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * The foot of the home page: where everything on the site is, in five lists that
- * follow the site's navigation (Why, Agent, Libraries, Engine, Reference), and the
+ * The foot of the home page: where everything on the site is, in six lists that
+ * follow the site's navigation (Why, Agent, Libraries, Engine, Reference, Blog), and the
  * project's own places (its repository, its package). Every link in the
  * lists is a page of this site; the repository's address is the one the site
  * was configured with, which comes from `package.json`.
@@ -29,7 +29,7 @@ const LIBRARY_LINKS: FooterLink[] = [
   })),
 ];
 
-/** The site's navigation, one list per arm: Why, Agent, Libraries, Engine, Reference. */
+/** The site's navigation, one list per arm: Why, Agent, Libraries, Engine, Reference, Blog. */
 const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
   {
     title: 'Why',
@@ -77,6 +77,14 @@ const COLUMNS: Array<{ title: string; links: FooterLink[] }> = [
       { text: 'DevTools', link: '/reference/devtools' },
       { text: 'Types', link: '/reference/types' },
       { text: 'Caveats', link: '/reference/caveats' },
+    ],
+  },
+  {
+    title: 'Blog',
+    links: [
+      { text: 'All articles', link: '/blog/' },
+      { text: 'RSS feed', link: '/blog/feed.xml' },
+      { text: 'JSON Feed', link: '/blog/feed.json' },
     ],
   },
 ];
@@ -236,7 +244,7 @@ const { isRevealed, wasSeenBefore } = useReveal('footer', root);
 
 .rs-lfoot-columns {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 32px 24px;
 }
 

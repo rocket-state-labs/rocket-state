@@ -6,8 +6,9 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The shared parts of the libraries' pages (`docs/.vitepress/theme/hub/`) and each library's own
- * (`theme/libraries/`), its stage's worker and frame included, are TypeScript that the root type
+ * The shared parts of the libraries' pages (`docs/.vitepress/theme/hub/`), each library's own
+ * (`theme/libraries/`), its stage's worker and frame included, and the blog's (`theme/blog/`) are
+ * TypeScript that the root type
  * check does not take in: the theme is Vue, built by VitePress. So they are type-checked here,
  * every `.ts` and `.tsx` file, under the repository's own options, with what the theme needs to
  * be read: Vue as VitePress installs it, a `.vue` file as a component, and an import of a
@@ -15,7 +16,11 @@ import { describe, expect, it } from 'vitest';
  */
 const repositoryFolder = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const themeFolder = join(repositoryFolder, 'docs', '.vitepress', 'theme');
-const checkedFolders = [join(themeFolder, 'hub'), join(themeFolder, 'libraries')];
+const checkedFolders = [
+  join(themeFolder, 'hub'),
+  join(themeFolder, 'libraries'),
+  join(themeFolder, 'blog'),
+];
 
 function listTypeScript(folder: string): string[] {
   return readdirSync(folder).flatMap((name) => {
@@ -44,7 +49,7 @@ const VUE_FILES_TEXT = `declare module '*.vue' {
 }
 `;
 
-describe("the theme's shared parts and each library's own", () => {
+describe("the theme's shared parts, each library's own and the blog's", () => {
   const files = checkedFolders.flatMap(listTypeScript);
 
   it('are there to check, workers and frames among them', () => {

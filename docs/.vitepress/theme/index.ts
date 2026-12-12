@@ -2,6 +2,7 @@ import type { Theme } from 'vitepress';
 import { h } from 'vue';
 import DefaultTheme from 'vitepress/theme';
 import AdapterEntries from './components/AdapterEntries.vue';
+import { blogLayoutSlots, registerBlogComponents } from './blog/register';
 import { registerHubComponents } from './hub/register';
 import AdapterScene from './components/AdapterScene.vue';
 import AddedSize from './components/AddedSize.vue';
@@ -81,6 +82,8 @@ import './styles/docs.css';
 import './styles/home.css';
 import './styles/landing.css';
 import './styles/syntax.css';
+import './styles/blog.css';
+import './styles/blog-article.css';
 
 /** The default VitePress theme, restyled, plus the components the pages use by name. */
 const theme: Theme = {
@@ -94,7 +97,12 @@ const theme: Theme = {
     h(DefaultTheme.Layout, null, {
       'nav-bar-title-after': () => h(RocketMark),
       'nav-bar-content-after': () => h(VersionSwitcher),
-      'doc-before': () => [h(OldVersionNotice), h(DocEyebrow)],
+      'doc-before': () => [h(OldVersionNotice), h(DocEyebrow), blogLayoutSlots['doc-before']()],
+      'layout-top': blogLayoutSlots['layout-top'],
+      'doc-top': blogLayoutSlots['doc-top'],
+      'doc-after': blogLayoutSlots['doc-after'],
+      'doc-bottom': blogLayoutSlots['doc-bottom'],
+      'layout-bottom': blogLayoutSlots['layout-bottom'],
     }),
   enhanceApp({ app, router, siteData }) {
     // An older version has no home page of its own (the home page sells the newest): a move to
@@ -112,6 +120,7 @@ const theme: Theme = {
       };
     }
     registerHubComponents(app);
+    registerBlogComponents(app);
     app.component('AdapterEntries', AdapterEntries);
     app.component('AdapterScene', AdapterScene);
     app.component('AddedSize', AddedSize);

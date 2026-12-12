@@ -185,12 +185,14 @@ function buildFromTag(version, outDir) {
 
 /**
  * What only the newest version carries: the index for agents, the sitemap, the list of versions,
- * and `_redirects`, which Cloudflare Pages reads from the root alone: an old tag's copy under
- * `v/<major>/` would only be a stale list of the old addresses of its time.
+ * `robots.txt`, and `_redirects` and `_headers`, which Cloudflare Pages reads from the root
+ * alone: an old tag's copy under `v/<major>/` would only be a stale list of its time. And the
+ * blog, which is not versioned: a tag built after the blog leaves it out by itself
+ * (`blogVersion.ts`), and this takes out what a tag's `docs/public/blog/` would bring.
  */
 function stripLatestOnlyFiles(outDir) {
-  for (const name of ['llms.txt', 'sitemap.xml', 'versions.json', '_redirects']) {
-    rmSync(join(outDir, name), { force: true });
+  for (const name of ['llms.txt', 'sitemap.xml', 'versions.json', '_redirects', '_headers', 'robots.txt', 'blog']) {
+    rmSync(join(outDir, name), { recursive: true, force: true });
   }
 }
 

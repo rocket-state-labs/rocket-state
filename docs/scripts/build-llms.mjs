@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readArticleFiles } from './blog-articles.mjs';
 import { loadSidebar } from './load-sidebar.mjs';
 
 const docsDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -108,6 +109,15 @@ for (const section of nav) {
   for (const group of sidebarOf(section.link)) {
     addGroup(section.text, group.text, group.items, (page) => ownAddress.test(page.route));
   }
+}
+// The blog: each published article, newest first, with its date and its copy in plain Markdown
+// (a draft is never listed: it is not on the site)
+const { modules, articles } = await readArticleFiles();
+const published = modules.posts.visiblePosts(articles.map(modules.posts.toBlogPost), { includeDrafts: false });
+lines.push('', '## Blog', '', `- [${modules.site.BLOG_TITLE}](${SITE}/blog/): ${modules.site.BLOG_DESCRIPTION}`);
+for (const post of published) {
+  const dates = post.updated === undefined ? `published ${post.date}` : `published ${post.date}, updated ${post.updated}`;
+  lines.push(`- [${post.title}](${SITE}${post.url}) (${dates}, Markdown: ${SITE}${post.url}.md): ${post.description}`);
 }
 const text = `${lines.join('\n')}\n`;
 

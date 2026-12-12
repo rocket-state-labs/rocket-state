@@ -8,6 +8,8 @@
 //   5. Every recorded run the home page's scenes are drawn from was made on the releases
 //      that are installed. (The tests of the site step aside when another React is
 //      installed, for the compatibility runs: this is what notices a recording gone stale.)
+//   6. Every article of the blog keeps the contract it is written against, and its pictures
+//      are up to date (check-blog.mjs).
 //
 //   node docs/scripts/check-docs.mjs        exits 1 and lists every problem it finds
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -15,6 +17,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { blogTopicRoutes, checkBlog } from './check-blog.mjs';
 import { loadSidebar } from './load-sidebar.mjs';
 
 const docsDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -272,6 +275,11 @@ const pages = files.map((file) => {
 const headingIdsByRoute = new Map(
   pages.map((page) => [page.route, readHeadingIds(page.withoutCode)]),
 );
+// A topic's page of the blog is made from one file for every topic with a published article
+// (`blog/topics/[topic].md`); its headings are drawn by `BlogTopicPage.vue`
+for (const route of await blogTopicRoutes()) {
+  headingIdsByRoute.set(route, new Set(['articles', 'other-topics']));
+}
 
 let sampleCount = 0;
 for (const page of pages) {
@@ -298,6 +306,23 @@ const sidebarLinks = [
 ];
 for (const link of sidebarLinks) {
   checkLink(sidebarPath, link, headingIdsByRoute, 'sidebar entry');
+}
+
+// The pages of the docs an article of each topic leads into at its end
+const { TOPICS } = await import(join(docsDir, '.vitepress/theme/blog/topics.ts'));
+const topicsFile = join(docsDir, '.vitepress/theme/blog/topics.ts');
+for (const topic of TOPICS) {
+  for (const page of topic.nextPages) {
+    checkLink(topicsFile, page.link, headingIdsByRoute, `the next page of the topic "${topic.id}"`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The blog's articles: their contract and their pictures
+// ---------------------------------------------------------------------------
+
+for (const { file, message } of await checkBlog()) {
+  report(file, message);
 }
 
 // ---------------------------------------------------------------------------

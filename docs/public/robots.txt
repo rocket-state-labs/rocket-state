@@ -1,0 +1,87 @@
+# robots.txt for rocket-state.com
+#
+# Every page of this site is public documentation, written to be found, read and quoted. Search
+# engines and AI products alike are welcome to crawl all of it, to use it to answer questions,
+# and to learn from it. The crawlers of the AI products are named one by one below, each by the
+# token its own vendor documents, so that no rule written for another crawler can ever apply to
+# them by mistake.
+#
+# The content signals below are those of the Content Signals Policy (https://contentsignals.org),
+# released by Cloudflare under CC0. Its text follows.
+#
+# As a condition of accessing this website, you agree to abide by the
+# following content signals:
+#
+# (a)  If a content-signal = yes, you may collect content for the
+#      corresponding use.
+# (b)  If a content-signal = no, you may not collect content for the
+#      corresponding use.
+# (c)  If the website operator does not include a content signal for a
+#      corresponding use, the website operator neither grants nor restricts
+#      permission via content signal with respect to the corresponding use.
+#
+# The content signals and their meanings are:
+#
+# search: building a search index and providing search results (e.g., returning
+#         hyperlinks and short excerpts from your website's contents). Search
+#         does not include providing AI-generated search summaries.
+# ai-input: inputting content into one or more AI models (e.g., retrieval
+#           augmented generation, grounding, or other real-time taking of
+#           content for generative AI search answers).
+# ai-train: training or fine-tuning AI models.
+#
+# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF
+# RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT
+# AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.
+#
+# One group for every crawler: the named ones and everyone else (*) read the same signals and
+# the same rule. The tokens were taken from each vendor's own documentation on 2026-12-11:
+#
+#   OpenAI       GPTBot, OAI-SearchBot, ChatGPT-User
+#   Anthropic    ClaudeBot, Claude-SearchBot, Claude-User
+#   Perplexity   PerplexityBot, Perplexity-User
+#   Google       Googlebot, Google-Extended, GoogleOther, Google-CloudVertexBot
+#   Apple        Applebot, Applebot-Extended
+#   Common Crawl CCBot
+#   Meta         meta-externalagent, meta-webindexer, meta-externalfetcher
+#   Amazon       Amazonbot, Amzn-SearchBot, Amzn-User
+#   Mistral      MistralAI-Training, MistralAI-Index, MistralAI-User
+#   DuckDuckGo   DuckDuckBot, DuckAssistBot
+#   You.com      YouBot
+#   Diffbot      Diffbot
+#   Ai2          AI2Bot
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: GoogleOther
+User-agent: Google-CloudVertexBot
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: meta-webindexer
+User-agent: meta-externalfetcher
+User-agent: Amazonbot
+User-agent: Amzn-SearchBot
+User-agent: Amzn-User
+User-agent: MistralAI-Training
+User-agent: MistralAI-Index
+User-agent: MistralAI-User
+User-agent: DuckDuckBot
+User-agent: DuckAssistBot
+User-agent: YouBot
+User-agent: Diffbot
+User-agent: AI2Bot
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+Sitemap: https://rocket-state.com/sitemap.xml

@@ -2,13 +2,20 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type DefaultTheme, defineConfigWithTheme, postcssIsolateStyles } from 'vitepress';
+import { removeBlogFromOlderVersion, writeBlogOutput } from './blogOutput';
+import { siteSocial, transformBlogPage } from './blogPages';
+import { includesDrafts, loadPosts } from './blogPosts';
+import { blogExclusions, blogNavItem } from './blogVersion';
 import { darkCodeTheme, lightCodeTheme } from './codeThemes';
 import { readDocsVersion } from './docsVersion';
+import { socialHead } from './socialHead';
+import { listArticleFiles } from './theme/blog/blogFiles';
+import { lastChanged } from './theme/blog/posts';
+import { BLOG_PATH, SITE_URL, topicPath } from './theme/blog/site';
 import { stageFrames } from './theme/hub/stage/stageFrames';
 import { nav, sidebar } from './sidebar';
 import type { RocketThemeConfig } from './theme/versions';
 
-const SITE_URL = 'https://rocket-state.com';
 const SITE_DESCRIPTION =
   'State your AI can actually see. Reactive state for React and TypeScript: one command lets a ' +
   'coding agent read what changed, who changed it and what that woke up.';
@@ -60,6 +67,9 @@ function findStartPage(): string {
 
 const startPage = findStartPage();
 
+/** The header's links, with the blog's pointed at the site's root in an older version. */
+const versionedNav = nav.map((item) => ('text' in item && item.text === 'Blog' ? blogNavItem(docsVersion) : item));
+
 /**
  * The live demos on the site run the library's source, so they can never show behaviour that
  * differs from the code in this repository. The frames of the libraries' live stages resolve
@@ -85,6 +95,30 @@ const siteAliases = [
   { find: /^@benchmarks\/(.*)$/, replacement: fromRepoRoot('benchmarks/$1') },
 ];
 
+/**
+ * The sitemap's date for a page of the blog is the date its articles carry (`updated`, else
+ * `date`), never the time of a commit: articles are squash-merged, and a fix of a typo is no news.
+ * A topic's date and the index's are those of their newest article.
+ */
+async function datedBlogSitemap<Item extends { url: string; lastmod?: string | number | Date }>(
+  items: Item[],
+): Promise<Item[]> {
+  const posts = await loadPosts({ includeDrafts: false });
+  const newestOf = (chosen: typeof posts): string | undefined =>
+    chosen.map(lastChanged).sort().reverse()[0];
+  return items.map((item) => {
+    const path = `/${item.url.replace(/^\//, '')}`;
+    if (!path.startsWith(BLOG_PATH)) {
+      return item;
+    }
+    const post = posts.find((candidate) => candidate.url === path);
+    const ofTopic = posts.filter((candidate) => topicPath(candidate.topic) === path);
+    const lastmod =
+      post !== undefined ? lastChanged(post) : newestOf(path === BLOG_PATH ? posts : ofTopic);
+    return lastmod === undefined ? item : { ...item, lastmod };
+  });
+}
+
 export default defineConfigWithTheme<RocketThemeConfig>({
   // The site opens dark for a first visit. A visitor who picks light with the switch
   // in the header keeps light: the choice is remembered in their browser.
@@ -100,22 +134,33 @@ export default defineConfigWithTheme<RocketThemeConfig>({
   lastUpdated: true,
   // Dead-link checking stays on: a broken internal link fails the build.
   ignoreDeadLinks: false,
+  // The blog is the newest version's alone, and a draft is shown by `vitepress dev` only
+  srcExclude: blogExclusions(docsVersion, listArticleFiles(fromRepoRoot('docs')), {
+    includeDrafts: includesDrafts(),
+  }),
   // Search engines are given the newest version only: an older one has no sitemap
-  ...(docsVersion.isLatest ? { sitemap: { hostname: SITE_URL } } : {}),
+  ...(docsVersion.isLatest
+    ? { sitemap: { hostname: SITE_URL, transformItems: datedBlogSitemap } }
+    : {}),
+  // What a page tells a link preview (`og:type`, `og:image` and the rest) is each page's own,
+  // written once per page in `transformPageData` (`socialHead.ts`): none of it is here
   head: [
     ['meta', { name: 'theme-color', content: '#16181c' }],
-    ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Rocket State' }],
-    ['meta', { property: 'og:image', content: `${SITE_URL}/og-image.png` }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     // The home page hides a section until the reader scrolls to it, which only a script can
     // undo. This marks the page as having scripts, so that without them nothing is hidden.
     ['script', {}, "document.documentElement.classList.add('rs-js')"],
   ],
-  transformPageData(pageData) {
+  async transformPageData(pageData) {
     const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '');
     pageData.frontmatter.head ??= [];
+    const blogSocial = await transformBlogPage(pageData);
+    const url = docsVersion.isLatest ? `${SITE_URL}/${path}` : undefined;
+    pageData.frontmatter.head.push(
+      ...socialHead(blogSocial ?? siteSocial(pageData, SITE_DESCRIPTION, url)),
+    );
     if (docsVersion.isLatest) {
       // One canonical URL per page, on the real domain, whatever host served the build
       pageData.frontmatter.head.push(['link', { rel: 'canonical', href: `${SITE_URL}/${path}` }]);
@@ -140,10 +185,12 @@ export default defineConfigWithTheme<RocketThemeConfig>({
   // The version menu reads the list of versions from the site root. A build of the newest
   // alone (`pnpm docs:build`) lists itself; `docs/scripts/build-versions.mjs` writes the full
   // list over it when it adds the older versions.
-  buildEnd(siteConfig) {
+  async buildEnd(siteConfig) {
     if (!docsVersion.isLatest) {
+      removeBlogFromOlderVersion(siteConfig.outDir);
       return;
     }
+    await writeBlogOutput(siteConfig.srcDir, siteConfig.outDir);
     const versions = [{ label: docsVersion.label, path: '' }];
     writeFileSync(join(siteConfig.outDir, 'versions.json'), `${JSON.stringify({ versions })}\n`);
   },
@@ -188,7 +235,7 @@ export default defineConfigWithTheme<RocketThemeConfig>({
       startPage,
       releaseNotes: repositoryUrl === undefined ? undefined : `${repositoryUrl}/releases`,
     },
-    nav,
+    nav: versionedNav,
     sidebar,
     search: {
       provider: 'local',

@@ -422,4 +422,7 @@ export const nav: DefaultTheme.NavItem[] = [
   { text: 'Libraries', activeMatch: '^/libraries/', items: libraryMenu },
   { text: 'Engine', link: '/learn/quickstart', activeMatch: '^/(learn|from|recipes)/' },
   { text: 'Reference', link: '/reference/cheat-sheet', activeMatch: '^/reference/' },
+  // (The blog is not versioned: an older version's build points this at the site's root,
+  // `blogNavItem` in `blogVersion.ts`)
+  { text: 'Blog', link: '/blog/', activeMatch: '^/blog/' },
 ];
