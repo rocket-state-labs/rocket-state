@@ -1,0 +1,15 @@
+{
+  "events": [
+    {
+      "id": 5858879412002,
+      "type": "redux/Shop",
+      "action": { "type": "cart/added", "payload": { "id": "fuel-cell", "price": 40 } },
+      "changes": [
+        { "path": "Shop.cart.items[0]", "after": { "id": "fuel-cell", "price": 40 } },
+        { "path": "Shop.cart.total", "before": 0, "after": 40 }
+      ]
+    }
+  ],
+  "cursor": "5858879413-5858879412002",
+  "timedOut": false
+}
