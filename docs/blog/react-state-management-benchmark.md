@@ -52,7 +52,7 @@ The harness measures <Fact name="benchmark.appCount" /> apps for <Fact name="ben
 | [MobX](https://mobx.js.org/README.html) | <Fact name="benchmark.mobxVersion" /> with mobx-react-lite <Fact name="benchmark.mobxReactLiteVersion" /> | official app | "simple, scalable state management" |
 | [Redux Toolkit](https://redux.js.org/toolkit/) | <Fact name="benchmark.reduxToolkitVersion" /> with react-redux <Fact name="benchmark.reactReduxVersion" /> | written for this comparison, using `configureStore` and `createSlice` | "the official, opinionated, batteries-included toolset" for Redux |
 | [Redux](https://redux.js.org/) | <Fact name="benchmark.reduxVersion" /> with react-redux <Fact name="benchmark.reactReduxVersion" /> | official app | "predictable and maintainable global state management" |
-| [Recoil](https://github.com/facebookexperimental/Recoil) | <Fact name="benchmark.recoilVersion" /> | written for this comparison | "experimental"; the repository was archived on 1 January 2025 |
+| [Recoil](https://github.com/facebookexperimental/Recoil) | <Fact name="benchmark.recoilVersion" /> | written for this comparison | "experimental"; the repository was archived in 2025 |
 
 We read each library's own front page or introduction for the last column. Two details matter. Recoil does not run on React 19, so its app alone uses React <Fact name="benchmark.react18Version" />; every other app uses React <Fact name="benchmark.reactVersion" />. And the Jotai, Redux Toolkit and Recoil apps are ours, written the way each library's documentation teaches; each is a short file in `benchmarks/krausest/apps/`. Newer releases of Redux Toolkit (2.16.0), Jotai (3.1.0) and MobX (7.1.8) have since been published; the other versions measured were the latest when we wrote this.
 

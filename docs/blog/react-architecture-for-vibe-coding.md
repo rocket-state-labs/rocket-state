@@ -37,7 +37,7 @@ Four words appear in the code, so here they are in plain terms. A **pod** is a r
 
 ## What counts as architecture here, and why would it matter to an agent?
 
-Architecture, in this article, is three decisions: where each piece of state lives, who may write it, and how data enters and leaves the app. The term "vibe coding" is Andrej Karpathy's, from February 2025, [according to Wikipedia](https://en.wikipedia.org/wiki/Vibe_coding).
+Architecture, in this article, is three decisions: where each piece of state lives, who may write it, and how data enters and leaves the app. The term "vibe coding" is Andrej Karpathy's, from 2025, [according to Wikipedia](https://en.wikipedia.org/wiki/Vibe_coding).
 
 Why would that matter to an agent? Addy Osmani wrote that [AI handles simple tasks well and then falls off a cliff](https://addyosmani.com/blog/how-good-is-ai-at-coding-react-really/) as complexity rises, and his summary names state management and design taste among the places it breaks. Our reasoning is plain: an agent edits what it can see, so a layout where a change to the cart stays inside the cart's folder makes each change smaller and easier to review.
 

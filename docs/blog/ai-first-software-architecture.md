@@ -35,7 +35,7 @@ We build Rocket State, an open-source MCP server (MCP, the Model Context Protoco
 
 ## What does "AI-first architecture" mean here?
 
-Several of the pages we found use the phrase for software that contains AI. O'Reilly Radar's July 2025 piece, for one, is about systems built around AI, with APIs that describe themselves to agents. This essay is about the other direction: the code base an agent edits and debugs. It argues from one run, so it is an opinion.
+Several of the pages we found use the phrase for software that contains AI. O'Reilly Radar's 2025 piece, for one, is about systems built around AI, with APIs that describe themselves to agents. This essay is about the other direction: the code base an agent edits and debugs. It argues from one run, so it is an opinion.
 
 ## What can an agent read in a shared store?
 
@@ -87,7 +87,7 @@ The server listens on <Fact name="architecture.host" />, keeps events in memory,
 
 ## What are the objections, and what answers them?
 
-**Stronger models need less help.** A stronger agent can add a log line, rerun the app and read what it printed. What named writes and small domains save it is the loop: the order in which writes ran is in no file, so some of the gap is information, not reasoning. An August 2026 arXiv paper points the same way: over 90 trials of five formats for architecture specifications, across six models, format barely mattered for the strongest models and a lot for weaker ones. It tested specifications, not runtime state, so it is an analogy.
+**Stronger models need less help.** A stronger agent can add a log line, rerun the app and read what it printed. What named writes and small domains save it is the loop: the order in which writes ran is in no file, so some of the gap is information, not reasoning. A 2026 arXiv paper points the same way: over 90 trials of five formats for architecture specifications, across six models, format barely mattered for the strongest models and a lot for weaker ones. It tested specifications, not runtime state, so it is an analogy.
 
 **It is good engineering made explicit.** One meaning per field and named writes predate agents. The new part is a reader who pays per token and cannot ask a colleague.
 

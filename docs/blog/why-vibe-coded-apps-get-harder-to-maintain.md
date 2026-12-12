@@ -35,7 +35,7 @@ We build Rocket State, an open-source MCP server that lets a coding agent read w
 
 ## Why do vibe-coded apps get harder to maintain as they grow?
 
-Vibe coding is a way of building software in which you describe what you want in plain language, an AI writes the code, and you steer with follow-up prompts, often without reading every line. Andrej Karpathy coined the term in February 2025, according to [Wikipedia's summary](https://en.wikipedia.org/wiki/Vibe_coding). Each prompt asks for one more feature, and the result is judged by whether the screen works.
+Vibe coding is a way of building software in which you describe what you want in plain language, an AI writes the code, and you steer with follow-up prompts, often without reading every line. Andrej Karpathy coined the term in 2025, according to [Wikipedia's summary](https://en.wikipedia.org/wiki/Vibe_coding). Each prompt asks for one more feature, and the result is judged by whether the screen works.
 
 That process has no step where anyone looks at the whole: a new feature is written next to the old ones so that it works now. Here are five patterns we look for. When one of them has already caused a bug, [the complete guide to debugging vibe-coded applications](/blog/debugging-vibe-coded-applications) covers how to find it; this article is about taking the pattern apart:
 
