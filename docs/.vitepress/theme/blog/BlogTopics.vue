@@ -33,7 +33,7 @@ const shown = computed(() => topicsInUse.value.filter((entry) => entry.topic.id 
 <style scoped>
 .rs-btopics {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -42,11 +42,11 @@ const shown = computed(() => topicsInUse.value.filter((entry) => entry.topic.id 
 
 .rs-btopic {
   position: relative;
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   margin: 0;
-  padding: 12px;
+  padding: 10px;
   border: 1px solid var(--rs-border);
   border-radius: 16px;
   background: var(--rs-paper);
@@ -62,22 +62,22 @@ const shown = computed(() => topicsInUse.value.filter((entry) => entry.topic.id 
 }
 
 .rs-btopic-cover {
-  align-self: start;
   border-radius: 10px;
-  aspect-ratio: 1;
+  aspect-ratio: 16 / 10;
 }
 
-/* A square crop of the cover, toward its world */
+/* A crop of the cover toward its world */
 .rs-btopic-cover :deep(.rs-bcover-art) {
   object-position: 72% 50%;
 }
 
 .rs-btopic-body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  padding: 2px 4px 2px 0;
+  padding: 0 6px 6px;
 }
 
 .rs-btopic h3 {
@@ -127,6 +127,17 @@ const shown = computed(() => topicsInUse.value.filter((entry) => entry.topic.id 
   font-family: var(--rs-font-mono);
   font-size: 11.5px;
   color: var(--rs-orange-deep);
+}
+
+@media (max-width: 480px) {
+  .rs-btopics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .rs-btopic p {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -51,6 +51,15 @@
   display: none;
 }
 
+/*
+ * VitePress's bar under the header on a narrow screen ("On this page") is drawn only once the
+ * page has run, which would push the article down as it loads. An article's outline is beside
+ * it on a wide screen; on a phone the reading line at the top says where the reader is.
+ */
+.rs-blog .VPLocalNav {
+  display: none;
+}
+
 /* The way into the docs and the articles after it, across the page */
 .rs-blog-article .rs-bfoot {
   margin-top: 72px;

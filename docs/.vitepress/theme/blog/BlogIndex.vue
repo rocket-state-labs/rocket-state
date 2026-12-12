@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /**
  * The blog's index (`/blog/`). Its header is the home page's hero: the words on one side and,
- * where the hero plays its scene, the newest article. Then every other article as a card, the
- * topics, and the feeds. Before the first article is published it is still a finished page: the
- * picture beside the words is a launch that says the first article is coming.
+ * where the hero plays its scene, the newest article. Then the topics, every other article as a
+ * card, and the feeds. Before the first article is published it is still a finished page: the
+ * picture beside the words is a launch that says the first article is coming. The topics come
+ * before the list, as its way in when it grows long.
  */
 import { computed } from 'vue';
 import BlogCard from './BlogCard.vue';
@@ -25,7 +26,7 @@ const others = computed(() => posts.slice(1));
   <div class="rs-blog-page">
     <BlogPageHeader title="The Rocket State" underlined="blog" :lede="BLOG_DESCRIPTION">
       <template #trail>
-        <p class="rs-bpage-eyebrow">Field notes from the team that builds it</p>
+        <p class="rs-bpage-eyebrow">Field notes from the team</p>
       </template>
       <BlogFeedLinks />
       <template #art>
@@ -36,15 +37,15 @@ const others = computed(() => posts.slice(1));
 
     <div class="rs-bpage-body">
       <template v-if="newest !== undefined">
+        <section v-if="topicsInUse.length > 0" class="rs-bpage-section" aria-labelledby="topics">
+          <h2 id="topics" class="rs-bpage-section-title">Topics</h2>
+          <BlogTopics />
+        </section>
         <section v-if="others.length > 0" class="rs-bpage-section" aria-labelledby="every-article">
           <h2 id="every-article" class="rs-bpage-section-title">Every article</h2>
           <div class="rs-bpage-cards">
             <BlogCard v-for="post in others" :key="post.slug" :post="post" />
           </div>
-        </section>
-        <section v-if="topicsInUse.length > 0" class="rs-bpage-section" aria-labelledby="topics">
-          <h2 id="topics" class="rs-bpage-section-title">Topics</h2>
-          <BlogTopics />
         </section>
       </template>
       <BlogFeeds />

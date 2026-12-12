@@ -90,6 +90,7 @@ const WHILE_YOU_WAIT = [
   font-weight: 600;
   letter-spacing: -0.04em;
   color: #ffffff;
+  text-wrap: balance;
 }
 
 .rs-bempty-words > p:not(.rs-bempty-label) {

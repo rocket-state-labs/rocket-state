@@ -94,7 +94,9 @@ export async function transformBlogPage(pageData: PageData): Promise<SocialPage 
   frontmatter.pageClass = `rs-landing rs-blog rs-blog-${kind}`;
   frontmatter.sidebar = false;
   frontmatter.editLink = false;
+  // A date of the blog is typed in the article, never read from git (pull requests are squashed)
   frontmatter.lastUpdated = false;
+  delete pageData.lastUpdated;
   frontmatter.prev = false;
   frontmatter.next = false;
   head.push(...FEED_LINKS);
@@ -102,6 +104,7 @@ export async function transformBlogPage(pageData: PageData): Promise<SocialPage 
 
   if (kind === 'index') {
     pageData.title = BLOG_TITLE;
+    pageData.titleTemplate = false;
     pageData.description = BLOG_DESCRIPTION;
     Object.assign(frontmatter, { title: BLOG_TITLE, description: BLOG_DESCRIPTION, titleTemplate: false, aside: false });
     head.push(jsonLd(blogData(posts)), jsonLd(breadcrumbData([HOME, BLOG])));
@@ -113,6 +116,7 @@ export async function transformBlogPage(pageData: PageData): Promise<SocialPage 
     if (topic === undefined) return undefined;
     const ofTopic = posts.filter((post) => post.topic === topic.id);
     pageData.title = topic.name;
+    pageData.titleTemplate = ':title · Rocket State blog';
     pageData.description = topic.description;
     Object.assign(frontmatter, { title: topic.name, description: topic.description, titleTemplate: ':title · Rocket State blog', aside: false });
     const trail = [HOME, BLOG, { name: topic.name, path: topicPath(topic.id) }];

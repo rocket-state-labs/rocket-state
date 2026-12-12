@@ -115,7 +115,10 @@ async function datedBlogSitemap<Item extends { url: string; lastmod?: string | n
     const ofTopic = posts.filter((candidate) => topicPath(candidate.topic) === path);
     const lastmod =
       post !== undefined ? lastChanged(post) : newestOf(path === BLOG_PATH ? posts : ofTopic);
-    return lastmod === undefined ? item : { ...item, lastmod };
+    // The blog's index before its first article has no date of its own (not a commit's)
+    const dated = { ...item, lastmod };
+    if (lastmod === undefined) delete dated.lastmod;
+    return dated;
   });
 }
 
