@@ -90,7 +90,7 @@ An adapter sees a store from outside: it is handed what the store holds after ea
 
 ## What does a component that reads one field look like?
 
-A narrowly subscribed component reads only the field it shows, so React renders it only when that field changes. The per-field bookkeeping that lets an event name `Cart.items` is what makes this possible. We rendered the cart with three components, each wrapped in React's `Profiler`, and counted updates after each write. These are counts, not timings.
+A narrowly subscribed component reads only the field it shows, so React renders it only when that field changes. The per-field bookkeeping that lets an event name `Cart.items` is what makes this possible. We rendered the cart with three components, each wrapped in React's <code>&lt;Profiler&gt;</code>, and counted updates after each write. These are counts, not timings.
 
 ```tsx
 const itemCount = usePodValue(() => cart$.items.get().length); // CartBadge
