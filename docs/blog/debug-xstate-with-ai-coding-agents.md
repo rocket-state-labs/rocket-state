@@ -117,7 +117,7 @@ Write the expected transition as a test, and run it before and after the fix. XS
 
 <<< @/../recipes/blog/debug-xstate-with-ai-coding-agents/checkout.spec.ts#test
 
-The second test sends a payment of `2000` and expects `pending`. Run with `node --import tsx --test checkout.spec.ts`. On the original machine the first test fails (<code>actual <Fact name="xstateDebug.testActual" /></code>, <code>expected <Fact name="xstateDebug.testExpected" /></code>) and the second passes, because the broken guard also refuses a short payment. On the fixed machine both pass. The second test stops a future "fix" from confirming every payment.
+The second test sends a payment of `2000` and expects `pending`. Run with `node --test checkout.spec.ts`: a current Node runs TypeScript files as they are, and an older one needs `--import tsx` in front of `--test`. On the original machine the first test fails (<code>actual <Fact name="xstateDebug.testActual" /></code>, <code>expected <Fact name="xstateDebug.testExpected" /></code>) and the second passes, because the broken guard also refuses a short payment. On the fixed machine both pass. The second test stops a future "fix" from confirming every payment.
 
 Then we ran the app again with the fixed machine. The same `PAYMENT_SUCCEEDED` event had `changes`: `Checkout.value` from `pending` to `confirmed`, `Checkout.status` from `active` to `done`, and the two `handles` entries removed.
 

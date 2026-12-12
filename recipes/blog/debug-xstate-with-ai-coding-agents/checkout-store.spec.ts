@@ -1,6 +1,6 @@
 // checkout-store.spec.ts: the same expectation for the store. Send, then read the context.
-//   node --import tsx --test checkout-store.spec.ts                                     (the original store)
-//   STORE=./checkout-store-fixed.ts node --import tsx --test checkout-store.spec.ts     (the fixed one)
+//   node --test checkout-store.spec.ts                                     (the original store)
+//   STORE=./checkout-store-fixed.ts node --test checkout-store.spec.ts     (the fixed one)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 

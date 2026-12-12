@@ -1,7 +1,7 @@
 // checkout.spec.ts: the transition the agent expected, written down as a test. `initialTransition`
 // and `transition` are pure: no actor, no timer, no session.
-//   node --import tsx --test checkout.spec.ts                                       (the original machine)
-//   MACHINE=./checkout-machine-fixed.ts node --import tsx --test checkout.spec.ts   (the fixed one)
+//   node --test checkout.spec.ts                                       (the original machine)
+//   MACHINE=./checkout-machine-fixed.ts node --test checkout.spec.ts   (the fixed one)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { initialTransition, transition } from 'xstate';
