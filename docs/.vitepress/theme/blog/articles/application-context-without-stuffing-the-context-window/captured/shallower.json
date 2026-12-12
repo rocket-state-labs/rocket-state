@@ -1,0 +1,4 @@
+{
+  "depthUsed": 2,
+  "shallower": "Shown 2 levels deep instead of 4 to fit \"maxChars\": ask for a deeper part with \"path\", or raise \"maxChars\" (up to 60000)"
+}

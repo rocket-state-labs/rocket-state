@@ -1,0 +1,2743 @@
+{
+  "article": "application-context-without-stuffing-the-context-window",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "452c074",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0"
+    }
+  },
+  "runs": {
+    "measure": {
+      "name": "measure",
+      "app": "recipes/blog/application-context-without-stuffing-the-context-window/shop.mjs",
+      "screen": [
+        "whole state as JSON: 170070 characters"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55377",
+            "appsReportTo": "http://127.0.0.1:55377/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:02:14.562Z",
+            "lastReportReceived": "2026-12-12T05:02:15.326Z",
+            "cursor": "3881588056-3881588055017",
+            "eventsHeld": 17,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Clock",
+                "source": "zustand",
+                "events": 16,
+                "msSinceLastChange": 39
+              },
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 787
+              }
+            ],
+            "labelledPods": [
+              "Shop",
+              "Clock"
+            ]
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "3881588056-3881588055046",
+            "state": {
+              "Shop": {
+                "products": [
+                  {
+                    "id": "sku-0000",
+                    "name": "fuel cell mk 1",
+                    "description": "A fuel cell for small orbital craft, model 0000. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 20,
+                    "stock": 3,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0001",
+                    "name": "antenna mk 1",
+                    "description": "A antenna for small orbital craft, model 0001. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 25,
+                    "stock": 4,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0002",
+                    "name": "thruster mk 1",
+                    "description": "A thruster for small orbital craft, model 0002. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 30,
+                    "stock": 5,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0003",
+                    "name": "gyroscope mk 1",
+                    "description": "A gyroscope for small orbital craft, model 0003. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 35,
+                    "stock": 6,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0004",
+                    "name": "solar panel mk 1",
+                    "description": "A solar panel for small orbital craft, model 0004. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 40,
+                    "stock": 7,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0005",
+                    "name": "heat shield mk 1",
+                    "description": "A heat shield for small orbital craft, model 0005. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 45,
+                    "stock": 8,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0006",
+                    "name": "valve mk 1",
+                    "description": "A valve for small orbital craft, model 0006. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 50,
+                    "stock": 9,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0007",
+                    "name": "battery mk 1",
+                    "description": "A battery for small orbital craft, model 0007. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 55,
+                    "stock": 10,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0008",
+                    "name": "fuel cell mk 2",
+                    "description": "A fuel cell for small orbital craft, model 0008. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 60,
+                    "stock": 11,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0009",
+                    "name": "antenna mk 2",
+                    "description": "A antenna for small orbital craft, model 0009. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 65,
+                    "stock": 12,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0010",
+                    "name": "thruster mk 2",
+                    "description": "A thruster for small orbital craft, model 0010. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 70,
+                    "stock": 13,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0011",
+                    "name": "gyroscope mk 2",
+                    "description": "A gyroscope for small orbital craft, model 0011. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 75,
+                    "stock": 3,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0012",
+                    "name": "solar panel mk 2",
+                    "description": "A solar panel for small orbital craft, model 0012. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 80,
+                    "stock": 4,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0013",
+                    "name": "heat shield mk 2",
+                    "description": "A heat shield for small orbital craft, model 0013. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 85,
+                    "stock": 5,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0014",
+                    "name": "valve mk 2",
+                    "description": "A valve for small orbital craft, model 0014. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 90,
+                    "stock": 6,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0015",
+                    "name": "battery mk 2",
+                    "description": "A battery for small orbital craft, model 0015. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 95,
+                    "stock": 7,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0016",
+                    "name": "fuel cell mk 3",
+                    "description": "A fuel cell for small orbital craft, model 0016. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 100,
+                    "stock": 8,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0017",
+                    "name": "antenna mk 3",
+                    "description": "A antenna for small orbital craft, model 0017. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 20,
+                    "stock": 9,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0018",
+                    "name": "thruster mk 3",
+                    "description": "A thruster for small orbital craft, model 0018. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 25,
+                    "stock": 10,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  {
+                    "id": "sku-0019",
+                    "name": "gyroscope mk 3",
+                    "description": "A gyroscope for small orbital craft, model 0019. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                    "price": 30,
+                    "stock": 11,
+                    "tags": "[list of 2]",
+                    "specs": "{object with 3 keys}"
+                  },
+                  "… (+380 more items)"
+                ],
+                "orders": [
+                  {
+                    "id": "order-1000",
+                    "placedOn": "2026-11-01",
+                    "status": "open",
+                    "lines": "[list of 3]",
+                    "total": 100
+                  },
+                  {
+                    "id": "order-1001",
+                    "placedOn": "2026-11-02",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 101
+                  },
+                  {
+                    "id": "order-1002",
+                    "placedOn": "2026-11-03",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 102
+                  },
+                  {
+                    "id": "order-1003",
+                    "placedOn": "2026-11-04",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 103
+                  },
+                  {
+                    "id": "order-1004",
+                    "placedOn": "2026-11-05",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 104
+                  },
+                  {
+                    "id": "order-1005",
+                    "placedOn": "2026-11-06",
+                    "status": "open",
+                    "lines": "[list of 3]",
+                    "total": 105
+                  },
+                  {
+                    "id": "order-1006",
+                    "placedOn": "2026-11-07",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 106
+                  },
+                  {
+                    "id": "order-1007",
+                    "placedOn": "2026-11-08",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 107
+                  },
+                  {
+                    "id": "order-1008",
+                    "placedOn": "2026-11-09",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 108
+                  },
+                  {
+                    "id": "order-1009",
+                    "placedOn": "2026-11-10",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 109
+                  },
+                  {
+                    "id": "order-1010",
+                    "placedOn": "2026-11-11",
+                    "status": "open",
+                    "lines": "[list of 3]",
+                    "total": 110
+                  },
+                  {
+                    "id": "order-1011",
+                    "placedOn": "2026-11-12",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 111
+                  },
+                  {
+                    "id": "order-1012",
+                    "placedOn": "2026-11-13",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 112
+                  },
+                  {
+                    "id": "order-1013",
+                    "placedOn": "2026-11-14",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 113
+                  },
+                  {
+                    "id": "order-1014",
+                    "placedOn": "2026-11-15",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 114
+                  },
+                  {
+                    "id": "order-1015",
+                    "placedOn": "2026-11-16",
+                    "status": "open",
+                    "lines": "[list of 3]",
+                    "total": 115
+                  },
+                  {
+                    "id": "order-1016",
+                    "placedOn": "2026-11-17",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 116
+                  },
+                  {
+                    "id": "order-1017",
+                    "placedOn": "2026-11-18",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 117
+                  },
+                  {
+                    "id": "order-1018",
+                    "placedOn": "2026-11-19",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 118
+                  },
+                  {
+                    "id": "order-1019",
+                    "placedOn": "2026-11-20",
+                    "status": "shipped",
+                    "lines": "[list of 3]",
+                    "total": 119
+                  },
+                  "… (+40 more items)"
+                ],
+                "user": {
+                  "name": "Ada",
+                  "email": "ada@example.com",
+                  "accessToken": {
+                    "__type": "Redacted"
+                  }
+                },
+                "cart": {
+                  "items": [
+                    "{object with 2 keys}"
+                  ],
+                  "total": 55
+                },
+                "add": {
+                  "__type": "Function",
+                  "value": "add"
+                }
+              },
+              "Clock": {
+                "tick": 43,
+                "pointer": {
+                  "x": 301,
+                  "y": 129
+                }
+              }
+            }
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop"
+          },
+          "result": {
+            "cursor": "3881588056-3881588055046",
+            "path": "Shop",
+            "state": {
+              "products": [
+                {
+                  "id": "sku-0000",
+                  "name": "fuel cell mk 1",
+                  "description": "A fuel cell for small orbital craft, model 0000. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 20,
+                  "stock": 3,
+                  "tags": [
+                    "fuel",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 1,
+                    "powerW": 10,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0001",
+                  "name": "antenna mk 1",
+                  "description": "A antenna for small orbital craft, model 0001. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 25,
+                  "stock": 4,
+                  "tags": [
+                    "antenna",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 2,
+                    "powerW": 20,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0002",
+                  "name": "thruster mk 1",
+                  "description": "A thruster for small orbital craft, model 0002. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 30,
+                  "stock": 5,
+                  "tags": [
+                    "thruster",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 3,
+                    "powerW": 30,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0003",
+                  "name": "gyroscope mk 1",
+                  "description": "A gyroscope for small orbital craft, model 0003. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 35,
+                  "stock": 6,
+                  "tags": [
+                    "gyroscope",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 4,
+                    "powerW": 40,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0004",
+                  "name": "solar panel mk 1",
+                  "description": "A solar panel for small orbital craft, model 0004. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 40,
+                  "stock": 7,
+                  "tags": [
+                    "solar",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 5,
+                    "powerW": 50,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0005",
+                  "name": "heat shield mk 1",
+                  "description": "A heat shield for small orbital craft, model 0005. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 45,
+                  "stock": 8,
+                  "tags": [
+                    "heat",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 6,
+                    "powerW": 60,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0006",
+                  "name": "valve mk 1",
+                  "description": "A valve for small orbital craft, model 0006. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 50,
+                  "stock": 9,
+                  "tags": [
+                    "valve",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 7,
+                    "powerW": 70,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0007",
+                  "name": "battery mk 1",
+                  "description": "A battery for small orbital craft, model 0007. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 55,
+                  "stock": 10,
+                  "tags": [
+                    "battery",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 1,
+                    "powerW": 80,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0008",
+                  "name": "fuel cell mk 2",
+                  "description": "A fuel cell for small orbital craft, model 0008. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 60,
+                  "stock": 11,
+                  "tags": [
+                    "fuel",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 2,
+                    "powerW": 90,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0009",
+                  "name": "antenna mk 2",
+                  "description": "A antenna for small orbital craft, model 0009. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 65,
+                  "stock": 12,
+                  "tags": [
+                    "antenna",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 3,
+                    "powerW": 10,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0010",
+                  "name": "thruster mk 2",
+                  "description": "A thruster for small orbital craft, model 0010. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 70,
+                  "stock": 13,
+                  "tags": [
+                    "thruster",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 4,
+                    "powerW": 20,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0011",
+                  "name": "gyroscope mk 2",
+                  "description": "A gyroscope for small orbital craft, model 0011. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 75,
+                  "stock": 3,
+                  "tags": [
+                    "gyroscope",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 5,
+                    "powerW": 30,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0012",
+                  "name": "solar panel mk 2",
+                  "description": "A solar panel for small orbital craft, model 0012. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 80,
+                  "stock": 4,
+                  "tags": [
+                    "solar",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 6,
+                    "powerW": 40,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0013",
+                  "name": "heat shield mk 2",
+                  "description": "A heat shield for small orbital craft, model 0013. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 85,
+                  "stock": 5,
+                  "tags": [
+                    "heat",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 7,
+                    "powerW": 50,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0014",
+                  "name": "valve mk 2",
+                  "description": "A valve for small orbital craft, model 0014. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 90,
+                  "stock": 6,
+                  "tags": [
+                    "valve",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 1,
+                    "powerW": 60,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0015",
+                  "name": "battery mk 2",
+                  "description": "A battery for small orbital craft, model 0015. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 95,
+                  "stock": 7,
+                  "tags": [
+                    "battery",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 2,
+                    "powerW": 70,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0016",
+                  "name": "fuel cell mk 3",
+                  "description": "A fuel cell for small orbital craft, model 0016. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 100,
+                  "stock": 8,
+                  "tags": [
+                    "fuel",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 3,
+                    "powerW": 80,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0017",
+                  "name": "antenna mk 3",
+                  "description": "A antenna for small orbital craft, model 0017. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 20,
+                  "stock": 9,
+                  "tags": [
+                    "antenna",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 4,
+                    "powerW": 90,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0018",
+                  "name": "thruster mk 3",
+                  "description": "A thruster for small orbital craft, model 0018. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 25,
+                  "stock": 10,
+                  "tags": [
+                    "thruster",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 5,
+                    "powerW": 10,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0019",
+                  "name": "gyroscope mk 3",
+                  "description": "A gyroscope for small orbital craft, model 0019. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 30,
+                  "stock": 11,
+                  "tags": [
+                    "gyroscope",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 6,
+                    "powerW": 20,
+                    "warrantyMonths": 12
+                  }
+                },
+                "… (+380 more items)"
+              ],
+              "orders": [
+                {
+                  "id": "order-1000",
+                  "placedOn": "2026-11-01",
+                  "status": "open",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 100
+                },
+                {
+                  "id": "order-1001",
+                  "placedOn": "2026-11-02",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 101
+                },
+                {
+                  "id": "order-1002",
+                  "placedOn": "2026-11-03",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 102
+                },
+                {
+                  "id": "order-1003",
+                  "placedOn": "2026-11-04",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 103
+                },
+                {
+                  "id": "order-1004",
+                  "placedOn": "2026-11-05",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 104
+                },
+                {
+                  "id": "order-1005",
+                  "placedOn": "2026-11-06",
+                  "status": "open",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 105
+                },
+                {
+                  "id": "order-1006",
+                  "placedOn": "2026-11-07",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 106
+                },
+                {
+                  "id": "order-1007",
+                  "placedOn": "2026-11-08",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 107
+                },
+                {
+                  "id": "order-1008",
+                  "placedOn": "2026-11-09",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 108
+                },
+                {
+                  "id": "order-1009",
+                  "placedOn": "2026-11-10",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 109
+                },
+                {
+                  "id": "order-1010",
+                  "placedOn": "2026-11-11",
+                  "status": "open",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 110
+                },
+                {
+                  "id": "order-1011",
+                  "placedOn": "2026-11-12",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 111
+                },
+                {
+                  "id": "order-1012",
+                  "placedOn": "2026-11-13",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 112
+                },
+                {
+                  "id": "order-1013",
+                  "placedOn": "2026-11-14",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 113
+                },
+                {
+                  "id": "order-1014",
+                  "placedOn": "2026-11-15",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 114
+                },
+                {
+                  "id": "order-1015",
+                  "placedOn": "2026-11-16",
+                  "status": "open",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 115
+                },
+                {
+                  "id": "order-1016",
+                  "placedOn": "2026-11-17",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 116
+                },
+                {
+                  "id": "order-1017",
+                  "placedOn": "2026-11-18",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 117
+                },
+                {
+                  "id": "order-1018",
+                  "placedOn": "2026-11-19",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 118
+                },
+                {
+                  "id": "order-1019",
+                  "placedOn": "2026-11-20",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 119
+                },
+                "… (+40 more items)"
+              ],
+              "user": {
+                "name": "Ada",
+                "email": "ada@example.com",
+                "accessToken": {
+                  "__type": "Redacted"
+                }
+              },
+              "cart": {
+                "items": [
+                  {
+                    "sku": "sku-0007",
+                    "qty": 1
+                  }
+                ],
+                "total": 55
+              },
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              }
+            }
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop",
+            "depth": 1
+          },
+          "result": {
+            "cursor": "3881588056-3881588055046",
+            "path": "Shop",
+            "state": {
+              "products": "[list of 400]",
+              "orders": "[list of 60]",
+              "user": "{object with 3 keys}",
+              "cart": "{object with 2 keys}",
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              }
+            }
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop",
+            "maxChars": 2000
+          },
+          "result": {
+            "cursor": "3881588056-3881588055046",
+            "path": "Shop",
+            "state": {
+              "products": [
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "{object with 7 keys}",
+                "… (+380 more items)"
+              ],
+              "orders": [
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "{object with 5 keys}",
+                "… (+40 more items)"
+              ],
+              "user": {
+                "name": "Ada",
+                "email": "ada@example.com",
+                "accessToken": {
+                  "__type": "Redacted"
+                }
+              },
+              "cart": {
+                "items": "[list of 1]",
+                "total": 55
+              },
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              }
+            },
+            "depthUsed": 2,
+            "shallower": "Shown 2 levels deep instead of 4 to fit \"maxChars\": ask for a deeper part with \"path\", or raise \"maxChars\" (up to 60000)"
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "3881588056-3881588055046",
+            "path": "Shop.cart",
+            "state": {
+              "items": [
+                {
+                  "sku": "sku-0007",
+                  "qty": 1
+                }
+              ],
+              "total": 55
+            }
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Shop.cart.items",
+              "Shop.cart.total"
+            ]
+          },
+          "result": {
+            "cursor": "3881588056-3881588055046",
+            "values": {
+              "Shop.cart.items": [
+                {
+                  "sku": "sku-0007",
+                  "qty": 1
+                }
+              ],
+              "Shop.cart.total": 55
+            }
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "sku-0007",
+            "in": "values",
+            "maxResults": 5
+          },
+          "result": {
+            "cursor": "3881588056-3881588055046",
+            "matches": [
+              {
+                "path": "Shop.products[7].id",
+                "on": "value",
+                "value": "sku-0007"
+              },
+              {
+                "path": "Shop.orders[2].lines[1].sku",
+                "on": "value",
+                "value": "sku-0007"
+              },
+              {
+                "path": "Shop.cart.items[0].sku",
+                "on": "value",
+                "value": "sku-0007"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "sku-0007",
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "3881588056-3881588055046",
+            "matches": [
+              {
+                "path": "Shop.cart.items[0].sku",
+                "on": "value",
+                "value": "sku-0007"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "3881588056-3881588055017",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 3881588055018,
+                "msSinceSessionStart": 814,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 15,
+                    "after": 16
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 105,
+                    "after": 112
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 45,
+                    "after": 48
+                  }
+                ]
+              },
+              {
+                "id": 3881588055019,
+                "msSinceSessionStart": 865,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 16,
+                    "after": 17
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 112,
+                    "after": 119
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 48,
+                    "after": 51
+                  }
+                ]
+              },
+              {
+                "id": 3881588055020,
+                "msSinceSessionStart": 915,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 17,
+                    "after": 18
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 119,
+                    "after": 126
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 51,
+                    "after": 54
+                  }
+                ]
+              },
+              {
+                "id": 3881588055021,
+                "msSinceSessionStart": 966,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 18,
+                    "after": 19
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 126,
+                    "after": 133
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 54,
+                    "after": 57
+                  }
+                ]
+              },
+              {
+                "id": 3881588055022,
+                "msSinceSessionStart": 1017,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 19,
+                    "after": 20
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 133,
+                    "after": 140
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 57,
+                    "after": 60
+                  }
+                ]
+              },
+              {
+                "id": 3881588055023,
+                "msSinceSessionStart": 1069,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 20,
+                    "after": 21
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 140,
+                    "after": 147
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 60,
+                    "after": 63
+                  }
+                ]
+              },
+              {
+                "id": 3881588055024,
+                "msSinceSessionStart": 1119,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 21,
+                    "after": 22
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 147,
+                    "after": 154
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 63,
+                    "after": 66
+                  }
+                ]
+              },
+              {
+                "id": 3881588055025,
+                "msSinceSessionStart": 1170,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 22,
+                    "after": 23
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 154,
+                    "after": 161
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 66,
+                    "after": 69
+                  }
+                ]
+              },
+              {
+                "id": 3881588055026,
+                "msSinceSessionStart": 1221,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 23,
+                    "after": 24
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 161,
+                    "after": 168
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 69,
+                    "after": 72
+                  }
+                ]
+              },
+              {
+                "id": 3881588055027,
+                "msSinceSessionStart": 1272,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 24,
+                    "after": 25
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 168,
+                    "after": 175
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 72,
+                    "after": 75
+                  }
+                ]
+              },
+              {
+                "id": 3881588055028,
+                "msSinceSessionStart": 1323,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 25,
+                    "after": 26
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 175,
+                    "after": 182
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 75,
+                    "after": 78
+                  }
+                ]
+              },
+              {
+                "id": 3881588055029,
+                "msSinceSessionStart": 1374,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 26,
+                    "after": 27
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 182,
+                    "after": 189
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 78,
+                    "after": 81
+                  }
+                ]
+              },
+              {
+                "id": 3881588055030,
+                "msSinceSessionStart": 1425,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 27,
+                    "after": 28
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 189,
+                    "after": 196
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 81,
+                    "after": 84
+                  }
+                ]
+              },
+              {
+                "id": 3881588055031,
+                "msSinceSessionStart": 1476,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 28,
+                    "after": 29
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 196,
+                    "after": 203
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 84,
+                    "after": 87
+                  }
+                ]
+              },
+              {
+                "id": 3881588055032,
+                "msSinceSessionStart": 1505,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "sku": "sku-0007",
+                      "qty": 1
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 55
+                  }
+                ]
+              },
+              {
+                "id": 3881588055033,
+                "msSinceSessionStart": 1528,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 29,
+                    "after": 30
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 203,
+                    "after": 210
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 87,
+                    "after": 90
+                  }
+                ]
+              },
+              {
+                "id": 3881588055034,
+                "msSinceSessionStart": 1579,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 30,
+                    "after": 31
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 210,
+                    "after": 217
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 90,
+                    "after": 93
+                  }
+                ]
+              },
+              {
+                "id": 3881588055035,
+                "msSinceSessionStart": 1630,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 31,
+                    "after": 32
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 217,
+                    "after": 224
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 93,
+                    "after": 96
+                  }
+                ]
+              },
+              {
+                "id": 3881588055036,
+                "msSinceSessionStart": 1682,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 32,
+                    "after": 33
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 224,
+                    "after": 231
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 96,
+                    "after": 99
+                  }
+                ]
+              },
+              {
+                "id": 3881588055037,
+                "msSinceSessionStart": 1734,
+                "type": "zustand/Clock",
+                "changes": [
+                  {
+                    "path": "Clock.tick",
+                    "before": 33,
+                    "after": 34
+                  },
+                  {
+                    "path": "Clock.pointer.x",
+                    "before": 231,
+                    "after": 238
+                  },
+                  {
+                    "path": "Clock.pointer.y",
+                    "before": 99,
+                    "after": 102
+                  }
+                ]
+              }
+            ],
+            "cursor": "3881588056-3881588055037",
+            "hasMore": true,
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "3881588056-3881588055017",
+            "detail": "changes",
+            "except": {
+              "label": "Clock"
+            }
+          },
+          "result": {
+            "events": [
+              {
+                "id": 3881588055032,
+                "msSinceSessionStart": 1505,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "sku": "sku-0007",
+                      "qty": 1
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 55
+                  }
+                ]
+              }
+            ],
+            "cursor": "3881588056-3881588055046",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "3881588056-3881588055017",
+            "detail": "changes",
+            "label": "Shop"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 3881588055032,
+                "msSinceSessionStart": 1505,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "sku": "sku-0007",
+                      "qty": 1
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 55
+                  }
+                ]
+              }
+            ],
+            "cursor": "3881588056-3881588055046",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "3881588056-3881588055017",
+            "detail": "changes",
+            "path": "Shop.cart"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 3881588055032,
+                "msSinceSessionStart": 1505,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "sku": "sku-0007",
+                      "qty": 1
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 55
+                  }
+                ]
+              }
+            ],
+            "cursor": "3881588056-3881588055046",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "3881588056-3881588055017",
+            "path": "Shop.cart"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 3881588055032,
+                "msSinceSessionStart": 1505,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changed": [
+                  "Shop.cart.items[0]",
+                  "Shop.cart.total"
+                ]
+              }
+            ],
+            "cursor": "3881588056-3881588055046",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "3881588056-3881588055017",
+            "label": "Shop",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 3881588055032,
+                "msSinceSessionStart": 1505,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "sku": "sku-0007",
+                      "qty": 1
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 55
+                  }
+                ]
+              }
+            ],
+            "cursor": "3881588056-3881588055046"
+          }
+        },
+        {
+          "tool": "get_event",
+          "args": {
+            "id": 3881588055032,
+            "include": "value"
+          },
+          "result": {
+            "id": 3881588055032,
+            "msSinceSessionStart": 1505,
+            "type": "zustand/Shop",
+            "action": {
+              "type": "cart/added"
+            },
+            "changes": [
+              {
+                "path": "Shop.cart.items[0]",
+                "after": {
+                  "sku": "sku-0007",
+                  "qty": 1
+                }
+              },
+              {
+                "path": "Shop.cart.total",
+                "before": 0,
+                "after": 55
+              }
+            ],
+            "value": {
+              "products": [
+                {
+                  "id": "sku-0000",
+                  "name": "fuel cell mk 1",
+                  "description": "A fuel cell for small orbital craft, model 0000. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 20,
+                  "stock": 3,
+                  "tags": [
+                    "fuel",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 1,
+                    "powerW": 10,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0001",
+                  "name": "antenna mk 1",
+                  "description": "A antenna for small orbital craft, model 0001. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 25,
+                  "stock": 4,
+                  "tags": [
+                    "antenna",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 2,
+                    "powerW": 20,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0002",
+                  "name": "thruster mk 1",
+                  "description": "A thruster for small orbital craft, model 0002. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 30,
+                  "stock": 5,
+                  "tags": [
+                    "thruster",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 3,
+                    "powerW": 30,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0003",
+                  "name": "gyroscope mk 1",
+                  "description": "A gyroscope for small orbital craft, model 0003. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 35,
+                  "stock": 6,
+                  "tags": [
+                    "gyroscope",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 4,
+                    "powerW": 40,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0004",
+                  "name": "solar panel mk 1",
+                  "description": "A solar panel for small orbital craft, model 0004. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 40,
+                  "stock": 7,
+                  "tags": [
+                    "solar",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 5,
+                    "powerW": 50,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0005",
+                  "name": "heat shield mk 1",
+                  "description": "A heat shield for small orbital craft, model 0005. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 45,
+                  "stock": 8,
+                  "tags": [
+                    "heat",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 6,
+                    "powerW": 60,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0006",
+                  "name": "valve mk 1",
+                  "description": "A valve for small orbital craft, model 0006. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 50,
+                  "stock": 9,
+                  "tags": [
+                    "valve",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 7,
+                    "powerW": 70,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0007",
+                  "name": "battery mk 1",
+                  "description": "A battery for small orbital craft, model 0007. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 55,
+                  "stock": 10,
+                  "tags": [
+                    "battery",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 1,
+                    "powerW": 80,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0008",
+                  "name": "fuel cell mk 2",
+                  "description": "A fuel cell for small orbital craft, model 0008. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 60,
+                  "stock": 11,
+                  "tags": [
+                    "fuel",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 2,
+                    "powerW": 90,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0009",
+                  "name": "antenna mk 2",
+                  "description": "A antenna for small orbital craft, model 0009. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 65,
+                  "stock": 12,
+                  "tags": [
+                    "antenna",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 3,
+                    "powerW": 10,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0010",
+                  "name": "thruster mk 2",
+                  "description": "A thruster for small orbital craft, model 0010. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 70,
+                  "stock": 13,
+                  "tags": [
+                    "thruster",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 4,
+                    "powerW": 20,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0011",
+                  "name": "gyroscope mk 2",
+                  "description": "A gyroscope for small orbital craft, model 0011. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 75,
+                  "stock": 3,
+                  "tags": [
+                    "gyroscope",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 5,
+                    "powerW": 30,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0012",
+                  "name": "solar panel mk 2",
+                  "description": "A solar panel for small orbital craft, model 0012. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 80,
+                  "stock": 4,
+                  "tags": [
+                    "solar",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 6,
+                    "powerW": 40,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0013",
+                  "name": "heat shield mk 2",
+                  "description": "A heat shield for small orbital craft, model 0013. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 85,
+                  "stock": 5,
+                  "tags": [
+                    "heat",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 7,
+                    "powerW": 50,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0014",
+                  "name": "valve mk 2",
+                  "description": "A valve for small orbital craft, model 0014. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 90,
+                  "stock": 6,
+                  "tags": [
+                    "valve",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 1,
+                    "powerW": 60,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0015",
+                  "name": "battery mk 2",
+                  "description": "A battery for small orbital craft, model 0015. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 95,
+                  "stock": 7,
+                  "tags": [
+                    "battery",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 2,
+                    "powerW": 70,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0016",
+                  "name": "fuel cell mk 3",
+                  "description": "A fuel cell for small orbital craft, model 0016. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 100,
+                  "stock": 8,
+                  "tags": [
+                    "fuel",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 3,
+                    "powerW": 80,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0017",
+                  "name": "antenna mk 3",
+                  "description": "A antenna for small orbital craft, model 0017. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 20,
+                  "stock": 9,
+                  "tags": [
+                    "antenna",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 4,
+                    "powerW": 90,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0018",
+                  "name": "thruster mk 3",
+                  "description": "A thruster for small orbital craft, model 0018. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 25,
+                  "stock": 10,
+                  "tags": [
+                    "thruster",
+                    "new"
+                  ],
+                  "specs": {
+                    "massKg": 5,
+                    "powerW": 10,
+                    "warrantyMonths": 12
+                  }
+                },
+                {
+                  "id": "sku-0019",
+                  "name": "gyroscope mk 3",
+                  "description": "A gyroscope for small orbital craft, model 0019. Tested in vacuum, shipped in a foam-lined crate with a printed manual.",
+                  "price": 30,
+                  "stock": 11,
+                  "tags": [
+                    "gyroscope",
+                    "stock"
+                  ],
+                  "specs": {
+                    "massKg": 6,
+                    "powerW": 20,
+                    "warrantyMonths": 12
+                  }
+                },
+                "… (+380 more items)"
+              ],
+              "orders": [
+                {
+                  "id": "order-1000",
+                  "placedOn": "2026-11-01",
+                  "status": "open",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 100
+                },
+                {
+                  "id": "order-1001",
+                  "placedOn": "2026-11-02",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 101
+                },
+                {
+                  "id": "order-1002",
+                  "placedOn": "2026-11-03",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 102
+                },
+                {
+                  "id": "order-1003",
+                  "placedOn": "2026-11-04",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 103
+                },
+                {
+                  "id": "order-1004",
+                  "placedOn": "2026-11-05",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 104
+                },
+                {
+                  "id": "order-1005",
+                  "placedOn": "2026-11-06",
+                  "status": "open",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 105
+                },
+                {
+                  "id": "order-1006",
+                  "placedOn": "2026-11-07",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 106
+                },
+                {
+                  "id": "order-1007",
+                  "placedOn": "2026-11-08",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 107
+                },
+                {
+                  "id": "order-1008",
+                  "placedOn": "2026-11-09",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 108
+                },
+                {
+                  "id": "order-1009",
+                  "placedOn": "2026-11-10",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 109
+                },
+                {
+                  "id": "order-1010",
+                  "placedOn": "2026-11-11",
+                  "status": "open",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 110
+                },
+                {
+                  "id": "order-1011",
+                  "placedOn": "2026-11-12",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 111
+                },
+                {
+                  "id": "order-1012",
+                  "placedOn": "2026-11-13",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 112
+                },
+                {
+                  "id": "order-1013",
+                  "placedOn": "2026-11-14",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 113
+                },
+                {
+                  "id": "order-1014",
+                  "placedOn": "2026-11-15",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 114
+                },
+                {
+                  "id": "order-1015",
+                  "placedOn": "2026-11-16",
+                  "status": "open",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 115
+                },
+                {
+                  "id": "order-1016",
+                  "placedOn": "2026-11-17",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 116
+                },
+                {
+                  "id": "order-1017",
+                  "placedOn": "2026-11-18",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 117
+                },
+                {
+                  "id": "order-1018",
+                  "placedOn": "2026-11-19",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 118
+                },
+                {
+                  "id": "order-1019",
+                  "placedOn": "2026-11-20",
+                  "status": "shipped",
+                  "lines": [
+                    "{object with 3 keys}",
+                    "{object with 3 keys}",
+                    "{object with 3 keys}"
+                  ],
+                  "total": 119
+                },
+                "… (+40 more items)"
+              ],
+              "user": {
+                "name": "Ada",
+                "email": "ada@example.com",
+                "accessToken": {
+                  "__type": "Redacted"
+                }
+              },
+              "cart": {
+                "items": [
+                  {
+                    "sku": "sku-0007",
+                    "qty": 1
+                  }
+                ],
+                "total": 55
+              },
+              "add": {
+                "__type": "Function",
+                "value": "add"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "noisy": {
+      "name": "noisy",
+      "app": "recipes/blog/application-context-without-stuffing-the-context-window/shop.mjs",
+      "screen": [
+        "ran 8000 ms after the click"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55379",
+            "appsReportTo": "http://127.0.0.1:55379/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:02:16.845Z",
+            "lastReportReceived": "2026-12-12T05:02:17.309Z",
+            "cursor": "52531243966-52531243965011",
+            "eventsHeld": 11,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Clock",
+                "source": "zustand",
+                "events": 10,
+                "msSinceLastChange": 40
+              },
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 487
+              }
+            ],
+            "labelledPods": [
+              "Shop",
+              "Clock"
+            ]
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55379",
+            "appsReportTo": "http://127.0.0.1:55379/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:02:16.845Z",
+            "lastReportReceived": "2026-12-12T05:02:25.317Z",
+            "cursor": "52531243966-52531243965169",
+            "eventsHeld": 100,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 69,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Clock",
+                "source": "zustand",
+                "events": 167,
+                "msSinceLastChange": 37
+              },
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 2,
+                "msSinceLastChange": 8000
+              }
+            ],
+            "labelledPods": [
+              "Shop",
+              "Clock"
+            ]
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "52531243966-52531243965011",
+            "label": "Shop",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [],
+            "cursor": "52531243966-52531243965169",
+            "notHeld": "58 events after the cursor are no longer held or never arrived"
+          }
+        }
+      ]
+    },
+    "except": {
+      "name": "except",
+      "app": "recipes/blog/application-context-without-stuffing-the-context-window/shop.mjs",
+      "screen": [
+        "ran 8000 ms after the click"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55384",
+            "appsReportTo": "http://127.0.0.1:55384/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:02:25.447Z",
+            "lastReportReceived": "2026-12-12T05:02:25.464Z",
+            "cursor": "45758774575-45758774574001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 487
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ],
+            "notReporting": [
+              "Clock"
+            ]
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55384",
+            "appsReportTo": "http://127.0.0.1:55384/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:02:25.447Z",
+            "lastReportReceived": "2026-12-12T05:02:25.959Z",
+            "cursor": "45758774575-45758774574002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 2,
+                "msSinceLastChange": 7996
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ],
+            "notReporting": [
+              "Clock"
+            ]
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "45758774575-45758774574001",
+            "label": "Shop",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 45758774574002,
+                "msSinceSessionStart": 505,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "cart/added"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "sku": "sku-0007",
+                      "qty": 1
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 55
+                  }
+                ]
+              }
+            ],
+            "cursor": "45758774575-45758774574002"
+          }
+        }
+      ]
+    },
+    "limits": {
+      "name": "limits",
+      "app": "recipes/blog/application-context-without-stuffing-the-context-window/limits-probe.mjs",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Probe"
+          },
+          "result": {
+            "cursor": "59804039606-59804039605001",
+            "path": "Probe",
+            "state": {
+              "many": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                "… (+30 more items)"
+              ],
+              "wide": {
+                "key0": 0,
+                "key1": 1,
+                "key2": 2,
+                "key3": 3,
+                "key4": 4,
+                "key5": 5,
+                "key6": 6,
+                "key7": 7,
+                "key8": 8,
+                "key9": 9,
+                "key10": 10,
+                "key11": 11,
+                "key12": 12,
+                "key13": 13,
+                "key14": 14,
+                "key15": 15,
+                "key16": 16,
+                "key17": 17,
+                "key18": 18,
+                "key19": 19,
+                "key20": 20,
+                "key21": 21,
+                "key22": 22,
+                "key23": 23,
+                "key24": 24,
+                "key25": 25,
+                "key26": 26,
+                "key27": 27,
+                "key28": 28,
+                "key29": 29,
+                "key30": 30,
+                "key31": 31,
+                "key32": 32,
+                "key33": 33,
+                "key34": 34,
+                "key35": 35,
+                "key36": 36,
+                "key37": 37,
+                "key38": 38,
+                "key39": 39,
+                "…": "+20 more keys"
+              },
+              "long": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… (+200 characters)",
+              "deep": {
+                "one": {
+                  "two": {
+                    "three": "{object with 1 keys}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Probe",
+            "maxChars": 1
+          },
+          "result": "\"maxChars\" must be a whole number from 2000 to 60000"
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Probe.many[0]",
+              "Probe.many[1]",
+              "Probe.many[2]",
+              "Probe.many[3]",
+              "Probe.many[4]",
+              "Probe.many[5]",
+              "Probe.many[6]",
+              "Probe.many[7]",
+              "Probe.many[8]",
+              "Probe.many[9]",
+              "Probe.many[10]",
+              "Probe.many[11]",
+              "Probe.many[12]",
+              "Probe.many[13]",
+              "Probe.many[14]",
+              "Probe.many[15]",
+              "Probe.many[16]",
+              "Probe.many[17]",
+              "Probe.many[18]",
+              "Probe.many[19]",
+              "Probe.many[20]"
+            ]
+          },
+          "result": "\"paths\" may name at most 20 paths"
+        }
+      ]
+    }
+  }
+}

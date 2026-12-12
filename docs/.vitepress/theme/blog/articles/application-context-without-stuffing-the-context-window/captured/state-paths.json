@@ -1,0 +1,12 @@
+{
+  "cursor": "3881588056-3881588055046",
+  "values": {
+    "Shop.cart.items": [
+      {
+        "sku": "sku-0007",
+        "qty": 1
+      }
+    ],
+    "Shop.cart.total": 55
+  }
+}
