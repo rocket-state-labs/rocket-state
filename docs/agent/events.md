@@ -5,7 +5,7 @@ description: Every field of an event - type, origin, action, what changed, what 
 
 # What the agent reads back
 
-<p class="lede">An event says which store changed, who changed it, what the library says caused it, and every path before and after. The agent reads it as data, so it reasons about your state instead of about a screenshot of it.</p>
+<p class="lede">An event says which store changed, every path before and after, and, where they are named, who changed it and what the library says caused it. The agent reads it as data, so it reasons about your state instead of about a screenshot of it.</p>
 
 <EventAnatomy />
 

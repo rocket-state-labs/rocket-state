@@ -231,7 +231,7 @@ React Native. **[Build something in 5 minutes](https://rocket-state.com/learn/qu
 | **React values in the same render** | `useSyncedPod()` mirrors a prop, or a hook you do not control, into a pod during the render that received it. |
 | **Requests that cancel with any library** | `asyncPod()` remembers its arguments, lets only the newest request write, and `onCancel()` aborts the real request with any request library. |
 | **DevTools that say why and where** | Label something with `identify` and Redux DevTools names the API you called and the pods that triggered it. Pass `origin('CheckoutButton')` to a write and it names the place that made the change. `broadcast('checkout started', { cartId })` puts an event that changes no state in the same list. |
-| **Built around the MCP server** | Pods report to it natively: every write with its origin, every reaction with the change that woke it (`triggeredBy`), and every event the app broadcasts. Turn it on with `enable({ mcp: {} })`. No browser extension needed, so it works in React Native too, and the stores your app keeps in other libraries report into the same session. |
+| **Built around the MCP server** | Pods report to it natively: every write with the origin you give it, every reaction with the change that woke it (`triggeredBy`), and every event the app broadcasts. Turn it on with `enable({ mcp: {} })`. No browser extension needed, so it works in React Native too, and the stores your app keeps in other libraries report into the same session. |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/public/readme/devtools-dark.svg">

@@ -1,6 +1,6 @@
 ---
 title: What Rocket State's engine adds for a TanStack Query app
-description: Rocket State's own state engine beside TanStack Query in one app - the state that is not server data in pods, components that hear of the field they read, every write with its origin - both reported to one MCP session.
+description: Rocket State's own state engine beside TanStack Query in one app - the state that is not server data in pods, components that hear of the field they read, each write with the origin you give it - both reported to one MCP session.
 ---
 
 # What the engine adds

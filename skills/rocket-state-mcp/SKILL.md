@@ -10,7 +10,8 @@ state. A store of Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XSt
 or React's own hooks reports through its library's adapter: one call per store, nothing to migrate,
 and none of Rocket State's engine in the app. Rocket State's own pods report to it natively. The
 server shows you the current value under every label, and every change as an event: which paths
-changed and their values before and after, who made it (`origin`), the library's action, what a
+changed and their values before and after, who made it where that is named (`origin`), the library's
+action where it has one, what a
 reaction was triggered by, and what threw. Use it to know what an action did, instead of guessing
 from the screen or adding `console.log`.
 

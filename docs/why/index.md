@@ -9,7 +9,7 @@ description: Your coding agent reads what every click did to your state, in the 
 
 ## Your agent can see your state {#agents}
 
-A coding agent that clicks through your app sees pixels. Turn one session on in your app, run one command, and it also sees what each click did: which state changed, who changed it, the action that did it, what that woke up, and what threw.
+A coding agent that clicks through your app sees pixels. Turn one session on in your app, run one command, and it also sees what each click did: which state changed, the action that did it and who made it where those are named, what that woke up, and what threw.
 
 <div class="rs-visual vp-raw rs-bay">
 <AgentScene />

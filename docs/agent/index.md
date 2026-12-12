@@ -5,7 +5,7 @@ description: A coding agent that drives your app sees the screen. Rocket State's
 
 # Give your agent your state
 
-<p class="lede">A coding agent that clicks through your app sees pixels. Give it your state and it reads what each click did: which store changed, the action that changed it, who made the call, what that woke up, and what threw. It works with the state library you already have, with Rocket State's own engine, or with both in one app.</p>
+<p class="lede">A coding agent that clicks through your app sees pixels. Give it your state and it reads what each click did: which store changed, the action that changed it and who made the call where those are named, what that woke up, and what threw. It works with the state library you already have, with Rocket State's own engine, or with both in one app.</p>
 
 <MovedAnchors from="mcp" />
 

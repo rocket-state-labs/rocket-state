@@ -5,7 +5,7 @@ description: A React app, a reducer-based React app, a Node service, a Next.js a
 
 # Five apps to copy from
 
-<p class="lede">Each app is small enough to read in one sitting and complete enough to start from. All five label their state, name where each write comes from, and report to Redux DevTools and the MCP server in development only.</p>
+<p class="lede">Each app is small enough to read in one sitting and complete enough to start from. All five label their state, name where a user's action writes from, and report to Redux DevTools and the MCP server in development only.</p>
 
 ## React {#react}
 
