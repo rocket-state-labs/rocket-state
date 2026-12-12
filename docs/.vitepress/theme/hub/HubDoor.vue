@@ -69,7 +69,8 @@ const { isRevealed, wasSeenBefore } = useHubReveal('door', root);
       <span class="rs-hub-door-plus">+</span>
       <span class="rs-hub-door-tile is-rocket"><RocketMark :plays-launch="false" /></span>
     </div>
-    <h3 class="rs-hub-door-title rs-rise" style="--rs-rise-order: 0.6">{{ title }}</h3>
+    <!-- An h2: it is the first heading under the page's title (an h3 would skip a level) -->
+    <h2 class="rs-hub-door-title rs-rise" style="--rs-rise-order: 0.6">{{ title }}</h2>
     <div class="rs-hub-door-text rs-rise" style="--rs-rise-order: 1"><slot /></div>
     <div class="rs-hub-door-links rs-rise" style="--rs-rise-order: 1.4">
       <a class="is-primary" :href="withBase(firstWay.address)">
@@ -145,6 +146,8 @@ const { isRevealed, wasSeenBefore } = useHubReveal('door', root);
 
 .rs-hub-door-title {
   margin: 20px 0 6px;
+  padding: 0;
+  border: 0;
   font-family: var(--rs-font-display);
   font-size: 22px;
   font-weight: 600;

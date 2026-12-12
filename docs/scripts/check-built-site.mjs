@@ -7,7 +7,12 @@
 //   2. Every page of the blog has one canonical link, and refuses no snippet (`nosnippet`,
 //      `max-snippet`, `noarchive`, `data-nosnippet`): a page must stay eligible for search
 //      results and AI answers.
-//   3. No draft is anywhere in the build, every published article has its Markdown copy, the
+//   3. Every page's headings are in order: one <h1>, the first heading, and no level skipped.
+//      VitePress's sidebar titles its groups with <h2>, before a page's <h1>: that is the theme's
+//      chrome, not the page, so it is left out of the check and counted apart, never silenced.
+//   4. Every page has its Markdown copy, linked from its head; the home page and the docs pages
+//      carry their structured data, and every block of it parses.
+//   5. No draft is anywhere in the build, every published article has its Markdown copy, the
 //      feeds are there, and `robots.txt` is the repository's own file, the only one.
 //
 //   node docs/scripts/check-built-site.mjs
@@ -25,6 +30,30 @@ function listFiles(directory) {
     const path = join(directory, name);
     return statSync(path).isDirectory() ? listFiles(path) : [path];
   });
+}
+
+/** The levels of a page's headings, in order, the sidebar's left out. */
+function headingLevels(html) {
+  const body = html.slice(html.indexOf('<body')).replace(/<aside class="VPSidebar[\s\S]*?<\/aside>/, '');
+  return [...body.matchAll(/<h([1-6])[\s>]/g)].map((match) => Number(match[1]));
+}
+
+function headingProblem(levels) {
+  if (levels.filter((level) => level === 1).length !== 1) return `has ${levels.filter((level) => level === 1).length} <h1>`;
+  if (levels[0] !== 1) return `has an <h${levels[0]}> before its <h1>`;
+  for (let index = 1; index < levels.length; index += 1) {
+    if (levels[index] > levels[index - 1] + 1) return `skips from <h${levels[index - 1]}> to <h${levels[index]}>`;
+  }
+  return undefined;
+}
+
+let sidebarHeadingsFirst = 0;
+
+/** The structured data a page must carry: the project's on the home page, an article's in the docs. */
+function expectedTypes(page) {
+  if (page === 'index.html') return ['WebSite', 'Organization', 'SoftwareSourceCode'];
+  if (page.startsWith('blog/')) return ['BreadcrumbList'];
+  return ['TechArticle', 'BreadcrumbList'];
 }
 
 function countIn(head, pattern) {
@@ -47,6 +76,27 @@ for (const file of pages) {
     const count = countIn(head, new RegExp(`(?:property|name)="${tag}"`, 'g'));
     if (count > 1) report(`carries ${tag} ${count} times`);
     if (count === 0 && required.includes(tag)) report(`has no ${tag}`);
+  }
+  if (page !== '404.html') {
+    const problem = headingProblem(headingLevels(html));
+    if (problem !== undefined) report(problem);
+    const all = [...html.slice(html.indexOf('<body')).matchAll(/<h([1-6])[\s>]/g)].map((match) => Number(match[1]));
+    if (all[0] !== 1 && headingLevels(html)[0] === 1) sidebarHeadingsFirst += 1;
+  }
+  if (isLatest && page !== '404.html') {
+    const address = `/${page.replace(/(^|\/)index\.html$/, '$1index.md').replace(/\.html$/, '.md')}`;
+    if (!existsSync(join(distDir, address))) report(`has no Markdown copy at ${address}`);
+    if (!head.includes(`<link rel="alternate" type="text/markdown" href="${address}">`)) report('does not link its Markdown copy');
+    const blocks = [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+    const types = [];
+    for (const block of blocks) {
+      try {
+        types.push(JSON.parse(block)['@type']);
+      } catch {
+        report('carries structured data that does not parse');
+      }
+    }
+    for (const type of expectedTypes(page)) if (!types.includes(type)) report(`has no ${type} structured data`);
   }
   if (!page.startsWith('blog/')) continue;
   if (countIn(head, /<link rel="canonical"/g) !== 1) report('has no single canonical link');
@@ -86,4 +136,7 @@ if (problems.length > 0) {
   console.error(`\n${problems.length} problem(s) in the built site.`);
   process.exit(1);
 }
-console.log(`Built site check passed: ${pages.length} pages, each with its tags once.`);
+console.log(`Built site check passed: ${pages.length} pages, each with its tags once, its headings in order, its copy and its data.`);
+if (sidebarHeadingsFirst > 0) {
+  console.log(`(${sidebarHeadingsFirst} pages have VitePress's sidebar group titles, which are <h2>, before their <h1>: the theme's, not the pages'.)`);
+}

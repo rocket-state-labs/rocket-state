@@ -33,7 +33,7 @@ export function isoDateTime(day: string): string {
   return `${day}T00:00:00+00:00`;
 }
 
-function publisher(): JsonLd {
+export function publisher(): JsonLd {
   return {
     '@type': 'Organization',
     name: SITE_NAME,

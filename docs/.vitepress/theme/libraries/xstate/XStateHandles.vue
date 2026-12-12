@@ -49,7 +49,7 @@ const { isRevealed, wasSeenBefore } = useHubReveal('handles', root);
         :class="{ 'is-listed': HANDLES.includes(shown.eventType) }"
         :aria-label="shown.title"
       >
-        <h4 class="rs-rise" :style="{ '--rs-rise-order': index * 0.4 }">{{ shown.title }}</h4>
+        <h3 class="rs-rise" :style="{ '--rs-rise-order': index * 0.4 }">{{ shown.title }}</h3>
 
         <div class="xs-handles-event rs-rise" :style="{ '--rs-rise-order': 0.6 + index * 0.4 }">
           <span class="xs-handles-type"><i>#{{ shown.id }}</i> <i>xstate/</i>Checkout</span>
@@ -103,8 +103,11 @@ const { isRevealed, wasSeenBefore } = useHubReveal('handles', root);
   line-height: 1.55;
 }
 
-.xs-handles-case h4 {
+.xs-handles-case h3 {
   margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: 24px;
   font-family: var(--rs-font-mono);
   font-size: 10.5px;
   font-weight: 500;
@@ -113,7 +116,7 @@ const { isRevealed, wasSeenBefore } = useHubReveal('handles', root);
   color: var(--rs-panel-label);
 }
 
-.xs-handles-case.is-listed h4 {
+.xs-handles-case.is-listed h3 {
   color: var(--rs-orange-light);
 }
 
