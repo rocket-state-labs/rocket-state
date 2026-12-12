@@ -1,0 +1,16 @@
+{
+  "id": 42009948825003,
+  "msSinceSessionStart": 625,
+  "type": "useReducer/Cart",
+  "origin": "AddButton",
+  "action": {
+    "type": "added",
+    "item": "fuel-cell"
+  },
+  "changes": [
+    {
+      "path": "Cart[0]",
+      "after": "fuel-cell"
+    }
+  ]
+}

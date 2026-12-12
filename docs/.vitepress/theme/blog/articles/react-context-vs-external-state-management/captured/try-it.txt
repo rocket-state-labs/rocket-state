@@ -1,0 +1,2 @@
+A, one context: one cart write rendered ThemeLabel 1x, CartBadge 1x
+B, pods in a context: one cart write rendered ThemeLabel 0x, CartBadge 1x
