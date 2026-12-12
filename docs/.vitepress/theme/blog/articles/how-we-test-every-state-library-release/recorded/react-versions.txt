@@ -1,0 +1,1 @@
+npm view react versions, 2026-12-12 UTC: {"total":3041,"stable":143,"preReleases":2898,"stableFrom_16_8_0":57}

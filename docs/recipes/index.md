@@ -11,7 +11,7 @@ The recipes live in the repository, in [`recipes/`](https://github.com/rocket-st
 
 ## Apps {#apps}
 
-Each app has Redux DevTools and the MCP server wired in: on in development, absent from a production build, every pod labelled and every write given an origin.
+Each app has Redux DevTools and the MCP server wired in: on in development, absent from a production build, the shared pods labelled and the writes a user's action makes given an origin.
 
 <Cards>
   <Card title="React" href="/recipes/apps#react" tag="Vite">Every part of the library once, where a real app would use it.</Card>

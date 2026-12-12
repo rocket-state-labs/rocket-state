@@ -1,6 +1,6 @@
 ---
 title: What Rocket State's engine adds for a TanStack Query app
-description: Rocket State's own state engine beside TanStack Query in one app - the state that is not server data in pods, components that hear of the field they read, every write with its origin - both reported to one MCP session.
+description: Rocket State's own state engine beside TanStack Query in one app - the state that is not server data in pods, components that hear of the field they read, each write with the origin you give it - both reported to one MCP session.
 ---
 
 # What the engine adds
@@ -9,7 +9,7 @@ description: Rocket State's own state engine beside TanStack Query in one app - 
 
 <HubDoor library="tanstack-query" title="Your app's own state, read one field at a time" link="/learn/async/fetch-data" link-text="Fetch data with async pods">
 
-The state that is not server data (a filter, a selection, a draft, what a form holds) lives in pods: each field a pod of its own, so a component hears of the field it reads and nothing runs for it otherwise. Every write of a pod says where it came from, and the agent reads it beside your queries.
+The state that is not server data (a filter, a selection, a draft, what a form holds) lives in pods: each field a pod of its own, so a component hears of the field it reads and nothing runs for it otherwise. A write of a pod says where it came from once you name it, and the agent reads it beside your queries.
 
 </HubDoor>
 

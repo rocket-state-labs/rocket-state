@@ -1,0 +1,6 @@
+[test job]   Testing at most 15 release(s) of each line, newest first:
+[test job]   React: (nothing new)
+[test job]   Artifact compatibility-results-react has been successfully uploaded! Final size is 170 bytes.
+...
+[record job] 0 recorded as verified, 0 failed, 0 ignored.
+[record job] Nothing passed that was not verified already: no pull request.

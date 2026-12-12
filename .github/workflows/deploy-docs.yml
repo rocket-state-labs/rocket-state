@@ -5,13 +5,19 @@ name: Deploy Docs to Cloudflare Pages
 # is built from, and when release.yml dispatches it after a release (a new release tag
 # can change which older versions the site holds).
 #
-# Two jobs, so that the secret is never near the code that is built:
+# Three jobs, so that the secret is never near the code that is built:
 #   - `build` runs the repository's code (pnpm install, the docs build) with a
 #     read-only token and no secret, and hands the built files on as an artifact.
 #   - `deploy` checks nothing out and runs none of the repository's code: it
 #     downloads the artifact and uploads it with Cloudflare's own action. Only this
 #     job is in the `docs` environment, which holds the Cloudflare API token and
 #     deploys from `main` only (SETUP_CHECKLIST.md).
+#   - `indexnow`, after a successful deploy, tells the search engines of IndexNow which
+#     addresses changed (Bing among them). It holds no secret, no environment and no token,
+#     checks nothing out and runs none of the repository's code: it posts, with curl, the
+#     list the `build` job worked out before the deploy replaced the live sitemap. IndexNow
+#     needs no token: a submission is proved by the key file the site itself serves
+#     (docs/public/<key>.txt, public by design). Its failure never fails the deploy.
 # It never runs for a pull request, so a fork's code never meets the token.
 #
 # The site holds every version of the docs: the newest, built from main, at the
@@ -87,6 +93,20 @@ jobs:
           DOCS_VERSIONS_CACHE: ${{ runner.temp }}/docs-versions
         run: pnpm docs:build:versions
 
+      # The addresses this deploy changes, read before the deploy replaces the live sitemap
+      # (docs/scripts/indexnow.mjs). It reads the live site and never stops a deploy.
+      - name: Plan the IndexNow submission
+        continue-on-error: true
+        run: node docs/scripts/indexnow.mjs plan --out indexnow.json
+
+      - name: Upload the IndexNow submission
+        uses: actions/upload-artifact@v7
+        with:
+          name: indexnow
+          path: indexnow.payload.json
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload the built site
         uses: actions/upload-artifact@v7
         with:
@@ -121,3 +141,34 @@ jobs:
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: '4.172.1'
           command: pages deploy site --project-name=rocket-state --branch=main --commit-hash=${{ github.sha }} --commit-dirty=true
+
+  indexnow:
+    name: tell IndexNow
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # A failure here (IndexNow down, a refused key) never fails the deploy, which is done
+    continue-on-error: true
+    # No secret and no environment; downloading this run's own artifact needs no permission
+    permissions: {}
+    steps:
+      - name: Download the IndexNow submission
+        uses: actions/download-artifact@v8
+        with:
+          name: indexnow
+          path: indexnow
+
+      # The same post as `node docs/scripts/indexnow.mjs send`: 200 and 202 are a success,
+      # and an empty list sends nothing
+      - name: Post the changed addresses
+        run: |
+          payload=indexnow/indexnow.payload.json
+          if [ ! -f "$payload" ] || grep -q '"urlList":\[\]' "$payload"; then
+            echo "Nothing changed: nothing sent."
+            exit 0
+          fi
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --request POST --header 'content-type: application/json; charset=utf-8' \
+            --data-binary "@$payload" https://api.indexnow.org/indexnow)
+          echo "IndexNow answered $status."
+          [ "$status" = "200" ] || [ "$status" = "202" ]

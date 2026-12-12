@@ -1,0 +1,4 @@
+$ grep -n placeOrder Checkout.tsx
+11:  const placeOrder = () => place(CART_TOTAL);
+17:        placeOrder();
+20:      <button type="submit" data-shop="place" onClick={placeOrder}>

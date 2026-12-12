@@ -10,7 +10,8 @@ state. A store of Redux, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State, XSt
 or React's own hooks reports through its library's adapter: one call per store, nothing to migrate,
 and none of Rocket State's engine in the app. Rocket State's own pods report to it natively. The
 server shows you the current value under every label, and every change as an event: which paths
-changed and their values before and after, who made it (`origin`), the library's action, what a
+changed and their values before and after, who made it where that is named (`origin`), the library's
+action where it has one, what a
 reaction was triggered by, and what threw. Use it to know what an action did, instead of guessing
 from the screen or adding `console.log`.
 
@@ -252,9 +253,9 @@ tool returned it (`Rollout["eu.west"]`, `["Catalog.preview"].summary`, `Users.ge
 - One server shows one app; a second app on the same port replaces the first. A reload starts a
   new session: an old cursor returns everything of the new one, and an old `id` finds nothing.
 - The server keeps the last 100 events (`enable({ mcp: { lru } })`) and always the latest value of
-  every label. Every result fits `maxChars` (24000 by default): a larger one is shown less deep
-  and says so (`shallower`), and a whole state too large comes back as an `outline`. Ask with
-  `path`, `paths` or `find_in_state`.
+  every label. A result of `get_state`, `list_events`, `get_event` or `wait_for_event` fits
+  `maxChars` (24000 by default): a larger one is shown less deep and says so (`shallower`), and a
+  whole state too large comes back as an `outline`. Ask with `path`, `paths` or `find_in_state`.
 - The tools say what triggered a reaction, never what it depends on. A missing reaction is your
   evidence that it does not read the path that changed.
 

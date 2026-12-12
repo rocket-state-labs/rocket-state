@@ -1,0 +1,249 @@
+/*
+ * The look the article's own drawings share: tiles, chips, code, notes and links. A step
+ * changes colour and opacity only.
+ */
+.rc-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 560px;
+}
+
+.rc-chart text {
+  font-family: var(--rs-font-mono);
+}
+
+.rc-lane-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--rs-text);
+}
+
+.rc-lane-detail {
+  font-size: 10px;
+  fill: var(--rs-text-faint);
+}
+
+.rc-lane-line {
+  stroke: var(--rs-border-strong);
+  stroke-width: 1.5;
+}
+
+.rc-tick-label {
+  font-size: 10.5px;
+  fill: var(--rs-text-faint);
+}
+
+.rc-axis-line {
+  stroke: var(--rs-border);
+  stroke-width: 1;
+}
+
+.rc-grid {
+  stroke: var(--rs-border);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.rc-row-label {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--rs-text-faint);
+}
+
+/* A numbered event: faint until it is reached, then drawn in ink, the culprit in orange */
+.rc-marker circle {
+  fill: var(--rs-paper);
+  stroke: var(--rs-border-strong);
+  stroke-width: 1.5;
+  transition:
+    fill 0.35s ease,
+    stroke 0.35s ease,
+    opacity 0.35s ease;
+}
+
+.rc-marker text {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--rs-text-faint);
+  transition: fill 0.35s ease;
+}
+
+.rc-marker.is-lit circle {
+  fill: var(--rs-text);
+  stroke: var(--rs-text);
+}
+
+.rc-marker.is-lit text {
+  fill: var(--rs-paper);
+}
+
+.rc-marker.is-culprit circle {
+  fill: var(--rs-orange);
+  stroke: var(--rs-orange);
+}
+
+.rc-marker.is-culprit text {
+  fill: #16181c;
+}
+
+.rc-marker.is-dim {
+  opacity: 0.3;
+}
+
+.rc-fade {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.rc-fade.is-shown {
+  opacity: 1;
+}
+
+.rc-fade.is-quiet {
+  opacity: 0.35;
+}
+
+.rc-note {
+  font-size: 11px;
+  fill: var(--rs-text-muted);
+}
+
+.rc-note.is-orange {
+  fill: var(--rs-orange-deep);
+  font-weight: 600;
+}
+
+.rc-check path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rc-check.is-yes path {
+  stroke: var(--rs-green);
+}
+
+.rc-check.is-no path {
+  stroke: var(--rs-orange);
+  stroke-width: 2.4;
+}
+
+.rc-pill rect {
+  fill: var(--rs-paper-tint);
+  stroke: var(--rs-border-strong);
+  transition:
+    fill 0.35s ease,
+    stroke 0.35s ease;
+}
+
+.rc-pill text {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--rs-text);
+}
+
+.rc-pill.is-wrong rect {
+  fill: var(--rs-orange-soft);
+  stroke: var(--rs-orange);
+}
+
+.rc-pill.is-wrong text {
+  fill: var(--rs-orange-deep);
+}
+
+.rc-pill.is-right rect {
+  fill: var(--rs-green-soft);
+  stroke: var(--rs-green);
+}
+
+.rc-pill.is-right text {
+  fill: var(--rs-green-deep);
+}
+
+/* A bar of what the page showed */
+.rc-segment rect {
+  stroke-width: 1.2;
+}
+
+.rc-segment text {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rc-segment.is-none rect {
+  fill: var(--rs-paper-tint);
+  stroke: var(--rs-border-strong);
+}
+
+.rc-segment.is-none text {
+  fill: var(--rs-text-faint);
+  font-weight: 400;
+}
+
+.rc-segment.is-right rect {
+  fill: var(--rs-green-soft);
+  stroke: var(--rs-green);
+}
+
+.rc-segment.is-right text {
+  fill: var(--rs-green-deep);
+}
+
+.rc-segment.is-wrong rect {
+  fill: var(--rs-orange-soft);
+  stroke: var(--rs-orange);
+}
+
+.rc-segment.is-wrong text {
+  fill: var(--rs-orange-deep);
+}
+
+.rc-link {
+  fill: none;
+  stroke: var(--rs-orange);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rc-link.is-dotted {
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+
+.rc-ring {
+  fill: none;
+  stroke: var(--rs-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.rc-source {
+  margin: 10px 0 0;
+  font-family: var(--rs-font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--rs-text-faint);
+  text-align: center;
+}
+
+.rc-scroll {
+  overflow-x: auto;
+}
+
+@media (max-width: 640px) {
+  .rc-scroll {
+    margin: 0 -18px;
+    padding: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-chart *,
+  .rc-scroll * {
+    transition: none !important;
+  }
+}

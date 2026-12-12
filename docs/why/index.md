@@ -9,13 +9,13 @@ description: Your coding agent reads what every click did to your state, in the 
 
 ## Your agent can see your state {#agents}
 
-A coding agent that clicks through your app sees pixels. Turn one session on in your app, run one command, and it also sees what each click did: which state changed, who changed it, the action that did it, what that woke up, and what threw.
+A coding agent that clicks through your app sees pixels. Turn one session on in your app, run one command, and it also sees what each click did: which state changed, the action that did it and who made it where those are named, what that woke up, and what threw.
 
 <div class="rs-visual vp-raw rs-bay">
 <AgentScene />
 </div>
 
-If the badge on screen says 0 and the state says 1, the bug is in rendering. If no event followed the click, the click never reached the state. The agent knows which, from data, in two calls per action. A fix it makes, it checks the same way.
+If the badge on screen says 0 and the state says 1, the bug is in rendering. If no event followed the click, the click did not reach the reported state. The agent knows which, from data, in two calls per action. A fix it makes, it checks the same way.
 
 - **It reads, and never writes.** Every tool that looks at state only reads; the agent changes state the way a user does, through the app.
 - **Secrets stay in the app.** Passwords, tokens and keys are kept out of every report, as the report is written.
@@ -54,11 +54,11 @@ Nothing to migrate, and none of Rocket State's engine in your app. Here four lib
 <AdapterScene />
 </div>
 
-Every release of every one of those libraries is run against its adapter, and each new one the day it is published: [every release, tested](/why/adapter-compatibility). [Find your library](/libraries/).
+Every release of each of those libraries, from the oldest its adapter supports, is run against its adapter, and each new one the day it is published: [every release, tested](/why/adapter-compatibility). [Find your library](/libraries/).
 
 ## The engine built around it {#engine}
 
-Rocket State is also a state library of its own, built from the ground up around that server: every write says who made it, every reaction says which change woke it, with nothing to wire. And it is fast. A change re-renders only the code that read it, with nothing for you to tune.
+Rocket State is also a state library of its own, built from the ground up around that server: a write carries the name of the code that made it, and every reaction says which change woke it, from one label each. And it is fast. A change re-renders only the code that read it, with nothing for you to tune.
 
 <BenchHeadline show="case" />
 

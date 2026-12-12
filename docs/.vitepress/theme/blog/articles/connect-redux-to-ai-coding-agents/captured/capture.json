@@ -1,0 +1,753 @@
+{
+  "article": "connect-redux-to-ai-coding-agents",
+  "capturedWith": {
+    "release": "0.1.0-alpha.1 and unreleased changes",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "dcfae30",
+    "node": "24.5.0",
+    "libraries": {
+      "@reduxjs/toolkit": "2.15.0",
+      "redux": "5.0.1"
+    }
+  },
+  "runs": {
+    "cart": {
+      "name": "cart",
+      "app": "recipes/blog/connect-redux-to-ai-coding-agents/main.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51826",
+            "appsReportTo": "http://127.0.0.1:51826/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:33.123Z",
+            "lastReportReceived": "2026-12-12T16:52:33.136Z",
+            "cursor": "2130070958-2130070957001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 600
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "2130070958-2130070957001",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 2130070957002,
+                "msSinceSessionStart": 616,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "fuel-cell",
+                    "price": 40
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "price": 40
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              }
+            ],
+            "cursor": "2130070958-2130070957002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "2130070958-2130070957002",
+            "path": "Shop.cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "price": 40
+                }
+              ],
+              "total": 40
+            }
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "2130070958-2130070957002"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 2130070957003,
+                "msSinceSessionStart": 622,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "antenna",
+                    "price": 15
+                  }
+                },
+                "changed": [
+                  "Shop.cart.items[1]",
+                  "Shop.cart.total"
+                ]
+              }
+            ],
+            "cursor": "2130070958-2130070957003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_event",
+          "args": {
+            "id": 2130070957002,
+            "include": "value"
+          },
+          "result": {
+            "id": 2130070957002,
+            "msSinceSessionStart": 616,
+            "type": "redux/Shop",
+            "action": {
+              "type": "cart/added",
+              "payload": {
+                "id": "fuel-cell",
+                "price": 40
+              }
+            },
+            "changes": [
+              {
+                "path": "Shop.cart.items[0]",
+                "after": {
+                  "id": "fuel-cell",
+                  "price": 40
+                }
+              },
+              {
+                "path": "Shop.cart.total",
+                "before": 0,
+                "after": 40
+              }
+            ],
+            "value": {
+              "cart": {
+                "items": [
+                  {
+                    "id": "fuel-cell",
+                    "price": 40
+                  }
+                ],
+                "total": 40
+              }
+            }
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "antenna"
+          },
+          "result": {
+            "cursor": "2130070958-2130070957003",
+            "matches": [
+              {
+                "path": "Shop.cart.items[1].id",
+                "on": "value",
+                "value": "antenna"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "secrets": {
+      "name": "secrets",
+      "app": "recipes/blog/connect-redux-to-ai-coding-agents/account-app.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51828",
+            "appsReportTo": "http://127.0.0.1:51828/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:34.032Z",
+            "lastReportReceived": "2026-12-12T16:52:34.045Z",
+            "cursor": "37067313394-37067313393000",
+            "eventsHeld": 0,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [],
+            "labelledPods": []
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51828",
+            "appsReportTo": "http://127.0.0.1:51828/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:34.032Z",
+            "lastReportReceived": "2026-12-12T16:52:34.654Z",
+            "cursor": "37067313394-37067313393001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Account",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 299
+              }
+            ],
+            "labelledPods": [
+              "Account"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "37067313394-37067313393001",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 37067313393002,
+                "msSinceSessionStart": 924,
+                "type": "redux/Account",
+                "action": {
+                  "type": "session/signedIn",
+                  "payload": {
+                    "user": "ada",
+                    "accessToken": {
+                      "__type": "Redacted"
+                    }
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Account.session.user",
+                    "before": null,
+                    "after": "ada"
+                  }
+                ]
+              }
+            ],
+            "cursor": "37067313394-37067313393002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "37067313394-37067313393002",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 37067313393003,
+                "msSinceSessionStart": 928,
+                "type": "redux/Account",
+                "action": {
+                  "type": "session/tokenRefreshed",
+                  "payload": "synthetic-token-002"
+                }
+              }
+            ],
+            "cursor": "37067313394-37067313393003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Account"
+          },
+          "result": {
+            "cursor": "37067313394-37067313393003",
+            "path": "Account",
+            "state": {
+              "session": {
+                "user": "ada",
+                "accessToken": {
+                  "__type": "Redacted"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51828",
+            "appsReportTo": "http://127.0.0.1:51828/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:34.032Z",
+            "lastReportReceived": "2026-12-12T16:52:34.965Z",
+            "cursor": "37067313394-37067313393005",
+            "eventsHeld": 5,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Account",
+                "source": "redux",
+                "events": 5,
+                "msSinceLastChange": 301
+              }
+            ],
+            "labelledPods": [
+              "Account"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "37067313394-37067313393005",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 37067313393006,
+                "msSinceSessionStart": 1235,
+                "type": "redux/Account",
+                "action": {
+                  "type": "session/signedIn",
+                  "payload": {
+                    "user": "ada",
+                    "accessToken": {
+                      "__type": "Redacted"
+                    }
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Account.session.user",
+                    "before": null,
+                    "after": "ada"
+                  }
+                ]
+              }
+            ],
+            "cursor": "37067313394-37067313393006",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "37067313394-37067313393006",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 37067313393007,
+                "msSinceSessionStart": 1239,
+                "type": "redux/Account",
+                "action": {
+                  "type": "session/tokenRefreshed"
+                }
+              }
+            ],
+            "cursor": "37067313394-37067313393007",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Account"
+          },
+          "result": {
+            "cursor": "37067313394-37067313393007",
+            "path": "Account",
+            "state": {
+              "session": {
+                "user": "ada",
+                "accessToken": {
+                  "__type": "Redacted"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "placement": {
+      "name": "placement",
+      "app": "recipes/blog/connect-redux-to-ai-coding-agents/placement.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51830",
+            "appsReportTo": "http://127.0.0.1:51830/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:35.527Z",
+            "lastReportReceived": "2026-12-12T16:52:35.541Z",
+            "cursor": "9257193881-9257193880002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "ReporterFirst",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 599
+              },
+              {
+                "label": "ReporterLast",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 599
+              }
+            ],
+            "labelledPods": [
+              "ReporterFirst",
+              "ReporterLast"
+            ]
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "9257193881-9257193880002",
+            "label": "ReporterFirst",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 9257193880003,
+                "msSinceSessionStart": 617,
+                "type": "redux/ReporterFirst",
+                "action": {
+                  "type": "cart/added",
+                  "payload": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "ReporterFirst.cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 9257193880004,
+                "msSinceSessionStart": 617,
+                "type": "redux/ReporterFirst",
+                "action": {
+                  "type": "cart/added",
+                  "payload": "antenna"
+                }
+              }
+            ],
+            "cursor": "9257193881-9257193880005"
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "since": "9257193881-9257193880002",
+            "label": "ReporterLast",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 9257193880005,
+                "msSinceSessionStart": 618,
+                "type": "redux/ReporterLast",
+                "action": {
+                  "type": "cart/added",
+                  "payload": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "ReporterLast.cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "9257193881-9257193880005"
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "ReporterFirst.cart",
+              "ReporterLast.cart"
+            ]
+          },
+          "result": {
+            "cursor": "9257193881-9257193880005",
+            "values": {
+              "ReporterFirst.cart": {
+                "items": [
+                  "fuel-cell"
+                ]
+              },
+              "ReporterLast.cart": {
+                "items": [
+                  "fuel-cell"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "legacy": {
+      "name": "legacy",
+      "app": "recipes/blog/connect-redux-to-ai-coding-agents/legacy-app.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51832",
+            "appsReportTo": "http://127.0.0.1:51832/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:37.021Z",
+            "lastReportReceived": "2026-12-12T16:52:37.034Z",
+            "cursor": "11612381034-11612381033002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 598
+              },
+              {
+                "label": "Legacy",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 598
+              }
+            ],
+            "labelledPods": [
+              "Shop",
+              "Legacy"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "11612381034-11612381033002",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 11612381033003,
+                "msSinceSessionStart": 613,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "ADD_TO_CART",
+                  "productId": "rocket"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.addedIds[0]",
+                    "after": "rocket"
+                  },
+                  {
+                    "path": "Shop.inventory.stock.rocket",
+                    "before": 2,
+                    "after": 1
+                  }
+                ]
+              }
+            ],
+            "cursor": "11612381034-11612381033003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "11612381034-11612381033003",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 11612381033004,
+                "msSinceSessionStart": 617,
+                "type": "redux/Legacy",
+                "action": {
+                  "type": "ADD_TO_CART",
+                  "productId": "rocket"
+                },
+                "changedInPlace": true,
+                "changes": [
+                  {
+                    "path": "Legacy.addedIds[0]",
+                    "after": "rocket"
+                  }
+                ]
+              }
+            ],
+            "cursor": "11612381034-11612381033004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_event",
+          "args": {
+            "id": 11612381033004
+          },
+          "result": {
+            "id": 11612381033004,
+            "msSinceSessionStart": 617,
+            "type": "redux/Legacy",
+            "action": {
+              "type": "ADD_TO_CART",
+              "productId": "rocket"
+            },
+            "changedInPlace": true,
+            "changes": [
+              {
+                "path": "Legacy.addedIds[0]",
+                "after": "rocket"
+              }
+            ],
+            "hint": "The store's state is the same object as before the action, and its content changed: it was mutated in place, so subscribers that compare the object were not told.",
+            "valueNotShown": "The whole value after this event: include: \"value\" adds it"
+          }
+        }
+      ]
+    },
+    "twoStores": {
+      "name": "twoStores",
+      "app": "recipes/blog/connect-redux-to-ai-coding-agents/two-stores.ts",
+      "screen": [
+        "Rocket State: two stores are reported as \"Shop\" (redux, then redux); the server shows the one that changed last. Give each its own label, or stop reporting the one not in use. (Under React's StrictMode, a store made in a useState initializer is made twice.)"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51834",
+            "appsReportTo": "http://127.0.0.1:51834/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:37.909Z",
+            "lastReportReceived": "2026-12-12T16:52:37.923Z",
+            "cursor": "33013113907-33013113906002",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 1,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 599,
+                "unchangedRepeats": "Reported 1 more times with the same content since its last change, the last 1 s ago (not stored as events): a value made anew on every render, an unstable memo or dependency, reads like this"
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        }
+      ]
+    },
+    "production": {
+      "name": "production",
+      "app": "recipes/blog/connect-redux-to-ai-coding-agents/main.ts",
+      "screen": [
+        "{\"mode\":\"development\",\"minify\":false,\"bytes\":25990,\"mentionsReporter\":true,\"mentionsSwitch\":true,\"mentionsPackage\":false,\"mentionsServerAddress\":true}",
+        "{\"mode\":\"production\",\"minify\":false,\"bytes\":804,\"mentionsReporter\":true,\"mentionsSwitch\":true,\"mentionsPackage\":false,\"mentionsServerAddress\":false}",
+        "{\"mode\":\"production\",\"minify\":true,\"bytes\":334,\"mentionsReporter\":false,\"mentionsSwitch\":false,\"mentionsPackage\":false,\"mentionsServerAddress\":false}"
+      ],
+      "calls": []
+    }
+  }
+}

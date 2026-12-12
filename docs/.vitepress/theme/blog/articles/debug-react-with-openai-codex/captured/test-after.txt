@@ -1,0 +1,5 @@
+✔ keeps the chosen category when "in stock only" is switched on
+✔ shows only the in-stock products of the chosen category
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0

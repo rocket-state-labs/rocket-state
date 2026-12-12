@@ -1,0 +1,3 @@
+Zustand, a selector that returns a new object | screen: caught: Maximum update depth exceeded. This can happen when a component repeatedly calls setState inside componentWillUpdate or componentDidUpdate. React limits the number of nested updates to prevent infinite loops. | first error: The result of getSnapshot should be cached to avoid an infinite loop
+Zustand, the same selector inside useShallow | screen: 1 ORBIT10 | first error: none
+Pods, two reads and no selector for the field | screen: 1 ORBIT10 | first error: none

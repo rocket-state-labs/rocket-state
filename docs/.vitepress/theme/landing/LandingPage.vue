@@ -17,20 +17,32 @@ import LandingOrbit from './LandingOrbit.vue';
 import LandingStart from './LandingStart.vue';
 import LandingStores from './LandingStores.vue';
 import LandingSyntax from './LandingSyntax.vue';
+import { onMounted } from 'vue';
+
+// The page has run and its header bar knows where it is: from now on the bar may move
+// (`styles/landing.css`, "The bar, before the page has run")
+onMounted(() => {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => document.documentElement.classList.add('rs-landing-live'));
+  });
+});
 </script>
 
 <template>
   <div class="rs-landing-page">
-    <LandingHero />
-    <LandingStores />
-    <LandingMission />
-    <LandingFlight />
-    <LandingEngine />
-    <LandingSyntax />
-    <LandingBench />
-    <LandingOrbit />
-    <LandingEra />
-    <LandingStart />
+    <!-- The page's content, one landmark as every other page's; the footer stands outside it -->
+    <main>
+      <LandingHero />
+      <LandingStores />
+      <LandingMission />
+      <LandingFlight />
+      <LandingEngine />
+      <LandingSyntax />
+      <LandingBench />
+      <LandingOrbit />
+      <LandingEra />
+      <LandingStart />
+    </main>
     <LandingFooter />
   </div>
 </template>

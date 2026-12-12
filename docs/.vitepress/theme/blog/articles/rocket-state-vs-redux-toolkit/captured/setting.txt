@@ -1,0 +1,4 @@
+machine | Apple M4 Max (16 cores, 128 GB)
+@reduxjs/toolkit | 2.15.0
+react-redux | 9.3.1
+rocket-state | 0.1.0-alpha.0

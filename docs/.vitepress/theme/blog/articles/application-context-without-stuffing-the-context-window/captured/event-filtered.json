@@ -1,0 +1,28 @@
+{
+  "events": [
+    {
+      "id": 23580825127032,
+      "msSinceSessionStart": 1508,
+      "type": "zustand/Shop",
+      "action": {
+        "type": "cart/added"
+      },
+      "changes": [
+        {
+          "path": "Shop.cart.items[0]",
+          "after": {
+            "sku": "sku-0007",
+            "qty": 1
+          }
+        },
+        {
+          "path": "Shop.cart.total",
+          "before": 0,
+          "after": 55
+        }
+      ]
+    }
+  ],
+  "cursor": "23580825128-23580825127046",
+  "timedOut": false
+}

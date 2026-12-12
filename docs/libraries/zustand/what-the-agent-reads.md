@@ -17,7 +17,7 @@ The label you give the reporter, `identify`, is the store's name in the session.
 
 - **A path reads as code writes it**: `Shop.items[0]`. `get_state` takes one back, `{ path: "Shop.items" }`, and `paths` for several at once.
 - **The store is shown as soon as it is made.** Its first event is what it holds then, and changes the whole label. A session that starts later is told at once what every connected store holds.
-- **A large state still fits.** Every result has a budget (24,000 characters unless the agent asks for more): long lists and strings are cut and say by how much, a state too deep is shown less deep, and one too large comes back as an outline of its labels. `find_in_state` finds a key or a value anywhere in it.
+- **A large state still fits.** Every result that returns state or events has a budget (24,000 characters unless the agent asks for more): long lists and strings are cut and say by how much, a state too deep is shown less deep, and one too large comes back as an outline of its labels. `find_in_state` finds a key or a value anywhere in it.
 - **Values JSON cannot hold arrive tagged**: a `Map`, a `Set`, a `Date`, a function, a promise, an `Error`. [The tags](/agent/events#tags).
 - **A state that is not an object** (a store of a number, `create(() => 0)`) is reported as it is: `Score` is `3`.
 
@@ -147,6 +147,6 @@ An action that never reached the store leaves no event, and `status` says whethe
 
 ## No errors, no stack {#no-errors}
 
-`set` does not throw, so a Zustand store has no failed write to report: what throws is your own code around it (an action that throws before it calls `set`, a listener), and reaches your app as before. [`reportErrors()`](/agent/errors#reporterrors) reports what nothing catches. And the events carry no stack: the name of a write is what tells the agent where it came from, as it tells you. Where a change came from that no write of yours made, the reporter says: [Hydration and resets](/libraries/zustand/persist-and-reset).
+A Zustand store has no failed write to report: `set` itself throws nothing, and what throws is your own code (an action that throws before it calls `set`, a listener called inside it), which reaches your app as before. [`reportErrors()`](/agent/errors#reporterrors) reports what nothing catches. And the events carry no stack: the name of a write is what tells the agent where it came from, as it tells you. Where a change came from that no write of yours made, the reporter says: [Hydration and resets](/libraries/zustand/persist-and-reset).
 
 <p class="next">Next <a href="/libraries/zustand/middlewares">Among your middlewares</a></p>

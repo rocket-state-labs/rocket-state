@@ -1,0 +1,18 @@
+{
+  "events": [
+    {
+      "type": "zustand/Cart",
+      "action": {
+        "type": "cart/quantitySet"
+      },
+      "changes": [
+        {
+          "path": "Cart.items[0].quantity",
+          "before": 1,
+          "after": 2
+        }
+      ]
+    }
+  ],
+  "timedOut": false
+}

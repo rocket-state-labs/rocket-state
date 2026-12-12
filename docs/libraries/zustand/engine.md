@@ -29,7 +29,7 @@ export function add(item: string) {
 - **No selector per field.** A component that reads `cart$.coupon` is told when the coupon changes, and at no other time; nothing runs for it when an item is added. [The measurements](/why/speed).
 - **Derived values worked out when their inputs change**, and only while something reads them: a computed pod, `pod(() => ...)`, in place of a selector that runs after every write. [Derive state](/learn/state/derive#computed).
 - **Persistence built in**, behind an import of its own: `pod(cart, { persist: persist('cart') })`. [Persist state](/learn/state/persist#persist).
-- **The agent sees more.** Every write of a pod says where it came from, and every reaction says what woke it: what `triggeredBy` and `origin` add to what you read on these pages. [What the agent reads back](/agent/events#origin).
+- **The agent sees more.** A write of a pod says where it came from once you name it, and every reaction says what woke it: what `triggeredBy` and `origin` add to what you read on these pages. [What the agent reads back](/agent/events#origin).
 
 ## One app, both {#both}
 

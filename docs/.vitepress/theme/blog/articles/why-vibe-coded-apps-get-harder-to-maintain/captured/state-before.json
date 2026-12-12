@@ -1,0 +1,14 @@
+{
+  "Cart": {
+    "items": [
+      "{object with 3 keys}",
+      "{object with 3 keys}"
+    ]
+  },
+  "Checkout": {
+    "giftWrap": true,
+    "subtotal": 3650,
+    "shipping": 700,
+    "total": 4700
+  }
+}

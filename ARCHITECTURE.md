@@ -2721,7 +2721,8 @@ where the JavaScript time of one row goes; it is a tool, never a source of publi
 state library, the way in), Libraries (a menu of `LIBRARIES` in `theme/libraries/libraries.ts`, and
 `libraries/`, one folder and one sidebar file under `sidebar/libraries/` per library), Engine
 (Rocket State's own state: `learn/`, `from/` and `recipes/`, which keep their addresses and share
-one sidebar, the part a reader is in open and the others folded) and Reference (`reference/`). The
+one sidebar, the part a reader is in open and the others folded) and Reference (`reference/`), then
+the blog (`blog/`, below). The
 Agent arm's step drawings are data (`components/agentFlows/`, drawn by `AgentFlow.vue`). A page
 that moves keeps its old address alive in `docs/public/_redirects` (Cloudflare Pages), and the page
 it lands on sends an old heading id on (`MovedAnchors.vue`). The site opens dark for a first visit (`appearance: 'dark'` in `config.ts`). A page
@@ -2913,11 +2914,126 @@ report, the size gate and the React record (`engine/engineFigures.ts`). A scoped
 starts with `:global(.x) .y`: Vue keeps only `.x`, and `.rs-js` or `.dark` is the page's root
 (a clip path there once blanked the whole page); write `.x .y`, or `:global(.x .y)` whole.
 
+**The blog is the site's, not a version's** (2026-12-11; `docs/blog/`, `theme/blog/`, the
+`blog*.ts` files beside `config.ts`). An article is written once, for the site, so only the newest
+build has `/blog/`: an older version's build excludes `blog/**` (`blogExclusions` in
+`blogVersion.ts`), its header's "Blog" leads to the site root's blog (`blogNavItem`, a full address
+that VitePress does not put under the version's base), its `buildEnd` takes out the blog's public
+files, `robots.txt` and `_headers`, and `build-versions.mjs` strips the same from every older build.
+`tests/docs.blogVersion.test.ts` proves it with the variables the script hands a build. Its pages
+wear the home page's header bar and footer (`pageClass: rs-landing rs-blog`, set in `blogPages.ts`;
+`BlogFooter.vue` draws `LandingFooter.vue`), its headers are the hero's, and an article is
+VitePress's doc layout without the sidebar, its parts in the layout's slots (`blog/register.ts`).
+"On this page" is VitePress's own outline, made to stay in its column (it is pinned to the window
+upstream, which would lay it over the header).
+
+Every part reads an article through one function, `toBlogPost` (`theme/blog/posts.ts`), from what
+VitePress's own content loader parsed (`blogPosts.ts`): the pages' data (`posts.data.ts`), the head
+and structured data of each page (`blogPages.ts`), the feeds and the Markdown copies
+(`blogOutput.ts`, in `buildEnd`), `llms.txt` and the scripts. Two things are read before VitePress
+reads any page, from plain lines of the frontmatter (`blogFiles.ts`): which files are drafts
+(`srcExclude` in production) and which topics have an article (a topic's page is made from
+`blog/topics/[topic].md` only then, so no topic page is ever empty); `docs:check` holds those lines
+equal to the YAML. Dates are typed, never read from git (pull requests are squashed): a blog page
+has no `lastUpdated`, and its sitemap date is `updated ?? date`.
+
+**What a crawler is told is what a reader sees.** The FAQ is drawn on the page and written into
+`FAQPage` from the same `faq` entries (valid schema.org; no rich result is expected of it); the
+takeaways, the dates, the author and the topic likewise feed the page, the feeds, the
+`BlogPosting` and the Markdown copy. The structured data is built by
+pure functions (`structuredData.ts`), each tested for the properties its type needs. Every page of
+the site now gets `og:*` and `twitter:*` once, from `socialHead.ts` in `transformPageData`; the
+site's `head` keeps only what is the same everywhere (`og:site_name`, `twitter:card`), so no page
+carries two of a tag. Each published article is also written as clean Markdown at
+`/blog/<slug>.md` (`markdownCopy.ts`): a figure becomes its caption, an imported sample its code, a
+counted figure a link to where it is measured; `docs/public/_headers` serves it as Markdown and
+names the page as canonical with a `Link` header. (`/blog/*.md` relies on a splat followed by a
+suffix, which Cloudflare's grammar allows and its documentation never shows: check the headers with
+`curl -I` after the first deploy that has an article. No rule of `_redirects` reaches these
+addresses, `llms.txt` or `robots.txt`: `tests/docs.blogHeaders.test.ts`.) `pageToMarkdown`
+(`docs/.vitepress/pageMarkdown.ts`) writes any page of the site this way, from its source, title,
+description and address; the blog adds an article's facts, takeaways and questions around it, and
+writing the docs pages' copies is a loop over their files. `docs/public/robots.txt` is written by
+`docs/scripts/build-robots.mjs` from one list (`docs/.vitepress/crawlers.ts`, each vendor's tokens
+with the page that documents them): every crawler may read everything, each vendor's crawlers are
+a group of their own under a comment, and every group, `*` included, states the Content Signals
+Policy's signals, all allowed, under the policy's text. An author has a page
+(`/blog/authors/<id>`, made as a topic's is, once they have an article): a `ProfilePage` whose
+main entity is the person or the team, which an article's `BlogPosting.author.url` names. Dates in
+the structured data are moments with their time zone (`T00:00:00+00:00`).
+
+**An article shows what the server returned, never what someone typed** (2026-12-11;
+`theme/blog/articles/`, `covers/`, `visuals/`, `facts.ts`; CONTRIBUTING.md, "Illustrating an
+article"). What an article shows of a running app is captured by `pnpm docs:blog-captures` from the
+server this repository builds (`dist/cli.js`), each run in a process of its own, the agent's side a
+script of tool calls over stdio; the capture is committed and never edited, and `docs:check` fails
+when it is missing or was made with another release than `package.json`'s. Its ids and times change
+with every capture, so they are not held to anything: the page reads each of them from the capture
+(a `<Fact>`, a visual, a quoted snippet), so a new capture moves the text and the drawings together,
+and the test beside the article's code (`recipes/blog/<slug>/`) holds what the text says of it
+(which write removed the item, what the screen ended on). Everything an article owns is under its
+slug, and the shared parts find it by its folder (`import.meta.glob` in the theme, a listing of the
+folders in the scripts, and the same listing written out for esbuild in `theme-bundle.mjs`), with
+one share-image record per article: articles are written side by side without touching one file
+in common. An article's own cover is one `<svg>` with its animation in its own
+`<style>`, so it plays through an `<img>` with no script and its rules reach nothing else on the page;
+every element is drawn at the frame its story ends on and animated from its first frame to that one,
+so the rest needs nothing to show it: reduced motion turns the animations off, and the share image is
+drawn with reduced motion emulated. A visual is data plus a kind drawn in `StepFrame`; a step changes
+only colour and opacity, so the first frame the server renders is its final size.
+
+**The built site is read as a crawler receives it** (`docs/scripts/check-built-site.mjs`, after
+every `pnpm docs:build`): every page has its `<title>`, its description and each tag of
+`REQUIRED_TAGS` exactly once, every blog page one canonical link and no refused snippet, no draft
+appears anywhere, every published article has its Markdown copy, and `robots.txt` is the
+repository's file. The header bar of the home page is drawn afloat by the server and moves back to
+the page's width as the page runs (VitePress marks it `top` only then); on the blog it is held at
+the top's look until the page has run (`rs-blog-live`, set by `BlogFooter.vue`), so the page does
+not move as it loads.
+
+**A cover is drawn from the slug** (`theme/blog/cover/`). No article has a picture made by hand:
+`drawCover` turns the slug (and a `cover.variant`) into a seed, and the topic into a motif (an
+agent's link, the reactive graph, a race, a launch, a crowd of satellites), over the night every
+cover shares: the home page's globe and its land, its dotted orbits, its dot grid and its orange
+light. The same markup is the header's (in the page, where `blog-article.css` moves it unless the
+reader asked for less motion), the cards' (the file `pnpm docs:blog-images` writes) and the share
+image's background (drawn in Chrome, as `build-og-image.mjs` draws the site's). Dots are drawn as
+zero-length round-capped strokes grouped by size, so a cover is about 10 kB. The share images are
+committed with a manifest of what each was drawn from, which `docs:check` compares with the
+articles without Chrome.
+
+**Every page is also Markdown, for an agent** (2026-12-11; `docs/scripts/build-page-copies.mjs`,
+after `vitepress build` in `pnpm docs:build`). Each page is written at its address plus `.md` (a
+folder's page at its `index.md`), linked from its head and from `llms.txt`, by `pageToMarkdown` with
+the site's renderer (`theme/markdown/`): every registered component has a decided form
+(`componentForms.ts`, which `tests/docs.pageCopies.test.ts` holds to the list of registered
+components): figures read from the repository become those figures, read by the components' own
+functions (`figureMarkdown.ts`, bundled with the site's aliases); the page's own words are kept; a
+live demo or a drawing becomes one sentence that links to its page. The home page's copy is an
+overview of the product (`homeMarkdown.ts`). `llms-full.txt` is every copy in `llms.txt`'s order.
+Each copy gets an exact `_headers` rule (Markdown type, canonical `Link`): Pages documents exact
+paths, a splat that ends a path, and whole segments as placeholders, and reads at most 100 rules,
+so the copies that matter most get one (`copyHeaders.ts`) and the build says how many. The rest are
+served with Pages' own type for `.md`, which `pnpm docs:check:live` reads after a deploy.
+
+**The rest of what a crawler reads** (2026-12-11). The home page carries `WebSite`, `Organization`
+and `SoftwareSourceCode`, and every docs page a `TechArticle` and its `BreadcrumbList`
+(`siteStructuredData.ts`, every fact of the project read from `package.json`). The map of every
+page's script is one shared file (`metaChunk`), not 85 kB inlined in each page. `favicon.ico` and
+`apple-touch-icon.png` are drawn from the logo (`build-logo.mjs`). The built-site check reads every
+page's headings (one `<h1>`, first, no level skipped; VitePress's sidebar titles its groups with
+`<h2>`, which is counted apart as the theme's, not silenced). `pnpm docs:check:live [origin]` reads
+the deployed site by hand after a deploy, politely. After a deploy, `deploy-docs.yml`'s last job
+tells IndexNow which addresses changed (`indexNow.ts`, `docs/scripts/indexnow.mjs`): the build job
+works the list out before the deploy replaces the live sitemap, and the last job posts it with
+curl, holding no secret and running none of the repository's code; IndexNow trusts the key file the
+site serves.
+
 ## Release compatibility checks (`.github/scripts/compatibility/`)
 
-- **One engine, ten lines** (2026-12-10). A line is one library and series: React, Redux, Redux
-  Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 1 and 2 and the pre-releases of Legend-State 3
-  (`lines.ts`). Each says which packages must have published a version, how a candidate is
+- **One engine, thirteen lines** (2026-12-10). A line is one library and series: React, Redux, Redux
+  Toolkit, Zustand, MobX, Valtio, Jotai, Recoil, Legend-State 1 and 2, the pre-releases of Legend-State 3,
+  XState, XState Store and TanStack Query (`lines.ts`). Each says which packages must have published a version, how a candidate is
   installed (Legend-State 3 under the alias the tests import, `@legendapp/state-v3`), which
   versions it follows (an anchored pattern: a stable line never takes a pre-release, and the
   line of Legend-State 3 takes its `alpha`, `beta` and `next` pre-releases, which semantic

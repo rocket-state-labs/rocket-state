@@ -1,0 +1,660 @@
+{
+  "article": "why-vibe-coded-apps-get-harder-to-maintain",
+  "capturedWith": {
+    "release": "0.1.0-alpha.1 and unreleased changes",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "dcfae30",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0"
+    }
+  },
+  "runs": {
+    "tests": {
+      "name": "tests",
+      "app": "recipes/blog/why-vibe-coded-apps-get-harder-to-maintain/capture/tests.mjs",
+      "screen": [
+        "# SHOP=./shop-before.mjs node --test shop.test.mjs",
+        "✔ an empty cart costs nothing (1.085334ms)",
+        "✔ two items and shipping add up (0.205667ms)",
+        "✔ gift wrap adds its fee once (0.100125ms)",
+        "✔ gift wrap chosen first still counts when items are added after it (0.074458ms)",
+        "✖ changing a quantity changes the total (0.402375ms)",
+        "ℹ tests 5",
+        "ℹ suites 0",
+        "ℹ pass 4",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 36.862083",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at shop.test.mjs:42:1",
+        "✖ changing a quantity changes the total (0.402375ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  ",
+        "  4700 !== 7900",
+        "  ",
+        "      at TestContext.<anonymous> (file://<repo>/recipes/blog/why-vibe-coded-apps-get-harder-to-maintain/shop.test.mjs:48:10)",
+        "      at Test.runInAsyncScope (node:async_hooks:214:14)",
+        "      at Test.run (node:internal/test_runner/test:1081:25)",
+        "      at Test.processPendingSubtests (node:internal/test_runner/test:763:18)",
+        "      at Test.postRun (node:internal/test_runner/test:1210:19)",
+        "      at Test.run (node:internal/test_runner/test:1138:12)",
+        "      at async Test.processPendingSubtests (node:internal/test_runner/test:763:7) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 4700,",
+        "    expected: 7900,",
+        "    operator: 'strictEqual'",
+        "  }",
+        "",
+        "# SHOP=./shop-after.mjs node --test shop.test.mjs order-summary.test.mjs",
+        "✔ no items: no shipping, nothing to pay, even with gift wrap on (0.903542ms)",
+        "✔ quantity multiplies the price (0.069208ms)",
+        "✔ gift wrap is one fee for the order, not one per item (0.047166ms)",
+        "✔ the total is subtotal plus shipping plus wrapping (0.052958ms)",
+        "✔ an empty cart costs nothing (1.4695ms)",
+        "✔ two items and shipping add up (0.195625ms)",
+        "✔ gift wrap adds its fee once (0.084375ms)",
+        "✔ gift wrap chosen first still counts when items are added after it (0.065333ms)",
+        "✔ changing a quantity changes the total (0.111542ms)",
+        "ℹ tests 9",
+        "ℹ suites 0",
+        "ℹ pass 9",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 37.542542",
+        ""
+      ],
+      "calls": []
+    },
+    "evidence-before": {
+      "name": "evidence-before",
+      "app": "recipes/blog/why-vibe-coded-apps-get-harder-to-maintain/capture/evidence-before.mjs",
+      "screen": [
+        "shopper adds a helmet ($32.00)     panel shows $39.00   by hand $39.00",
+        "shopper adds a patch ($4.50)       panel shows $43.50   by hand $43.50",
+        "shopper turns on gift wrap         panel shows $47.00   by hand $47.00",
+        "shopper sets helmets to 2          panel shows $47.00   by hand $79.00"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:52275",
+            "appsReportTo": "http://127.0.0.1:52275/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:55:54.036Z",
+            "lastReportReceived": "2026-12-12T16:55:54.056Z",
+            "cursor": "36049521596-36049521595007",
+            "eventsHeld": 7,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 3,
+                "msSinceLastChange": 601
+              },
+              {
+                "label": "Checkout",
+                "source": "zustand",
+                "events": 4,
+                "msSinceLastChange": 601
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Checkout"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "36049521596-36049521595007",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 36049521595008,
+                "msSinceSessionStart": 622,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/quantitySet"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0].quantity",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "36049521596-36049521595008",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "36049521596-36049521595007",
+            "label": "Checkout",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [],
+            "cursor": "36049521596-36049521595008",
+            "timedOut": true,
+            "notMatching": "1 events arrived after the cursor that the filters left out: the app did act"
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Checkout"
+          },
+          "result": {
+            "cursor": "36049521596-36049521595008",
+            "path": "Checkout",
+            "state": {
+              "giftWrap": true,
+              "subtotal": 3650,
+              "shipping": 700,
+              "total": 4700,
+              "setGiftWrap": {
+                "__type": "Function",
+                "value": "setGiftWrap"
+              }
+            }
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "depth": 3
+          },
+          "result": {
+            "cursor": "36049521596-36049521595008",
+            "state": {
+              "Cart": {
+                "items": [
+                  "{object with 3 keys}",
+                  "{object with 3 keys}"
+                ],
+                "add": {
+                  "__type": "Function",
+                  "value": "add"
+                },
+                "setQuantity": {
+                  "__type": "Function",
+                  "value": "setQuantity"
+                }
+              },
+              "Checkout": {
+                "giftWrap": true,
+                "subtotal": 3650,
+                "shipping": 700,
+                "total": 4700,
+                "setGiftWrap": {
+                  "__type": "Function",
+                  "value": "setGiftWrap"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "total",
+            "in": "keys"
+          },
+          "result": {
+            "cursor": "36049521596-36049521595008",
+            "matches": [
+              {
+                "path": "Checkout.subtotal",
+                "on": "key",
+                "value": 3650
+              },
+              {
+                "path": "Checkout.total",
+                "on": "key",
+                "value": 4700
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "evidence-unlabelled": {
+      "name": "evidence-unlabelled",
+      "app": "recipes/blog/why-vibe-coded-apps-get-harder-to-maintain/capture/evidence-unlabelled.mjs",
+      "screen": [
+        "shopper adds a helmet ($32.00)     panel shows $39.00   by hand $39.00",
+        "shopper adds a patch ($4.50)       panel shows $43.50   by hand $43.50",
+        "shopper turns on gift wrap         panel shows $47.00   by hand $47.00",
+        "shopper sets helmets to 2          panel shows $47.00   by hand $79.00"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:52277",
+            "appsReportTo": "http://127.0.0.1:52277/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:55:56.721Z",
+            "lastReportReceived": "2026-12-12T16:55:56.740Z",
+            "cursor": "61218276768-61218276767003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 3,
+                "msSinceLastChange": 602
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "61218276768-61218276767003",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 61218276767004,
+                "msSinceSessionStart": 622,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/quantitySet"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0].quantity",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "61218276768-61218276767004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "61218276768-61218276767003",
+            "label": "Checkout",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [],
+            "cursor": "61218276768-61218276767004",
+            "timedOut": true,
+            "notMatching": "1 events arrived after the cursor that the filters left out: the app did act"
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Checkout"
+          },
+          "result": "Nothing at \"Checkout\". Labels: Cart"
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "depth": 3
+          },
+          "result": {
+            "cursor": "61218276768-61218276767004",
+            "state": {
+              "Cart": {
+                "items": [
+                  "{object with 3 keys}",
+                  "{object with 3 keys}"
+                ],
+                "add": {
+                  "__type": "Function",
+                  "value": "add"
+                },
+                "setQuantity": {
+                  "__type": "Function",
+                  "value": "setQuantity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "total",
+            "in": "keys"
+          },
+          "result": {
+            "cursor": "61218276768-61218276767004",
+            "matches": []
+          }
+        }
+      ]
+    },
+    "evidence-after": {
+      "name": "evidence-after",
+      "app": "recipes/blog/why-vibe-coded-apps-get-harder-to-maintain/capture/evidence-after.mjs",
+      "screen": [
+        "shopper adds a helmet ($32.00)     panel shows $39.00   by hand $39.00",
+        "shopper adds a patch ($4.50)       panel shows $43.50   by hand $43.50",
+        "shopper turns on gift wrap         panel shows $47.00   by hand $47.00",
+        "shopper sets helmets to 2          panel shows $79.00   by hand $79.00"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:52279",
+            "appsReportTo": "http://127.0.0.1:52279/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:55:59.409Z",
+            "lastReportReceived": "2026-12-12T16:55:59.428Z",
+            "cursor": "65570097823-65570097822005",
+            "eventsHeld": 5,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 3,
+                "msSinceLastChange": 601
+              },
+              {
+                "label": "Checkout",
+                "source": "zustand",
+                "events": 2,
+                "msSinceLastChange": 601
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Checkout"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "65570097823-65570097822005",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 65570097822006,
+                "msSinceSessionStart": 621,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/quantitySet"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0].quantity",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "65570097823-65570097822006",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "65570097823-65570097822005",
+            "label": "Checkout",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [],
+            "cursor": "65570097823-65570097822006",
+            "timedOut": true,
+            "notMatching": "1 events arrived after the cursor that the filters left out: the app did act"
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Checkout"
+          },
+          "result": {
+            "cursor": "65570097823-65570097822006",
+            "path": "Checkout",
+            "state": {
+              "giftWrap": true,
+              "setGiftWrap": {
+                "__type": "Function",
+                "value": "setGiftWrap"
+              }
+            }
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "depth": 3
+          },
+          "result": {
+            "cursor": "65570097823-65570097822006",
+            "state": {
+              "Cart": {
+                "items": [
+                  "{object with 3 keys}",
+                  "{object with 3 keys}"
+                ],
+                "add": {
+                  "__type": "Function",
+                  "value": "add"
+                },
+                "setQuantity": {
+                  "__type": "Function",
+                  "value": "setQuantity"
+                }
+              },
+              "Checkout": {
+                "giftWrap": true,
+                "setGiftWrap": {
+                  "__type": "Function",
+                  "value": "setGiftWrap"
+                }
+              }
+            }
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "total",
+            "in": "keys"
+          },
+          "result": {
+            "cursor": "65570097823-65570097822006",
+            "matches": []
+          }
+        }
+      ]
+    },
+    "pods": {
+      "name": "pods",
+      "app": "recipes/blog/why-vibe-coded-apps-get-harder-to-maintain/capture/pods.mjs",
+      "screen": [
+        "panel totals so far (cents): 0, 3900, 4350, 4700, 7900"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:52281",
+            "appsReportTo": "http://127.0.0.1:52281/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:56:02.103Z",
+            "lastReportReceived": "2026-12-12T16:56:02.122Z",
+            "cursor": "8088118168-8088118167011",
+            "eventsHeld": 11,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Summary",
+                "source": "computedPod",
+                "events": 4,
+                "msSinceLastChange": 593
+              },
+              {
+                "label": "Cart",
+                "source": "pod",
+                "events": 2,
+                "msSinceLastChange": 593
+              },
+              {
+                "label": "Gift wrap",
+                "source": "pod",
+                "events": 1,
+                "msSinceLastChange": 593
+              }
+            ],
+            "labelledPods": [
+              "Summary",
+              "Cart",
+              "Gift wrap"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "8088118168-8088118167011",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 8088118167012,
+                "msSinceSessionStart": 613,
+                "type": "pod/Cart",
+                "origin": "QuantityStepper",
+                "changes": [
+                  {
+                    "path": "Cart[0].quantity",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              },
+              {
+                "id": 8088118167013,
+                "msSinceSessionStart": 613,
+                "type": "computedPod/Summary",
+                "triggeredBy": [
+                  "Cart"
+                ],
+                "changes": [
+                  {
+                    "path": "Summary.subtotal",
+                    "before": 3650,
+                    "after": 6850
+                  },
+                  {
+                    "path": "Summary.total",
+                    "before": 4700,
+                    "after": 7900
+                  }
+                ]
+              },
+              {
+                "id": 8088118167014,
+                "msSinceSessionStart": 613,
+                "type": "satellite/Checkout panel",
+                "triggeredBy": [
+                  "Summary"
+                ]
+              }
+            ],
+            "cursor": "8088118168-8088118167014",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "total",
+            "in": "keys"
+          },
+          "result": {
+            "cursor": "8088118168-8088118167014",
+            "matches": [
+              {
+                "path": "Summary.subtotal",
+                "on": "key",
+                "value": 6850
+              },
+              {
+                "path": "Summary.total",
+                "on": "key",
+                "value": 7900
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

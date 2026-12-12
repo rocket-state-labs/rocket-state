@@ -1,0 +1,8 @@
+✔ an empty cart costs nothing
+✔ two items and shipping add up
+✔ gift wrap adds its fee once
+✔ gift wrap chosen first still counts when items are added after it
+✖ changing a quantity changes the total
+  4700 !== 7900
+ℹ pass 4
+ℹ fail 1

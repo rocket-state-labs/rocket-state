@@ -1,0 +1,13 @@
+{
+  // The blog's articles show JavaScript, the way a reader writes and runs it. It is checked as
+  // JavaScript against the library's types: a wrong import, option or method fails, and a
+  // parameter left without a type is what the reader's file has too.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noImplicitAny": false
+  },
+  "include": ["blog"],
+  "exclude": ["**/node_modules"]
+}

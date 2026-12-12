@@ -1,0 +1,3 @@
+✖ shows 1 after "Add to cart" is clicked once
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  '0' !== '1'

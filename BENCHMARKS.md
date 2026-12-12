@@ -290,7 +290,7 @@ Each row is one Vitest 5 benchmark (tinybench). A "call" is one invocation of th
 ### Known limitations
 
 - One machine. Absolute numbers differ on other hardware; relative numbers usually hold but are not guaranteed to.
-- Headless Chrome driven by puppeteer-core with its own trace rule, not the official WebDriver harness.
+- Chrome is driven by puppeteer-core with its own trace rule, not the official WebDriver harness.
 - Lighthouse's simulated time to interactive is quantised: it moves in steps of about 150 ms with the uncompressed size of the bundle, so two apps on the same step get the same figure whatever their libraries do.
 - Script bootup time and main thread work cost are a few milliseconds of real work under a simulated 4x slowdown; at five runs their intervals are wider than any difference between the libraries.
 - Memory is the JS heap only (no DOM or GPU memory).

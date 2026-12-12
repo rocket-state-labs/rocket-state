@@ -30,7 +30,7 @@ export function addToCart(id: string) {
 - **Objects without splitting.** Related state stays in one object, and a component that reads `cart$.coupon` is told when the coupon changes, and at no other time. [The measurements](/why/speed).
 - **Writes from anywhere.** Event handlers, modules and tests call `.set()`; there is no store to hand around.
 - **Async state you can drive.** An async pod repeats its last request with `.refetch()`, stops waiting with `.cancel()`, and keeps loading and errors as pods a component can read. [The guide](/from/jotai#what-you-gain).
-- **The agent sees more.** Every write of a pod says where it came from, and every reaction says what woke it: what `origin` and `triggeredBy` add to what you read on these pages. [What the agent reads back](/agent/events#origin).
+- **The agent sees more.** A write of a pod says where it came from once you name it, and every reaction says what woke it: what `origin` and `triggeredBy` add to what you read on these pages. [What the agent reads back](/agent/events#origin).
 
 ## One app, both {#both}
 

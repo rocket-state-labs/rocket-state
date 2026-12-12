@@ -1,0 +1,14 @@
+{
+  "cursor": "23580825128-23580825127046",
+  "path": "Shop",
+  "state": {
+    "products": "[list of 400]",
+    "orders": "[list of 60]",
+    "user": "{object with 3 keys}",
+    "cart": "{object with 2 keys}",
+    "add": {
+      "__type": "Function",
+      "value": "add"
+    }
+  }
+}

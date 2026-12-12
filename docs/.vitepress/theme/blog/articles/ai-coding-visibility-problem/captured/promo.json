@@ -1,0 +1,5 @@
+{
+  "type": "redux/Shop",
+  "action": { "type": "cart/promoApplied" },
+  "changes": [{ "path": "Shop.cart.total", "before": 40, "after": 31 }]
+}

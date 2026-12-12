@@ -16,7 +16,7 @@ Keep the state library you have. Run one command, and the coding agent driving y
 every interaction did to your state: what changed, what changed it, and what threw. Redux, Zustand,
 MobX, Valtio, Jotai, Recoil, Legend-State, XState, TanStack Query and React's own hooks each report
 with one call per store. And Rocket State's own engine, built from the ground up around the same
-server, also tells your agent who made every write and what it woke up.
+server, also tells your agent who made each write you name and what it woke up.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/public/readme/agent-dark.svg">
@@ -142,7 +142,7 @@ reports the same way:
   reads them all with the same tools, in the order things happened.
 - **Alongside pods.** Turn the session on with `rocketStateReduxDevTools.enable({ mcp: {} })` from
   `rocket-state/devtools` instead, and your pods and your other stores appear side by side.
-- **Nothing that sends in production.** The adapters load none of Rocket State's engine and do
+- **Nothing that sends in production.** The adapters load none of Rocket State's engine and send
   nothing until the session is on; behind a development check, a production build carries none
   of them but React's hooks, which your components call and which send nothing there.
 - **Secrets stay in the app.** A value under a key such as `password` or `accessToken` is sent as
@@ -153,9 +153,9 @@ The whole loop, every tool and every field of an event:
 
 ## Flight-tested on every release
 
-Whichever version your app is on, its adapter has run against it. Every published release of each
-library an adapter supports is installed in a container of its own and put through that adapter's
-tests. This table counts the releases that passed.
+Whichever supported version your app is on, its adapter has run against it. Every published release
+of each library, from the oldest its adapter supports, is installed in a container of its own and put
+through that adapter's tests. This table counts the releases that passed.
 
 <!-- ADAPTER_COMPAT_START -->
 
@@ -186,8 +186,8 @@ library, spread across its major versions. The table is generated from
 
 _Adapters see your state from outside. We also built an engine that shows it from inside._
 
-Rocket State's own engine is built from the ground up around the MCP server: every write says who
-made it and what it woke up, with no adapter to add. Put your state in a **pod**. Every field
+Rocket State's own engine is built from the ground up around the MCP server: a write says who made
+it once you name it, and what it woke up, with no adapter to add. Put your state in a **pod**. Every field
 becomes something a component can read on its own. Change one field and only the code that read
 that field runs again: not the list around it, not the component above it.
 
@@ -231,7 +231,7 @@ React Native. **[Build something in 5 minutes](https://rocket-state.com/learn/qu
 | **React values in the same render** | `useSyncedPod()` mirrors a prop, or a hook you do not control, into a pod during the render that received it. |
 | **Requests that cancel with any library** | `asyncPod()` remembers its arguments, lets only the newest request write, and `onCancel()` aborts the real request with any request library. |
 | **DevTools that say why and where** | Label something with `identify` and Redux DevTools names the API you called and the pods that triggered it. Pass `origin('CheckoutButton')` to a write and it names the place that made the change. `broadcast('checkout started', { cartId })` puts an event that changes no state in the same list. |
-| **Built around the MCP server** | Pods report to it natively: every write with its origin, every reaction with the change that woke it (`triggeredBy`), and every event the app broadcasts. Turn it on with `enable({ mcp: {} })`. No browser extension needed, so it works in React Native too, and the stores your app keeps in other libraries report into the same session. |
+| **Built around the MCP server** | Pods report to it natively: every write with the origin you give it, every reaction with the change that woke it (`triggeredBy`), and every event the app broadcasts. Turn it on with `enable({ mcp: {} })`. No browser extension needed, so it works in React Native too, and the stores your app keeps in other libraries report into the same session. |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/public/readme/devtools-dark.svg">

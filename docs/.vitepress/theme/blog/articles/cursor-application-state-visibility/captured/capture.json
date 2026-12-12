@@ -1,0 +1,494 @@
+{
+  "article": "cursor-application-state-visibility",
+  "capturedWith": {
+    "release": "0.1.0-alpha.1 and unreleased changes",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "dcfae30",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "before": {
+      "name": "before",
+      "app": "recipes/blog/cursor-application-state-visibility/DrawerBuggy.tsx",
+      "screen": [
+        "page before the click: {\"drawerShown\":false,\"drawerDataOpen\":\"false\",\"badge\":\"0\"}",
+        "page after the click: {\"drawerShown\":false,\"drawerDataOpen\":\"false\",\"badge\":\"1\"}",
+        "drawer commits: [\"mount\"]"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51837",
+            "appsReportTo": "http://127.0.0.1:51837/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:38.859Z",
+            "lastReportReceived": "2026-12-12T16:52:39.201Z",
+            "cursor": "19950484012-19950484011002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 671
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 671
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "19950484012-19950484011002",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 19950484011003,
+                "msSinceSessionStart": 1019,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/add"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 19950484011004,
+                "msSinceSessionStart": 1019,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "drawer/opened"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.drawerOpen",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              }
+            ],
+            "cursor": "19950484012-19950484011004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Ui",
+              "Cart.items"
+            ]
+          },
+          "result": {
+            "cursor": "19950484012-19950484011004",
+            "values": {
+              "Ui": {
+                "drawerOpen": true,
+                "openDrawer": {
+                  "__type": "Function",
+                  "value": "openDrawer"
+                },
+                "closeDrawer": {
+                  "__type": "Function",
+                  "value": "closeDrawer"
+                }
+              },
+              "Cart.items": [
+                "fuel-cell"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "after": {
+      "name": "after",
+      "app": "recipes/blog/cursor-application-state-visibility/DrawerFixed.tsx",
+      "screen": [
+        "page before the click: {\"drawerShown\":false,\"drawerDataOpen\":\"false\",\"badge\":\"0\"}",
+        "page after the click: {\"drawerShown\":true,\"drawerDataOpen\":\"true\",\"badge\":\"1\"}",
+        "page after Close: {\"drawerShown\":false,\"drawerDataOpen\":\"false\",\"badge\":\"1\"}",
+        "drawer commits: [\"mount\",\"update\",\"update\"]"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51848",
+            "appsReportTo": "http://127.0.0.1:51848/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:40.870Z",
+            "lastReportReceived": "2026-12-12T16:52:41.243Z",
+            "cursor": "34859894682-34859894681002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 665
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 665
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "34859894682-34859894681002",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 34859894681003,
+                "msSinceSessionStart": 1044,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/add"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 34859894681004,
+                "msSinceSessionStart": 1044,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "drawer/opened"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.drawerOpen",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              }
+            ],
+            "cursor": "34859894682-34859894681004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51848",
+            "appsReportTo": "http://127.0.0.1:51848/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:40.870Z",
+            "lastReportReceived": "2026-12-12T16:52:41.919Z",
+            "cursor": "34859894682-34859894681004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 2,
+                "msSinceLastChange": 906
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 2,
+                "msSinceLastChange": 906
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "34859894682-34859894681004",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 34859894681005,
+                "msSinceSessionStart": 1956,
+                "type": "zustand/Ui",
+                "action": {
+                  "type": "drawer/closed"
+                },
+                "changes": [
+                  {
+                    "path": "Ui.drawerOpen",
+                    "before": true,
+                    "after": false
+                  }
+                ]
+              }
+            ],
+            "cursor": "34859894682-34859894681005",
+            "timedOut": false
+          }
+        }
+      ]
+    },
+    "missing": {
+      "name": "missing",
+      "app": "recipes/blog/cursor-application-state-visibility/stores.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51851",
+            "appsReportTo": "http://127.0.0.1:51851/events",
+            "connected": false,
+            "hint": "No app has reported to this server yet. The app turns reporting on with this server's port: rocketStateMcp.enable({ port }) of rocket-state/adapters when its state is in other libraries, or rocketStateReduxDevTools.enable({ mcp: { port } }) of rocket-state/devtools when it has Rocket State pods. Then a store reports once an adapter is given it, and a pod created with { identify } from its first write. Reload the page if the server was started after the app."
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51851",
+            "appsReportTo": "http://127.0.0.1:51851/events",
+            "connected": false,
+            "hint": "No app has reported to this server yet. The app turns reporting on with this server's port: rocketStateMcp.enable({ port }) of rocket-state/adapters when its state is in other libraries, or rocketStateReduxDevTools.enable({ mcp: { port } }) of rocket-state/devtools when it has Rocket State pods. Then a store reports once an adapter is given it, and a pod created with { identify } from its first write. Reload the page if the server was started after the app."
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51851",
+            "appsReportTo": "http://127.0.0.1:51851/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:45.210Z",
+            "lastReportReceived": "2026-12-12T16:52:45.225Z",
+            "cursor": "48476082510-48476082509002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 588
+              },
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 588
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "48476082510-48476082509002",
+            "label": "Drawer",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [],
+            "cursor": "48476082510-48476082509003",
+            "timedOut": true,
+            "notMatching": "1 events arrived after the cursor that the filters left out: the app did act"
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51851",
+            "appsReportTo": "http://127.0.0.1:51851/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:45.210Z",
+            "lastReportReceived": "2026-12-12T16:52:45.816Z",
+            "cursor": "48476082510-48476082509003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Ui",
+                "source": "zustand",
+                "events": 2,
+                "msSinceLastChange": 2104
+              },
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 2695
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Ui"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "48476082510-48476082509003",
+            "timeoutMs": 1500
+          },
+          "result": {
+            "events": [],
+            "cursor": "48476082510-48476082509003",
+            "timedOut": true
+          }
+        }
+      ]
+    },
+    "testBefore": {
+      "name": "testBefore",
+      "app": "recipes/blog/cursor-application-state-visibility/drawer.spec.tsx",
+      "screen": [
+        "An update to CartBadge inside a test was not wrapped in act(...).",
+        "",
+        "When testing, code that causes React state updates should be wrapped into act(...):",
+        "",
+        "act(() => {",
+        "  /* fire events that update state */",
+        "});",
+        "/* assert on the output */",
+        "",
+        "This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act",
+        "✖ shows the drawer after \"Add a fuel cell\" is clicked (61.795583ms)",
+        "✔ hides the drawer again after \"Close\" is clicked (6.858208ms)",
+        "ℹ tests 2",
+        "ℹ suites 0",
+        "ℹ pass 1",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 441.5635",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at drawer.spec.tsx:11:1",
+        "✖ shows the drawer after \"Add a fuel cell\" is clicked (61.795583ms)",
+        "  AssertionError [ERR_ASSERTION]: the drawer should be shown after the click",
+        "  + actual - expected",
+        "  ",
+        "    {",
+        "      badge: '1',",
+        "  +   drawerDataOpen: 'false',",
+        "  +   drawerShown: false",
+        "  -   drawerDataOpen: 'true',",
+        "  -   drawerShown: true",
+        "    }",
+        "  ",
+        "    generatedMessage: false,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: { drawerShown: false, drawerDataOpen: 'false', badge: '1' },",
+        "    expected: { drawerShown: true, drawerDataOpen: 'true', badge: '1' },",
+        "    operator: 'deepStrictEqual'",
+        "  }"
+      ],
+      "calls": []
+    },
+    "testAfter": {
+      "name": "testAfter",
+      "app": "recipes/blog/cursor-application-state-visibility/drawer.spec.tsx",
+      "screen": [
+        "✔ shows the drawer after \"Add a fuel cell\" is clicked (61.305875ms)",
+        "✔ hides the drawer again after \"Close\" is clicked (6.978542ms)",
+        "ℹ tests 2",
+        "ℹ suites 0",
+        "ℹ pass 2",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 451.280708"
+      ],
+      "calls": []
+    }
+  }
+}

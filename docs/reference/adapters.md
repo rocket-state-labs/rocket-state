@@ -272,12 +272,12 @@ These rules hold for every adapter and for `reportStore()`, and are not repeated
   number free). The bare label is free again once the first unmounts. Recoil numbers the nodes of
   a second `<RecoilRoot>` the same way, and `reportJotaiFamily()` two members that would share a
   name.
-- **Nothing is read while no session is on.** An adapter sends nothing, keeps nothing for later
-  and calls none of the app's functions (a sanitizer, a selector, `select`, `serializeData`)
-  until a session is on. Each adapter whose library does something as it is watched says so on
-  its own pages: Jotai mounts the atoms it reports, Recoil's observer reads the atoms each
-  transaction modified and asks `identify` for a key it has not seen, Legend-State activates a
-  lazy observable.
+- **Nothing is sent or written down while no session is on.** An adapter sends nothing, keeps
+  nothing for later and calls none of the app's functions (a sanitizer, a selector, `select`,
+  `serializeData`) until a session is on. Each adapter that still does something then says so on
+  its own pages: the Redux reporter compares the state's top-level values around each action,
+  Jotai mounts the atoms it reports, Recoil's observer reads the atoms each transaction modified
+  and asks `identify` for a key it has not seen, Legend-State activates a lazy observable.
 - **An adapter never throws into the app.** A store that cannot be read at some moment is not
   reported at that moment. The app's own errors stay the app's: a Redux reducer that throws, an
   `onMount` of a Jotai atom that throws, reach the app as they would without the adapter.

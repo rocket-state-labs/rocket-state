@@ -1,0 +1,4 @@
+add fuel-cell box ""        | Coupon: none | Total $40
+type ORBIT10  box "ORBIT10" | Coupon: none | Total $40
+add antenna   box ""        | Coupon: none | Total $60
+click Apply   box ""        | Coupon: none | Total $60

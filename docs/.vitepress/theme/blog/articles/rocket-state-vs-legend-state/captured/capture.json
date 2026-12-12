@@ -1,0 +1,507 @@
+{
+  "article": "rocket-state-vs-legend-state",
+  "capturedWith": {
+    "release": "0.1.0-alpha.1 and unreleased changes",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "dcfae30",
+    "node": "24.5.0",
+    "libraries": {
+      "@legendapp/state": "2.1.15",
+      "@legendapp/state-v3": "3.0.0-beta.48",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "counts": {
+      "name": "counts",
+      "app": "recipes/blog/rocket-state-vs-legend-state/render-counts.tsx",
+      "screen": [
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 1 rename the user | rows: - | titles: - | other: commit:Header, commit:Header.name",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 2 switch the theme | rows: - | titles: - | other: commit:Theme, render:ThemeBadge",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 3 edit the title of todo 3 | rows: - | titles: 3 | other: commit:List",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 4 tick todo 3 done | rows: 3 | titles: 3 | other: commit:List, commit:Remaining, render:Remaining",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 5 select todo 5 | rows: 5 | titles: 5 | other: commit:List",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 6 select todo 7 | rows: 5 7 | titles: 5 7 | other: commit:List",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 7 push todo 21 | rows: 21 | titles: 21 | other: commit:List, commit:Remaining, render:Remaining",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 8 remove todo 10 from the middle | rows: - | titles: - | other: commit:List, commit:Remaining, render:Remaining",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 9 three writes in one batch | rows: - | titles: 4 | other: commit:Header, commit:Header.name, commit:List, commit:Theme, render:ThemeBadge",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 10 swap todos 1 and 18 | rows: 1 18 | titles: 1 18 | other: commit:List",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 11 rename to the name it already has | rows: - | titles: - | other: -",
+        "Legend-State 2.1.15 | 1 rename the user | rows: - | titles: - | other: commit:Header, commit:Header.name",
+        "Legend-State 2.1.15 | 2 switch the theme | rows: - | titles: - | other: commit:Theme, render:ThemeBadge",
+        "Legend-State 2.1.15 | 3 edit the title of todo 3 | rows: - | titles: 3 | other: commit:List",
+        "Legend-State 2.1.15 | 4 tick todo 3 done | rows: 3 | titles: 3 | other: commit:List, commit:Remaining, render:Remaining",
+        "Legend-State 2.1.15 | 5 select todo 5 | rows: 5 | titles: 5 | other: commit:List",
+        "Legend-State 2.1.15 | 6 select todo 7 | rows: 5 7 | titles: 5 7 | other: commit:List",
+        "Legend-State 2.1.15 | 7 push todo 21 | rows: 21 | titles: 21 | other: commit:List, commit:Remaining, render:Remaining",
+        "Legend-State 2.1.15 | 8 remove todo 10 from the middle | rows: - | titles: - | other: commit:List, commit:Remaining, render:Remaining",
+        "Legend-State 2.1.15 | 9 three writes in one batch | rows: - | titles: 4 | other: commit:Header, commit:Header.name, commit:List, commit:Theme, render:ThemeBadge",
+        "Legend-State 2.1.15 | 10 swap todos 1 and 18 | rows: 1 18 | titles: 1 18 | other: commit:List",
+        "Legend-State 2.1.15 | 11 rename to the name it already has | rows: - | titles: - | other: -",
+        "Legend-State 3.0.0-beta.48 | 1 rename the user | rows: - | titles: - | other: commit:Header, commit:Header.name",
+        "Legend-State 3.0.0-beta.48 | 2 switch the theme | rows: - | titles: - | other: commit:Theme, render:ThemeBadge",
+        "Legend-State 3.0.0-beta.48 | 3 edit the title of todo 3 | rows: - | titles: 3 | other: commit:List",
+        "Legend-State 3.0.0-beta.48 | 4 tick todo 3 done | rows: 3 | titles: 3 | other: commit:List, commit:Remaining, render:Remaining",
+        "Legend-State 3.0.0-beta.48 | 5 select todo 5 | rows: 5 | titles: 5 | other: commit:List",
+        "Legend-State 3.0.0-beta.48 | 6 select todo 7 | rows: 5 7 | titles: 5 7 | other: commit:List",
+        "Legend-State 3.0.0-beta.48 | 7 push todo 21 | rows: 21 | titles: 21 | other: commit:List, commit:Remaining, render:Remaining",
+        "Legend-State 3.0.0-beta.48 | 8 remove todo 10 from the middle | rows: - | titles: 21 | other: commit:List, commit:Remaining, render:Remaining",
+        "Legend-State 3.0.0-beta.48 | 9 three writes in one batch | rows: - | titles: 4 | other: commit:Header, commit:Header.name, commit:List, commit:Theme, render:ThemeBadge",
+        "Legend-State 3.0.0-beta.48 | 10 swap todos 1 and 18 | rows: 1 18 | titles: 1 18 | other: commit:List",
+        "Legend-State 3.0.0-beta.48 | 11 rename to the name it already has | rows: - | titles: - | other: -"
+      ],
+      "calls": []
+    },
+    "naive": {
+      "name": "naive",
+      "app": "recipes/blog/rocket-state-vs-legend-state/naive-get.tsx",
+      "screen": [
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | renders: none | screen: plain get(): dark",
+        "Legend-State 2.1.15 | renders: render:Observed | screen: plain get(): darkobserver + get(): light",
+        "Legend-State 3.0.0-beta.48 | renders: render:Observed | screen: plain get(): darkobserver + get(): light"
+      ],
+      "calls": []
+    },
+    "snapshots": {
+      "name": "snapshots",
+      "app": "recipes/blog/rocket-state-vs-legend-state/snapshots.ts",
+      "screen": [
+        "Rocket State 0.1.0-alpha.1 and unreleased changes: before.user.name = Ada; after === before: false; after.user === before.user: false; after.settings === before.settings: true",
+        "Legend-State 2.1.15: before.user.name = Grace; after === before: true; after.user === before.user: true; after.settings === before.settings: true",
+        "Legend-State 3.0.0-beta.48: before.user.name = Grace; after === before: true; after.user === before.user: true; after.settings === before.settings: true"
+      ],
+      "calls": []
+    },
+    "persist": {
+      "name": "persist",
+      "app": "recipes/blog/rocket-state-vs-legend-state/persist.ts",
+      "screen": [
+        "saved | rocket-settings | {\"theme\":\"light\",\"fontSize\":14}",
+        "saved | legend-settings | {\"theme\":\"light\",\"fontSize\":14}",
+        "saved | legend3-settings | {\"theme\":\"light\",\"fontSize\":14}",
+        "reloaded | rocket-settings | light",
+        "reloaded | legend-settings | light",
+        "reloaded | legend3-settings | light"
+      ],
+      "calls": []
+    },
+    "agent": {
+      "name": "agent",
+      "app": "recipes/blog/rocket-state-vs-legend-state/agent-session.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:52143",
+            "appsReportTo": "http://127.0.0.1:52143/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:55:11.438Z",
+            "lastReportReceived": "2026-12-12T16:55:12.056Z",
+            "cursor": "42356894262-42356894261007",
+            "eventsHeld": 7,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart (Legend)",
+                "source": "legend",
+                "events": 2,
+                "msSinceLastChange": 601
+              },
+              {
+                "label": "ItemCount (Legend)",
+                "source": "legend",
+                "events": 2,
+                "msSinceLastChange": 601
+              },
+              {
+                "label": "Wishlist (pod)",
+                "source": "pod",
+                "events": 1,
+                "msSinceLastChange": 601
+              }
+            ],
+            "labelledPods": [
+              "Cart (Legend)",
+              "ItemCount (Legend)",
+              "Wishlist (pod)"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "42356894262-42356894261007",
+            "detail": "changes",
+            "settleMs": 150
+          },
+          "result": {
+            "events": [
+              {
+                "id": 42356894261008,
+                "msSinceSessionStart": 1220,
+                "type": "legend/ItemCount (Legend)",
+                "changes": [
+                  {
+                    "path": "ItemCount (Legend)",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              },
+              {
+                "id": 42356894261009,
+                "msSinceSessionStart": 1220,
+                "type": "legend/Cart (Legend)",
+                "changes": [
+                  {
+                    "path": "Cart (Legend).items[1]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "qty": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "42356894262-42356894261009",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:52143",
+            "appsReportTo": "http://127.0.0.1:52143/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:55:11.438Z",
+            "lastReportReceived": "2026-12-12T16:55:12.660Z",
+            "cursor": "42356894262-42356894261009",
+            "eventsHeld": 9,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart (Legend)",
+                "source": "legend",
+                "events": 3,
+                "msSinceLastChange": 152
+              },
+              {
+                "label": "ItemCount (Legend)",
+                "source": "legend",
+                "events": 3,
+                "msSinceLastChange": 152
+              },
+              {
+                "label": "Wishlist (pod)",
+                "source": "pod",
+                "events": 1,
+                "msSinceLastChange": 756
+              }
+            ],
+            "labelledPods": [
+              "Cart (Legend)",
+              "ItemCount (Legend)",
+              "Wishlist (pod)"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "42356894262-42356894261009",
+            "detail": "changes",
+            "settleMs": 150
+          },
+          "result": {
+            "events": [
+              {
+                "id": 42356894261010,
+                "msSinceSessionStart": 1374,
+                "type": "pod/Wishlist (pod)",
+                "origin": "WishlistButton",
+                "changes": [
+                  {
+                    "path": "Wishlist (pod).items[1]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 42356894261011,
+                "msSinceSessionStart": 1374,
+                "type": "satellite/WishlistBadge",
+                "triggeredBy": [
+                  "Wishlist (pod).items"
+                ]
+              }
+            ],
+            "cursor": "42356894262-42356894261011",
+            "timedOut": false
+          }
+        }
+      ]
+    },
+    "synced": {
+      "name": "synced",
+      "app": "recipes/blog/rocket-state-vs-legend-state/synced-legend3.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "list_events",
+          "args": {
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 66577560503001,
+                "msSinceSessionStart": 2,
+                "type": "legend/Todos",
+                "changes": [
+                  {
+                    "path": "Todos",
+                    "after": {
+                      "items": []
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 66577560503002,
+                "msSinceSessionStart": 2,
+                "type": "legend/Todos sync",
+                "changes": [
+                  {
+                    "path": "Todos sync",
+                    "after": {
+                      "isPersistLoaded": true,
+                      "isLoaded": false,
+                      "isPersistEnabled": true,
+                      "isSyncEnabled": true,
+                      "isGetting": true,
+                      "isSetting": false,
+                      "numPendingGets": 1,
+                      "numPendingSets": 0,
+                      "pendingChanges": {}
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 66577560503003,
+                "msSinceSessionStart": 43,
+                "type": "legend/Todos sync",
+                "changes": [
+                  {
+                    "path": "Todos sync.numPendingGets",
+                    "before": 1,
+                    "after": 0
+                  }
+                ]
+              },
+              {
+                "id": 66577560503004,
+                "msSinceSessionStart": 43,
+                "type": "legend/Todos",
+                "origin": "sync",
+                "changes": [
+                  {
+                    "path": "Todos.items[0]",
+                    "after": "Check the fuel"
+                  }
+                ]
+              },
+              {
+                "id": 66577560503005,
+                "msSinceSessionStart": 43,
+                "type": "legend/Todos sync",
+                "changes": [
+                  {
+                    "path": "Todos sync.isLoaded",
+                    "before": false,
+                    "after": true
+                  },
+                  {
+                    "path": "Todos sync.isGetting",
+                    "before": true,
+                    "after": false
+                  }
+                ]
+              }
+            ],
+            "cursor": "66577560504-66577560503005"
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:52145",
+            "appsReportTo": "http://127.0.0.1:52145/events",
+            "connected": true,
+            "app": "Orbit Tasks",
+            "sessionStarted": "2026-12-12T16:55:13.251Z",
+            "lastReportReceived": "2026-12-12T16:55:13.295Z",
+            "cursor": "66577560504-66577560503005",
+            "eventsHeld": 5,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Todos",
+                "source": "legend",
+                "events": 2,
+                "msSinceLastChange": 571
+              },
+              {
+                "label": "Todos sync",
+                "source": "legend",
+                "events": 3,
+                "msSinceLastChange": 571
+              }
+            ],
+            "labelledPods": [
+              "Todos",
+              "Todos sync"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "66577560504-66577560503005",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 66577560503006,
+                "msSinceSessionStart": 616,
+                "type": "legend/Todos",
+                "changes": [
+                  {
+                    "path": "Todos.items[1]",
+                    "after": "Pack the antenna"
+                  }
+                ]
+              },
+              {
+                "id": 66577560503007,
+                "msSinceSessionStart": 619,
+                "type": "legend/Todos sync",
+                "changes": [
+                  {
+                    "path": "Todos sync.numPendingSets",
+                    "before": 0,
+                    "after": 1
+                  },
+                  {
+                    "path": "Todos sync.pendingChanges[\"items/1\"]",
+                    "after": {
+                      "previous": null,
+                      "value": "Pack the antenna"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 66577560503008,
+                "msSinceSessionStart": 619,
+                "type": "legend/Todos sync",
+                "changes": [
+                  {
+                    "path": "Todos sync.isSetting",
+                    "before": false,
+                    "after": true
+                  }
+                ]
+              },
+              {
+                "id": 66577560503009,
+                "msSinceSessionStart": 660,
+                "type": "legend/Todos sync",
+                "changes": [
+                  {
+                    "path": "Todos sync.error",
+                    "after": {
+                      "__type": "Error",
+                      "value": "Error: 401 Unauthorized"
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "66577560504-66577560503009",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Todos sync"
+          },
+          "result": {
+            "cursor": "66577560504-66577560503009",
+            "path": "Todos sync",
+            "state": {
+              "isPersistLoaded": true,
+              "isLoaded": true,
+              "isPersistEnabled": true,
+              "isSyncEnabled": true,
+              "isGetting": false,
+              "isSetting": true,
+              "numPendingGets": 0,
+              "numPendingSets": 1,
+              "error": {
+                "__type": "Error",
+                "value": "Error: 401 Unauthorized"
+              },
+              "pendingChanges": {
+                "items/1": {
+                  "previous": null,
+                  "value": "Pack the antenna"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bench": {
+      "name": "bench",
+      "app": "recipes/blog/rocket-state-vs-legend-state/bench-rows.mjs",
+      "screen": [
+        "machine | Apple M4 Max",
+        "01_run1k | create rows | ms | cpu 1 | 24.283354166666665 | 27.10590833333334 | 28.094483333333347",
+        "03_update10th1k | partial update | ms | cpu 4 | 14.235649999999989 | 17.044141666666675 | 17.409220833333336",
+        "04_select1k | select row | ms | cpu 4 | 4.367556000000003 | 5.192888 | 5.438580000000003",
+        "06_remove-one-1k | remove row | ms | cpu 2 | 11.3187125 | 12.689304166666663 | 13.620879166666665",
+        "07_create10k | create many rows | ms | cpu 1 | 199.02229166666672 | 378.95137499999987 | 392.3090958333334",
+        "26_run-10k-memory | run memory 10k | MB | cpu 1 | 22.63191375732422 | 33.54833221435547 | 34.96925048828125"
+      ],
+      "calls": []
+    }
+  }
+}

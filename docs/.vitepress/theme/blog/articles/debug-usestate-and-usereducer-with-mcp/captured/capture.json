@@ -1,0 +1,1173 @@
+{
+  "article": "debug-usestate-and-usereducer-with-mcp",
+  "capturedWith": {
+    "release": "0.1.0-alpha.1 and unreleased changes",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "dcfae30",
+    "node": "24.5.0",
+    "libraries": {
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "bug": {
+      "name": "bug",
+      "app": "recipes/blog/debug-usestate-and-usereducer-with-mcp/checkout-app.mjs",
+      "screen": [
+        "page opens    box \"\"        | Coupon: none | Total $0",
+        "add fuel-cell box \"\"        | Coupon: none | Total $40",
+        "type ORBIT10  box \"ORBIT10\" | Coupon: none | Total $40",
+        "add antenna   box \"\"        | Coupon: none | Total $60",
+        "click Apply   box \"\"        | Coupon: none | Total $60"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51893",
+            "appsReportTo": "http://127.0.0.1:51893/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:53:14.016Z",
+            "lastReportReceived": "2026-12-12T16:53:14.065Z",
+            "cursor": "61034774059-61034774058004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Coupon draft",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 393
+              },
+              {
+                "label": "Cart",
+                "source": "useReducer",
+                "events": 1,
+                "msSinceLastChange": 393
+              },
+              {
+                "label": "Coupon",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 393
+              },
+              {
+                "label": "Total",
+                "source": "useMemo",
+                "events": 1,
+                "msSinceLastChange": 393
+              }
+            ],
+            "labelledPods": [
+              "Coupon draft",
+              "Cart",
+              "Coupon",
+              "Total"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "61034774059-61034774058004",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 61034774058005,
+                "msSinceSessionStart": 455,
+                "type": "useState/Coupon draft",
+                "ended": true
+              },
+              {
+                "id": 61034774058006,
+                "msSinceSessionStart": 455,
+                "type": "useState/Coupon draft",
+                "changes": [
+                  {
+                    "path": "Coupon draft",
+                    "after": ""
+                  }
+                ]
+              },
+              {
+                "id": 61034774058007,
+                "msSinceSessionStart": 456,
+                "type": "useReducer/Cart",
+                "origin": "AddButton",
+                "action": {
+                  "type": "added",
+                  "item": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "Cart[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 61034774058008,
+                "msSinceSessionStart": 456,
+                "type": "useMemo/Total",
+                "changes": [
+                  {
+                    "path": "Total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              }
+            ],
+            "cursor": "61034774059-61034774058008",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "61034774059-61034774058008",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 61034774058009,
+                "msSinceSessionStart": 615,
+                "type": "useState/Coupon draft",
+                "origin": "CouponForm",
+                "changes": [
+                  {
+                    "path": "Coupon draft",
+                    "before": "",
+                    "after": "ORBIT10"
+                  }
+                ]
+              }
+            ],
+            "cursor": "61034774059-61034774058009",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "61034774059-61034774058009",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 61034774058010,
+                "msSinceSessionStart": 774,
+                "type": "useState/Coupon draft",
+                "ended": true
+              },
+              {
+                "id": 61034774058011,
+                "msSinceSessionStart": 775,
+                "type": "useState/Coupon draft",
+                "changes": [
+                  {
+                    "path": "Coupon draft",
+                    "after": ""
+                  }
+                ]
+              },
+              {
+                "id": 61034774058012,
+                "msSinceSessionStart": 775,
+                "type": "useReducer/Cart",
+                "origin": "AddButton",
+                "action": {
+                  "type": "added",
+                  "item": "antenna"
+                },
+                "changes": [
+                  {
+                    "path": "Cart[1]",
+                    "after": "antenna"
+                  }
+                ]
+              },
+              {
+                "id": 61034774058013,
+                "msSinceSessionStart": 775,
+                "type": "useMemo/Total",
+                "changes": [
+                  {
+                    "path": "Total",
+                    "before": 40,
+                    "after": 60
+                  }
+                ]
+              }
+            ],
+            "cursor": "61034774059-61034774058013",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "61034774059-61034774058013",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [],
+            "cursor": "61034774059-61034774058013",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "61034774059-61034774058013",
+            "state": {
+              "Cart": [
+                "fuel-cell",
+                "antenna"
+              ],
+              "Coupon": "",
+              "Total": 60,
+              "Coupon draft": ""
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51893",
+            "appsReportTo": "http://127.0.0.1:51893/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:53:14.016Z",
+            "lastReportReceived": "2026-12-12T16:53:14.794Z",
+            "cursor": "61034774059-61034774058013",
+            "eventsHeld": 13,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Coupon draft",
+                "source": "useState",
+                "events": 6,
+                "msSinceLastChange": 958
+              },
+              {
+                "label": "Cart",
+                "source": "useReducer",
+                "events": 3,
+                "msSinceLastChange": 958
+              },
+              {
+                "label": "Total",
+                "source": "useMemo",
+                "events": 3,
+                "msSinceLastChange": 958
+              },
+              {
+                "label": "Coupon",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 1687
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Coupon",
+              "Total",
+              "Coupon draft"
+            ]
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/debug-usestate-and-usereducer-with-mcp/checkout-app-fixed.mjs",
+      "screen": [
+        "page opens    box \"\"        | Coupon: none | Total $0",
+        "add fuel-cell box \"\"        | Coupon: none | Total $40",
+        "type ORBIT10  box \"ORBIT10\" | Coupon: none | Total $40",
+        "add antenna   box \"ORBIT10\" | Coupon: none | Total $60",
+        "click Apply   box \"ORBIT10\" | Coupon: ORBIT10 | Total $54"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51902",
+            "appsReportTo": "http://127.0.0.1:51902/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:53:16.171Z",
+            "lastReportReceived": "2026-12-12T16:53:16.219Z",
+            "cursor": "39289949926-39289949925004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Coupon draft",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 393
+              },
+              {
+                "label": "Cart",
+                "source": "useReducer",
+                "events": 1,
+                "msSinceLastChange": 393
+              },
+              {
+                "label": "Coupon",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 393
+              },
+              {
+                "label": "Total",
+                "source": "useMemo",
+                "events": 1,
+                "msSinceLastChange": 393
+              }
+            ],
+            "labelledPods": [
+              "Coupon draft",
+              "Cart",
+              "Coupon",
+              "Total"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "39289949926-39289949925004",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 39289949925005,
+                "msSinceSessionStart": 454,
+                "type": "useReducer/Cart",
+                "origin": "AddButton",
+                "action": {
+                  "type": "added",
+                  "item": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "Cart[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 39289949925006,
+                "msSinceSessionStart": 455,
+                "type": "useMemo/Total",
+                "changes": [
+                  {
+                    "path": "Total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              }
+            ],
+            "cursor": "39289949926-39289949925006",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "39289949926-39289949925006",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 39289949925007,
+                "msSinceSessionStart": 616,
+                "type": "useState/Coupon draft",
+                "origin": "CouponForm",
+                "changes": [
+                  {
+                    "path": "Coupon draft",
+                    "before": "",
+                    "after": "ORBIT10"
+                  }
+                ]
+              }
+            ],
+            "cursor": "39289949926-39289949925007",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "39289949926-39289949925007",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 39289949925008,
+                "msSinceSessionStart": 775,
+                "type": "useReducer/Cart",
+                "origin": "AddButton",
+                "action": {
+                  "type": "added",
+                  "item": "antenna"
+                },
+                "changes": [
+                  {
+                    "path": "Cart[1]",
+                    "after": "antenna"
+                  }
+                ]
+              },
+              {
+                "id": 39289949925009,
+                "msSinceSessionStart": 775,
+                "type": "useMemo/Total",
+                "changes": [
+                  {
+                    "path": "Total",
+                    "before": 40,
+                    "after": 60
+                  }
+                ]
+              }
+            ],
+            "cursor": "39289949926-39289949925009",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "39289949926-39289949925009",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [
+              {
+                "id": 39289949925010,
+                "msSinceSessionStart": 935,
+                "type": "useState/Coupon",
+                "origin": "ApplyButton",
+                "changes": [
+                  {
+                    "path": "Coupon",
+                    "before": "",
+                    "after": "ORBIT10"
+                  }
+                ]
+              },
+              {
+                "id": 39289949925011,
+                "msSinceSessionStart": 935,
+                "type": "useMemo/Total",
+                "changes": [
+                  {
+                    "path": "Total",
+                    "before": 60,
+                    "after": 54
+                  }
+                ]
+              }
+            ],
+            "cursor": "39289949926-39289949925011",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "39289949926-39289949925011",
+            "state": {
+              "Coupon draft": "ORBIT10",
+              "Cart": [
+                "fuel-cell",
+                "antenna"
+              ],
+              "Coupon": "ORBIT10",
+              "Total": 54
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51902",
+            "appsReportTo": "http://127.0.0.1:51902/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:53:16.171Z",
+            "lastReportReceived": "2026-12-12T16:53:17.108Z",
+            "cursor": "39289949926-39289949925011",
+            "eventsHeld": 11,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Coupon",
+                "source": "useState",
+                "events": 2,
+                "msSinceLastChange": 155
+              },
+              {
+                "label": "Total",
+                "source": "useMemo",
+                "events": 4,
+                "msSinceLastChange": 155
+              },
+              {
+                "label": "Cart",
+                "source": "useReducer",
+                "events": 3,
+                "msSinceLastChange": 314
+              },
+              {
+                "label": "Coupon draft",
+                "source": "useState",
+                "events": 2,
+                "msSinceLastChange": 473
+              }
+            ],
+            "labelledPods": [
+              "Coupon draft",
+              "Cart",
+              "Coupon",
+              "Total"
+            ]
+          }
+        }
+      ]
+    },
+    "strict": {
+      "name": "strict",
+      "app": "recipes/blog/debug-usestate-and-usereducer-with-mcp/checkout-app-strict.mjs",
+      "screen": [
+        "page opens    box \"\"        | Coupon: none | Total $0",
+        "add fuel-cell box \"\"        | Coupon: none | Total $40",
+        "type ORBIT10  box \"ORBIT10\" | Coupon: none | Total $40",
+        "add antenna   box \"ORBIT10\" | Coupon: none | Total $60",
+        "click Apply   box \"ORBIT10\" | Coupon: ORBIT10 | Total $54"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51906",
+            "appsReportTo": "http://127.0.0.1:51906/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:53:17.681Z",
+            "lastReportReceived": "2026-12-12T16:53:17.729Z",
+            "cursor": "38278471419-38278471418004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Coupon draft",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 393
+              },
+              {
+                "label": "Cart",
+                "source": "useReducer",
+                "events": 1,
+                "msSinceLastChange": 393
+              },
+              {
+                "label": "Coupon",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 393
+              },
+              {
+                "label": "Total",
+                "source": "useMemo",
+                "events": 1,
+                "msSinceLastChange": 393
+              }
+            ],
+            "labelledPods": [
+              "Coupon draft",
+              "Cart",
+              "Coupon",
+              "Total"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "38278471419-38278471418004",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 38278471418005,
+                "msSinceSessionStart": 451,
+                "type": "useReducer/Cart",
+                "origin": "AddButton",
+                "action": {
+                  "type": "added",
+                  "item": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "Cart[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 38278471418006,
+                "msSinceSessionStart": 451,
+                "type": "useMemo/Total",
+                "changes": [
+                  {
+                    "path": "Total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              }
+            ],
+            "cursor": "38278471419-38278471418006",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "38278471419-38278471418006",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 38278471418007,
+                "msSinceSessionStart": 612,
+                "type": "useState/Coupon draft",
+                "origin": "CouponForm",
+                "changes": [
+                  {
+                    "path": "Coupon draft",
+                    "before": "",
+                    "after": "ORBIT10"
+                  }
+                ]
+              }
+            ],
+            "cursor": "38278471419-38278471418007",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "38278471419-38278471418007",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 38278471418008,
+                "msSinceSessionStart": 771,
+                "type": "useReducer/Cart",
+                "origin": "AddButton",
+                "action": {
+                  "type": "added",
+                  "item": "antenna"
+                },
+                "changes": [
+                  {
+                    "path": "Cart[1]",
+                    "after": "antenna"
+                  }
+                ]
+              },
+              {
+                "id": 38278471418009,
+                "msSinceSessionStart": 771,
+                "type": "useMemo/Total",
+                "changes": [
+                  {
+                    "path": "Total",
+                    "before": 40,
+                    "after": 60
+                  }
+                ]
+              }
+            ],
+            "cursor": "38278471419-38278471418009",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "38278471419-38278471418009",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [
+              {
+                "id": 38278471418010,
+                "msSinceSessionStart": 930,
+                "type": "useState/Coupon",
+                "origin": "ApplyButton",
+                "changes": [
+                  {
+                    "path": "Coupon",
+                    "before": "",
+                    "after": "ORBIT10"
+                  }
+                ]
+              },
+              {
+                "id": 38278471418011,
+                "msSinceSessionStart": 930,
+                "type": "useMemo/Total",
+                "changes": [
+                  {
+                    "path": "Total",
+                    "before": 60,
+                    "after": 54
+                  }
+                ]
+              }
+            ],
+            "cursor": "38278471419-38278471418011",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "38278471419-38278471418011",
+            "state": {
+              "Coupon draft": "ORBIT10",
+              "Cart": [
+                "fuel-cell",
+                "antenna"
+              ],
+              "Coupon": "ORBIT10",
+              "Total": 54
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51906",
+            "appsReportTo": "http://127.0.0.1:51906/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:53:17.681Z",
+            "lastReportReceived": "2026-12-12T16:53:18.613Z",
+            "cursor": "38278471419-38278471418011",
+            "eventsHeld": 11,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Coupon",
+                "source": "useState",
+                "events": 2,
+                "msSinceLastChange": 153
+              },
+              {
+                "label": "Total",
+                "source": "useMemo",
+                "events": 4,
+                "msSinceLastChange": 153
+              },
+              {
+                "label": "Cart",
+                "source": "useReducer",
+                "events": 3,
+                "msSinceLastChange": 312
+              },
+              {
+                "label": "Coupon draft",
+                "source": "useState",
+                "events": 2,
+                "msSinceLastChange": 471
+              }
+            ],
+            "labelledPods": [
+              "Coupon draft",
+              "Cart",
+              "Coupon",
+              "Total"
+            ]
+          }
+        }
+      ]
+    },
+    "unlabelled": {
+      "name": "unlabelled",
+      "app": "recipes/blog/debug-usestate-and-usereducer-with-mcp/checkout-app-unlabelled.mjs",
+      "screen": [
+        "page opens    box \"\"        | Coupon: none | Total $0",
+        "add fuel-cell box \"\"        | Coupon: none | Total $40",
+        "type ORBIT10  box \"ORBIT10\" | Coupon: none | Total $40",
+        "add antenna   box \"\"        | Coupon: none | Total $60",
+        "click Apply   box \"\"        | Coupon: none | Total $60"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51909",
+            "appsReportTo": "http://127.0.0.1:51909/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:53:19.208Z",
+            "lastReportReceived": "2026-12-12T16:53:19.257Z",
+            "cursor": "39332573302-39332573301003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "useReducer",
+                "events": 1,
+                "msSinceLastChange": 392
+              },
+              {
+                "label": "Coupon",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 392
+              },
+              {
+                "label": "Total",
+                "source": "useMemo",
+                "events": 1,
+                "msSinceLastChange": 392
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Coupon",
+              "Total"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "39332573302-39332573301003",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 39332573301004,
+                "msSinceSessionStart": 454,
+                "type": "useReducer/Cart",
+                "origin": "AddButton",
+                "action": {
+                  "type": "added",
+                  "item": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "Cart[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 39332573301005,
+                "msSinceSessionStart": 454,
+                "type": "useMemo/Total",
+                "changes": [
+                  {
+                    "path": "Total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              }
+            ],
+            "cursor": "39332573302-39332573301005",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "39332573302-39332573301005",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [],
+            "cursor": "39332573302-39332573301005",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "39332573302-39332573301005",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 3000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 39332573301006,
+                "msSinceSessionStart": 3625,
+                "type": "useReducer/Cart",
+                "origin": "AddButton",
+                "action": {
+                  "type": "added",
+                  "item": "antenna"
+                },
+                "changes": [
+                  {
+                    "path": "Cart[1]",
+                    "after": "antenna"
+                  }
+                ]
+              },
+              {
+                "id": 39332573301007,
+                "msSinceSessionStart": 3625,
+                "type": "useMemo/Total",
+                "changes": [
+                  {
+                    "path": "Total",
+                    "before": 40,
+                    "after": 60
+                  }
+                ]
+              }
+            ],
+            "cursor": "39332573302-39332573301007",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "39332573302-39332573301007",
+            "detail": "changes",
+            "settleMs": 150,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [],
+            "cursor": "39332573302-39332573301007",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "39332573302-39332573301007",
+            "state": {
+              "Cart": [
+                "fuel-cell",
+                "antenna"
+              ],
+              "Coupon": "",
+              "Total": 60
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51909",
+            "appsReportTo": "http://127.0.0.1:51909/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:53:19.208Z",
+            "lastReportReceived": "2026-12-12T16:53:22.836Z",
+            "cursor": "39332573302-39332573301007",
+            "eventsHeld": 7,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "useReducer",
+                "events": 3,
+                "msSinceLastChange": 961
+              },
+              {
+                "label": "Total",
+                "source": "useMemo",
+                "events": 3,
+                "msSinceLastChange": 961
+              },
+              {
+                "label": "Coupon",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 4540
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Coupon",
+              "Total"
+            ]
+          }
+        }
+      ]
+    },
+    "tests": {
+      "name": "tests",
+      "app": "recipes/blog/debug-usestate-and-usereducer-with-mcp/coupon-tests.mjs",
+      "screen": [
+        "$ CHECKOUT=./Checkout.jsx node --import ./page.mjs --import ./jsx.mjs --test --test-reporter=spec coupon.test.jsx",
+        "✖ the coupon box keeps what was typed when an item is added (13.663416ms)",
+        "✖ applying ORBIT10 takes 10 percent off the total (3.421833ms)",
+        "ℹ tests 2",
+        "ℹ suites 0",
+        "ℹ pass 0",
+        "ℹ fail 2",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 408.986791",
+        "✖ failing tests:",
+        "test at coupon.test.jsx:29:1",
+        "✖ the coupon box keeps what was typed when an item is added (13.663416ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  '' !== 'ORBIT10'",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: '',",
+        "    expected: 'ORBIT10',",
+        "    operator: 'strictEqual'",
+        "  }",
+        "test at coupon.test.jsx:38:1",
+        "✖ applying ORBIT10 takes 10 percent off the total (3.421833ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+        "  + actual - expected",
+        "    [",
+        "  +   'Coupon: none',",
+        "  +   'Total $60'",
+        "  -   'Coupon: ORBIT10',",
+        "  -   'Total $54'",
+        "    ]",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: [ 'Coupon: none', 'Total $60' ],",
+        "    expected: [ 'Coupon: ORBIT10', 'Total $54' ],",
+        "    operator: 'deepStrictEqual'",
+        "  }",
+        "$ CHECKOUT=./CheckoutFixed.jsx node --import ./page.mjs --import ./jsx.mjs --test --test-reporter=spec coupon.test.jsx",
+        "✔ the coupon box keeps what was typed when an item is added (13.780625ms)",
+        "✔ applying ORBIT10 takes 10 percent off the total (3.3385ms)",
+        "ℹ tests 2",
+        "ℹ suites 0",
+        "ℹ pass 2",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 413.207542"
+      ],
+      "calls": []
+    }
+  }
+}

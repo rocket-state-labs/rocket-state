@@ -1,0 +1,2 @@
+$ diff events-baseline-before.txt events-baseline-after.txt
+$

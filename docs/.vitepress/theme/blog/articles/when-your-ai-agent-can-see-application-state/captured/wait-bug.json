@@ -1,0 +1,18 @@
+{
+  "events": [
+    {
+      "id": 52714682121002,
+      "msSinceSessionStart": 827,
+      "type": "zustand/Cart",
+      "action": { "type": "addItem" },
+      "changes": [
+        {
+          "path": "Cart.items[0]",
+          "after": { "id": "fuel-cell", "name": "Fuel cell", "price": 40, "qty": 1 }
+        }
+      ]
+    }
+  ],
+  "cursor": "52714682122-52714682121002",
+  "timedOut": false
+}

@@ -1,0 +1,481 @@
+{
+  "article": "debug-xstate-with-ai-coding-agents",
+  "capturedWith": {
+    "release": "0.1.0-alpha.1 and unreleased changes",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "dcfae30",
+    "node": "24.5.0",
+    "libraries": {
+      "xstate": "5.33.5",
+      "@xstate/store": "4.3.0"
+    }
+  },
+  "runs": {
+    "both": {
+      "name": "both",
+      "app": "recipes/blog/debug-xstate-with-ai-coding-agents/app.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51916",
+            "appsReportTo": "http://127.0.0.1:51916/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:53:25.009Z",
+            "lastReportReceived": "2026-12-12T16:53:25.026Z",
+            "cursor": "37318646542-37318646541002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Checkout",
+                "source": "xstate",
+                "events": 1,
+                "msSinceLastChange": 596
+              },
+              {
+                "label": "Checkout store",
+                "source": "xstateStore",
+                "events": 1,
+                "msSinceLastChange": 596
+              }
+            ],
+            "labelledPods": [
+              "Checkout",
+              "Checkout store"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "37318646542-37318646541002",
+            "detail": "changes",
+            "settleMs": 500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 37318646541003,
+                "msSinceSessionStart": 616,
+                "type": "xstate/Checkout",
+                "action": {
+                  "type": "ADD",
+                  "item": "fuel-cell",
+                  "price": 40
+                },
+                "changes": [
+                  {
+                    "path": "Checkout.context.items[0]",
+                    "after": "fuel-cell"
+                  },
+                  {
+                    "path": "Checkout.context.total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              },
+              {
+                "id": 37318646541004,
+                "msSinceSessionStart": 616,
+                "type": "xstate/Checkout",
+                "action": {
+                  "type": "CHECKOUT"
+                },
+                "changes": [
+                  {
+                    "path": "Checkout.value",
+                    "before": "cart",
+                    "after": "pending"
+                  },
+                  {
+                    "path": "Checkout.handles[0]",
+                    "before": "ADD",
+                    "after": "PAYMENT_SUCCEEDED"
+                  },
+                  {
+                    "path": "Checkout.handles[1]",
+                    "before": "CHECKOUT",
+                    "after": "PAYMENT_FAILED"
+                  }
+                ]
+              },
+              {
+                "id": 37318646541005,
+                "msSinceSessionStart": 617,
+                "type": "xstateStore/Checkout store",
+                "action": {
+                  "item": "fuel-cell",
+                  "price": 40,
+                  "type": "add"
+                },
+                "changes": [
+                  {
+                    "path": "Checkout store.context.items[0]",
+                    "after": "fuel-cell"
+                  },
+                  {
+                    "path": "Checkout store.context.total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              },
+              {
+                "id": 37318646541006,
+                "msSinceSessionStart": 617,
+                "type": "xstateStore/Checkout store",
+                "action": {
+                  "type": "checkout"
+                },
+                "changes": [
+                  {
+                    "path": "Checkout store.context.orderStatus",
+                    "before": "cart",
+                    "after": "pending"
+                  }
+                ]
+              },
+              {
+                "id": 37318646541007,
+                "msSinceSessionStart": 1019,
+                "type": "xstate/Checkout",
+                "action": {
+                  "type": "PAYMENT_SUCCEEDED",
+                  "amountPaid": 4000,
+                  "paymentId": "pay_demo_1"
+                }
+              },
+              {
+                "id": 37318646541008,
+                "msSinceSessionStart": 1019,
+                "type": "xstateStore/Checkout store",
+                "action": {
+                  "amountPaid": 4000,
+                  "type": "paymentSucceeded"
+                }
+              },
+              {
+                "id": 37318646541009,
+                "msSinceSessionStart": 1320,
+                "type": "xstate/Checkout",
+                "action": {
+                  "type": "PAYMENT_SUCCESS",
+                  "amountPaid": 4000,
+                  "paymentId": "pay_demo_2"
+                }
+              },
+              {
+                "id": 37318646541010,
+                "msSinceSessionStart": 1320,
+                "type": "xstateStore/Checkout store",
+                "action": {
+                  "type": "paymentSucceded",
+                  "amountPaid": 4000
+                }
+              }
+            ],
+            "cursor": "37318646542-37318646541010",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Checkout",
+              "Checkout store"
+            ]
+          },
+          "result": {
+            "cursor": "37318646542-37318646541010",
+            "values": {
+              "Checkout": {
+                "value": "pending",
+                "status": "active",
+                "handles": [
+                  "PAYMENT_SUCCEEDED",
+                  "PAYMENT_FAILED"
+                ],
+                "context": {
+                  "items": [
+                    "fuel-cell"
+                  ],
+                  "total": 40
+                }
+              },
+              "Checkout store": {
+                "status": "active",
+                "context": {
+                  "items": [
+                    "fuel-cell"
+                  ],
+                  "total": 40,
+                  "orderStatus": "pending"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "name": "fixed",
+      "app": "recipes/blog/debug-xstate-with-ai-coding-agents/app-fixed.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51924",
+            "appsReportTo": "http://127.0.0.1:51924/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:53:27.411Z",
+            "lastReportReceived": "2026-12-12T16:53:27.425Z",
+            "cursor": "11582981914-11582981913001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Checkout",
+                "source": "xstate",
+                "events": 1,
+                "msSinceLastChange": 600
+              }
+            ],
+            "labelledPods": [
+              "Checkout"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "11582981914-11582981913001",
+            "detail": "changes",
+            "settleMs": 500
+          },
+          "result": {
+            "events": [
+              {
+                "id": 11582981913002,
+                "msSinceSessionStart": 618,
+                "type": "xstate/Checkout",
+                "action": {
+                  "type": "ADD",
+                  "item": "fuel-cell",
+                  "price": 40
+                },
+                "changes": [
+                  {
+                    "path": "Checkout.context.items[0]",
+                    "after": "fuel-cell"
+                  },
+                  {
+                    "path": "Checkout.context.total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              },
+              {
+                "id": 11582981913003,
+                "msSinceSessionStart": 618,
+                "type": "xstate/Checkout",
+                "action": {
+                  "type": "CHECKOUT"
+                },
+                "changes": [
+                  {
+                    "path": "Checkout.value",
+                    "before": "cart",
+                    "after": "pending"
+                  },
+                  {
+                    "path": "Checkout.handles[0]",
+                    "before": "ADD",
+                    "after": "PAYMENT_SUCCEEDED"
+                  },
+                  {
+                    "path": "Checkout.handles[1]",
+                    "before": "CHECKOUT",
+                    "after": "PAYMENT_FAILED"
+                  }
+                ]
+              },
+              {
+                "id": 11582981913004,
+                "msSinceSessionStart": 1022,
+                "type": "xstate/Checkout",
+                "action": {
+                  "type": "PAYMENT_SUCCEEDED",
+                  "amountPaid": 4000,
+                  "paymentId": "pay_demo_1"
+                },
+                "changes": [
+                  {
+                    "path": "Checkout.value",
+                    "before": "pending",
+                    "after": "confirmed"
+                  },
+                  {
+                    "path": "Checkout.status",
+                    "before": "active",
+                    "after": "done"
+                  },
+                  {
+                    "path": "Checkout.handles[0]",
+                    "before": "PAYMENT_SUCCEEDED"
+                  },
+                  {
+                    "path": "Checkout.handles[1]",
+                    "before": "PAYMENT_FAILED"
+                  }
+                ]
+              }
+            ],
+            "cursor": "11582981914-11582981913004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "paths": [
+              "Checkout"
+            ]
+          },
+          "result": {
+            "cursor": "11582981914-11582981913004",
+            "values": {
+              "Checkout": {
+                "value": "confirmed",
+                "status": "done",
+                "handles": [],
+                "context": {
+                  "items": [
+                    "fuel-cell"
+                  ],
+                  "total": 40
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tests": {
+      "name": "tests",
+      "app": "recipes/blog/debug-xstate-with-ai-coding-agents/checkout.spec.ts",
+      "screen": [
+        "== machine, original",
+        "✖ a payment in full, in cents, confirms the order (1.786916ms)",
+        "✔ a payment short of the total leaves the order pending (0.330667ms)",
+        "ℹ tests 2",
+        "ℹ suites 0",
+        "ℹ pass 1",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 231.066833",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at checkout.spec.ts:16:1",
+        "✖ a payment in full, in cents, confirms the order (1.786916ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  + actual - expected",
+        "  ",
+        "  + 'pending'",
+        "  - 'confirmed'",
+        "  ",
+        "      at TestContext.<anonymous> (file://<repo>/recipes/blog/debug-xstate-with-ai-coding-agents/checkout.spec.ts:21:12)",
+        "      at Test.runInAsyncScope (node:async_hooks:214:14)",
+        "      at Test.run (node:internal/test_runner/test:1081:25)",
+        "      at Test.start (node:internal/test_runner/test:978:17)",
+        "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:332:17) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 'pending',",
+        "    expected: 'confirmed',",
+        "    operator: 'strictEqual'",
+        "  }",
+        "",
+        "== machine, fixed",
+        "✔ a payment in full, in cents, confirms the order (1.516917ms)",
+        "✔ a payment short of the total leaves the order pending (0.21225ms)",
+        "ℹ tests 2",
+        "ℹ suites 0",
+        "ℹ pass 2",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 217.299084",
+        "",
+        "== store, original",
+        "✖ a payment in full, in cents, confirms the order (0.658167ms)",
+        "ℹ tests 1",
+        "ℹ suites 0",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 216.154334",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at checkout-store.spec.ts:7:1",
+        "✖ a payment in full, in cents, confirms the order (0.658167ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  + actual - expected",
+        "  ",
+        "  + 'pending'",
+        "  - 'confirmed'",
+        "  ",
+        "      at TestContext.<anonymous> (file://<repo>/recipes/blog/debug-xstate-with-ai-coding-agents/checkout-store.spec.ts:11:12)",
+        "      at Test.runInAsyncScope (node:async_hooks:214:14)",
+        "      at Test.run (node:internal/test_runner/test:1081:25)",
+        "      at Test.start (node:internal/test_runner/test:978:17)",
+        "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:332:17) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 'pending',",
+        "    expected: 'confirmed',",
+        "    operator: 'strictEqual'",
+        "  }",
+        "",
+        "== store, fixed",
+        "✔ a payment in full, in cents, confirms the order (0.391792ms)",
+        "ℹ tests 1",
+        "ℹ suites 0",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 236.586375",
+        ""
+      ],
+      "calls": []
+    }
+  }
+}

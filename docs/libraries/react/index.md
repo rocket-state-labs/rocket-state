@@ -5,7 +5,7 @@ description: Report useState, useReducer, useMemo, useActionState, useOptimistic
 
 # React's own state, read by your coding agent
 
-<p class="lede">No state library? Nothing to add but a label. Import <code>useState</code>, <code>useReducer</code> and <code>useMemo</code> from one entry, give each one more argument, and the coding agent driving your app reads your components' state: every value as React commits it, every action a reducer applied, and the component whose click made each change. React 16.8 to 19, every release.</p>
+<p class="lede">No state library? Nothing to add but a label. Import <code>useState</code>, <code>useReducer</code> and <code>useMemo</code> from one entry, give each one more argument, and the coding agent driving your app reads your components' state: every value as React commits it, every action a reducer applied, and, on React 19.1 and later in development, the component whose click made each change. React 16.8 to 19, every stable release.</p>
 
 <HubHero library="react" lines="react" imports="useState, useReducer, useMemo, useReport" fact="Drop-in hooks" fact-text="Without a label, each hook is React's own: it takes the same arguments and returns the same result." />
 

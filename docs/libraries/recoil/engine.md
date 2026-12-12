@@ -41,7 +41,7 @@ export function Total() {
 - **React 19, on one build.** Rocket State supports React 16.8 through 19. [Coming from Recoil](/from/recoil#what-you-gain).
 - **No keys and no root.** A pod is a value in a module: read and written outside components as well as in them, with no `<RecoilRoot>` to place, and none to nest by mistake.
 - **One field, one subscription.** Every key of a pod is a pod of its own: a component that reads `cart$.coupon` is told when the coupon changes, and at no other time, without a selector written for it. [The measurements](/why/speed).
-- **The agent sees more.** Every write of a pod says where it came from, and every reaction says what woke it: what `origin` and `triggeredBy` add to what you read on these pages. [What the agent reads back](/agent/events#origin).
+- **The agent sees more.** A write of a pod says where it came from once you name it, and every reaction says what woke it: what `origin` and `triggeredBy` add to what you read on these pages. [What the agent reads back](/agent/events#origin).
 
 ## One app, both {#both}
 

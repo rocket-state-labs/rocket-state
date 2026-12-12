@@ -1,0 +1,8 @@
+{
+  "running": true,
+  "connected": true,
+  "app": "Orbit Supply",
+  "cursor": "21941261424-21941261423001",
+  "errorEvents": 0,
+  "labels": [{ "label": "Catalog", "source": "zustand", "events": 1 }]
+}

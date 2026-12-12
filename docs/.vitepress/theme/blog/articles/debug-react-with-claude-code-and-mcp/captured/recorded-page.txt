@@ -1,0 +1,6 @@
+main
+ button "Add fuel cell"
+ button "Add helmet"
+ button "Apply ORBIT10"
+ generic "Items: 0"
+ generic "Total $0.00"

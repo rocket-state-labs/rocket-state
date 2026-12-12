@@ -1,0 +1,27 @@
+{
+  "article": "what-testing-every-release-taught-us",
+  "capturedWith": {
+    "release": "0.1.0-alpha.1 and unreleased changes",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "dcfae30",
+    "node": "24.5.0",
+    "libraries": {}
+  },
+  "runs": {
+    "record": {
+      "name": "record",
+      "app": "recipes/blog/what-testing-every-release-taught-us/read-record.mjs",
+      "screen": [
+        "{\"excluded\":[{\"line\":\"zustand\",\"name\":\"Zustand\",\"version\":\"1.0.5\",\"reason\":\"Published without its files: `main` names a file the package does not hold\",\"nextRecorded\":\"1.0.6\"},{\"line\":\"valtio\",\"name\":\"Valtio\",\"version\":\"1.1.1\",\"reason\":\"Its ES module build imports names from proxy-compare 2.0.1, which is CommonJS only: Node cannot import `valtio/vanilla` from it\",\"nextRecorded\":\"1.2.1\"},{\"line\":\"valtio\",\"name\":\"Valtio\",\"version\":\"1.1.2\",\"reason\":\"Its ES module build imports names from proxy-compare 2.0.1, which is CommonJS only: Node cannot import `valtio/vanilla` from it\",\"nextRecorded\":\"1.2.1\"},{\"line\":\"valtio\",\"name\":\"Valtio\",\"version\":\"1.1.3\",\"reason\":\"Its ES module build imports names from proxy-compare 2.0.1, which is CommonJS only: Node cannot import `valtio/vanilla` from it\",\"nextRecorded\":\"1.2.1\"},{\"line\":\"valtio\",\"name\":\"Valtio\",\"version\":\"1.2.0\",\"reason\":\"Its ES module build imports names from proxy-compare 2.0.1, which is CommonJS only: Node cannot import `valtio/vanilla` from it\",\"nextRecorded\":\"1.2.1\"},{\"line\":\"xstate-store\",\"name\":\"XState Store\",\"version\":\"3.17.4\",\"reason\":\"Published broken: `dist/xstate-store.cjs.mjs` imports `./dist/xstate-store.cjs.js`, a file the package does not hold, so Node cannot import it\",\"nextRecorded\":\"3.17.5\"},{\"line\":\"tanstack-query\",\"name\":\"TanStack Query\",\"version\":\"4.39.0\",\"reason\":\"Published with its type declarations only: `build/lib` holds no JavaScript, and `main` names a file the package does not hold\",\"nextRecorded\":\"4.39.1\"},{\"line\":\"tanstack-query\",\"name\":\"TanStack Query\",\"version\":\"5.94.4\",\"reason\":\"Published without its build: the package holds `src/` and no `build/`, which `main` and `exports` name\",\"nextRecorded\":\"5.94.5\"}]}",
+        "{\"adapterReleases\":1134}",
+        "{\"gaps\":{\"valtio\":[{\"version\":\"1.0.7\",\"isRecorded\":true},{\"version\":\"1.1.0\",\"isRecorded\":true},{\"version\":\"1.1.1\",\"isRecorded\":false},{\"version\":\"1.1.2\",\"isRecorded\":false},{\"version\":\"1.1.3\",\"isRecorded\":false},{\"version\":\"1.2.0\",\"isRecorded\":false},{\"version\":\"1.2.1\",\"isRecorded\":true},{\"version\":\"1.2.2\",\"isRecorded\":true}],\"tanstack-query\":[{\"version\":\"5.91.0\",\"isRecorded\":true},{\"version\":\"5.91.2\",\"isRecorded\":true},{\"version\":\"5.94.4\",\"isRecorded\":false},{\"version\":\"5.94.5\",\"isRecorded\":true},{\"version\":\"5.95.0\",\"isRecorded\":true}]}}",
+        "{\"pinned\":67,\"limits\":{\"reactCap\":15,\"adapterCap\":5,\"stopAfterMinutes\":150,\"failureIssues\":5}}",
+        "{\"cancelled\":{\"putBack\":\"5.85.2\",\"lastError\":\"5.85.1\",\"insideCall\":\"5.85.6\"}}",
+        "{\"siteTests\":\"six\"}",
+        "{\"plainSort\":[\"3.0.0\",\"3.0.0-alpha.35\",\"3.0.0-beta.48\",\"3.0.0-beta.9\"],\"engineSort\":[\"3.0.0-alpha.35\",\"3.0.0-beta.9\",\"3.0.0-beta.48\",\"3.0.0\"]}",
+        "{\"runId\":\"48891052755\",\"selected\":[{\"job\":\"test job\",\"text\":\"Testing at most 15 release(s) of each line, newest first:\"},{\"job\":\"test job\",\"text\":\"React: (nothing new)\"},{\"job\":\"test job\",\"text\":\"Artifact compatibility-results-react has been successfully uploaded! Final size is 170 bytes.\"},{\"job\":\"record job\",\"text\":\"0 recorded as verified, 0 failed, 0 ignored.\"},{\"job\":\"record job\",\"text\":\"Nothing passed that was not verified already: no pull request.\"}],\"permissions\":{\"test job\":[\"Contents: read\",\"Metadata: read\"],\"record job\":[\"Actions: write\",\"Contents: write\",\"Issues: write\",\"Metadata: read\",\"PullRequests: write\"]}}"
+      ],
+      "calls": []
+    }
+  }
+}

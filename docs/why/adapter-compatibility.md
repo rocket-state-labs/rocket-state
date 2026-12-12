@@ -43,11 +43,11 @@ Every release from the oldest each adapter supports, and every release after it 
 Every release goes through the same steps, whether it is a library's first or the one published this morning:
 
 1. The list of every published release of each library, from the oldest supported one on, is compared with the record.
-2. Each release not in the record is installed in a container of its own, with install scripts switched off, checked to be exactly that version, and run against its adapter's tests. The container has no network, and sees only a copy of the repository.
+2. Each release not in the record is installed in a container of its own, with install scripts switched off, checked to be exactly that version, and run against its adapter's tests. The container that runs the release's code has no network, and sees only a copy of the repository.
 3. A release that passes is added to the record with the day, in a pull request that a maintainer merges. This page and the README are generated from that record, so neither is ever typed by hand.
 4. A release that fails opens an issue titled `Compatibility failure with <library> <version>`. It is run again every day, and the issue is closed by the run it passes.
 
-A scheduled workflow does this every day, so a new release is tested the day it appears. The work is split between two jobs. The first runs the releases: it can only read the repository and holds no token, so the code of a new release never runs next to anything that can write. The second records the result and opens the pull request or the issue; it installs nothing and runs no test.
+A scheduled workflow does this every day, so a new release is tested the day it appears. The work is split between two jobs. The first runs the releases: its token can only read the repository, and the releases run in containers that see none of it, so the code of a new release never runs next to anything that can write. The second records the result and opens the pull request or the issue; it installs nothing and runs no test.
 
 Every pull request to Rocket State also runs each adapter against the releases marked under its library, spread across each library's major versions and the releases where its behavior changed.
 

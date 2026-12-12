@@ -13,7 +13,8 @@ file is about.
 
 In the engine, state lives in **pods**. Code that reads a pod with `.get()` is re-run when that pod
 changes, and only then. There are no selectors to memoize, no dependency arrays, no providers and
-no store. Every write says who made it and what it woke up, to Redux DevTools and to the server.
+no store. Every labelled write says what it woke up, and who made it once it is given an `origin`, to Redux
+DevTools and to the server.
 
 **No pods in the project?** If its only imports are `rocket-state/adapters` and
 `rocket-state/adapters/<library>`, its state lives in that library and Rocket State only shows it

@@ -1,0 +1,10 @@
+{
+  "id": 18313141037004,
+  "msSinceSessionStart": 1128,
+  "type": "mobx/Wishlist",
+  "action": { "type": "remove", "args": ["fuel-cell"] },
+  "changes": [
+    { "path": "Wishlist.items[0]", "before": "fuel-cell", "removed": true },
+    { "path": "Wishlist.count", "before": 2, "after": 1 }
+  ]
+}

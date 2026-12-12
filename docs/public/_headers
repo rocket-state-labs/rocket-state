@@ -1,0 +1,14 @@
+# Response headers of the site, which Cloudflare Pages reads from the root of the build
+# (https://developers.cloudflare.com/pages/configuration/headers/). Only the newest version of the
+# docs is at the root; an older version's build carries no copy of this file. No rule of
+# `_redirects` reaches these addresses (`tests/docs.blogHeaders.test.ts`), so none is shadowed.
+#
+# Every page's Markdown copy gets a rule of its own, appended to the build's copy of this file by
+# docs/scripts/build-page-copies.mjs (`docs/.vitepress/copyHeaders.ts` says why exact paths, and how many).
+
+# The blog's feeds, each with its own media type
+/blog/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
+/blog/feed.json
+  Content-Type: application/feed+json; charset=utf-8

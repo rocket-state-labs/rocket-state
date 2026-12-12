@@ -1,0 +1,21 @@
+{
+  "Cart.items": [
+    "fuel-cell",
+    "antenna"
+  ],
+  "Ui": {
+    "step": "review",
+    "shipping": {
+      "count": 1,
+      "cost": 5
+    }
+  },
+  "[\"Queries [\\\"shipping\\\",1]\"].data": {
+    "count": 1,
+    "cost": 5
+  },
+  "[\"Queries [\\\"shipping\\\",2]\"].data": {
+    "count": 2,
+    "cost": 9
+  }
+}

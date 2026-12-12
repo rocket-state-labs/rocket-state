@@ -1,0 +1,8 @@
+{ "id": 61034774058010, "type": "useState/Coupon draft", "ended": true },
+{ "id": 61034774058011, "type": "useState/Coupon draft",
+  "changes": [{ "path": "Coupon draft", "after": "" }] },
+{ "id": 61034774058012, "type": "useReducer/Cart", "origin": "AddButton",
+  "action": { "type": "added", "item": "antenna" },
+  "changes": [{ "path": "Cart[1]", "after": "antenna" }] },
+{ "id": 61034774058013, "type": "useMemo/Total",
+  "changes": [{ "path": "Total", "before": 40, "after": 60 }] }

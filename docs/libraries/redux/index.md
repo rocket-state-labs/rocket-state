@@ -5,7 +5,7 @@ description: Report a Redux or Redux Toolkit store to the Rocket State MCP serve
 
 # Your Redux store, read by your coding agent
 
-<p class="lede">Keep Redux. Add one middleware, and the coding agent driving your app reads your store the way you read Redux DevTools: the state under a label, every action in the order the reducers ran it, what each one changed, the dispatch that threw, and the reducer that changed the state in place. Plain Redux and Redux Toolkit, every release.</p>
+<p class="lede">Keep Redux. Add one middleware, and the coding agent driving your app reads your store the way you read Redux DevTools: the state under a label, every action in the order the reducers ran it, what each one changed, the dispatch that threw, and the reducer that changed the state in place. Plain Redux from 1.0.0 and Redux Toolkit from 1.0.3, every release.</p>
 
 <HubHero library="redux" lines="redux,redux-toolkit" imports="reduxReporter, reportReduxStore" fact="Imports nothing of Redux" fact-text="It reads the store you hand it, never changes a state or an action, and never throws into it." />
 

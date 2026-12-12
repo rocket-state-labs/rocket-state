@@ -1,0 +1,39 @@
+asked npm on 2026-12-12 (UTC)
+
+line | published(all) | in series, >= minimum | excluded | verified | not verified yet
+react | 2991 | 57 | 0 (-) | 57 | 0
+redux | 85 | 43 | 0 (-) | 43 | 0
+redux-toolkit | 120 | 75 | 0 (-) | 75 | 0
+zustand | 160 | 124 | 1 (1.0.5) | 124 | 0
+mobx | 276 | 81 | 0 (-) | 81 | 0
+valtio | 122 | 74 | 4 (1.1.1, 1.1.2, 1.1.3, 1.2.0) | 74 | 0
+jotai | 216 | 75 | 0 (-) | 75 | 0
+recoil | 37 | 24 | 0 (-) | 24 | 0
+legend-state-2 | 572 | 62 | 0 (-) | 62 | 0
+legend-state-3 | 572 | 57 | 0 (-) | 57 | 0
+xstate | 364 | 75 | 0 (-) | 75 | 0
+xstate-store | 75 | 60 | 1 (3.17.4) | 60 | 0
+tanstack-query | 463 | 384 | 2 (4.39.0, 5.94.4) | 384 | 0
+
+verified, all lines: 1191; adapter lines only: 1134; in-series on the registry now: 1191
+
+What one scheduled run plans to test now (newest first, capped), from the repository's planRun:
+
+react (cap 15 per line):
+  React: (nothing new)
+
+adapters (cap 5 per line):
+  Redux: (nothing new)
+  Redux Toolkit: (nothing new)
+  Zustand: (nothing new)
+  MobX: (nothing new)
+  Valtio: (nothing new)
+  Jotai: (nothing new)
+  Recoil: (nothing new)
+  Legend-State 1 and 2: (nothing new)
+  Legend-State 3 (pre-releases): (nothing new)
+  XState: (nothing new)
+  XState Store: (nothing new)
+  TanStack Query: (nothing new)
+
+packages asked of npm: react, react-dom, redux, @reduxjs/toolkit, zustand, mobx, valtio, jotai, recoil, @legendapp/state, xstate, @xstate/store, @tanstack/query-core

@@ -1,0 +1,16 @@
+{
+  "id": 55240785111003,
+  "msSinceSessionStart": 303,
+  "type": "redux/Shop",
+  "action": {
+    "type": "products/load/fulfilled",
+    "payload": [
+      { "id": "fuel-cell", "name": "Fuel cell", "in_stock": true },
+      { "id": "antenna", "name": "Antenna", "in_stock": true },
+      { "id": "helmet", "name": "Helmet", "in_stock": false }
+    ]
+  },
+  "changes": [
+    { "path": "Shop.products.loading", "before": true, "after": false }
+  ]
+}

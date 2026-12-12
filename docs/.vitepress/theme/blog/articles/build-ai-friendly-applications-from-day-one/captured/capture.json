@@ -1,0 +1,1168 @@
+{
+  "article": "build-ai-friendly-applications-from-day-one",
+  "capturedWith": {
+    "release": "0.1.0-alpha.1 and unreleased changes",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "dcfae30",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0"
+    }
+  },
+  "runs": {
+    "tests": {
+      "name": "tests",
+      "app": "recipes/blog/build-ai-friendly-applications-from-day-one/capture/tests.mjs",
+      "screen": [
+        "# node --test src/cart/state.spec.ts",
+        "▶ the cart",
+        "  ✔ counts two of the same item as two (1.034583ms)",
+        "  ✔ adds up the total from the lines (0.127209ms)",
+        "  ✔ moves a saved item out of the cart, it does not copy it (0.161125ms)",
+        "  ✔ refuses to check out an empty cart, with a reason (0.106042ms)",
+        "  ✔ starts every test from an empty cart (0.098333ms)",
+        "✔ the cart (1.909042ms)",
+        "ℹ tests 5",
+        "ℹ suites 1",
+        "ℹ pass 5",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 65.583875",
+        "",
+        "# node --test zustand/cartStore.spec.ts",
+        "▶ the cart (Zustand)",
+        "  ✔ counts two of the same item as two (0.380792ms)",
+        "  ✔ adds up the total from the lines (0.1075ms)",
+        "  ✔ moves a saved item out of the cart, it does not copy it (0.300083ms)",
+        "  ✔ starts every test from an empty cart (0.078625ms)",
+        "✔ the cart (Zustand) (1.213375ms)",
+        "ℹ tests 4",
+        "ℹ suites 1",
+        "ℹ pass 4",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 63.528792",
+        ""
+      ],
+      "calls": []
+    },
+    "transcript": {
+      "name": "transcript",
+      "app": "recipes/blog/build-ai-friendly-applications-from-day-one/capture/transcript.mjs",
+      "screen": [
+        "badge: Cart (0)",
+        "total: 0.00",
+        "the user: presses Checkout on an empty cart",
+        "the user: adds a fuel cell",
+        "badge: Cart (1)",
+        "total: 40.00",
+        "the user: adds an antenna",
+        "badge: Cart (2)",
+        "total: 65.00",
+        "the user: saves the fuel cell for later",
+        "badge: Cart (1)",
+        "total: 25.00",
+        "the user: signs in, with a synthetic token"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51808",
+            "appsReportTo": "http://127.0.0.1:51808/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:24.884Z",
+            "lastReportReceived": "2026-12-12T16:52:24.897Z",
+            "cursor": "5601678698-5601678697004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart item count",
+                "source": "computedPod",
+                "events": 1,
+                "msSinceLastChange": 599
+              },
+              {
+                "label": "Cart total",
+                "source": "computedPod",
+                "events": 1,
+                "msSinceLastChange": 599
+              }
+            ],
+            "labelledPods": [
+              "Cart item count",
+              "Cart total"
+            ]
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51808",
+            "appsReportTo": "http://127.0.0.1:51808/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:24.884Z",
+            "lastReportReceived": "2026-12-12T16:52:24.897Z",
+            "cursor": "5601678698-5601678697004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart item count",
+                "source": "computedPod",
+                "events": 1,
+                "msSinceLastChange": 601
+              },
+              {
+                "label": "Cart total",
+                "source": "computedPod",
+                "events": 1,
+                "msSinceLastChange": 601
+              }
+            ],
+            "labelledPods": [
+              "Cart item count",
+              "Cart total"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "5601678698-5601678697004",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 5601678697005,
+                "msSinceSessionStart": 615,
+                "type": "pod/Cart",
+                "origin": "checkout",
+                "changes": [
+                  {
+                    "path": "Cart",
+                    "after": {
+                      "lines": [],
+                      "savedForLater": [],
+                      "checkoutError": "The cart is empty"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 5601678697006,
+                "msSinceSessionStart": 616,
+                "type": "broadcast/checkout refused",
+                "origin": "checkout",
+                "action": {
+                  "reason": "empty cart"
+                }
+              }
+            ],
+            "cursor": "5601678698-5601678697006",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51808",
+            "appsReportTo": "http://127.0.0.1:51808/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:24.884Z",
+            "lastReportReceived": "2026-12-12T16:52:25.502Z",
+            "cursor": "5601678698-5601678697006",
+            "eventsHeld": 6,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "pod",
+                "events": 1,
+                "msSinceLastChange": 304
+              },
+              {
+                "label": "Cart item count",
+                "source": "computedPod",
+                "events": 1,
+                "msSinceLastChange": 909
+              },
+              {
+                "label": "Cart total",
+                "source": "computedPod",
+                "events": 1,
+                "msSinceLastChange": 909
+              }
+            ],
+            "labelledPods": [
+              "Cart item count",
+              "Cart total",
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "5601678698-5601678697006",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 5601678697007,
+                "msSinceSessionStart": 923,
+                "type": "pod/Cart",
+                "origin": "addItem",
+                "changes": [
+                  {
+                    "path": "Cart.lines[0]",
+                    "after": {
+                      "sku": "fuel-cell",
+                      "quantity": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 5601678697008,
+                "msSinceSessionStart": 923,
+                "type": "pod/Cart",
+                "origin": "addItem",
+                "changes": [
+                  {
+                    "path": "Cart.checkoutError",
+                    "before": "The cart is empty",
+                    "after": null
+                  }
+                ]
+              },
+              {
+                "id": 5601678697009,
+                "msSinceSessionStart": 923,
+                "type": "computedPod/Cart item count",
+                "triggeredBy": [
+                  "Cart.lines"
+                ],
+                "changes": [
+                  {
+                    "path": "Cart item count",
+                    "before": 0,
+                    "after": 1
+                  }
+                ]
+              },
+              {
+                "id": 5601678697010,
+                "msSinceSessionStart": 923,
+                "type": "satellite/Cart badge",
+                "triggeredBy": [
+                  "Cart item count"
+                ]
+              },
+              {
+                "id": 5601678697011,
+                "msSinceSessionStart": 924,
+                "type": "computedPod/Cart total",
+                "triggeredBy": [
+                  "Cart.lines"
+                ],
+                "changes": [
+                  {
+                    "path": "Cart total",
+                    "before": 0,
+                    "after": 4000
+                  }
+                ]
+              },
+              {
+                "id": 5601678697012,
+                "msSinceSessionStart": 924,
+                "type": "satellite/Cart total label",
+                "triggeredBy": [
+                  "Cart total"
+                ]
+              }
+            ],
+            "cursor": "5601678698-5601678697012",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51808",
+            "appsReportTo": "http://127.0.0.1:51808/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:24.884Z",
+            "lastReportReceived": "2026-12-12T16:52:25.810Z",
+            "cursor": "5601678698-5601678697012",
+            "eventsHeld": 12,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart item count",
+                "source": "computedPod",
+                "events": 2,
+                "msSinceLastChange": 303
+              },
+              {
+                "label": "Cart total",
+                "source": "computedPod",
+                "events": 2,
+                "msSinceLastChange": 303
+              },
+              {
+                "label": "Cart",
+                "source": "pod",
+                "events": 3,
+                "msSinceLastChange": 303
+              }
+            ],
+            "labelledPods": [
+              "Cart item count",
+              "Cart total",
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "5601678698-5601678697012",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 5601678697013,
+                "msSinceSessionStart": 1230,
+                "type": "pod/Cart",
+                "origin": "addItem",
+                "changes": [
+                  {
+                    "path": "Cart.lines[1]",
+                    "after": {
+                      "sku": "antenna",
+                      "quantity": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 5601678697014,
+                "msSinceSessionStart": 1230,
+                "type": "computedPod/Cart item count",
+                "triggeredBy": [
+                  "Cart.lines"
+                ],
+                "changes": [
+                  {
+                    "path": "Cart item count",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              },
+              {
+                "id": 5601678697015,
+                "msSinceSessionStart": 1230,
+                "type": "satellite/Cart badge",
+                "triggeredBy": [
+                  "Cart item count"
+                ]
+              },
+              {
+                "id": 5601678697016,
+                "msSinceSessionStart": 1230,
+                "type": "computedPod/Cart total",
+                "triggeredBy": [
+                  "Cart.lines"
+                ],
+                "changes": [
+                  {
+                    "path": "Cart total",
+                    "before": 4000,
+                    "after": 6500
+                  }
+                ]
+              },
+              {
+                "id": 5601678697017,
+                "msSinceSessionStart": 1230,
+                "type": "satellite/Cart total label",
+                "triggeredBy": [
+                  "Cart total"
+                ]
+              }
+            ],
+            "cursor": "5601678698-5601678697017",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51808",
+            "appsReportTo": "http://127.0.0.1:51808/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:24.884Z",
+            "lastReportReceived": "2026-12-12T16:52:26.117Z",
+            "cursor": "5601678698-5601678697017",
+            "eventsHeld": 17,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart item count",
+                "source": "computedPod",
+                "events": 3,
+                "msSinceLastChange": 304
+              },
+              {
+                "label": "Cart total",
+                "source": "computedPod",
+                "events": 3,
+                "msSinceLastChange": 304
+              },
+              {
+                "label": "Cart",
+                "source": "pod",
+                "events": 4,
+                "msSinceLastChange": 304
+              }
+            ],
+            "labelledPods": [
+              "Cart item count",
+              "Cart total",
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "5601678698-5601678697017",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 5601678697018,
+                "msSinceSessionStart": 1537,
+                "type": "pod/Cart",
+                "origin": "saveForLater",
+                "changes": [
+                  {
+                    "path": "Cart.lines[0].sku",
+                    "before": "fuel-cell",
+                    "after": "antenna"
+                  },
+                  {
+                    "path": "Cart.lines[1]",
+                    "before": {
+                      "sku": "antenna",
+                      "quantity": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 5601678697019,
+                "msSinceSessionStart": 1538,
+                "type": "pod/Cart",
+                "origin": "saveForLater",
+                "changes": [
+                  {
+                    "path": "Cart.savedForLater[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              },
+              {
+                "id": 5601678697020,
+                "msSinceSessionStart": 1538,
+                "type": "computedPod/Cart item count",
+                "triggeredBy": [
+                  "Cart.lines"
+                ],
+                "changes": [
+                  {
+                    "path": "Cart item count",
+                    "before": 2,
+                    "after": 1
+                  }
+                ]
+              },
+              {
+                "id": 5601678697021,
+                "msSinceSessionStart": 1538,
+                "type": "satellite/Cart badge",
+                "triggeredBy": [
+                  "Cart item count"
+                ]
+              },
+              {
+                "id": 5601678697022,
+                "msSinceSessionStart": 1538,
+                "type": "computedPod/Cart total",
+                "triggeredBy": [
+                  "Cart.lines"
+                ],
+                "changes": [
+                  {
+                    "path": "Cart total",
+                    "before": 6500,
+                    "after": 2500
+                  }
+                ]
+              },
+              {
+                "id": 5601678697023,
+                "msSinceSessionStart": 1538,
+                "type": "satellite/Cart total label",
+                "triggeredBy": [
+                  "Cart total"
+                ]
+              }
+            ],
+            "cursor": "5601678698-5601678697023",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51808",
+            "appsReportTo": "http://127.0.0.1:51808/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:24.884Z",
+            "lastReportReceived": "2026-12-12T16:52:26.424Z",
+            "cursor": "5601678698-5601678697023",
+            "eventsHeld": 23,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart item count",
+                "source": "computedPod",
+                "events": 4,
+                "msSinceLastChange": 303
+              },
+              {
+                "label": "Cart total",
+                "source": "computedPod",
+                "events": 4,
+                "msSinceLastChange": 303
+              },
+              {
+                "label": "Cart",
+                "source": "pod",
+                "events": 6,
+                "msSinceLastChange": 303
+              }
+            ],
+            "labelledPods": [
+              "Cart item count",
+              "Cart total",
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "5601678698-5601678697023",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 5601678697024,
+                "msSinceSessionStart": 1844,
+                "type": "pod/Account",
+                "changes": [
+                  {
+                    "path": "Account",
+                    "after": {
+                      "user": "ada",
+                      "email": "ada@example.test",
+                      "accessToken": {
+                        "__type": "Redacted"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "5601678698-5601678697024",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "depth": 3
+          },
+          "result": {
+            "cursor": "5601678698-5601678697024",
+            "state": {
+              "Cart item count": 1,
+              "Cart total": 2500,
+              "Cart": {
+                "lines": [
+                  "{object with 2 keys}"
+                ],
+                "savedForLater": [
+                  "fuel-cell"
+                ],
+                "checkoutError": null
+              },
+              "Account": {
+                "user": "ada",
+                "email": "ada@example.test",
+                "accessToken": {
+                  "__type": "Redacted"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "sprawl": {
+      "name": "sprawl",
+      "app": "recipes/blog/build-ai-friendly-applications-from-day-one/capture/sprawl.mjs",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51810",
+            "appsReportTo": "http://127.0.0.1:51810/events",
+            "connected": true,
+            "app": "Orbit Supply (sprawl)",
+            "sessionStarted": "2026-12-12T16:52:27.116Z",
+            "lastReportReceived": "2026-12-12T16:52:27.129Z",
+            "cursor": "9921522688-9921522687000",
+            "eventsHeld": 0,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [],
+            "labelledPods": []
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "9921522688-9921522687000",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 9921522687001,
+                "msSinceSessionStart": 605,
+                "type": "pod/Cart",
+                "changes": [
+                  {
+                    "path": "Cart",
+                    "after": {
+                      "lines": [
+                        "fuel-cell",
+                        "antenna",
+                        "helmet"
+                      ],
+                      "savedForLater": []
+                    }
+                  }
+                ]
+              }
+            ],
+            "cursor": "9921522688-9921522687001",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51810",
+            "appsReportTo": "http://127.0.0.1:51810/events",
+            "connected": true,
+            "app": "Orbit Supply (sprawl)",
+            "sessionStarted": "2026-12-12T16:52:27.116Z",
+            "lastReportReceived": "2026-12-12T16:52:27.725Z",
+            "cursor": "9921522688-9921522687001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "pod",
+                "events": 1,
+                "msSinceLastChange": 304
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "9921522688-9921522687001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 9921522687002,
+                "msSinceSessionStart": 914,
+                "type": "pod/Cart",
+                "changes": [
+                  {
+                    "path": "Cart.lines[0]",
+                    "before": "fuel-cell",
+                    "removed": true
+                  }
+                ]
+              },
+              {
+                "id": 9921522687003,
+                "msSinceSessionStart": 914,
+                "type": "pod/Cart",
+                "changes": [
+                  {
+                    "path": "Cart.savedForLater[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "9921522688-9921522687003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51810",
+            "appsReportTo": "http://127.0.0.1:51810/events",
+            "connected": true,
+            "app": "Orbit Supply (sprawl)",
+            "sessionStarted": "2026-12-12T16:52:27.116Z",
+            "lastReportReceived": "2026-12-12T16:52:28.032Z",
+            "cursor": "9921522688-9921522687003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "pod",
+                "events": 3,
+                "msSinceLastChange": 304
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "9921522688-9921522687003",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 9921522687004,
+                "msSinceSessionStart": 1221,
+                "type": "pod/Cart",
+                "changes": [
+                  {
+                    "path": "Cart.savedForLater[1]",
+                    "after": "antenna"
+                  }
+                ]
+              }
+            ],
+            "cursor": "9921522688-9921522687004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "9921522688-9921522687004",
+            "state": {
+              "Cart": {
+                "lines": [
+                  "antenna",
+                  "helmet"
+                ],
+                "savedForLater": [
+                  "fuel-cell",
+                  "antenna"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51810",
+            "appsReportTo": "http://127.0.0.1:51810/events",
+            "connected": true,
+            "app": "Orbit Supply (sprawl)",
+            "sessionStarted": "2026-12-12T16:52:27.116Z",
+            "lastReportReceived": "2026-12-12T16:52:28.339Z",
+            "cursor": "9921522688-9921522687004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "pod",
+                "events": 4,
+                "msSinceLastChange": 304
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        }
+      ]
+    },
+    "zustand": {
+      "name": "zustand",
+      "app": "recipes/blog/build-ai-friendly-applications-from-day-one/capture/zustand.mjs",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51812",
+            "appsReportTo": "http://127.0.0.1:51812/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:28.754Z",
+            "lastReportReceived": "2026-12-12T16:52:28.777Z",
+            "cursor": "6611875646-6611875645001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 596
+              }
+            ],
+            "labelledPods": [
+              "Cart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "6611875646-6611875645001",
+            "detail": "changes",
+            "settleMs": 300
+          },
+          "result": {
+            "events": [
+              {
+                "id": 6611875645002,
+                "msSinceSessionStart": 621,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/addItem"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.lines[0]",
+                    "after": {
+                      "sku": "fuel-cell",
+                      "quantity": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 6611875645003,
+                "msSinceSessionStart": 621,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/addItem"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.lines[1]",
+                    "after": {
+                      "sku": "antenna",
+                      "quantity": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 6611875645004,
+                "msSinceSessionStart": 621,
+                "type": "zustand/Cart",
+                "action": {
+                  "type": "cart/saveForLater"
+                },
+                "changes": [
+                  {
+                    "path": "Cart.lines[0].sku",
+                    "before": "fuel-cell",
+                    "after": "antenna"
+                  },
+                  {
+                    "path": "Cart.lines[1]",
+                    "before": {
+                      "sku": "antenna",
+                      "quantity": 1
+                    }
+                  },
+                  {
+                    "path": "Cart.savedForLater[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "6611875646-6611875645004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "6611875646-6611875645004",
+            "state": {
+              "Cart": {
+                "lines": [
+                  {
+                    "sku": "antenna",
+                    "quantity": 1
+                  }
+                ],
+                "savedForLater": [
+                  "fuel-cell"
+                ],
+                "checkoutError": null,
+                "addItem": {
+                  "__type": "Function",
+                  "value": "addItem"
+                },
+                "saveForLater": {
+                  "__type": "Function",
+                  "value": "saveForLater"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "crash": {
+      "name": "crash",
+      "app": "recipes/blog/build-ai-friendly-applications-from-day-one/capture/crash-handled.mjs",
+      "screen": [
+        "the app exited with code 0"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51815",
+            "appsReportTo": "http://127.0.0.1:51815/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:29.810Z",
+            "lastReportReceived": "2026-12-12T16:52:30.114Z",
+            "cursor": "22827776862-22827776861001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 1,
+            "latestError": {
+              "id": 22827776861001,
+              "type": "error/uncaught",
+              "error": "TypeError: Cannot read properties of undefined (reading 'total')"
+            },
+            "labels": [],
+            "labelledPods": []
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "error": true
+          },
+          "result": {
+            "events": [
+              {
+                "id": 22827776861001,
+                "msSinceSessionStart": 301,
+                "type": "error/uncaught",
+                "action": {
+                  "message": "Cannot read properties of undefined (reading 'total')",
+                  "name": "TypeError"
+                },
+                "error": "TypeError: Cannot read properties of undefined (reading 'total')"
+              }
+            ],
+            "cursor": "22827776862-22827776861001"
+          }
+        }
+      ]
+    },
+    "crash-nohandler": {
+      "name": "crash-nohandler",
+      "app": "recipes/blog/build-ai-friendly-applications-from-day-one/capture/crash-nohandler.mjs",
+      "screen": [
+        "the app exited with code 1"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:51817",
+            "appsReportTo": "http://127.0.0.1:51817/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:52:31.948Z",
+            "lastReportReceived": "2026-12-12T16:52:31.962Z",
+            "cursor": "7402018265-7402018264000",
+            "eventsHeld": 0,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [],
+            "labelledPods": []
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "error": true
+          },
+          "result": {
+            "events": [],
+            "cursor": "7402018265-7402018264000"
+          }
+        }
+      ]
+    },
+    "bundles": {
+      "name": "bundles",
+      "app": "recipes/blog/build-ai-friendly-applications-from-day-one/capture/bundles.mjs",
+      "screen": [
+        "{\"mode\":\"development\",\"events\":1,\"address\":1,\"redact\":18,\"deadBranch\":false}",
+        "{\"mode\":\"production\",\"events\":0,\"address\":0,\"redact\":0,\"deadBranch\":true}"
+      ],
+      "calls": []
+    }
+  }
+}

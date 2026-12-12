@@ -1,0 +1,200 @@
+{
+  "article": "react-context-vs-external-state-management",
+  "capturedWith": {
+    "release": "0.1.0-alpha.1 and unreleased changes",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "dcfae30",
+    "node": "24.5.0",
+    "libraries": {
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "zustand": "5.1.0",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "renders": {
+      "name": "renders",
+      "app": "recipes/blog/react-context-vs-external-state-management/renders.tsx",
+      "screen": [
+        "## theme: one theme change",
+        "setup | ThemeLabel | UserName | CartBadge | Footer (reads nothing)",
+        "1 One context, value built in render | 1 | 1 | 1 | 0",
+        "2 One context, value in useMemo | 1 | 1 | 1 | 0",
+        "3 One context, useMemo, and React.memo on the readers | 1 | 1 | 1 | 0",
+        "4 One context, useMemo, the reader hands the value to a React.memo child | 1 | 1 | 1 | 0   (memo children: 1 | 0 | 0)",
+        "5 Split contexts: one per value | 1 | 0 | 0 | 0",
+        "6 Zustand store per provider, carried by a context, read with selectors | 1 | 0 | 0 | 0",
+        "7 Rocket State pods per provider, carried by a context, read by field | 1 | 0 | 0 | 0",
+        "## rename: one rename",
+        "setup | ThemeLabel | UserName | CartBadge | Footer (reads nothing)",
+        "1 One context, value built in render | 1 | 1 | 1 | 0",
+        "2 One context, value in useMemo | 1 | 1 | 1 | 0",
+        "3 One context, useMemo, and React.memo on the readers | 1 | 1 | 1 | 0",
+        "4 One context, useMemo, the reader hands the value to a React.memo child | 1 | 1 | 1 | 0   (memo children: 0 | 1 | 0)",
+        "5 Split contexts: one per value | 0 | 1 | 0 | 0",
+        "6 Zustand store per provider, carried by a context, read with selectors | 0 | 1 | 0 | 0",
+        "7 Rocket State pods per provider, carried by a context, read by field | 0 | 1 | 0 | 0",
+        "## cart: one item added to the cart",
+        "setup | ThemeLabel | UserName | CartBadge | Footer (reads nothing)",
+        "1 One context, value built in render | 1 | 1 | 1 | 0",
+        "2 One context, value in useMemo | 1 | 1 | 1 | 0",
+        "3 One context, useMemo, and React.memo on the readers | 1 | 1 | 1 | 0",
+        "4 One context, useMemo, the reader hands the value to a React.memo child | 1 | 1 | 1 | 0   (memo children: 0 | 0 | 1)",
+        "5 Split contexts: one per value | 0 | 0 | 1 | 0",
+        "6 Zustand store per provider, carried by a context, read with selectors | 0 | 0 | 1 | 0",
+        "7 Rocket State pods per provider, carried by a context, read by field | 0 | 0 | 1 | 0",
+        "## route: the provider renders for a reason the value does not carry (a route change)",
+        "setup | ThemeLabel | UserName | CartBadge | Footer (reads nothing)",
+        "1 One context, value built in render | 1 | 1 | 1 | 0",
+        "2 One context, value in useMemo | 0 | 0 | 0 | 0",
+        "3 One context, useMemo, and React.memo on the readers | 0 | 0 | 0 | 0",
+        "4 One context, useMemo, the reader hands the value to a React.memo child | 0 | 0 | 0 | 0   (memo children: 0 | 0 | 0)",
+        "5 Split contexts: one per value | 0 | 0 | 0 | 0",
+        "6 Zustand store per provider, carried by a context, read with selectors | 0 | 0 | 0 | 0",
+        "7 Rocket State pods per provider, carried by a context, read by field | 0 | 0 | 0 | 0",
+        "## burst: 100 cart additions, each its own event",
+        "setup | ThemeLabel | UserName | CartBadge | Footer (reads nothing)",
+        "1 One context, value built in render | 100 | 100 | 100 | 0",
+        "2 One context, value in useMemo | 100 | 100 | 100 | 0",
+        "3 One context, useMemo, and React.memo on the readers | 100 | 100 | 100 | 0",
+        "4 One context, useMemo, the reader hands the value to a React.memo child | 100 | 100 | 100 | 0   (memo children: 0 | 0 | 100)",
+        "5 Split contexts: one per value | 0 | 0 | 100 | 0",
+        "6 Zustand store per provider, carried by a context, read with selectors | 0 | 0 | 100 | 0",
+        "7 Rocket State pods per provider, carried by a context, read by field | 0 | 0 | 100 | 0",
+        "cross-check: 0 readers where the <Profiler> count and the reader's own count disagreed",
+        "screen after the burst, setup 1: theme: darkuser: Adacart: 100Orbit Supply",
+        "screen after the burst, setup 2: theme: darkuser: Adacart: 100Orbit Supply",
+        "screen after the burst, setup 3: theme: darkuser: Adacart: 100Orbit Supply",
+        "screen after the burst, setup 4: theme: darkuser: Adacart: 100Orbit Supply",
+        "screen after the burst, setup 5: theme: darkuser: Adacart: 100Orbit Supply",
+        "screen after the burst, setup 6: theme: darkuser: Adacart: 100Orbit Supply",
+        "screen after the burst, setup 7: theme: darkuser: Adacart: 100Orbit Supply"
+      ],
+      "calls": []
+    },
+    "scale": {
+      "name": "scale",
+      "app": "recipes/blog/react-context-vs-external-state-management/scale.tsx",
+      "screen": [
+        "1 One context, value built in render: cart write -> 200 of 200 readers rendered; rename -> 200",
+        "2 One context, value in useMemo: cart write -> 200 of 200 readers rendered; rename -> 200",
+        "5 Split contexts: one per value: cart write -> 0 of 200 readers rendered; rename -> 200",
+        "6 Zustand store per provider, carried by a context, read with selectors: cart write -> 0 of 200 readers rendered; rename -> 200",
+        "7 Rocket State pods per provider, carried by a context, read by field: cart write -> 0 of 200 readers rendered; rename -> 200"
+      ],
+      "calls": []
+    },
+    "lines": {
+      "name": "lines",
+      "app": "recipes/blog/react-context-vs-external-state-management/lines.tsx",
+      "screen": [
+        "Context holding the lines: fuel cell quantity 1 -> 2: LineCount badge ran 1x (its memo child 0x), quantity reader ran 1x; screen \"2 lines2 fuel cells\"",
+        "Context, the badge hands the count to a React.memo child: fuel cell quantity 1 -> 2: LineCount badge ran 1x (its memo child 0x), quantity reader ran 1x; screen \"2 lines2 fuel cells\"",
+        "Zustand selectors: fuel cell quantity 1 -> 2: LineCount badge ran 0x (its memo child 0x), quantity reader ran 1x; screen \"2 lines2 fuel cells\"",
+        "Rocket State selectors: fuel cell quantity 1 -> 2: LineCount badge ran 0x (its memo child 0x), quantity reader ran 1x; screen \"2 lines2 fuel cells\""
+      ],
+      "calls": []
+    },
+    "try-it": {
+      "name": "try-it",
+      "app": "recipes/blog/react-context-vs-external-state-management/try-it.tsx",
+      "screen": [
+        "A, one context: one cart write rendered ThemeLabel 1x, CartBadge 1x",
+        "B, pods in a context: one cart write rendered ThemeLabel 0x, CartBadge 1x"
+      ],
+      "calls": []
+    },
+    "agent": {
+      "name": "agent",
+      "app": "recipes/blog/react-context-vs-external-state-management/agent-app.tsx",
+      "screen": [
+        "screen: Cart (0)Add a fuel cell",
+        "screen: Cart (1)Add a fuel cell"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:52075",
+            "appsReportTo": "http://127.0.0.1:52075/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T16:54:59.940Z",
+            "lastReportReceived": "2026-12-12T16:54:59.963Z",
+            "cursor": "74457698-74457697002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "useReducer",
+                "events": 1,
+                "msSinceLastChange": 594
+              },
+              {
+                "label": "Theme",
+                "source": "useState",
+                "events": 1,
+                "msSinceLastChange": 594
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Theme"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "74457698-74457697002",
+            "detail": "changes",
+            "timeoutMs": 1000
+          },
+          "result": {
+            "events": [
+              {
+                "id": 74457697003,
+                "msSinceSessionStart": 622,
+                "type": "useReducer/Cart",
+                "origin": "AddButton",
+                "action": {
+                  "type": "added",
+                  "item": "fuel-cell"
+                },
+                "changes": [
+                  {
+                    "path": "Cart[0]",
+                    "after": "fuel-cell"
+                  }
+                ]
+              }
+            ],
+            "cursor": "74457698-74457697003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {},
+          "result": {
+            "cursor": "74457698-74457697003",
+            "state": {
+              "Cart": [
+                "fuel-cell"
+              ],
+              "Theme": "dark"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

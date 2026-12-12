@@ -1,0 +1,12 @@
+{
+  "events": [
+    { "id": 37662621620003, "msSinceSessionStart": 1216,
+      "type": "pod/PlainCart",
+      "origin": "AddButton",
+      "changes": [{ "path": "PlainCart.items[1]", "after": { "id": "antenna", "price": 15 } }] },
+    { "id": 37662621620004, "msSinceSessionStart": 1217,
+      "type": "pod/PlainCart",
+      "origin": "AddButton",
+      "changes": [{ "path": "PlainCart.total", "before": 40, "after": 55 }] }
+  ]
+}

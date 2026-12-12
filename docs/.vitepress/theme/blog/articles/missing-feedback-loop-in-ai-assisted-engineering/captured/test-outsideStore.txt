@@ -1,0 +1,6 @@
+✖ "Apply LAUNCH15" lowers the total to $34
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Total: \$34/. Input:
+  '- textbox "Search parts" value=""\n' +
+    '- text "fuel-cell x1Add oneRemove"\n' +
+    '- text "Total: $40"\n' +
+    '- button "Apply LAUNCH15"'

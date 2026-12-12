@@ -1,0 +1,18 @@
+{
+  "id": 52353942779008,
+  "msSinceSessionStart": 1129,
+  "type": "jotai/Wishlist",
+  "action": { "type": "Remove", "args": ["fuel-cell"] },
+  "changes": [
+    { "path": "Wishlist[0]", "before": "fuel-cell", "removed": true }
+  ]
+}
+{
+  "id": 52353942779009,
+  "msSinceSessionStart": 1129,
+  "type": "jotai/WishlistCount",
+  "action": { "type": "Remove", "args": ["fuel-cell"] },
+  "changes": [
+    { "path": "WishlistCount", "before": 2, "after": 1 }
+  ]
+}

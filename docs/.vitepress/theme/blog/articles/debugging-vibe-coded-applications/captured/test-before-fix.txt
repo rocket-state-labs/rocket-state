@@ -1,0 +1,7 @@
+  ✔ starts with an empty cart and the Pay button switched off
+  ✖ puts a fuel cell in the cart when the shopper clicks Add
+  + actual - expected
+  + 'Items: 0, total $0'
+  - 'Items: 1, total $40'
+ℹ pass 1
+ℹ fail 1

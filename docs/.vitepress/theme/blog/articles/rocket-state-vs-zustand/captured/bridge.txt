@@ -1,0 +1,3 @@
+first render | screen: Hello, Ada | {"Greeting":1,"Banner":1}
+store: rename to Grace | screen: Hello, Grace | {"Greeting":2,"Banner":1}
+pod: theme to light | store.theme: light | {"Greeting":2,"Banner":1}

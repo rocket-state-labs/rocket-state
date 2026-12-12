@@ -1,0 +1,4 @@
+✖ an item added from the page is in the drawer
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Cart \(1\)/. Input:
+  
+  'Cart (0)'

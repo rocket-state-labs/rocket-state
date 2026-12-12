@@ -202,7 +202,7 @@ It reports every change of the state, **without the action**: a Redux store tell
 | Once, in a module | The reporter in its middleware, as above |
 | In a component, `useState(() => makeStore())` | The same. Under React's StrictMode the store is made twice and the label shows the one that changes: [Stores, labels and reloads](/libraries/redux/stores#made-again) |
 | For each request, on a server (Next.js, Remix) | The same, and turn the session on in the browser only: below |
-| In a test | Nothing: with no session on, nothing of the store is read |
+| In a test | Nothing: with no session on, nothing is sent or written down |
 
 **Next.js.** With the App Router, `makeStore()` runs for every request on the server and once in the browser. Turn the session on in the browser: the server's stores then report nothing, and each goes with its request.
 

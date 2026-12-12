@@ -1,0 +1,22 @@
+{
+  "events": [
+    {
+      "id": 44833669046002,
+      "msSinceSessionStart": 427,
+      "type": "zustand/Orders",
+      "action": { "type": "order/placed" },
+      "changes": [
+        { "path": "Orders.orders[0]", "after": { "id": 1, "total": 65 } }
+      ]
+    },
+    {
+      "id": 44833669046003,
+      "msSinceSessionStart": 428,
+      "type": "zustand/Orders",
+      "action": { "type": "order/placed" },
+      "changes": [
+        { "path": "Orders.orders[1]", "after": { "id": 2, "total": 65 } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"type":"pod/Cart","origin":"checkout","changes":[{"path":"Cart","after":{"lines":[],"savedForLater":[],"checkoutError":"The cart is empty"}}]}
+{"type":"broadcast/checkout refused","origin":"checkout","action":{"reason":"empty cart"}}

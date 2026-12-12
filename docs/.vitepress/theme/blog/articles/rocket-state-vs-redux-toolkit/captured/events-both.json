@@ -1,0 +1,20 @@
+{
+  "events": [
+    { "id": 45194636075005, "msSinceSessionStart": 1220,
+      "type": "redux/Account",
+      "action": { "type": "session/signedIn", "payload": "ada" },
+      "changed": ["Account.session.user"] },
+    { "id": 45194636075006, "msSinceSessionStart": 1221,
+      "type": "reducerPod/Cart",
+      "origin": "AddButton",
+      "action": { "type": "cart/added", "payload": { "id": "antenna", "price": 15 } },
+      "changed": ["Cart.items[1]", "Cart.total"] },
+    { "id": 45194636075007, "msSinceSessionStart": 1221,
+      "type": "computedPod/Item count",
+      "triggeredBy": ["Cart.items"],
+      "changed": ["Item count"] },
+    { "id": 45194636075008, "msSinceSessionStart": 1221,
+      "type": "satellite/Cart badge",
+      "triggeredBy": ["Item count"] }
+  ]
+}

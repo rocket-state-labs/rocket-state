@@ -1,0 +1,41 @@
+{
+  "toolkit": [
+    {
+      "file": "cartSlice.ts",
+      "text": "added(state, action: PayloadAction<CartItem>) {"
+    },
+    {
+      "file": "reduxStore.ts",
+      "text": "reducer: { cart: cartSlice.reducer },",
+      "pair": 0
+    },
+    {
+      "file": "reduxStore.ts",
+      "text": "const selectItemCount = (state: CartRoot) => state.cart.items.length;",
+      "pair": 1
+    },
+    {
+      "file": "redux-cart.ts",
+      "text": "store.dispatch(added(item));",
+      "pair": 2
+    }
+  ],
+  "pods": [
+    {
+      "file": "cartPod.ts",
+      "text": "const cart$ = reducerPod(cartSlice.reducer, cartSlice.getInitialState(), { identify: 'Cart' });",
+      "pair": 0
+    },
+    {
+      "file": "cartPod.ts",
+      "text": "const itemCount$ = pod(() => cart$.items.get().length, { identify: 'Item count' });",
+      "pair": 1
+    },
+    {
+      "file": "cartPod.ts",
+      "text": "cart$.dispatch(() => added(item), origin('AddButton'));",
+      "pair": 2
+    }
+  ],
+  "fieldCount": 20
+}

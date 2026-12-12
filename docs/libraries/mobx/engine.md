@@ -1,6 +1,6 @@
 ---
 title: What Rocket State's engine adds for a MobX app
-description: Rocket State's own state engine, for someone who uses MobX - the same fine-grained reads, with plain immutable values, every write with where it came from, reported to the same MCP session - and where to start.
+description: Rocket State's own state engine, for someone who uses MobX - the same fine-grained reads, with plain immutable values, each write with the origin you give it, reported to the same MCP session - and where to start.
 ---
 
 # What the engine adds
@@ -30,7 +30,7 @@ export const itemCount$ = pod(() => cart$.items.get().length);
 
 - **Plain, immutable values.** A changed value is a new object and an unchanged one keeps its reference, so state compares, serializes and snapshots with no `toJS()`. [The guide](/from/mobx#what-you-gain).
 - **No component wrapper.** A component reads a pod with `usePodValue()`, or one element reads it in a `<Satellite>`, and is told when what it read changes, at no other time. [The measurements](/why/speed).
-- **The agent sees more.** Every write of a pod says where it came from (`origin`), and every reaction says what woke it (`triggeredBy`): what those add to the action names and `via` you read on these pages. [What the agent reads back](/agent/events#origin).
+- **The agent sees more.** A write of a pod says where it came from once you name it (`origin`), and every reaction says what woke it (`triggeredBy`): what those add to the action names and `via` you read on these pages. [What the agent reads back](/agent/events#origin).
 - **React 16.8 through 19**, and one reset for the whole app, `restorePods()`, between tests and at log out.
 
 ## One app, both {#both}

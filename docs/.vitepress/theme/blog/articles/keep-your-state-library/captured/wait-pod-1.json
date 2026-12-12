@@ -1,0 +1,11 @@
+{
+  "events": [
+    { "id": 34485570171003, "msSinceSessionStart": 621, "type": "pod/SavedForLater",
+      "origin": "SaveForLaterButton",
+      "changes": [ { "path": "SavedForLater", "after": { "items": ["fuel-cell"] } } ] },
+    { "id": 34485570171004, "msSinceSessionStart": 622, "type": "satellite/Saved badge",
+      "triggeredBy": ["SavedForLater.items"] }
+  ],
+  "cursor": "34485570172-34485570171004",
+  "timedOut": false
+}

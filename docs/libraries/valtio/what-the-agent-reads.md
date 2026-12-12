@@ -17,7 +17,7 @@ The name you give the proxy, `identify`, is its label in the session. `get_state
 
 - **A path reads as code writes it**: `Cart.items[0]`. `get_state` takes one back, `{ path: "Cart.items" }`, and `paths` for several at once.
 - **The proxy is shown as soon as it is reported.** Its first event is what it holds then, and changes the whole label. A session that starts later is told at once what every reported proxy holds by then.
-- **A large state still fits.** Every result has a budget (24,000 characters unless the agent asks for more): long lists and strings are cut and say by how much, a state too deep is shown less deep, and one too large comes back as an outline of its labels. `find_in_state` finds a key or a value anywhere in it.
+- **A large state still fits.** Every result that returns state or events has a budget (24,000 characters unless the agent asks for more): long lists and strings are cut and say by how much, a state too deep is shown less deep, and one too large comes back as an outline of its labels. `find_in_state` finds a key or a value anywhere in it.
 - **Values JSON cannot hold arrive tagged**: a `Map`, a `Set`, a `Date`, a promise, an `Error`. What each of Valtio's own kinds of value becomes: [Getters, refs, Maps and Sets](/libraries/valtio/values).
 
 ## One turn, one event {#turns}

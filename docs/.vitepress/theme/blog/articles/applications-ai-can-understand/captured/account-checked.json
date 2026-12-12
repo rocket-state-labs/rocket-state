@@ -1,0 +1,9 @@
+{
+  "user": "ada",
+  "accessToken": { "__type": "Redacted" },
+  "payment": {
+    "cardNumber": { "__type": "Redacted" },
+    "cvc": { "__type": "Redacted" },
+    "bankAccount": { "__type": "Redacted" }
+  }
+}

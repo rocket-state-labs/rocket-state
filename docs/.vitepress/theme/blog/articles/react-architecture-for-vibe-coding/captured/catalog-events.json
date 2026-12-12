@@ -1,0 +1,6 @@
+{
+  "events": [
+    {"type":"asyncPod/Catalog","action":{"status":"loading","args":[]},"changes":[{"path":"Catalog","after":{"isLoading":true,"isReady":false}}]},
+    {"type":"asyncPod/Catalog","action":{"status":"success","args":[]},"changes":[{"path":"Catalog.isLoading","before":true,"after":false},{"path":"Catalog.isReady","before":false,"after":true},{"path":"Catalog.data","after":[{"id":"fuel-cell","name":"Fuel cell","priceInCents":4000},{"id":"antenna","name":"Antenna","priceInCents":1500}]}]}
+  ]
+}

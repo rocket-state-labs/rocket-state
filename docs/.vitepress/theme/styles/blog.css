@@ -1,0 +1,602 @@
+/*
+ * The blog's pages (`theme/blog/`): the headers of the index, a topic and an article, in the
+ * language of the home page's hero, the feature and the lists. The article's text is in
+ * `blog-article.css`. Every page of the blog has the classes `rs-landing` (the home page's
+ * header bar, `landing.css`) and `rs-blog`.
+ */
+
+.rs-blog {
+  --rs-landing-width: 1264px;
+  --rs-gutter: 32px;
+}
+
+@media (max-width: 560px) {
+  .rs-blog {
+    --rs-gutter: 20px;
+  }
+}
+
+/* VitePress's own footer line gives way to the home page's footer (`BlogFooter.vue`) */
+.rs-blog .VPFooter {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ headers */
+
+/*
+ * The header of the index, of a topic and of an article: the hero's warm light and its field of
+ * dots run up behind the header bar, so there is no seam under it.
+ */
+.rs-bpage-head,
+.rs-bhead {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--rs-border);
+  margin-top: calc(var(--vp-nav-height) * -1);
+  padding-top: var(--vp-nav-height);
+}
+
+.rs-bpage-backdrop,
+.rs-bhead-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 70% at 78% 40%, rgba(246, 130, 31, 0.13), transparent 72%),
+    radial-gradient(30% 50% at 98% 96%, rgba(251, 173, 65, 0.12), transparent 70%);
+}
+
+.rs-bpage-backdrop::after,
+.rs-bhead-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--rs-border-strong) 1px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(55% 80% at 74% 46%, #000 0, transparent 78%);
+  mask-image: radial-gradient(55% 80% at 74% 46%, #000 0, transparent 78%);
+  opacity: 0.85;
+}
+
+.dark .rs-bpage-backdrop,
+.dark .rs-bhead-backdrop {
+  background:
+    radial-gradient(42% 70% at 78% 40%, rgba(246, 130, 31, 0.16), transparent 72%),
+    radial-gradient(30% 50% at 98% 96%, rgba(251, 173, 65, 0.08), transparent 70%);
+}
+
+.rs-bpage-inner,
+.rs-bhead-inner {
+  position: relative;
+  max-width: var(--rs-landing-width);
+  margin: 0 auto;
+  padding: 36px var(--rs-gutter) 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.rs-bpage-head.has-art .rs-bpage-inner,
+.rs-bhead-inner {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+}
+
+/*
+ * The index's words stand at the top of the newest article beside them, not at its middle: the
+ * article's height settles as its fonts arrive, and words centred on it would move with it.
+ */
+.rs-blog-index .rs-bpage-inner {
+  align-items: start;
+}
+
+.rs-blog-index .rs-bpage-copy {
+  padding-top: 48px;
+}
+
+.rs-bpage-copy,
+.rs-bhead-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* The words arrive one after another, as the hero's do */
+.rs-bpage-copy > *,
+.rs-bhead-copy > * {
+  animation: rs-lhero-arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.rs-bpage-copy > :nth-child(2),
+.rs-bhead-copy > :nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.rs-bpage-copy > :nth-child(3),
+.rs-bhead-copy > :nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.rs-bpage-copy > :nth-child(n + 4),
+.rs-bhead-copy > :nth-child(n + 4) {
+  animation-delay: 0.18s;
+}
+
+.rs-bpage-art,
+.rs-bhead-cover {
+  animation: rs-bcover-arrive 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+
+@keyframes rs-bcover-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+.rs-bpage-head h1,
+.rs-bhead h1 {
+  margin: 0;
+  font-family: var(--rs-font-display);
+  font-size: clamp(38px, 4.3vw, 58px);
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.048em;
+  color: var(--rs-text);
+  text-wrap: balance;
+}
+
+.rs-blog-index .rs-bpage-head h1 {
+  font-size: clamp(46px, 5.6vw, 78px);
+}
+
+/* The last words underlined by hand, in the logo's orange, as the hero's "actually see." */
+.rs-bpage-underlined {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.rs-bpage-underlined svg {
+  position: absolute;
+  left: -1%;
+  bottom: -0.14em;
+  width: 102%;
+  height: 0.22em;
+  overflow: visible;
+  animation: rs-lhero-underline 0.75s cubic-bezier(0.6, 0, 0.2, 1) 0.45s both;
+}
+
+.rs-bpage-underlined path {
+  fill: none;
+  stroke: var(--rs-orange);
+  stroke-width: 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.rs-bpage-lede,
+.rs-bhead-lede {
+  max-width: 36em;
+  margin: 0;
+  font-size: 18.5px;
+  line-height: 1.6;
+  color: var(--rs-text-muted);
+}
+
+.rs-bpage-eyebrow {
+  margin: 0;
+  font-family: var(--rs-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+}
+
+/* The trail: Blog / the topic, small and in the mono face, as a doc page's eyebrow */
+.rs-bhead-trail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rs-bhead-trail ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--rs-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+}
+
+.rs-bhead-trail li + li::before {
+  content: '/';
+  margin: 0 10px;
+  color: var(--rs-border-strong);
+}
+
+.rs-bhead-trail a {
+  color: var(--rs-text-faint);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.rs-bhead-trail li:last-child a,
+.rs-bhead-trail li[aria-current] {
+  color: var(--rs-orange-deep);
+}
+
+.rs-bhead-trail a:hover {
+  color: var(--rs-text);
+}
+
+.rs-bhead-trail a:focus-visible,
+.rs-bhead-author:focus-visible {
+  outline: 2px solid var(--rs-orange);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.rs-bhead-draft,
+.rs-bfeature-draft {
+  padding: 3px 9px;
+  border: 1px solid var(--rs-orange);
+  border-radius: 99px;
+  background: var(--rs-orange-soft);
+  font-family: var(--rs-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-orange-deep);
+}
+
+/* The byline: who, then when and how long, each fact a term and its value */
+.rs-bhead-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 6px;
+}
+
+.rs-bhead-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--rs-text);
+  text-decoration: none;
+}
+
+.rs-bhead-author strong {
+  display: block;
+  font-family: var(--rs-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.rs-bhead-author strong + span {
+  display: block;
+  font-size: 13.5px;
+  color: var(--rs-text-muted);
+}
+
+.rs-bhead-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+.rs-bhead-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 14px;
+  border-left: 1px solid var(--rs-border-strong);
+}
+
+.rs-bhead-facts dt {
+  font-family: var(--rs-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rs-text-faint);
+}
+
+.rs-bhead-facts dd {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--rs-text);
+}
+
+/* A cover in a header: the night panel of the home page's engine section, lifted off the page */
+.rs-bhead-cover,
+.rs-bpage-cover {
+  border: 1px solid var(--rs-panel-border);
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.02),
+    0 34px 64px -34px rgba(22, 24, 28, 0.7);
+}
+
+.dark .rs-bhead-cover,
+.dark .rs-bpage-cover {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 34px 70px -30px rgba(0, 0, 0, 0.85);
+}
+
+/* ------------------------------------------------------------- index, topic */
+
+.rs-bpage-body {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  max-width: var(--rs-landing-width);
+  margin: 0 auto;
+  padding: 48px var(--rs-gutter) 96px;
+}
+
+.rs-bpage-section-title {
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+  font-family: var(--rs-font-display);
+  font-size: clamp(28px, 2.8vw, 38px);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  color: var(--rs-text);
+}
+
+.rs-bpage-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* The newest article, where the hero plays its scene: its cover, then its words */
+.rs-bfeature {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid var(--rs-border);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--rs-paper) 82%, transparent);
+  box-shadow:
+    0 1px 2px rgba(22, 24, 28, 0.05),
+    0 30px 60px -40px rgba(22, 24, 28, 0.5);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.rs-bfeature:hover,
+.rs-bfeature:focus-within {
+  border-color: var(--rs-border-strong);
+  box-shadow: 0 30px 60px -36px rgba(22, 24, 28, 0.5);
+}
+
+.dark .rs-bfeature:hover,
+.dark .rs-bfeature:focus-within {
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+.rs-bfeature-cover {
+  border-radius: 18px;
+}
+
+.rs-bfeature-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 16px 12px;
+}
+
+.rs-bfeature-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--rs-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-orange-deep);
+}
+
+.rs-bfeature-latest {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--rs-ink);
+  color: var(--rs-paper);
+}
+
+.rs-bfeature-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--rs-font-display);
+  font-size: clamp(26px, 2.5vw, 34px);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.rs-bfeature-title a {
+  color: var(--rs-text);
+  text-decoration: none;
+}
+
+.rs-bfeature-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.rs-bfeature-title a:focus-visible {
+  outline: none;
+}
+
+.rs-bfeature:has(.rs-bfeature-title a:focus-visible) {
+  outline: 2px solid var(--rs-orange);
+  outline-offset: 4px;
+}
+
+.rs-bfeature-description {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--rs-text-muted);
+}
+
+.rs-bfeature-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--rs-text-muted);
+}
+
+.rs-bfeature-meta strong {
+  display: block;
+  font-family: var(--rs-font-display);
+  font-weight: 600;
+  color: var(--rs-text);
+}
+
+.rs-bfeature-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-family: var(--rs-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--rs-text);
+}
+
+.rs-bfeature-go svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--rs-orange);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+
+.rs-bfeature:hover .rs-bfeature-go svg {
+  transform: translateX(4px);
+}
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 1020px) {
+  .rs-bpage-head.has-art .rs-bpage-inner,
+  .rs-bhead-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .rs-bpage-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 640px) {
+  .rs-bpage-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rs-bpage-inner,
+  .rs-bhead-inner {
+    padding-top: 24px;
+    padding-bottom: 40px;
+  }
+
+  .rs-bpage-head h1,
+  .rs-bhead h1 {
+    font-size: 36px;
+  }
+
+  .rs-blog-index .rs-bpage-head h1 {
+    font-size: 46px;
+  }
+
+  .rs-bpage-lede,
+  .rs-bhead-lede {
+    font-size: 16.5px;
+  }
+
+  .rs-bpage-body {
+    gap: 56px;
+    padding-top: 32px;
+    padding-bottom: 72px;
+  }
+
+  .rs-bfeature {
+    padding: 10px;
+    border-radius: 22px;
+  }
+
+  .rs-bfeature-cover {
+    border-radius: 14px;
+  }
+
+  .rs-bhead-cover,
+  .rs-bpage-cover {
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-bpage-copy > *,
+  .rs-bhead-copy > *,
+  .rs-bpage-art,
+  .rs-bhead-cover,
+  .rs-bpage-underlined svg {
+    animation: none;
+  }
+
+  .rs-bfeature,
+  .rs-bfeature-go svg {
+    transition: none;
+  }
+
+  .rs-bfeature:hover .rs-bfeature-go svg {
+    transform: none;
+  }
+}
+
+/* A list's heading with the topics as links beside it, to narrow the list at once */
+.rs-bpage-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 24px;
+}
+
+.rs-bpage-section-head .rs-bpage-section-title {
+  margin: 0;
+}

@@ -263,7 +263,7 @@ Rocket State is new, and its first releases are pre-releases: alpha, then beta. 
 
 <template #why>
 
-It is new because what it does is new: state a coding agent can read, with a name on every write, on an engine built to tell only the code that read a field.
+It is new because what it does is new: state a coding agent can read, with a name on each write you give one, on an engine built to tell only the code that read a field.
 
 </template>
 <template #practice>

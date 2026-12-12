@@ -73,7 +73,7 @@ What the reporter does not do, so that nothing surprises you:
 
 - **It guesses no name.** A write given none has no action. [Writes, names and state](/libraries/zustand/what-the-agent-reads#names).
 - **It names no file, no component and no stack.** The name of a write, and an origin where the store can say one, are what the agent goes by.
-- **It reports no error**: Zustand's `set` does not throw. [`reportErrors()`](/agent/errors#reporterrors) reports what nothing catches.
+- **It reports no error**: a Zustand store has no failed write, and what your own code throws reaches your app as before. [`reportErrors()`](/agent/errors#reporterrors) reports what nothing catches.
 - **A write that changes the state in place, and returns it, is not seen** until the next write that makes a new object: Zustand tells no listener of it. [A write that changed nothing](/libraries/zustand/what-the-agent-reads#nothing-changed).
 - **A hydration that failed sends nothing**, and neither does `persist`. [Broadcast it](/libraries/zustand/persist-and-reset#failed).
 - **`reportZustandStore()` names no action, and times a hydration from outside the store.** [The reference](/libraries/zustand/reference#reportzustandstore).

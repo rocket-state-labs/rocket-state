@@ -5,7 +5,7 @@ description: Report a TanStack Query client to the Rocket State MCP server, so a
 
 # Your TanStack Query cache, read by your coding agent
 
-<p class="lede">Keep TanStack Query. Hand your client to one function, and the coding agent driving your app reads the cache the way you read TanStack Query's devtools, without a screen: every query under its key, the moment it went fetching, fresh, stale or inactive, each mutation and its variables, and an invalidation that matched no query at all. TanStack Query 4 and 5, every release, every framework.</p>
+<p class="lede">Keep TanStack Query. Hand your client to one function, and the coding agent driving your app reads the cache the way you read TanStack Query's devtools, without a screen: every query under its key, the moment it went fetching, fresh, stale or inactive, each mutation and its variables, and an invalidation that matched no query at all. TanStack Query 4 and 5, every release that can be installed, every framework.</p>
 
 <HubHero library="tanstack-query" lines="tanstack-query" imports="reportQueryClient" fact="Imports nothing of TanStack Query" fact-text="It listens to the two caches of the client you hand it, never changes a query, and never throws into the library." />
 

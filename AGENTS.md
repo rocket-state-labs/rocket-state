@@ -346,7 +346,9 @@ How the series work (proven in a scratch repository with the real semantic-relea
 - `docs/` is the website (VitePress), published at rocket-state.com, in five arms
   (`docs/.vitepress/sidebar.ts`): Why, Agent (`/agent/`, the MCP server for any state library),
   Libraries (`/libraries/`, a page per library), Engine (Rocket State's own state: `/learn/`,
-  `/from/` and `/recipes/`, one sidebar) and Reference. A moved page gets a line in
+  `/from/` and `/recipes/`, one sidebar) and Reference; and the blog (`docs/blog/`, its parts in
+  `docs/.vitepress/theme/blog/`), which is not versioned and whose articles keep the contract in
+  `CONTRIBUTING.md`, "Writing a blog article". A moved page gets a line in
   `docs/public/_redirects`. A page's heading ids are linked from the
   sidebar, so keep them when you edit a heading. `pnpm docs:check` verifies every sample,
   import, link and anchor, and runs before every docs build. The home page

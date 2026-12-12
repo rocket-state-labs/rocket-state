@@ -1,0 +1,22 @@
+{
+  "events": [
+    {
+      "id": 36247214545030,
+      "msSinceSessionStart": 1967,
+      "type": "redux/Shop",
+      "action": { "type": "cart/couponApplied", "payload": "SAVE10" },
+      "changes": [
+        { "path": "Shop.cart.coupon", "before": "", "after": "SAVE10" },
+        { "path": "Shop.cart.total", "before": 40, "after": 36 }
+      ]
+    },
+    {
+      "id": 36247214545031,
+      "msSinceSessionStart": 1967,
+      "type": "redux/Shop",
+      "action": { "type": "cart/totalsRecalculated" },
+      "changes": [{ "path": "Shop.cart.total", "before": 36, "after": 32 }]
+    }
+  ],
+  "timedOut": false
+}

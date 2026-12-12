@@ -69,7 +69,7 @@ That builds the library, builds the benchmark apps, drives Chrome through every 
 ::: details How it was measured
 
 - **The app** is the table from the [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark), which Legend-State publishes its own results from. Every library renders identical HTML and performs identical operations. Where that project has an official app for a library, that app is used.
-- **The rules are that project's own**, read from its runner: which operations, how they are warmed up, how much the CPU is slowed for each (four times for the small updates, twice for removing a row, not at all for the rest), and how its server sends the files.
+- **The rules are that project's own**, read from its runner: which operations, how they are warmed up, how much the CPU is slowed for each (four times for the small updates and for clearing, twice for removing a row, not at all for the rest), and how its server sends the files.
 - **The browser** is real Chrome. An operation is timed from the click to the end of the frame it produced, read from Chrome's performance trace, not from a JavaScript timer.
 - **<BenchSampleCount /> samples** of every timed operation for every library, each on a freshly loaded page, in one session on one machine, with the libraries taking turns. The official runner takes fifteen; more samples tell a small real difference from noise.
 - **Recoil** is archived and does not run on React 19, so its app alone is bundled with React 18.3.1.

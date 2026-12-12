@@ -84,8 +84,8 @@ finds every pod that was written, wherever it was created.
 - It reads, tracks and observes exactly like the pod: `.get()`, `.peek()`, `.onChange()`,
   `.snapshot()`.
 - Its child pods are read-only views too: `auth$.user.name` is a `ReadonlyPod<string | undefined>`.
-- It has **no** mutation methods at runtime: `set`, `restore`, `reset`, `hydrate`, `readonly`, `push`
-  and `remove` are `undefined` on it, and assigning a property throws
+- It has **no** mutation methods at runtime: `set`, `restore`, `reset`, `hydrate` and `readonly` are
+  `undefined` on it, and so are `push` and `remove` on the view of a list. Assigning a property throws
   `Rocket State: this pod is read-only`.
 - It is cached: `authState$.readonly() === authState$.readonly()`, and child views are cached the
   same way.

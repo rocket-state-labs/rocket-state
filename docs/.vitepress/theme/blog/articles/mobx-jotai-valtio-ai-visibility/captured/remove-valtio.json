@@ -1,0 +1,9 @@
+{
+  "id": 36792066210004,
+  "msSinceSessionStart": 1128,
+  "type": "valtio/Wishlist",
+  "changes": [
+    { "path": "Wishlist.items[0]", "before": "fuel-cell", "removed": true },
+    { "path": "Wishlist.count", "before": 2, "after": 1 }
+  ]
+}

@@ -1,0 +1,6 @@
+"labels": [
+  { "label": "Coupon draft", "source": "useState" },
+  { "label": "Cart", "source": "useReducer" },
+  { "label": "Coupon", "source": "useState" },
+  { "label": "Total", "source": "useMemo" }
+]

@@ -1,0 +1,18 @@
+A | add an item | ran: CartBadge, Total | computeCalls: 8
+A | apply coupon ORBIT10 | ran: Total, CouponField | computeCalls: 5
+A | rename the user | ran: UserName | computeCalls: 2
+A | toggle the theme | ran: ThemeLabel | computeCalls: 2
+A | apply ORBIT10 again (same value) | ran: none | computeCalls: 2
+A | screen at the end: 136ORBIT10Gracelight
+B | add an item | ran: CartBadge, Total, CouponField, UserName, ThemeLabel | computeCalls: 2
+B | apply coupon ORBIT10 | ran: CartBadge, Total, CouponField, UserName, ThemeLabel | computeCalls: 2
+B | rename the user | ran: CartBadge, Total, CouponField, UserName, ThemeLabel | computeCalls: 2
+B | toggle the theme | ran: CartBadge, Total, CouponField, UserName, ThemeLabel | computeCalls: 2
+B | apply ORBIT10 again (same value) | ran: CartBadge, Total, CouponField, UserName, ThemeLabel | computeCalls: 2
+B | screen at the end: 136ORBIT10Gracelight
+C | add an item | ran: CartBadge, Total | computeCalls: 3
+C | apply coupon ORBIT10 | ran: Total, CouponField | computeCalls: 1
+C | rename the user | ran: UserName | computeCalls: 0
+C | toggle the theme | ran: ThemeLabel | computeCalls: 0
+C | apply ORBIT10 again (same value) | ran: none | computeCalls: 0
+C | screen at the end: 136ORBIT10Gracelight

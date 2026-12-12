@@ -1,0 +1,4 @@
+{ "type": "legend/Todos sync",
+  "changes": [{ "path": "Todos sync.numPendingSets", "before": 0, "after": 1 },{ "path": "Todos sync.pendingChanges[\"items/1\"]", "after": { "previous": null, "value": "Pack the antenna" } }] }
+{ "type": "legend/Todos sync",
+  "changes": [{ "path": "Todos sync.error", "after": { "__type": "Error", "value": "Error: 401 Unauthorized" } }] }
