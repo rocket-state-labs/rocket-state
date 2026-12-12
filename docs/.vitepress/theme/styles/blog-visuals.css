@@ -189,6 +189,14 @@ table.bv-matrix {
  * where it is, so every row keeps its name while its cells go by.
  */
 @media (max-width: 640px) {
+  /* A long word, a code name most often, breaks inside its cell rather than run over the next one */
+  .bv-matrix th,
+  .bv-matrix td,
+  .vp-doc .bv-matrix th,
+  .vp-doc .bv-matrix td {
+    overflow-wrap: break-word;
+  }
+
   .bv-matrix th:first-child,
   .vp-doc .bv-matrix th:first-child {
     position: sticky;
