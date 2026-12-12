@@ -1,0 +1,447 @@
+{
+  "article": "rocket-state-vs-redux-toolkit",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "0ce639a",
+    "node": "24.5.0",
+    "libraries": {
+      "@reduxjs/toolkit": "2.15.0",
+      "redux": "5.0.1",
+      "react-redux": "9.3.1",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "jsdom": "31.0.1",
+      "typescript": "6.0.3"
+    }
+  },
+  "runs": {
+    "redux": {
+      "name": "redux",
+      "app": "recipes/blog/rocket-state-vs-redux-toolkit/redux-cart.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55257",
+            "appsReportTo": "http://127.0.0.1:55257/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:00:06.077Z",
+            "lastReportReceived": "2026-12-12T05:00:06.692Z",
+            "cursor": "32293765511-32293765510004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 2,
+                "msSinceLastChange": 601
+              },
+              {
+                "label": "Shop selectors",
+                "source": "redux",
+                "events": 2,
+                "msSinceLastChange": 601
+              }
+            ],
+            "labelledPods": [
+              "Shop",
+              "Shop selectors"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "32293765511-32293765510004",
+            "detail": "changes",
+            "settleMs": 100
+          },
+          "result": {
+            "events": [
+              {
+                "id": 32293765510005,
+                "msSinceSessionStart": 1217,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "antenna",
+                    "price": 15
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[1]",
+                    "after": {
+                      "id": "antenna",
+                      "price": 15
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 40,
+                    "after": 55
+                  }
+                ]
+              },
+              {
+                "id": 32293765510006,
+                "msSinceSessionStart": 1217,
+                "type": "redux/Shop selectors",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "antenna",
+                    "price": 15
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop selectors.itemCount",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "32293765511-32293765510006",
+            "timedOut": false
+          }
+        }
+      ]
+    },
+    "pod": {
+      "name": "pod",
+      "app": "recipes/blog/rocket-state-vs-redux-toolkit/pod-cart.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55259",
+            "appsReportTo": "http://127.0.0.1:55259/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:00:07.676Z",
+            "lastReportReceived": "2026-12-12T05:00:08.291Z",
+            "cursor": "45538224054-45538224053003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "reducerPod",
+                "events": 1,
+                "msSinceLastChange": 600
+              },
+              {
+                "label": "Item count",
+                "source": "computedPod",
+                "events": 1,
+                "msSinceLastChange": 600
+              }
+            ],
+            "labelledPods": [
+              "Cart",
+              "Item count"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "45538224054-45538224053003",
+            "detail": "changes",
+            "settleMs": 100
+          },
+          "result": {
+            "events": [
+              {
+                "id": 45538224053004,
+                "msSinceSessionStart": 1215,
+                "type": "reducerPod/Cart",
+                "origin": "AddButton",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "antenna",
+                    "price": 15
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Cart.items[1]",
+                    "after": {
+                      "id": "antenna",
+                      "price": 15
+                    }
+                  },
+                  {
+                    "path": "Cart.total",
+                    "before": 40,
+                    "after": 55
+                  }
+                ]
+              },
+              {
+                "id": 45538224053005,
+                "msSinceSessionStart": 1215,
+                "type": "computedPod/Item count",
+                "triggeredBy": [
+                  "Cart.items"
+                ],
+                "changes": [
+                  {
+                    "path": "Item count",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              },
+              {
+                "id": 45538224053006,
+                "msSinceSessionStart": 1215,
+                "type": "satellite/Cart badge",
+                "triggeredBy": [
+                  "Item count"
+                ]
+              }
+            ],
+            "cursor": "45538224054-45538224053006",
+            "timedOut": false
+          }
+        }
+      ]
+    },
+    "plain": {
+      "name": "plain",
+      "app": "recipes/blog/rocket-state-vs-redux-toolkit/plain-cart.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55261",
+            "appsReportTo": "http://127.0.0.1:55261/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:00:09.287Z",
+            "lastReportReceived": "2026-12-12T05:00:09.901Z",
+            "cursor": "50516585171-50516585170002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "PlainCart",
+                "source": "pod",
+                "events": 2,
+                "msSinceLastChange": 600
+              }
+            ],
+            "labelledPods": [
+              "PlainCart"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "50516585171-50516585170002",
+            "detail": "changes",
+            "settleMs": 100
+          },
+          "result": {
+            "events": [
+              {
+                "id": 50516585170003,
+                "msSinceSessionStart": 1214,
+                "type": "pod/PlainCart",
+                "origin": "AddButton",
+                "changes": [
+                  {
+                    "path": "PlainCart.items[1]",
+                    "after": {
+                      "id": "antenna",
+                      "price": 15
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 50516585170004,
+                "msSinceSessionStart": 1214,
+                "type": "pod/PlainCart",
+                "origin": "AddButton",
+                "changes": [
+                  {
+                    "path": "PlainCart.total",
+                    "before": 40,
+                    "after": 55
+                  }
+                ]
+              }
+            ],
+            "cursor": "50516585171-50516585170004",
+            "timedOut": false
+          }
+        }
+      ]
+    },
+    "both": {
+      "name": "both",
+      "app": "recipes/blog/rocket-state-vs-redux-toolkit/both-in-one-session.ts",
+      "screen": [],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:55263",
+            "appsReportTo": "http://127.0.0.1:55263/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T05:00:10.906Z",
+            "lastReportReceived": "2026-12-12T05:00:11.521Z",
+            "cursor": "53412974949-53412974948004",
+            "eventsHeld": 4,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Cart",
+                "source": "reducerPod",
+                "events": 1,
+                "msSinceLastChange": 600
+              },
+              {
+                "label": "Item count",
+                "source": "computedPod",
+                "events": 1,
+                "msSinceLastChange": 600
+              },
+              {
+                "label": "Account",
+                "source": "redux",
+                "events": 1,
+                "msSinceLastChange": 1200
+              }
+            ],
+            "labelledPods": [
+              "Account",
+              "Cart",
+              "Item count"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "53412974949-53412974948004",
+            "settleMs": 100
+          },
+          "result": {
+            "events": [
+              {
+                "id": 53412974948005,
+                "msSinceSessionStart": 1216,
+                "type": "redux/Account",
+                "action": {
+                  "type": "session/signedIn",
+                  "payload": "ada"
+                },
+                "changed": [
+                  "Account.session.user"
+                ]
+              },
+              {
+                "id": 53412974948006,
+                "msSinceSessionStart": 1216,
+                "type": "reducerPod/Cart",
+                "origin": "AddButton",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "antenna",
+                    "price": 15
+                  }
+                },
+                "changed": [
+                  "Cart.items[1]",
+                  "Cart.total"
+                ]
+              },
+              {
+                "id": 53412974948007,
+                "msSinceSessionStart": 1216,
+                "type": "computedPod/Item count",
+                "triggeredBy": [
+                  "Cart.items"
+                ],
+                "changed": [
+                  "Item count"
+                ]
+              },
+              {
+                "id": 53412974948008,
+                "msSinceSessionStart": 1216,
+                "type": "satellite/Cart badge",
+                "triggeredBy": [
+                  "Item count"
+                ]
+              }
+            ],
+            "cursor": "53412974949-53412974948008",
+            "timedOut": false
+          }
+        }
+      ]
+    },
+    "counts": {
+      "name": "counts",
+      "app": "recipes/blog/rocket-state-vs-redux-toolkit/counts.tsx",
+      "screen": [
+        "Redux Toolkit and React Redux | {\"fieldReads\":20,\"fieldRenders\":0,\"countRenders\":1}",
+        "Pods, each field read as a pod | {\"fieldReads\":0,\"fieldRenders\":0,\"countRenders\":1}",
+        "Pods, each field read as a function | {\"fieldReads\":0,\"fieldRenders\":0,\"countRenders\":1}"
+      ],
+      "calls": []
+    },
+    "setting": {
+      "name": "setting",
+      "app": "recipes/blog/rocket-state-vs-redux-toolkit/benchmark-setting.mjs",
+      "screen": [
+        "machine | Apple M4 Max (16 cores, 128 GB)",
+        "@reduxjs/toolkit | 2.15.0",
+        "react-redux | 9.3.1",
+        "rocket-state | 0.1.0-alpha.0"
+      ],
+      "calls": []
+    }
+  }
+}
