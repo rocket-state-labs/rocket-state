@@ -1,0 +1,14 @@
+{
+  "path": "Shop.cart",
+  "state": {
+    "items": [
+      {
+        "id": "fuel-cell",
+        "price": 40
+      }
+    ],
+    "coupon": "ORBIT10",
+    "percentOff": 10,
+    "total": 36
+  }
+}

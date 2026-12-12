@@ -1,0 +1,3 @@
+initial state : {"items":[],"coupon":null,"percentOff":0,"total":0}
+after added   : {"items":[{"id":"fuel-cell","price":40}],"coupon":null,"percentOff":0,"total":40}
+inferred total: 40

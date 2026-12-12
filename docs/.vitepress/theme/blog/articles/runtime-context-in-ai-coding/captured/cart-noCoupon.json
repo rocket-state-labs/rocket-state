@@ -1,0 +1,14 @@
+{
+  "path": "Shop.cart",
+  "state": {
+    "items": [
+      {
+        "id": "fuel-cell",
+        "price": 40
+      }
+    ],
+    "coupon": null,
+    "percentOff": 0,
+    "total": 40
+  }
+}

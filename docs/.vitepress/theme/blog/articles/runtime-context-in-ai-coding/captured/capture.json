@@ -1,0 +1,453 @@
+{
+  "article": "runtime-context-in-ai-coding",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "43ff7d3",
+    "node": "24.5.0",
+    "libraries": {
+      "@reduxjs/toolkit": "2.15.0",
+      "redux": "5.0.1"
+    }
+  },
+  "runs": {
+    "static": {
+      "name": "static",
+      "app": "recipes/blog/runtime-context-in-ai-coding/static-reading.mjs",
+      "screen": [
+        "initial state : {\"items\":[],\"coupon\":null,\"percentOff\":0,\"total\":0}",
+        "after added   : {\"items\":[{\"id\":\"fuel-cell\",\"price\":40}],\"coupon\":null,\"percentOff\":0,\"total\":40}",
+        "inferred total: 40"
+      ],
+      "calls": []
+    },
+    "coupon": {
+      "name": "coupon",
+      "app": "recipes/blog/runtime-context-in-ai-coding/shop.mjs",
+      "screen": [
+        "screen: total 36"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54354",
+            "appsReportTo": "http://127.0.0.1:54354/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:51:54.782Z",
+            "lastReportReceived": "2026-12-12T04:51:54.799Z",
+            "cursor": "40797278219-40797278218003",
+            "eventsHeld": 3,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 3,
+                "msSinceLastChange": 598
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "40797278219-40797278218003",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 40797278218004,
+                "msSinceSessionStart": 615,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "fuel-cell",
+                    "price": 40
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "price": 40
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 36
+                  }
+                ]
+              }
+            ],
+            "cursor": "40797278219-40797278218004",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "40797278219-40797278218004",
+            "path": "Shop.cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "price": 40
+                }
+              ],
+              "coupon": "ORBIT10",
+              "percentOff": 10,
+              "total": 36
+            }
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "ORBIT10"
+          },
+          "result": {
+            "cursor": "40797278219-40797278218004",
+            "matches": [
+              {
+                "path": "Shop.cart.coupon",
+                "on": "value",
+                "value": "ORBIT10"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "newsletter"
+          },
+          "result": {
+            "cursor": "40797278219-40797278218004",
+            "matches": []
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.session"
+          },
+          "result": {
+            "cursor": "40797278219-40797278218004",
+            "path": "Shop.session",
+            "state": {
+              "user": "ada",
+              "accessToken": {
+                "__type": "Redacted"
+              }
+            }
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "label": "Shop",
+            "path": "Shop.cart",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 40797278218001,
+                "msSinceSessionStart": 1,
+                "type": "redux/Shop",
+                "changes": [
+                  {
+                    "path": "Shop",
+                    "after": {
+                      "cart": {
+                        "items": [],
+                        "coupon": null,
+                        "percentOff": 0,
+                        "total": 0
+                      },
+                      "session": {
+                        "user": null,
+                        "accessToken": {
+                          "__type": "Redacted"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 40797278218003,
+                "msSinceSessionStart": 2,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/couponRestored",
+                  "payload": {
+                    "code": "ORBIT10",
+                    "percentOff": 10
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.coupon",
+                    "before": null,
+                    "after": "ORBIT10"
+                  },
+                  {
+                    "path": "Shop.cart.percentOff",
+                    "before": 0,
+                    "after": 10
+                  }
+                ]
+              },
+              {
+                "id": 40797278218004,
+                "msSinceSessionStart": 615,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "fuel-cell",
+                    "price": 40
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "price": 40
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 36
+                  }
+                ]
+              }
+            ],
+            "cursor": "40797278219-40797278218004"
+          }
+        }
+      ]
+    },
+    "noCoupon": {
+      "name": "noCoupon",
+      "app": "recipes/blog/runtime-context-in-ai-coding/shop.mjs",
+      "screen": [
+        "screen: total 40"
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54356",
+            "appsReportTo": "http://127.0.0.1:54356/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:51:55.484Z",
+            "lastReportReceived": "2026-12-12T04:51:55.501Z",
+            "cursor": "24531295092-24531295091002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "redux",
+                "events": 2,
+                "msSinceLastChange": 598
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "24531295092-24531295091002",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 24531295091003,
+                "msSinceSessionStart": 615,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "fuel-cell",
+                    "price": 40
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "price": 40
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              }
+            ],
+            "cursor": "24531295092-24531295091003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.cart"
+          },
+          "result": {
+            "cursor": "24531295092-24531295091003",
+            "path": "Shop.cart",
+            "state": {
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "price": 40
+                }
+              ],
+              "coupon": null,
+              "percentOff": 0,
+              "total": 40
+            }
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "ORBIT10"
+          },
+          "result": {
+            "cursor": "24531295092-24531295091003",
+            "matches": []
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "newsletter"
+          },
+          "result": {
+            "cursor": "24531295092-24531295091003",
+            "matches": []
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop.session"
+          },
+          "result": {
+            "cursor": "24531295092-24531295091003",
+            "path": "Shop.session",
+            "state": {
+              "user": "ada",
+              "accessToken": {
+                "__type": "Redacted"
+              }
+            }
+          }
+        },
+        {
+          "tool": "list_events",
+          "args": {
+            "label": "Shop",
+            "path": "Shop.cart",
+            "detail": "changes"
+          },
+          "result": {
+            "events": [
+              {
+                "id": 24531295091001,
+                "msSinceSessionStart": 1,
+                "type": "redux/Shop",
+                "changes": [
+                  {
+                    "path": "Shop",
+                    "after": {
+                      "cart": {
+                        "items": [],
+                        "coupon": null,
+                        "percentOff": 0,
+                        "total": 0
+                      },
+                      "session": {
+                        "user": null,
+                        "accessToken": {
+                          "__type": "Redacted"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 24531295091003,
+                "msSinceSessionStart": 615,
+                "type": "redux/Shop",
+                "action": {
+                  "type": "cart/added",
+                  "payload": {
+                    "id": "fuel-cell",
+                    "price": 40
+                  }
+                },
+                "changes": [
+                  {
+                    "path": "Shop.cart.items[0]",
+                    "after": {
+                      "id": "fuel-cell",
+                      "price": 40
+                    }
+                  },
+                  {
+                    "path": "Shop.cart.total",
+                    "before": 0,
+                    "after": 40
+                  }
+                ]
+              }
+            ],
+            "cursor": "24531295092-24531295091003"
+          }
+        }
+      ]
+    }
+  }
+}
