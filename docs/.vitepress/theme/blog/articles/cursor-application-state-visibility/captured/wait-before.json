@@ -1,0 +1,18 @@
+{
+  "events": [
+    {
+      "id": 9759416220003,
+      "type": "zustand/Cart",
+      "action": { "type": "cart/add" },
+      "changes": [{ "path": "Cart.items[0]", "after": "fuel-cell" }]
+    },
+    {
+      "id": 9759416220004,
+      "type": "zustand/Ui",
+      "action": { "type": "drawer/opened" },
+      "changes": [{ "path": "Ui.drawerOpen", "before": false, "after": true }]
+    }
+  ],
+  "cursor": "9759416221-9759416220004",
+  "timedOut": false
+}
