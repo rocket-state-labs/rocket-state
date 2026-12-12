@@ -628,3 +628,17 @@ html:not(.rs-blog-live) .rs-blog .VPNavBar:not(.screen-open) .VPNavBarTitle .tit
     transform: none;
   }
 }
+
+/* A list's heading with the topics as links beside it, to narrow the list at once */
+.rs-bpage-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 24px;
+}
+
+.rs-bpage-section-head .rs-bpage-section-title {
+  margin: 0;
+}

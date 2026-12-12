@@ -7,6 +7,7 @@ import { composeOrbits } from './motifOrbits.ts';
 import { composeRace } from './motifRace.ts';
 import { composeSignal } from './motifSignal.ts';
 import { drawOrbits } from './orbits.ts';
+import { drawSecondary } from './secondary.ts';
 import { between, createRandom, hashText, short } from './random.ts';
 import type { Random } from './random.ts';
 import { drawWorld, NIGHT, ORANGE, WHITE } from './world.ts';
@@ -88,7 +89,8 @@ function drawDefs(composition: Composition, ids: Record<'grid' | 'gridFade' | 'g
     `<mask id="${ids.gridFade}-mask"><rect width="${COVER_WIDTH}" height="${COVER_HEIGHT}" fill="url(#${ids.gridFade})"/></mask>`,
     // The glow of a lit satellite or node
     `<radialGradient id="${ids.glow}"><stop offset="0" stop-color="${ORANGE}" stop-opacity="0.7"/><stop offset="0.45" stop-color="${ORANGE}" stop-opacity="0.22"/><stop offset="1" stop-color="${ORANGE}" stop-opacity="0"/></radialGradient>`,
-    `<radialGradient id="${ids.sky}"><stop offset="0" stop-color="${ORANGE}" stop-opacity="${composition.glow.strength}"/><stop offset="0.55" stop-color="${ORANGE}" stop-opacity="${short(composition.glow.strength * 0.3)}"/><stop offset="1" stop-color="${ORANGE}" stop-opacity="0"/></radialGradient>`,
+    // The light behind the world, of the warmth this cover was given
+    `<radialGradient id="${ids.sky}"><stop offset="0" stop-color="${composition.glow.color}" stop-opacity="${Math.round(composition.glow.strength * 100) / 100}"/><stop offset="0.55" stop-color="${composition.glow.color}" stop-opacity="${Math.round(composition.glow.strength * 30) / 100}"/><stop offset="1" stop-color="${composition.glow.color}" stop-opacity="0"/></radialGradient>`,
     composition.defs,
   ].join('');
 }
@@ -104,16 +106,18 @@ export function drawCover(input: CoverInput): string {
     sky: `${idPrefix}-sky`,
   };
   const composition = MOTIFS[input.motif]({ random, idPrefix, glowId: ids.glow });
+  const secondary = drawSecondary(random, composition, idPrefix);
   const world = drawWorld(composition.world, composition.landSpacing, idPrefix);
   const orbits = drawOrbits(composition.world, composition.orbits, composition.satellites, ids.glow);
   const { glow } = composition;
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${COVER_WIDTH} ${COVER_HEIGHT}" preserveAspectRatio="xMidYMid slice" class="rs-cover-art" data-motif="${input.motif}" aria-hidden="true">`,
-    `<defs>${drawDefs(composition, ids)}${world.defs}</defs>`,
+    `<defs>${drawDefs(composition, ids)}${world.defs}${secondary.defs}</defs>`,
     `<rect width="${COVER_WIDTH}" height="${COVER_HEIGHT}" fill="${NIGHT}"/>`,
     `<circle cx="${short(glow.x)}" cy="${short(glow.y)}" r="${short(glow.radius)}" fill="url(#${ids.sky})"/>`,
     `<rect width="${COVER_WIDTH}" height="${COVER_HEIGHT}" fill="url(#${ids.grid})" mask="url(#${ids.gridFade}-mask)"/>`,
     `<g class="rs-cover-stars">${drawStars(random, composition)}</g>`,
+    secondary.sky,
     composition.sky,
     orbits.behind,
     world.body,

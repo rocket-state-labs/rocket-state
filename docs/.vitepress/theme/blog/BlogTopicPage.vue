@@ -9,6 +9,7 @@ import BlogCard from './BlogCard.vue';
 import BlogCover from './BlogCover.vue';
 import BlogFeeds from './BlogFeeds.vue';
 import BlogPageHeader from './BlogPageHeader.vue';
+import BlogTopicLinks from './BlogTopicLinks.vue';
 import BlogTopics from './BlogTopics.vue';
 import { topicOf } from './topics.ts';
 import { useBlog } from './useBlog.ts';
@@ -44,7 +45,10 @@ const words = computed(() => {
 
     <div class="rs-bpage-body">
       <section class="rs-bpage-section" aria-labelledby="articles">
-        <h2 id="articles" class="rs-bpage-section-title">Articles on {{ topic.name.toLowerCase() }}</h2>
+        <div class="rs-bpage-section-head">
+          <h2 id="articles" class="rs-bpage-section-title">Articles on {{ topic.name.toLowerCase() }}</h2>
+          <BlogTopicLinks v-if="topicsInUse.length > 1" :current="topic.id" />
+        </div>
         <div class="rs-bpage-cards">
           <BlogCard v-for="post in articles" :key="post.slug" :post="post" />
         </div>
