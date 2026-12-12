@@ -35,7 +35,7 @@ If you already use Legend-State, the useful question is what moving a screen, or
 
 ## What do Rocket State and Legend-State have in common?
 
-Both libraries hold state in a reactive value, with a child value for every key. Legend-State calls it an observable and Rocket State calls it a pod. A computed value is one derived from others, and Rocket State's satellite is a function that re-runs when the pods it read change. Both read with `.get()`, read without subscribing with `.peek()`, and write with `.set()`. Both track what a function reads, so there is no dependency list to keep in sync. Both render a changing value inside a small component (<code>&lt;Memo&gt;</code>, <code>&lt;Satellite&gt;</code>) and a list as one row per item (<code>&lt;For&gt;</code>, <code>&lt;Satellite.Each&gt;</code>).
+Both libraries hold state in a reactive value, with a child value for every key. Legend-State calls it an observable and Rocket State calls it a pod. A computed value is one derived from others, and Rocket State's satellite is a function that re-runs when the pods it read change. Both read with `.get()`, read without subscribing with `.peek()`, and write with `.set()`. Both track what a function reads, so there is no dependency list to keep in sync. Both render a changing value inside a small component (`<Memo>`, `<Satellite>`) and a list as one row per item (`<For>`, `<Satellite.Each>`).
 
 Legend-State's documentation states the same goal ([Fine-Grained Reactivity](https://legendapp.com/open-source/state/v3/react/fine-grained-reactivity/)). The rest of this article is about what is left once that is equal.
 
@@ -63,7 +63,7 @@ Here is the Rocket State row component. The full example is in the repository.
 
 <RecipeSource path="blog/rocket-state-vs-legend-state" />
 
-The Legend-State row is the same with `useSelector(item$.done)` (`useValue` in version 3) and <code>&lt;Memo&gt;{item$.title}&lt;/Memo&gt;</code>, listed with <code>&lt;For each={app$.todos} item={Row} /&gt;</code>. `bump()` is a counter in the body of a component, and `Probe` is a React <code>&lt;Profiler&gt;</code>. We count renders and commits, never time. After each write we cleared the counters and read them back:
+The Legend-State row is the same with `useSelector(item$.done)` (`useValue` in version 3) and `<Memo>{item$.title}</Memo>`, listed with `<For each={app$.todos} item={Row} />`. `bump()` is a counter in the body of a component, and `Probe` is a React `<Profiler>`. We count renders and commits, never time. After each write we cleared the counters and read them back:
 
 | Write | What rendered, in all three libraries |
 | :-- | :-- |
@@ -83,7 +83,7 @@ The Legend-State row is the same with `useSelector(item$.done)` (`useValue` in v
 
 Across all eleven writes the list container and the app did not render again. One leaf differed: on the removal, Legend-State 3.0.0-beta.48 also committed the title leaf of the last row, and no component body ran for it. This is a count from one app, not a verdict: matched idioms gave the same render boundaries, and you can check yours the same way.
 
-A plain `.get()` in a component body behaved alike too: in our run it did not subscribe the component in Rocket State, and in Legend-State it did only inside `observer()`. Legend-State's React API page says calling `get()` directly in a component has been discouraged since 3.0.0-beta.20 in favour of `useValue()`. Rocket State's rule is to read with `usePodValue()` or inside <code>&lt;Satellite&gt;</code>.
+A plain `.get()` in a component body behaved alike too: in our run it did not subscribe the component in Rocket State, and in Legend-State it did only inside `observer()`. Legend-State's React API page says calling `get()` directly in a component has been discouraged since 3.0.0-beta.20 in favour of `useValue()`. Rocket State's rule is to read with `usePodValue()` or inside `<Satellite>`.
 
 ## How do derived values, writes and saving differ?
 
@@ -166,13 +166,13 @@ The todo is on the screen, the server refused it, and the change is still queued
 
 ## Where does each fit best?
 
-Legend-State fits best when your app depends on its sync engine or persistence plugins (offline-first, Supabase, Keel) or on writable computeds, and the repository's migration guide says the same. It also offers reactive `$` props, <code>&lt;Show&gt;</code>, <code>&lt;Switch&gt;</code> and a Babel plugin. Rocket State fits best when you want values that never change under you, an agent that reads origins and what woke each reaction, and the smaller core. It ships as `0.1.0-alpha` pre-releases, so pin the exact version you try; Legend-State 3 is still a beta. Either way, run the counts above on your own app first.
+Legend-State fits best when your app depends on its sync engine or persistence plugins (offline-first, Supabase, Keel) or on writable computeds, and the repository's migration guide says the same. It also offers reactive `$` props, `<Show>`, `<Switch>` and a Babel plugin. Rocket State fits best when you want values that never change under you, an agent that reads origins and what woke each reaction, and the smaller core. It ships as `0.1.0-alpha` pre-releases, so pin the exact version you try; Legend-State 3 is still a beta. Either way, run the counts above on your own app first.
 
 <BlogVisual id="legend.choose" />
 
 ## What does moving one screen cost?
 
-Little for the code, more for sync. `observable()` becomes `pod()`, and `.get()`, `.peek()` and `.set()` stay. `observe()` becomes `satellite()`, `when()` becomes `liftoff()`, `batch()` becomes `launchPods()`, <code>&lt;Memo&gt;</code> becomes <code>&lt;Satellite&gt;</code> and <code>&lt;For&gt;</code> becomes <code>&lt;Satellite.Each&gt;</code>. Array methods other than `push` become `.remove()` or a `.set()`. A synced observable has no equivalent: keep it in Legend-State and read it into a pod with `useSyncedPod()`. Both libraries run in one app, so you can move one screen, test it, and stop. The side-by-side guide is [Coming from Legend-State](/from/legend-state).
+Little for the code, more for sync. `observable()` becomes `pod()`, and `.get()`, `.peek()` and `.set()` stay. `observe()` becomes `satellite()`, `when()` becomes `liftoff()`, `batch()` becomes `launchPods()`, `<Memo>` becomes `<Satellite>` and `<For>` becomes `<Satellite.Each>`. Array methods other than `push` become `.remove()` or a `.set()`. A synced observable has no equivalent: keep it in Legend-State and read it into a pod with `useSyncedPod()`. Both libraries run in one app, so you can move one screen, test it, and stop. The side-by-side guide is [Coming from Legend-State](/from/legend-state).
 
 For render boundaries in general, see [React state management without unnecessary re-renders](/blog/react-state-without-unnecessary-re-renders); for the other libraries measured on one benchmark, [the full benchmark](/blog/react-state-management-benchmark).
 

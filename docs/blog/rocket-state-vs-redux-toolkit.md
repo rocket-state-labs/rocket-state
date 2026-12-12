@@ -40,7 +40,7 @@ An agent reads state through MCP, the Model Context Protocol, the standard way a
 
 Redux Toolkit packages what a Redux app needs, and [Redux's own documentation](https://redux.js.org/toolkit/introduction/why-rtk-is-redux-today) says so plainly. `configureStore` sets up a store in one call, with the Redux DevTools extension and the thunk middleware added for you. `createSlice` lets you write updates that look like mutation and turns them into immutable ones with Immer, and it generates the action creators. `createAsyncThunk` wraps the dispatch-before-and-after pattern of a request, `createEntityAdapter` supplies reducers and selectors for normalized data, the listener middleware runs side effects in response to actions, and [RTK Query](https://redux.js.org/toolkit/rtk-query/overview) is a data fetching and caching layer. The [Redux style guide](https://redux.js.org/style-guide/) recommends Toolkit, and asks you to treat actions as events that describe what happened rather than as setters, which gives an action log with meaningful names.
 
-None of this is legacy. A slice written today is short, as the next section shows, and Toolkit 2.16.0 is the latest release as we write. What it asks of you is a model: one store, a <code>&lt;Provider&gt;</code>, every change an action, and a selector (a function that picks a value out of the state) in every component that reads.
+None of this is legacy. A slice written today is short, as the next section shows, and Toolkit 2.16.0 is the latest release as we write. What it asks of you is a model: one store, a `<Provider>`, every change an action, and a selector (a function that picks a value out of the state) in every component that reads.
 
 ## What does the same cart look like in each?
 
@@ -103,7 +103,7 @@ Two differences to keep in view. The adapter and the native engine do not report
 
 ## What does each cost to run?
 
-React Redux's [documentation](https://redux.js.org/react-redux/api/hooks) says `useSelector()` runs your selector whenever an action is dispatched, and re-renders the component only if the result differs by `===`. We counted what that means for one cart action, with twenty components that each show another field and one that shows the cart's item count (React 19 in jsdom, under `act`, with <code>&lt;Profiler&gt;</code>):
+React Redux's [documentation](https://redux.js.org/react-redux/api/hooks) says `useSelector()` runs your selector whenever an action is dispatched, and re-renders the component only if the result differs by `===`. We counted what that means for one cart action, with twenty components that each show another field and one that shows the cart's item count (React 19 in jsdom, under `act`, with `<Profiler>`):
 
 | After one `cart/added` | Field readers that ran | Field components re-rendered | Count component re-rendered |
 | :-- | :-- | :-- | :-- |
@@ -133,7 +133,7 @@ Most of what a mature Redux app leans on stays on the Redux side, and [Coming fr
 
 The first step is the one above: add the reporter to the store you have. An agent can now read every action with no change to a reducer, a selector or a component.
 
-The second step is optional, and you take it when a slice would gain from it. Pick a small slice that few others depend on, give its reducer to `reducerPod()` as it is, and keep the Redux <code>&lt;Provider&gt;</code> while other slices stay in the store. Its components read the fields they show with `usePodValue()`. When an app has both, the session is started by the bridge the pods use, and the store keeps its reporter. We ran that: an account in Redux, the cart as a pod, one click that signs in and adds an antenna.
+The second step is optional, and you take it when a slice would gain from it. Pick a small slice that few others depend on, give its reducer to `reducerPod()` as it is, and keep the Redux `<Provider>` while other slices stay in the store. Its components read the fields they show with `usePodValue()`. When an app has both, the session is started by the bridge the pods use, and the store keeps its reporter. We ran that: an account in Redux, the cart as a pod, one click that signs in and adds an antenna.
 
 <<< @/.vitepress/theme/blog/articles/rocket-state-vs-redux-toolkit/captured/events-both.json
 

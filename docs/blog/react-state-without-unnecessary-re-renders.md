@@ -58,12 +58,12 @@ The tree is the same in every version: a shell, a header that shows the number o
 | `context-inline-value` | One Context, value made inline on each render | Rows wrapped in `React.memo` |
 | `zustand-narrow` | A Zustand <Fact name="rerenders.zustand" /> store | A narrow selector in every component; the list selects only the ids, each row its own todo |
 | `zustand-whole-list` | The same store | The list selects the whole array; rows wrapped in `React.memo` |
-| `rocket-leaves` | Rocket State pods | <code>&lt;Satellite.Each&gt;</code> with a <code>&lt;Satellite&gt;</code> leaf for each checkbox and each title |
-| `rocket-hooks` | The same pods | <code>&lt;Satellite.Each&gt;</code>; each row is a component that calls `usePodValue` twice |
+| `rocket-leaves` | Rocket State pods | `<Satellite.Each>` with a `<Satellite>` leaf for each checkbox and each title |
+| `rocket-hooks` | The same pods | `<Satellite.Each>`; each row is a component that calls `usePodValue` twice |
 
 Every update is written as each library's documentation shows it: a function that copies the todo that changed and keeps the others, or a pod `.set()` on one field. So an unchanged todo keeps its object in every setup, which is what lets `React.memo` work.
 
-Each component calls a one-line counter in its body, and the header, the badge and every row sit in a React [<code>&lt;Profiler&gt;</code>](https://react.dev/reference/react/Profiler), which reports each commit that updated something inside it. The two ways agree on all <Fact name="rerenders.results" /> results (8 setups, 6 steps). It all runs in jsdom under `act`, on React's development build, without `StrictMode` (which would double the numbers). After every step a script reads the page and checks that all eight versions show the same thing; they do. Each run, run again, printed the same counts.
+Each component calls a one-line counter in its body, and the header, the badge and every row sit in a React [`<Profiler>`](https://react.dev/reference/react/Profiler), which reports each commit that updated something inside it. The two ways agree on all <Fact name="rerenders.results" /> results (8 setups, 6 steps). It all runs in jsdom under `act`, on React's development build, without `StrictMode` (which would double the numbers). After every step a script reads the page and checks that all eight versions show the same thing; they do. Each run, run again, printed the same counts.
 
 <RecipeSource path="blog/react-state-without-unnecessary-re-renders" />
 
@@ -139,7 +139,7 @@ const Header = () => <h1>{usePodValue(openCount$)} open</h1>;
 </Satellite.Each>
 ```
 
-A <code>&lt;Satellite&gt;</code> re-renders only itself when a pod it read changes, and <code>&lt;Satellite.Each&gt;</code> renders one row per item of a list pod and gives each row its item's pod. The row function reads no pod itself, so it ran zero times in the four state steps.
+A `<Satellite>` re-renders only itself when a pod it read changes, and `<Satellite.Each>` renders one row per item of a list pod and gives each row its item's pod. The row function reads no pod itself, so it ran zero times in the four state steps.
 
 | Setup | Toggle one | Edit a title | Change theme | Finish 9 todos |
 | :-- | --: | --: | --: | --: |
@@ -168,7 +168,7 @@ A parent that renders for its own reasons re-runs its children in React whatever
 
 <BlogVisual id="rerenders.parent" />
 
-Setups with `memo` rows ran the header, list and badge and skipped the rows. The plain, narrow-selector and `rocket-hooks` setups, whose rows are not memoized, ran the 20 rows too. `rocket-leaves` ran the most, <Fact name="rerenders.leavesShellChildren" /> shell children, <Fact name="rerenders.leavesShellRows" /> row functions and <Fact name="rerenders.leavesShellLeaves" /> leaves, because it has the most components: the row function and two leaves per row, which are what let a toggle run only the header and one checkbox. The row function given to <code>&lt;Satellite.Each&gt;</code> is usually written inline and so is a new function each time its parent renders, which [Rocket State's lists page](/learn/react/lists) states. With `React.memo` on the shell's three children, all eight setups ran 0. For pods the practical rule is the same as for everyone: keep the component that owns the list from re-rendering for reasons of its own, or put `memo` on its boundary.
+Setups with `memo` rows ran the header, list and badge and skipped the rows. The plain, narrow-selector and `rocket-hooks` setups, whose rows are not memoized, ran the 20 rows too. `rocket-leaves` ran the most, <Fact name="rerenders.leavesShellChildren" /> shell children, <Fact name="rerenders.leavesShellRows" /> row functions and <Fact name="rerenders.leavesShellLeaves" /> leaves, because it has the most components: the row function and two leaves per row, which are what let a toggle run only the header and one checkbox. The row function given to `<Satellite.Each>` is usually written inline and so is a new function each time its parent renders, which [Rocket State's lists page](/learn/react/lists) states. With `React.memo` on the shell's three children, all eight setups ran 0. For pods the practical rule is the same as for everyone: keep the component that owns the list from re-rendering for reasons of its own, or put `memo` on its boundary.
 
 The provider case in the Context section is the same rule seen from the other side: a provider that re-renders for its own reasons gives its consumers a new value unless `useMemo` keeps the old one.
 
@@ -188,13 +188,13 @@ Pick by the counts your tree needs, and measure the tree you have.
 
 - **Context is enough when the state is small or changes rarely**, such as a theme or the signed-in user, or when there are few consumers. If you keep it, memoize the value, split it by how fields change, and put `React.memo` on rows: that got our tree within 1 or 2 components of the minimum on a toggle. [React Context vs external state management: when to switch](/blog/react-context-vs-external-state-management) covers where that stops being enough.
 - **A selector store is enough when each component can name its slice.** Zustand with narrow selectors matched the pods on every state step here.
-- **Pods remove the selector and the memo from the state steps.** What they ask: writes are calls to `.set()` rather than assignments, a component reads with `usePodValue()` or inside a <code>&lt;Satellite&gt;</code> (`.get()` in a body does not subscribe), and the package ships as 0.1 alpha pre-releases, so pin the exact version you try. On size: the whole React entry, which includes the core, is held to <Fact name="size.rocket-state/react" />, and the core alone to <Fact name="size.rocket-state" />. Those are limits that fail the build, not what your page pays, and the two do not add up ([bundle size](/why/bundle-size)). Its [trade-offs page](/why/trade-offs) lists the rest.
+- **Pods remove the selector and the memo from the state steps.** What they ask: writes are calls to `.set()` rather than assignments, a component reads with `usePodValue()` or inside a `<Satellite>` (`.get()` in a body does not subscribe), and the package ships as 0.1 alpha pre-releases, so pin the exact version you try. On size: the whole React entry, which includes the core, is held to <Fact name="size.rocket-state/react" />, and the core alone to <Fact name="size.rocket-state" />. Those are limits that fail the build, not what your page pays, and the two do not add up ([bundle size](/why/bundle-size)). Its [trade-offs page](/why/trade-offs) lists the rest.
 - **Other libraries** have subscription models of their own and were not run here. For Legend-State, read [Rocket State vs Legend-State: fine-grained reactivity](/blog/rocket-state-vs-legend-state); for speed on a large table, [benchmarking React state management](/blog/react-state-management-benchmark).
 
 What the test covers: 20 todos, one tree, jsdom, React's development build, no `StrictMode`, no concurrent features, and counts of component runs. Milliseconds on a phone or in your app are for your own Profiler to say. React Compiler, Redux and context-selector libraries were not run.
 
 ## How do you reproduce it?
 
-Put a <code>&lt;Profiler&gt;</code> around the parts you care about, or record the toggle in React DevTools' Profiler, and compare the counts with the tables above; our script mounts each setup with `createRoot` under `act`, runs the six steps and prints one line of counts per step. To build the pod version of a todo list, follow the [engine quickstart](/learn/quickstart); it says what React renders for a tick, an edit, an add and a clear.
+Put a `<Profiler>` around the parts you care about, or record the toggle in React DevTools' Profiler, and compare the counts with the tables above; our script mounts each setup with `createRoot` under `act`, runs the six steps and prints one line of counts per step. To build the pod version of a todo list, follow the [engine quickstart](/learn/quickstart); it says what React renders for a tick, an edit, an add and a clear.
 
 <RecipeSource path="blog/react-state-without-unnecessary-re-renders/run.tsx" />

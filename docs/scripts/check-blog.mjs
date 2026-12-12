@@ -47,7 +47,10 @@ function registeredComponents(directory = themeDir, names = new Set()) {
 
 function checkComponentsAndPictures(body, components) {
   const problems = [];
-  const withoutCode = body.replace(/^(```|~~~)[\s\S]*?^\1\s*$/gm, '');
+  // A tag written in inline code (`<Satellite>`) is the tag's name, shown as text, not a component
+  const withoutCode = body
+    .replace(/^(```|~~~)[\s\S]*?^\1\s*$/gm, '')
+    .replace(/(`+)[^`\n][^\n]*?\1(?!`)/g, '');
   for (const match of withoutCode.matchAll(/<([A-Z][A-Za-z]*)\b/g)) {
     if (!components.has(match[1])) problems.push(`<${match[1]}> is not a component the theme registers`);
   }

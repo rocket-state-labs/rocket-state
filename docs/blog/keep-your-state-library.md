@@ -106,11 +106,11 @@ No, and the difference is visible in the output above. An adapter reports what e
 | The action that caused it | The Redux action, as it reached the reducers | The name given to `set`, if the write has one | A reducer pod's action, or an async pod's status and arguments; a plain pod's write has none, and names its origin instead |
 | An origin: who made the write | None: Redux records what happened, not where it was dispatched from | `persist` (a hydration) and `reset` only, where Zustand can say so | The `origin()` you pass, or the labelled reaction that wrote |
 | What woke a reaction | Not reported | Not reported | `triggeredBy`: the paths the reaction had read that changed |
-| Which component rendered | Not reported | Not reported | A labelled `usePodValue` or <code>&lt;Satellite&gt;</code> reports when it re-renders and why (documented in the engine's pages) |
+| Which component rendered | Not reported | Not reported | A labelled `usePodValue` or `<Satellite>` reports when it re-renders and why (documented in the engine's pages) |
 
 <BlogVisual id="keepLibrary.reports" />
 
-Redux records what happened and not where it was dispatched from ([Redux: no origin, no stack](/libraries/redux/what-the-agent-reads#no-origin)), and the Zustand reporter names no file or component either ([Zustand: what the report names](/libraries/zustand/privacy-and-cost#limits)). To find the code behind a Redux event, go by the action's type. A pod's reaction event, `satellite/Saved badge` above, says which path woke it; that is the engine's, and it comes with pods. The last row is from the engine's documentation: a labelled `usePodValue` or <code>&lt;Satellite&gt;</code> reports when it re-renders and why. Redux and Zustand report their state and their writes.
+Redux records what happened and not where it was dispatched from ([Redux: no origin, no stack](/libraries/redux/what-the-agent-reads#no-origin)), and the Zustand reporter names no file or component either ([Zustand: what the report names](/libraries/zustand/privacy-and-cost#limits)). To find the code behind a Redux event, go by the action's type. A pod's reaction event, `satellite/Saved badge` above, says which path woke it; that is the engine's, and it comes with pods. The last row is from the engine's documentation: a labelled `usePodValue` or `<Satellite>` reports when it re-renders and why. Redux and Zustand report their state and their writes.
 
 ## How does a team adopt this a step at a time?
 

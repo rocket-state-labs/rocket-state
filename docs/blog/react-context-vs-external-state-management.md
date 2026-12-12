@@ -51,7 +51,7 @@ All three are fair baselines, so we measured all three.
 
 ## What does one write do in seven setups?
 
-In our run, one context renders every reader on every write, memoizing helps only when the provider renders for another reason, and splitting or selecting renders one reader. The test app is a hypothetical shop with three values (`theme`, `userName`, `cartCount`), three readers that each show one of them, and a `Footer` that reads nothing. We rendered it in jsdom under React's `act`, made one write, and counted renders with React's `Profiler` component; a second count, of each reader's own function calls, agreed in every case. The seven setups:
+In our run, one context renders every reader on every write, memoizing helps only when the provider renders for another reason, and splitting or selecting renders one reader. The test app is a hypothetical shop with three values (`theme`, `userName`, `cartCount`), three readers that each show one of them, and a `Footer` that reads nothing. We rendered it in jsdom under React's `act`, made one write, and counted renders with `<Profiler>`; a second count, of each reader's own function calls, agreed in every case. The seven setups:
 
 1. One context, value built in render.
 2. One context, value in `useMemo`.

@@ -111,7 +111,7 @@ With pods, a function that returns a new object re-renders its component wheneve
 
 Rocket State has the lowest mean on <Fact name="bench.led.speed" /> of <Fact name="bench.tests.speed" /> speed rows and <Fact name="bench.led.memory" /> of <Fact name="bench.tests.memory" /> memory rows, and against Zustand alone the stored verdict is "ahead" on each of those. Zustand's mean is lower on the startup and size rows and on ready memory. It is the project's own benchmark, one table app on one machine; measure your app with the Profiler to see what it means for you.
 
-The rows are the stored results of the repository's benchmark run. Both libraries build the same table app in real Chrome, and its method, sample counts and verdict rule (a difference of 1% or less is a tie, and "within noise" means the 95% intervals overlap) are set out in [the full benchmark, with the other libraries measured](/blog/react-state-management-benchmark). The Zustand app is the js-framework-benchmark's own, adapted to Zustand 5, and each of its rows subscribes with its own selector; Rocket State's app lists the rows with <code>&lt;Satellite.Each&gt;</code>, a list component whose rows need no subscription each.
+The rows are the stored results of the repository's benchmark run. Both libraries build the same table app in real Chrome, and its method, sample counts and verdict rule (a difference of 1% or less is a tie, and "within noise" means the 95% intervals overlap) are set out in [the full benchmark, with the other libraries measured](/blog/react-state-management-benchmark). The Zustand app is the js-framework-benchmark's own, adapted to Zustand 5, and each of its rows subscribes with its own selector; Rocket State's app lists the rows with `<Satellite.Each>`, a list component whose rows need no subscription each.
 
 <BlogVisual id="zustand.scorecard" />
 
@@ -153,7 +153,7 @@ const Banner = React.memo(function Banner({ name$ }: { name$: ReadonlyPod<string
 });
 ```
 
-Renaming the user in the store, `Greeting` had rendered twice in total (the first render included) and `Banner` once, and the screen read `Hello, Grace`: only the <code>&lt;Satellite&gt;</code> (a component that updates just the text it shows) changed. A second bridge goes the other way, a `satellite()` that copies a pod into the store, and a pod write of `theme` reached `useAppStore.getState().theme`.
+Renaming the user in the store, `Greeting` had rendered twice in total (the first render included) and `Banner` once, and the screen read `Hello, Grace`: only the `<Satellite>` (a component that updates just the text it shows) changed. A second bridge goes the other way, a `satellite()` that copies a pod into the store, and a pod write of `theme` reached `useAppStore.getState().theme`.
 
 <RecipeSource path="blog/rocket-state-vs-zustand/bridge.tsx" />
 
@@ -207,7 +207,7 @@ One coupon write is three events. The first has an `origin`, a name the app pass
 | The action name | the name, or the action object, you passed as the third argument of `set` (the `redux` middleware's actions included) | the writing code, where you pass an `origin` |
 | Where a hydration or reset came from | `persist` and `reset`, marked | `origin()` of your choosing |
 | A derived value and what recalculated it | no: selectors live in components | computed pods, with `triggeredBy` |
-| Which component a change woke | no | hooks and <code>&lt;Satellite&gt;</code> with an `identify` label |
+| Which component a change woke | no | hooks and `<Satellite>` with an `identify` label |
 
 Both run in one session, as the capture above shows: one click came back as `zustand/ZustandCart` and `pod/PodCart` events, in the order they changed. Events are evidence, not proof: an event says what changed and in what order, not why the code was written that way. The step-by-step bug hunt for a Zustand store is in [how to debug Zustand state with AI and MCP](/blog/debug-zustand-with-ai-and-mcp).
 

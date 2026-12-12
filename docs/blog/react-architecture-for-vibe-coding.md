@@ -33,7 +33,7 @@ This is our recommendation for how to structure a React app built with an AI cod
 
 We build Rocket State, an open-source MCP server that lets a coding agent read an app's state (MCP is the protocol an agent uses to call outside tools) and a state engine for React. The worked slice below uses that engine. A second version with Zustand and TanStack Query follows, so you can take the shape without the engine. If you are new to code, the headings, the rules table and "When does this shape fit, and what pairs with it?" carry the argument; the code blocks are for engineers.
 
-Four words appear in the code, so here they are in plain terms. A **pod** is a reactive value: a box holding a piece of state that tells whatever read it when it changes. A **satellite** (the React component `Satellite`) shows a pod's value and re-renders only itself when the pod changes. An **origin** is a label you pass with a write that says which function made it. In an event, **`triggeredBy`** lists the pods whose change woke a reaction.
+Four words appear in the code, so here they are in plain terms. A **pod** is a reactive value: a box holding a piece of state that tells whatever read it when it changes. A **satellite** (the React component `<Satellite>`) shows a pod's value and re-renders only itself when the pod changes. An **origin** is a label you pass with a write that says which function made it. In an event, **`triggeredBy`** lists the pods whose change woke a reaction.
 
 ## What counts as architecture here, and why would it matter to an agent?
 
@@ -101,7 +101,7 @@ A value derived from two features lives in a third module, so catalog and cart n
 
 <<< @/../recipes/blog/react-architecture-for-vibe-coding/src/checkout/state.ts#derived
 
-Components read through `Satellite`. The badge below re-renders only its number. A `Shop` screen is the one place that knows every feature: it renders the product list, badge, cart panel and total, and passes `addToCart` to the product list as a prop.
+Components read through `<Satellite>`. The badge below re-renders only its number. A `Shop` screen is the one place that knows every feature: it renders the product list, badge, cart panel and total, and passes `addToCart` to the product list as a prop.
 
 <<< @/../recipes/blog/react-architecture-for-vibe-coding/src/cart/CartBadge.tsx#badge
 
@@ -157,7 +157,7 @@ At run time the view has no `set` method at all, and assigning to it throws; the
 
 ## Which components render when the cart changes?
 
-In this run, only the pieces that read what changed rendered. We rendered the real components in jsdom under React's `act`, with React's `Profiler` around each, and counted commits (counts only, no timings):
+In this run, only the pieces that read what changed rendered. We rendered the real components in jsdom under React's `act`, with a `<Profiler>` around each, and counted commits (counts only, no timings):
 
 <BlogVisual id="arch.renders" />
 

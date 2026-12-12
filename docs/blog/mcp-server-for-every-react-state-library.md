@@ -87,7 +87,7 @@ The record is the result of each adapter's own tests, run in our CI on every pub
 | MobX | `reportMobxObservable()` | The outermost action, with its arguments |
 | Valtio | `reportValtioProxy()` | No action and no origin; one event per turn of writes |
 | Jotai | `reportJotaiAtoms()` | The atom written |
-| Recoil | `ReportRecoilState` | No action and no origin |
+| Recoil | `<ReportRecoilState />` | No action and no origin |
 | Legend-State | `reportLegendObservable()` | No action; `sync` or `persist` as origin in version 3 |
 | XState, XState Store | `xstateInspector()`, `reportXStateStore()` | The event, and the actor that sent it |
 | TanStack Query | `reportQueryClient()` | The cache's action: fetch, success, invalidate; `setQueryData` and the like as origin |
