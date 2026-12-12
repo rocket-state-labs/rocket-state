@@ -1,0 +1,983 @@
+{
+  "article": "missing-feedback-loop-in-ai-assisted-engineering",
+  "capturedWith": {
+    "release": "0.1.0-alpha.0",
+    "server": "rocket-state 0.1.0-alpha.0",
+    "commit": "e52718a",
+    "node": "24.5.0",
+    "libraries": {
+      "zustand": "5.1.0",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "jsdom": "31.0.1"
+    }
+  },
+  "runs": {
+    "walkthrough": {
+      "name": "walkthrough",
+      "app": "recipes/blog/missing-feedback-loop-in-ai-assisted-engineering/app.jsx",
+      "screen": [
+        "# page before",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\"",
+        "# page after",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\"",
+        "# page still",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\""
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54790",
+            "appsReportTo": "http://127.0.0.1:54790/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:56:48.816Z",
+            "lastReportReceived": "2026-12-12T04:56:49.037Z",
+            "cursor": "20833862958-20833862957001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 600
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "20833862958-20833862957001",
+            "detail": "changes",
+            "settleMs": 100,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [],
+            "cursor": "20833862958-20833862957001",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "find_in_state",
+          "args": {
+            "text": "15"
+          },
+          "result": {
+            "cursor": "20833862958-20833862957001",
+            "matches": []
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "20833862958-20833862957001",
+            "detail": "changes",
+            "settleMs": 100,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [],
+            "cursor": "20833862958-20833862957001",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Coupon"
+          },
+          "result": {
+            "cursor": "20833862958-20833862957002",
+            "path": "Coupon",
+            "state": {
+              "percent": 15
+            }
+          }
+        },
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54790",
+            "appsReportTo": "http://127.0.0.1:54790/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:56:48.816Z",
+            "lastReportReceived": "2026-12-12T04:56:51.252Z",
+            "cursor": "20833862958-20833862957002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Coupon",
+                "source": "store",
+                "events": 1,
+                "msSinceLastChange": 598
+              },
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 2813
+              }
+            ],
+            "labelledPods": [
+              "Shop",
+              "Coupon"
+            ]
+          }
+        }
+      ]
+    },
+    "lateAnswer": {
+      "name": "lateAnswer",
+      "app": "recipes/blog/missing-feedback-loop-in-ai-assisted-engineering/app.jsx",
+      "screen": [
+        "# page before",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\"",
+        "# page after",
+        "- textbox \"Search parts\" value=\"roc\"",
+        "  - listitem \"rocket\"",
+        "  - listitem \"rotor\"",
+        "  - listitem \"rod end\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\""
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54796",
+            "appsReportTo": "http://127.0.0.1:54796/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:56:52.174Z",
+            "lastReportReceived": "2026-12-12T04:56:52.410Z",
+            "cursor": "65834665452-65834665451001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 600
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "65834665452-65834665451001",
+            "detail": "changes",
+            "settleMs": 100,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [
+              {
+                "id": 65834665451002,
+                "msSinceSessionStart": 838,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "search/typed"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.query",
+                    "before": "",
+                    "after": "ro"
+                  }
+                ]
+              },
+              {
+                "id": 65834665451003,
+                "msSinceSessionStart": 892,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "search/typed"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.query",
+                    "before": "ro",
+                    "after": "roc"
+                  }
+                ]
+              },
+              {
+                "id": 65834665451004,
+                "msSinceSessionStart": 993,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "search/resultsLoaded",
+                  "forQuery": "roc"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.results[0]",
+                    "after": "rocket"
+                  },
+                  {
+                    "path": "Shop.results[1]",
+                    "after": "rocket nozzle"
+                  }
+                ]
+              },
+              {
+                "id": 65834665451005,
+                "msSinceSessionStart": 1240,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "search/resultsLoaded",
+                  "forQuery": "ro"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.results[1]",
+                    "before": "rocket nozzle",
+                    "after": "rotor"
+                  },
+                  {
+                    "path": "Shop.results[2]",
+                    "after": "rod end"
+                  }
+                ]
+              }
+            ],
+            "cursor": "65834665452-65834665451005",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop",
+            "depth": 3
+          },
+          "result": {
+            "cursor": "65834665452-65834665451005",
+            "path": "Shop",
+            "state": {
+              "query": "roc",
+              "results": [
+                "rocket",
+                "rotor",
+                "rod end"
+              ],
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "price": 40,
+                  "qty": 1
+                }
+              ],
+              "couponPercent": 0,
+              "applyCoupon": {
+                "__type": "Function",
+                "value": "applyCoupon"
+              },
+              "setQuery": {
+                "__type": "Function",
+                "value": "setQuery"
+              },
+              "loadResults": {
+                "__type": "Function",
+                "value": "loadResults"
+              },
+              "addOne": {
+                "__type": "Function",
+                "value": "addOne"
+              },
+              "remove": {
+                "__type": "Function",
+                "value": "remove"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "staleCopy": {
+      "name": "staleCopy",
+      "app": "recipes/blog/missing-feedback-loop-in-ai-assisted-engineering/app.jsx",
+      "screen": [
+        "# page before",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\"",
+        "# page after",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $80\"",
+        "- button \"Apply LAUNCH15\""
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54820",
+            "appsReportTo": "http://127.0.0.1:54820/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:56:54.207Z",
+            "lastReportReceived": "2026-12-12T04:56:54.424Z",
+            "cursor": "58289959934-58289959933001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 601
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "58289959934-58289959933001",
+            "detail": "changes",
+            "settleMs": 100,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [
+              {
+                "id": 58289959933002,
+                "msSinceSessionStart": 822,
+                "type": "zustand/Shop",
+                "action": {
+                  "type": "cart/qtyAdded"
+                },
+                "changes": [
+                  {
+                    "path": "Shop.items[0].qty",
+                    "before": 1,
+                    "after": 2
+                  }
+                ]
+              }
+            ],
+            "cursor": "58289959934-58289959933002",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop",
+            "depth": 3
+          },
+          "result": {
+            "cursor": "58289959934-58289959933002",
+            "path": "Shop",
+            "state": {
+              "query": "",
+              "results": [],
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "price": 40,
+                  "qty": 2
+                }
+              ],
+              "couponPercent": 0,
+              "applyCoupon": {
+                "__type": "Function",
+                "value": "applyCoupon"
+              },
+              "setQuery": {
+                "__type": "Function",
+                "value": "setQuery"
+              },
+              "loadResults": {
+                "__type": "Function",
+                "value": "loadResults"
+              },
+              "addOne": {
+                "__type": "Function",
+                "value": "addOne"
+              },
+              "remove": {
+                "__type": "Function",
+                "value": "remove"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "outsideStore": {
+      "name": "outsideStore",
+      "app": "recipes/blog/missing-feedback-loop-in-ai-assisted-engineering/app.jsx",
+      "screen": [
+        "# page before",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\"",
+        "# page after",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\""
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54825",
+            "appsReportTo": "http://127.0.0.1:54825/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:56:56.056Z",
+            "lastReportReceived": "2026-12-12T04:56:56.264Z",
+            "cursor": "43734114365-43734114364001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 601
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "43734114365-43734114364001",
+            "detail": "changes",
+            "settleMs": 100,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [],
+            "cursor": "43734114365-43734114364001",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop",
+            "depth": 3
+          },
+          "result": {
+            "cursor": "43734114365-43734114364001",
+            "path": "Shop",
+            "state": {
+              "query": "",
+              "results": [],
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "price": 40,
+                  "qty": 1
+                }
+              ],
+              "couponPercent": 0,
+              "applyCoupon": {
+                "__type": "Function",
+                "value": "applyCoupon"
+              },
+              "setQuery": {
+                "__type": "Function",
+                "value": "setQuery"
+              },
+              "loadResults": {
+                "__type": "Function",
+                "value": "loadResults"
+              },
+              "addOne": {
+                "__type": "Function",
+                "value": "addOne"
+              },
+              "remove": {
+                "__type": "Function",
+                "value": "remove"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "notWired": {
+      "name": "notWired",
+      "app": "recipes/blog/missing-feedback-loop-in-ai-assisted-engineering/app.jsx",
+      "screen": [
+        "# page before",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\"",
+        "# page after",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\""
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54846",
+            "appsReportTo": "http://127.0.0.1:54846/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:56:58.589Z",
+            "lastReportReceived": "2026-12-12T04:56:58.827Z",
+            "cursor": "40583266908-40583266907001",
+            "eventsHeld": 1,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 601
+              }
+            ],
+            "labelledPods": [
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "40583266908-40583266907001",
+            "detail": "changes",
+            "settleMs": 100,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [],
+            "cursor": "40583266908-40583266907001",
+            "timedOut": true
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop",
+            "depth": 3
+          },
+          "result": {
+            "cursor": "40583266908-40583266907001",
+            "path": "Shop",
+            "state": {
+              "query": "",
+              "results": [],
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "price": 40,
+                  "qty": 1
+                }
+              ],
+              "couponPercent": 0,
+              "applyCoupon": {
+                "__type": "Function",
+                "value": "applyCoupon"
+              },
+              "setQuery": {
+                "__type": "Function",
+                "value": "setQuery"
+              },
+              "loadResults": {
+                "__type": "Function",
+                "value": "loadResults"
+              },
+              "addOne": {
+                "__type": "Function",
+                "value": "addOne"
+              },
+              "remove": {
+                "__type": "Function",
+                "value": "remove"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "outsideStoreReported": {
+      "name": "outsideStoreReported",
+      "app": "recipes/blog/missing-feedback-loop-in-ai-assisted-engineering/app.jsx",
+      "screen": [
+        "# page before",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\"",
+        "# page after",
+        "- textbox \"Search parts\" value=\"\"",
+        "- text \"fuel-cell x1Add oneRemove\"",
+        "- text \"Total: $40\"",
+        "- button \"Apply LAUNCH15\""
+      ],
+      "calls": [
+        {
+          "tool": "status",
+          "args": {},
+          "result": {
+            "running": true,
+            "url": "http://127.0.0.1:54863",
+            "appsReportTo": "http://127.0.0.1:54863/events",
+            "connected": true,
+            "app": "Orbit Supply",
+            "sessionStarted": "2026-12-12T04:57:01.154Z",
+            "lastReportReceived": "2026-12-12T04:57:01.365Z",
+            "cursor": "6061981627-6061981626002",
+            "eventsHeld": 2,
+            "eventLimit": 100,
+            "eventsDroppedOverLimit": 0,
+            "eventsNeverReceived": 0,
+            "unchangedReportsNotStored": 0,
+            "errorEvents": 0,
+            "labels": [
+              {
+                "label": "Coupon",
+                "source": "store",
+                "events": 1,
+                "msSinceLastChange": 601
+              },
+              {
+                "label": "Shop",
+                "source": "zustand",
+                "events": 1,
+                "msSinceLastChange": 601
+              }
+            ],
+            "labelledPods": [
+              "Coupon",
+              "Shop"
+            ]
+          }
+        },
+        {
+          "tool": "wait_for_event",
+          "args": {
+            "since": "6061981627-6061981626002",
+            "detail": "changes",
+            "settleMs": 100,
+            "timeoutMs": 800
+          },
+          "result": {
+            "events": [
+              {
+                "id": 6061981626003,
+                "msSinceSessionStart": 815,
+                "type": "store/Coupon",
+                "changes": [
+                  {
+                    "path": "Coupon.percent",
+                    "before": 0,
+                    "after": 15
+                  }
+                ]
+              }
+            ],
+            "cursor": "6061981627-6061981626003",
+            "timedOut": false
+          }
+        },
+        {
+          "tool": "get_state",
+          "args": {
+            "path": "Shop",
+            "depth": 3
+          },
+          "result": {
+            "cursor": "6061981627-6061981626003",
+            "path": "Shop",
+            "state": {
+              "query": "",
+              "results": [],
+              "items": [
+                {
+                  "id": "fuel-cell",
+                  "price": 40,
+                  "qty": 1
+                }
+              ],
+              "couponPercent": 0,
+              "applyCoupon": {
+                "__type": "Function",
+                "value": "applyCoupon"
+              },
+              "setQuery": {
+                "__type": "Function",
+                "value": "setQuery"
+              },
+              "loadResults": {
+                "__type": "Function",
+                "value": "loadResults"
+              },
+              "addOne": {
+                "__type": "Function",
+                "value": "addOne"
+              },
+              "remove": {
+                "__type": "Function",
+                "value": "remove"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tests-none": {
+      "name": "tests-none",
+      "app": "recipes/blog/missing-feedback-loop-in-ai-assisted-engineering/search.spec.jsx",
+      "screen": [
+        "Rocket State: two stores are reported as \"Shop\" (zustand, then zustand); the server shows the one that changed last. Give each its own label, or stop reporting the one not in use. (Under React's StrictMode, a store made in a useState initializer is made twice.)",
+        "✔ typing \"roc\" lists the parts that match it (316.226084ms)",
+        "✔ typing \"ro\" and then \"roc\" lists the parts that match \"roc\", whichever answer arrives last (755.212333ms)",
+        "✔ \"Add one\" shows quantity 2 in the cart line (3.644375ms)",
+        "✔ \"Apply LAUNCH15\" lowers the total to $34 (1.834583ms)",
+        "✔ \"Remove\" empties the cart line (1.391333ms)",
+        "ℹ tests 5",
+        "ℹ suites 0",
+        "ℹ pass 5",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 1556.463125"
+      ],
+      "calls": []
+    },
+    "tests-lateAnswer": {
+      "name": "tests-lateAnswer",
+      "app": "recipes/blog/missing-feedback-loop-in-ai-assisted-engineering/search.spec.jsx",
+      "screen": [
+        "Rocket State: two stores are reported as \"Shop\" (zustand, then zustand); the server shows the one that changed last. Give each its own label, or stop reporting the one not in use. (Under React's StrictMode, a store made in a useState initializer is made twice.)",
+        "✔ typing \"roc\" lists the parts that match it (316.470417ms)",
+        "✖ typing \"ro\" and then \"roc\" lists the parts that match \"roc\", whichever answer arrives last (757.201708ms)",
+        "✔ \"Add one\" shows quantity 2 in the cart line (3.299833ms)",
+        "✔ \"Apply LAUNCH15\" lowers the total to $34 (1.383916ms)",
+        "✔ \"Remove\" empties the cart line (1.2085ms)",
+        "ℹ tests 5",
+        "ℹ suites 0",
+        "ℹ pass 4",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 1601.158917",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at search.spec.jsx:41:1",
+        "✖ typing \"ro\" and then \"roc\" lists the parts that match \"roc\", whichever answer arrives last (757.201708ms)",
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+        "  + actual - expected",
+        "  ",
+        "    [",
+        "      'rocket',",
+        "  +   'rotor',",
+        "  +   'rod end'",
+        "  -   'rocket nozzle'",
+        "    ]",
+        "  ",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: [ 'rocket', 'rotor', 'rod end' ],",
+        "    expected: [ 'rocket', 'rocket nozzle' ],",
+        "    operator: 'deepStrictEqual'",
+        "  }"
+      ],
+      "calls": []
+    },
+    "tests-staleCopy": {
+      "name": "tests-staleCopy",
+      "app": "recipes/blog/missing-feedback-loop-in-ai-assisted-engineering/search.spec.jsx",
+      "screen": [
+        "Rocket State: two stores are reported as \"Shop\" (zustand, then zustand); the server shows the one that changed last. Give each its own label, or stop reporting the one not in use. (Under React's StrictMode, a store made in a useState initializer is made twice.)",
+        "✔ typing \"roc\" lists the parts that match it (315.078875ms)",
+        "✔ typing \"ro\" and then \"roc\" lists the parts that match \"roc\", whichever answer arrives last (756.57325ms)",
+        "✖ \"Add one\" shows quantity 2 in the cart line (5.711625ms)",
+        "✔ \"Apply LAUNCH15\" lowers the total to $34 (3.310792ms)",
+        "✔ \"Remove\" empties the cart line (2.368208ms)",
+        "ℹ tests 5",
+        "ℹ suites 0",
+        "ℹ pass 4",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 1596.171916",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at search.spec.jsx:49:1",
+        "✖ \"Add one\" shows quantity 2 in the cart line (5.711625ms)",
+        "  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /fuel-cell x2/. Input:",
+        "  ",
+        "  '- textbox \"Search parts\" value=\"\"\\n' +",
+        "    '- text \"fuel-cell x1Add oneRemove\"\\n' +",
+        "    '- text \"Total: $80\"\\n' +",
+        "    '- button \"Apply LAUNCH15\"'",
+        "  ",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: '- textbox \"Search parts\" value=\"\"\\n- text \"fuel-cell x1Add oneRemove\"\\n- text \"Total: $80\"\\n- button \"Apply LAUNCH15\"',",
+        "    expected: /fuel-cell x2/,",
+        "    operator: 'match'",
+        "  }"
+      ],
+      "calls": []
+    },
+    "tests-outsideStore": {
+      "name": "tests-outsideStore",
+      "app": "recipes/blog/missing-feedback-loop-in-ai-assisted-engineering/search.spec.jsx",
+      "screen": [
+        "Rocket State: two stores are reported as \"Shop\" (zustand, then zustand); the server shows the one that changed last. Give each its own label, or stop reporting the one not in use. (Under React's StrictMode, a store made in a useState initializer is made twice.)",
+        "✔ typing \"roc\" lists the parts that match it (317.454708ms)",
+        "✔ typing \"ro\" and then \"roc\" lists the parts that match \"roc\", whichever answer arrives last (756.118125ms)",
+        "✔ \"Add one\" shows quantity 2 in the cart line (2.82175ms)",
+        "✖ \"Apply LAUNCH15\" lowers the total to $34 (1.49175ms)",
+        "✔ \"Remove\" empties the cart line (1.936125ms)",
+        "ℹ tests 5",
+        "ℹ suites 0",
+        "ℹ pass 4",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 1554.836667",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at search.spec.jsx:53:1",
+        "✖ \"Apply LAUNCH15\" lowers the total to $34 (1.49175ms)",
+        "  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Total: \\$34/. Input:",
+        "  ",
+        "  '- textbox \"Search parts\" value=\"\"\\n' +",
+        "    '- text \"fuel-cell x1Add oneRemove\"\\n' +",
+        "    '- text \"Total: $40\"\\n' +",
+        "    '- button \"Apply LAUNCH15\"'",
+        "  ",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: '- textbox \"Search parts\" value=\"\"\\n- text \"fuel-cell x1Add oneRemove\"\\n- text \"Total: $40\"\\n- button \"Apply LAUNCH15\"',",
+        "    expected: /Total: \\$34/,",
+        "    operator: 'match'",
+        "  }"
+      ],
+      "calls": []
+    },
+    "tests-notWired": {
+      "name": "tests-notWired",
+      "app": "recipes/blog/missing-feedback-loop-in-ai-assisted-engineering/search.spec.jsx",
+      "screen": [
+        "Rocket State: two stores are reported as \"Shop\" (zustand, then zustand); the server shows the one that changed last. Give each its own label, or stop reporting the one not in use. (Under React's StrictMode, a store made in a useState initializer is made twice.)",
+        "✔ typing \"roc\" lists the parts that match it (315.662042ms)",
+        "✔ typing \"ro\" and then \"roc\" lists the parts that match \"roc\", whichever answer arrives last (758.44625ms)",
+        "✔ \"Add one\" shows quantity 2 in the cart line (8.435875ms)",
+        "✔ \"Apply LAUNCH15\" lowers the total to $34 (3.22375ms)",
+        "✖ \"Remove\" empties the cart line (4.334917ms)",
+        "ℹ tests 5",
+        "ℹ suites 0",
+        "ℹ pass 4",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 1560.588583",
+        "",
+        "✖ failing tests:",
+        "",
+        "test at search.spec.jsx:57:1",
+        "✖ \"Remove\" empties the cart line (4.334917ms)",
+        "  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /fuel-cell/. Input:",
+        "  ",
+        "  '- textbox \"Search parts\" value=\"\"\\n' +",
+        "    '- text \"fuel-cell x1Add oneRemove\"\\n' +",
+        "    '- text \"Total: $40\"\\n' +",
+        "    '- button \"Apply LAUNCH15\"'",
+        "  ",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: '- textbox \"Search parts\" value=\"\"\\n- text \"fuel-cell x1Add oneRemove\"\\n- text \"Total: $40\"\\n- button \"Apply LAUNCH15\"',",
+        "    expected: /fuel-cell/,",
+        "    operator: 'doesNotMatch'",
+        "  }"
+      ],
+      "calls": []
+    }
+  }
+}
