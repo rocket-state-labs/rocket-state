@@ -1,9 +1,9 @@
 {
   "article": "react-state-management-benchmark",
   "capturedWith": {
-    "release": "0.1.0-alpha.1",
+    "release": "0.1.0-alpha.1 and unreleased changes",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "01fa3d0",
+    "commit": "dcfae30",
     "node": "24.5.0",
     "libraries": {}
   },

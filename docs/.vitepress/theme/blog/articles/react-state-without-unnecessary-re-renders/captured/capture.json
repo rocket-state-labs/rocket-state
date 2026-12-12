@@ -1,9 +1,9 @@
 {
   "article": "react-state-without-unnecessary-re-renders",
   "capturedWith": {
-    "release": "0.1.0-alpha.1",
+    "release": "0.1.0-alpha.1 and unreleased changes",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "381734a",
+    "commit": "dcfae30",
     "node": "24.5.0",
     "libraries": {
       "react": "19.3.1",

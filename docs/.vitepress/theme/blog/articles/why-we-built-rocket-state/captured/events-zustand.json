@@ -1,3 +1,3 @@
-{ "id": 17307355542003, "msSinceSessionStart": 1215,
+{ "id": 65998028481003, "msSinceSessionStart": 1215,
   "type": "zustand/Cart", "action": { "type": "cart/add" },
   "changes": [{ "path": "Cart.items[1]", "after": { "id": "antenna", "price": 20 } }] }

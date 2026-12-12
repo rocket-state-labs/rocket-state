@@ -1,7 +1,7 @@
 {
   "events": [
     {
-      "id": 23084934057003,
+      "id": 21941261423003,
       "type": "zustand/Catalog",
       "action": { "type": "filters/inStockToggled" },
       "changes": [
@@ -10,6 +10,6 @@
       ]
     }
   ],
-  "cursor": "23084934058-23084934057003",
+  "cursor": "21941261424-21941261423003",
   "timedOut": false
 }

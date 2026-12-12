@@ -1,3 +1,3 @@
-{"id":42382406303002,"msSinceSessionStart":613,"type":"zustand/Shop","action":{"type":"catalog/selected"},"changes":[{"path":"Shop.selected","before":null,"after":"fuel-cell"}]}
-{"id":42382406303003,"msSinceSessionStart":815,"type":"zustand/Shop","action":{"type":"cart/added"},"changes":[{"path":"Shop.items[0]","after":"fuel-cell"}]}
-{"id":42382406303004,"msSinceSessionStart":1017,"type":"zustand/Shop","action":{"type":"cart/lineInspected"},"changes":[{"path":"Shop.selected","before":"fuel-cell","after":0}]}
+{"id":11314520834002,"msSinceSessionStart":617,"type":"zustand/Shop","action":{"type":"catalog/selected"},"changes":[{"path":"Shop.selected","before":null,"after":"fuel-cell"}]}
+{"id":11314520834003,"msSinceSessionStart":818,"type":"zustand/Shop","action":{"type":"cart/added"},"changes":[{"path":"Shop.items[0]","after":"fuel-cell"}]}
+{"id":11314520834004,"msSinceSessionStart":1020,"type":"zustand/Shop","action":{"type":"cart/lineInspected"},"changes":[{"path":"Shop.selected","before":"fuel-cell","after":0}]}

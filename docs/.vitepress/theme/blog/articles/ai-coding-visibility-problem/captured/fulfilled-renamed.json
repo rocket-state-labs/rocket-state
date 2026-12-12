@@ -1,6 +1,6 @@
 {
-  "id": 17532397475003,
-  "msSinceSessionStart": 304,
+  "id": 55240785111003,
+  "msSinceSessionStart": 303,
   "type": "redux/Shop",
   "action": {
     "type": "products/load/fulfilled",

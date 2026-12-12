@@ -1,7 +1,7 @@
 {
   "events": [
     {
-      "id": 34053125239002,
+      "id": 2130070957002,
       "type": "redux/Shop",
       "action": { "type": "cart/added", "payload": { "id": "fuel-cell", "price": 40 } },
       "changes": [
@@ -10,6 +10,6 @@
       ]
     }
   ],
-  "cursor": "34053125240-34053125239002",
+  "cursor": "2130070958-2130070957002",
   "timedOut": false
 }

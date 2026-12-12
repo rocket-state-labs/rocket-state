@@ -1,9 +1,9 @@
 {
   "article": "mobx-jotai-valtio-ai-visibility",
   "capturedWith": {
-    "release": "0.1.0-alpha.1",
+    "release": "0.1.0-alpha.1 and unreleased changes",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "da6db1a",
+    "commit": "dcfae30",
     "node": "24.5.0",
     "libraries": {
       "mobx": "7.1.7",
@@ -30,13 +30,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58553",
-            "appsReportTo": "http://127.0.0.1:58553/events",
+            "url": "http://127.0.0.1:52021",
+            "appsReportTo": "http://127.0.0.1:52021/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:39.404Z",
-            "lastReportReceived": "2026-12-12T06:01:39.419Z",
-            "cursor": "36063819674-36063819673001",
+            "sessionStarted": "2026-12-12T16:54:33.272Z",
+            "lastReportReceived": "2026-12-12T16:54:33.286Z",
+            "cursor": "18313141038-18313141037001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -60,7 +60,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "36063819674-36063819673001",
+            "cursor": "18313141038-18313141037001",
             "state": {
               "Wishlist": {
                 "seen": {
@@ -76,7 +76,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "36063819674-36063819673001",
+            "since": "18313141038-18313141037001",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -84,8 +84,8 @@
           "result": {
             "events": [
               {
-                "id": 36063819673002,
-                "msSinceSessionStart": 819,
+                "id": 18313141037002,
+                "msSinceSessionStart": 818,
                 "type": "mobx/Wishlist",
                 "action": {
                   "type": "add",
@@ -106,14 +106,14 @@
                 ]
               }
             ],
-            "cursor": "36063819674-36063819673002",
+            "cursor": "18313141038-18313141037002",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "36063819674-36063819673002",
+            "since": "18313141038-18313141037002",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -121,7 +121,7 @@
           "result": {
             "events": [
               {
-                "id": 36063819673003,
+                "id": 18313141037003,
                 "msSinceSessionStart": 975,
                 "type": "mobx/Wishlist",
                 "action": {
@@ -143,14 +143,14 @@
                 ]
               }
             ],
-            "cursor": "36063819674-36063819673003",
+            "cursor": "18313141038-18313141037003",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "36063819674-36063819673003",
+            "since": "18313141038-18313141037003",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -158,8 +158,8 @@
           "result": {
             "events": [
               {
-                "id": 36063819673004,
-                "msSinceSessionStart": 1130,
+                "id": 18313141037004,
+                "msSinceSessionStart": 1128,
                 "type": "mobx/Wishlist",
                 "action": {
                   "type": "remove",
@@ -181,21 +181,21 @@
                 ]
               }
             ],
-            "cursor": "36063819674-36063819673004",
+            "cursor": "18313141038-18313141037004",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "36063819674-36063819673004",
+            "since": "18313141038-18313141037004",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 800
           },
           "result": {
             "events": [],
-            "cursor": "36063819674-36063819673004",
+            "cursor": "18313141038-18313141037004",
             "timedOut": true
           }
         },
@@ -203,7 +203,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "36063819674-36063819673004",
+            "cursor": "18313141038-18313141037004",
             "state": {
               "Wishlist": {
                 "seen": {
@@ -221,7 +221,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "36063819674-36063819673004",
+            "since": "18313141038-18313141037004",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -229,7 +229,7 @@
           "result": {
             "events": [
               {
-                "id": 36063819673005,
+                "id": 18313141037005,
                 "msSinceSessionStart": 2087,
                 "type": "mobx/Wishlist",
                 "action": {
@@ -264,7 +264,7 @@
                 ]
               }
             ],
-            "cursor": "36063819674-36063819673005",
+            "cursor": "18313141038-18313141037005",
             "timedOut": false
           }
         },
@@ -272,7 +272,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "36063819674-36063819673005",
+            "cursor": "18313141038-18313141037005",
             "state": {
               "Wishlist": {
                 "seen": {
@@ -295,13 +295,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58553",
-            "appsReportTo": "http://127.0.0.1:58553/events",
+            "url": "http://127.0.0.1:52021",
+            "appsReportTo": "http://127.0.0.1:52021/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:39.404Z",
-            "lastReportReceived": "2026-12-12T06:01:41.493Z",
-            "cursor": "36063819674-36063819673005",
+            "sessionStarted": "2026-12-12T16:54:33.272Z",
+            "lastReportReceived": "2026-12-12T16:54:35.361Z",
+            "cursor": "18313141038-18313141037005",
             "eventsHeld": 5,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -313,7 +313,7 @@
                 "label": "Wishlist",
                 "source": "mobx",
                 "events": 5,
-                "msSinceLastChange": 152
+                "msSinceLastChange": 154
               }
             ],
             "labelledPods": [
@@ -341,13 +341,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58556",
-            "appsReportTo": "http://127.0.0.1:58556/events",
+            "url": "http://127.0.0.1:52027",
+            "appsReportTo": "http://127.0.0.1:52027/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:41.910Z",
-            "lastReportReceived": "2026-12-12T06:01:41.926Z",
-            "cursor": "21493418001-21493418000003",
+            "sessionStarted": "2026-12-12T16:54:35.764Z",
+            "lastReportReceived": "2026-12-12T16:54:35.778Z",
+            "cursor": "52353942780-52353942779003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -385,7 +385,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "21493418001-21493418000003",
+            "cursor": "52353942780-52353942779003",
             "state": {
               "Wishlist": [],
               "WishlistCount": 0,
@@ -399,7 +399,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "21493418001-21493418000003",
+            "since": "52353942780-52353942779003",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -407,8 +407,8 @@
           "result": {
             "events": [
               {
-                "id": 21493418000004,
-                "msSinceSessionStart": 818,
+                "id": 52353942779004,
+                "msSinceSessionStart": 816,
                 "type": "jotai/Wishlist",
                 "action": {
                   "type": "Add",
@@ -424,8 +424,8 @@
                 ]
               },
               {
-                "id": 21493418000005,
-                "msSinceSessionStart": 818,
+                "id": 52353942779005,
+                "msSinceSessionStart": 817,
                 "type": "jotai/WishlistCount",
                 "action": {
                   "type": "Add",
@@ -442,14 +442,14 @@
                 ]
               }
             ],
-            "cursor": "21493418001-21493418000005",
+            "cursor": "52353942780-52353942779005",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "21493418001-21493418000005",
+            "since": "52353942780-52353942779005",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -457,7 +457,7 @@
           "result": {
             "events": [
               {
-                "id": 21493418000006,
+                "id": 52353942779006,
                 "msSinceSessionStart": 974,
                 "type": "jotai/Wishlist",
                 "action": {
@@ -474,7 +474,7 @@
                 ]
               },
               {
-                "id": 21493418000007,
+                "id": 52353942779007,
                 "msSinceSessionStart": 974,
                 "type": "jotai/WishlistCount",
                 "action": {
@@ -492,14 +492,14 @@
                 ]
               }
             ],
-            "cursor": "21493418001-21493418000007",
+            "cursor": "52353942780-52353942779007",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "21493418001-21493418000007",
+            "since": "52353942780-52353942779007",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -507,8 +507,8 @@
           "result": {
             "events": [
               {
-                "id": 21493418000008,
-                "msSinceSessionStart": 1128,
+                "id": 52353942779008,
+                "msSinceSessionStart": 1129,
                 "type": "jotai/Wishlist",
                 "action": {
                   "type": "Remove",
@@ -525,8 +525,8 @@
                 ]
               },
               {
-                "id": 21493418000009,
-                "msSinceSessionStart": 1128,
+                "id": 52353942779009,
+                "msSinceSessionStart": 1129,
                 "type": "jotai/WishlistCount",
                 "action": {
                   "type": "Remove",
@@ -543,21 +543,21 @@
                 ]
               }
             ],
-            "cursor": "21493418001-21493418000009",
+            "cursor": "52353942780-52353942779009",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "21493418001-21493418000009",
+            "since": "52353942780-52353942779009",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 800
           },
           "result": {
             "events": [],
-            "cursor": "21493418001-21493418000009",
+            "cursor": "52353942780-52353942779009",
             "timedOut": true
           }
         },
@@ -565,7 +565,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "21493418001-21493418000009",
+            "cursor": "52353942780-52353942779009",
             "state": {
               "Wishlist": [
                 "antenna"
@@ -581,7 +581,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "21493418001-21493418000009",
+            "since": "52353942780-52353942779009",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -589,8 +589,8 @@
           "result": {
             "events": [
               {
-                "id": 21493418000010,
-                "msSinceSessionStart": 2086,
+                "id": 52353942779010,
+                "msSinceSessionStart": 2087,
                 "type": "jotai/Wishlist",
                 "action": {
                   "type": "Add",
@@ -606,8 +606,8 @@
                 ]
               },
               {
-                "id": 21493418000011,
-                "msSinceSessionStart": 2086,
+                "id": 52353942779011,
+                "msSinceSessionStart": 2087,
                 "type": "jotai/WishlistCount",
                 "action": {
                   "type": "Add",
@@ -624,7 +624,7 @@
                 ]
               }
             ],
-            "cursor": "21493418001-21493418000011",
+            "cursor": "52353942780-52353942779011",
             "timedOut": false
           }
         },
@@ -632,7 +632,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "21493418001-21493418000011",
+            "cursor": "52353942780-52353942779011",
             "state": {
               "Wishlist": [
                 "antenna",
@@ -651,13 +651,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58556",
-            "appsReportTo": "http://127.0.0.1:58556/events",
+            "url": "http://127.0.0.1:52027",
+            "appsReportTo": "http://127.0.0.1:52027/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:41.910Z",
-            "lastReportReceived": "2026-12-12T06:01:43.998Z",
-            "cursor": "21493418001-21493418000011",
+            "sessionStarted": "2026-12-12T16:54:35.764Z",
+            "lastReportReceived": "2026-12-12T16:54:37.852Z",
+            "cursor": "52353942780-52353942779011",
             "eventsHeld": 11,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -669,13 +669,13 @@
                 "label": "Wishlist",
                 "source": "jotai",
                 "events": 5,
-                "msSinceLastChange": 153
+                "msSinceLastChange": 151
               },
               {
                 "label": "WishlistCount",
                 "source": "jotai",
                 "events": 5,
-                "msSinceLastChange": 153
+                "msSinceLastChange": 151
               },
               {
                 "label": "Seen",
@@ -711,13 +711,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58558",
-            "appsReportTo": "http://127.0.0.1:58558/events",
+            "url": "http://127.0.0.1:52032",
+            "appsReportTo": "http://127.0.0.1:52032/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:44.432Z",
-            "lastReportReceived": "2026-12-12T06:01:44.448Z",
-            "cursor": "59250225081-59250225080001",
+            "sessionStarted": "2026-12-12T16:54:38.252Z",
+            "lastReportReceived": "2026-12-12T16:54:38.265Z",
+            "cursor": "36792066211-36792066210001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -729,7 +729,7 @@
                 "label": "Wishlist",
                 "source": "valtio",
                 "events": 1,
-                "msSinceLastChange": 798
+                "msSinceLastChange": 799
               }
             ],
             "labelledPods": [
@@ -741,7 +741,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "59250225081-59250225080001",
+            "cursor": "36792066211-36792066210001",
             "state": {
               "Wishlist": {
                 "items": [],
@@ -757,7 +757,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "59250225081-59250225080001",
+            "since": "36792066211-36792066210001",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -765,8 +765,8 @@
           "result": {
             "events": [
               {
-                "id": 59250225080002,
-                "msSinceSessionStart": 817,
+                "id": 36792066210002,
+                "msSinceSessionStart": 815,
                 "type": "valtio/Wishlist",
                 "changes": [
                   {
@@ -781,14 +781,14 @@
                 ]
               }
             ],
-            "cursor": "59250225081-59250225080002",
+            "cursor": "36792066211-36792066210002",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "59250225081-59250225080002",
+            "since": "36792066211-36792066210002",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -796,8 +796,8 @@
           "result": {
             "events": [
               {
-                "id": 59250225080003,
-                "msSinceSessionStart": 971,
+                "id": 36792066210003,
+                "msSinceSessionStart": 972,
                 "type": "valtio/Wishlist",
                 "changes": [
                   {
@@ -812,14 +812,14 @@
                 ]
               }
             ],
-            "cursor": "59250225081-59250225080003",
+            "cursor": "36792066211-36792066210003",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "59250225081-59250225080003",
+            "since": "36792066211-36792066210003",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -827,8 +827,8 @@
           "result": {
             "events": [
               {
-                "id": 59250225080004,
-                "msSinceSessionStart": 1125,
+                "id": 36792066210004,
+                "msSinceSessionStart": 1128,
                 "type": "valtio/Wishlist",
                 "changes": [
                   {
@@ -844,21 +844,21 @@
                 ]
               }
             ],
-            "cursor": "59250225081-59250225080004",
+            "cursor": "36792066211-36792066210004",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "59250225081-59250225080004",
+            "since": "36792066211-36792066210004",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 800
           },
           "result": {
             "events": [],
-            "cursor": "59250225081-59250225080004",
+            "cursor": "36792066211-36792066210004",
             "timedOut": true
           }
         },
@@ -866,7 +866,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "59250225081-59250225080004",
+            "cursor": "36792066211-36792066210004",
             "state": {
               "Wishlist": {
                 "items": [
@@ -884,7 +884,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "59250225081-59250225080004",
+            "since": "36792066211-36792066210004",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -892,8 +892,8 @@
           "result": {
             "events": [
               {
-                "id": 59250225080005,
-                "msSinceSessionStart": 2082,
+                "id": 36792066210005,
+                "msSinceSessionStart": 2086,
                 "type": "valtio/Wishlist",
                 "changes": [
                   {
@@ -921,7 +921,7 @@
                 ]
               }
             ],
-            "cursor": "59250225081-59250225080005",
+            "cursor": "36792066211-36792066210005",
             "timedOut": false
           }
         },
@@ -929,7 +929,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "59250225081-59250225080005",
+            "cursor": "36792066211-36792066210005",
             "state": {
               "Wishlist": {
                 "items": [
@@ -952,13 +952,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58558",
-            "appsReportTo": "http://127.0.0.1:58558/events",
+            "url": "http://127.0.0.1:52032",
+            "appsReportTo": "http://127.0.0.1:52032/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:44.432Z",
-            "lastReportReceived": "2026-12-12T06:01:46.515Z",
-            "cursor": "59250225081-59250225080005",
+            "sessionStarted": "2026-12-12T16:54:38.252Z",
+            "lastReportReceived": "2026-12-12T16:54:40.340Z",
+            "cursor": "36792066211-36792066210005",
             "eventsHeld": 5,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -998,13 +998,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58560",
-            "appsReportTo": "http://127.0.0.1:58560/events",
+            "url": "http://127.0.0.1:52034",
+            "appsReportTo": "http://127.0.0.1:52034/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:46.912Z",
-            "lastReportReceived": "2026-12-12T06:01:46.929Z",
-            "cursor": "1875330337-1875330336001",
+            "sessionStarted": "2026-12-12T16:54:40.757Z",
+            "lastReportReceived": "2026-12-12T16:54:40.771Z",
+            "cursor": "60245263155-60245263154001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1016,7 +1016,7 @@
                 "label": "Wishlist",
                 "source": "mobx",
                 "events": 1,
-                "msSinceLastChange": 797
+                "msSinceLastChange": 799
               }
             ],
             "labelledPods": [
@@ -1028,7 +1028,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "1875330337-1875330336001",
+            "cursor": "60245263155-60245263154001",
             "state": {
               "Wishlist": {
                 "items": [],
@@ -1044,7 +1044,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "1875330337-1875330336001",
+            "since": "60245263155-60245263154001",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1052,8 +1052,8 @@
           "result": {
             "events": [
               {
-                "id": 1875330336002,
-                "msSinceSessionStart": 816,
+                "id": 60245263154002,
+                "msSinceSessionStart": 817,
                 "type": "mobx/Wishlist",
                 "action": {
                   "type": "add",
@@ -1074,14 +1074,14 @@
                 ]
               }
             ],
-            "cursor": "1875330337-1875330336002",
+            "cursor": "60245263155-60245263154002",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "1875330337-1875330336002",
+            "since": "60245263155-60245263154002",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1089,8 +1089,8 @@
           "result": {
             "events": [
               {
-                "id": 1875330336003,
-                "msSinceSessionStart": 969,
+                "id": 60245263154003,
+                "msSinceSessionStart": 974,
                 "type": "mobx/Wishlist",
                 "action": {
                   "type": "add",
@@ -1111,14 +1111,14 @@
                 ]
               }
             ],
-            "cursor": "1875330337-1875330336003",
+            "cursor": "60245263155-60245263154003",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "1875330337-1875330336003",
+            "since": "60245263155-60245263154003",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1126,8 +1126,8 @@
           "result": {
             "events": [
               {
-                "id": 1875330336004,
-                "msSinceSessionStart": 1122,
+                "id": 60245263154004,
+                "msSinceSessionStart": 1129,
                 "type": "mobx/Wishlist",
                 "action": {
                   "type": "remove",
@@ -1149,14 +1149,14 @@
                 ]
               }
             ],
-            "cursor": "1875330337-1875330336004",
+            "cursor": "60245263155-60245263154004",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "1875330337-1875330336004",
+            "since": "60245263155-60245263154004",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 800
@@ -1164,8 +1164,8 @@
           "result": {
             "events": [
               {
-                "id": 1875330336005,
-                "msSinceSessionStart": 1273,
+                "id": 60245263154005,
+                "msSinceSessionStart": 1284,
                 "type": "mobx/Wishlist",
                 "changes": [
                   {
@@ -1184,7 +1184,7 @@
                 ]
               }
             ],
-            "cursor": "1875330337-1875330336005",
+            "cursor": "60245263155-60245263154005",
             "timedOut": false
           }
         },
@@ -1192,7 +1192,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "1875330337-1875330336005",
+            "cursor": "60245263155-60245263154005",
             "state": {
               "Wishlist": {
                 "items": [
@@ -1212,7 +1212,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "1875330337-1875330336005",
+            "since": "60245263155-60245263154005",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1220,8 +1220,8 @@
           "result": {
             "events": [
               {
-                "id": 1875330336006,
-                "msSinceSessionStart": 1426,
+                "id": 60245263154006,
+                "msSinceSessionStart": 1439,
                 "type": "mobx/Wishlist",
                 "action": {
                   "type": "add",
@@ -1242,7 +1242,7 @@
                 ]
               }
             ],
-            "cursor": "1875330337-1875330336006",
+            "cursor": "60245263155-60245263154006",
             "timedOut": false
           }
         },
@@ -1250,7 +1250,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "1875330337-1875330336006",
+            "cursor": "60245263155-60245263154006",
             "state": {
               "Wishlist": {
                 "items": [
@@ -1273,13 +1273,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58560",
-            "appsReportTo": "http://127.0.0.1:58560/events",
+            "url": "http://127.0.0.1:52034",
+            "appsReportTo": "http://127.0.0.1:52034/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:46.912Z",
-            "lastReportReceived": "2026-12-12T06:01:48.339Z",
-            "cursor": "1875330337-1875330336006",
+            "sessionStarted": "2026-12-12T16:54:40.757Z",
+            "lastReportReceived": "2026-12-12T16:54:42.197Z",
+            "cursor": "60245263155-60245263154006",
             "eventsHeld": 6,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1291,7 +1291,7 @@
                 "label": "Wishlist",
                 "source": "mobx",
                 "events": 6,
-                "msSinceLastChange": 150
+                "msSinceLastChange": 152
               }
             ],
             "labelledPods": [
@@ -1319,13 +1319,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58562",
-            "appsReportTo": "http://127.0.0.1:58562/events",
+            "url": "http://127.0.0.1:52038",
+            "appsReportTo": "http://127.0.0.1:52038/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:48.738Z",
-            "lastReportReceived": "2026-12-12T06:01:48.753Z",
-            "cursor": "1167252872-1167252871003",
+            "sessionStarted": "2026-12-12T16:54:42.579Z",
+            "lastReportReceived": "2026-12-12T16:54:42.594Z",
+            "cursor": "33297284347-33297284346003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1363,7 +1363,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "1167252872-1167252871003",
+            "cursor": "33297284347-33297284346003",
             "state": {
               "Wishlist": [],
               "WishlistCount": 0,
@@ -1377,7 +1377,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "1167252872-1167252871003",
+            "since": "33297284347-33297284346003",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1385,8 +1385,8 @@
           "result": {
             "events": [
               {
-                "id": 1167252871004,
-                "msSinceSessionStart": 814,
+                "id": 33297284346004,
+                "msSinceSessionStart": 815,
                 "type": "jotai/Wishlist",
                 "action": {
                   "type": "Add",
@@ -1402,8 +1402,8 @@
                 ]
               },
               {
-                "id": 1167252871005,
-                "msSinceSessionStart": 814,
+                "id": 33297284346005,
+                "msSinceSessionStart": 815,
                 "type": "jotai/WishlistCount",
                 "action": {
                   "type": "Add",
@@ -1420,14 +1420,14 @@
                 ]
               }
             ],
-            "cursor": "1167252872-1167252871005",
+            "cursor": "33297284347-33297284346005",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "1167252872-1167252871005",
+            "since": "33297284347-33297284346005",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1435,8 +1435,8 @@
           "result": {
             "events": [
               {
-                "id": 1167252871006,
-                "msSinceSessionStart": 967,
+                "id": 33297284346006,
+                "msSinceSessionStart": 970,
                 "type": "jotai/Wishlist",
                 "action": {
                   "type": "Add",
@@ -1452,8 +1452,8 @@
                 ]
               },
               {
-                "id": 1167252871007,
-                "msSinceSessionStart": 967,
+                "id": 33297284346007,
+                "msSinceSessionStart": 970,
                 "type": "jotai/WishlistCount",
                 "action": {
                   "type": "Add",
@@ -1470,14 +1470,14 @@
                 ]
               }
             ],
-            "cursor": "1167252872-1167252871007",
+            "cursor": "33297284347-33297284346007",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "1167252872-1167252871007",
+            "since": "33297284347-33297284346007",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1485,8 +1485,8 @@
           "result": {
             "events": [
               {
-                "id": 1167252871008,
-                "msSinceSessionStart": 1118,
+                "id": 33297284346008,
+                "msSinceSessionStart": 1125,
                 "type": "jotai/Wishlist",
                 "action": {
                   "type": "Remove",
@@ -1503,8 +1503,8 @@
                 ]
               },
               {
-                "id": 1167252871009,
-                "msSinceSessionStart": 1118,
+                "id": 33297284346009,
+                "msSinceSessionStart": 1125,
                 "type": "jotai/WishlistCount",
                 "action": {
                   "type": "Remove",
@@ -1521,14 +1521,14 @@
                 ]
               }
             ],
-            "cursor": "1167252872-1167252871009",
+            "cursor": "33297284347-33297284346009",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "1167252872-1167252871009",
+            "since": "33297284347-33297284346009",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 800
@@ -1536,8 +1536,8 @@
           "result": {
             "events": [
               {
-                "id": 1167252871010,
-                "msSinceSessionStart": 1270,
+                "id": 33297284346010,
+                "msSinceSessionStart": 1280,
                 "type": "jotai/Seen",
                 "action": {
                   "type": "Seen"
@@ -1559,7 +1559,7 @@
                 ]
               }
             ],
-            "cursor": "1167252872-1167252871010",
+            "cursor": "33297284347-33297284346010",
             "timedOut": false
           }
         },
@@ -1567,7 +1567,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "1167252872-1167252871010",
+            "cursor": "33297284347-33297284346010",
             "state": {
               "Wishlist": [
                 "antenna"
@@ -1585,7 +1585,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "1167252872-1167252871010",
+            "since": "33297284347-33297284346010",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1593,8 +1593,8 @@
           "result": {
             "events": [
               {
-                "id": 1167252871011,
-                "msSinceSessionStart": 1423,
+                "id": 33297284346011,
+                "msSinceSessionStart": 1436,
                 "type": "jotai/Wishlist",
                 "action": {
                   "type": "Add",
@@ -1610,8 +1610,8 @@
                 ]
               },
               {
-                "id": 1167252871012,
-                "msSinceSessionStart": 1423,
+                "id": 33297284346012,
+                "msSinceSessionStart": 1436,
                 "type": "jotai/WishlistCount",
                 "action": {
                   "type": "Add",
@@ -1628,7 +1628,7 @@
                 ]
               }
             ],
-            "cursor": "1167252872-1167252871012",
+            "cursor": "33297284347-33297284346012",
             "timedOut": false
           }
         },
@@ -1636,7 +1636,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "1167252872-1167252871012",
+            "cursor": "33297284347-33297284346012",
             "state": {
               "Wishlist": [
                 "antenna",
@@ -1657,13 +1657,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58562",
-            "appsReportTo": "http://127.0.0.1:58562/events",
+            "url": "http://127.0.0.1:52038",
+            "appsReportTo": "http://127.0.0.1:52038/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:48.738Z",
-            "lastReportReceived": "2026-12-12T06:01:50.161Z",
-            "cursor": "1167252872-1167252871012",
+            "sessionStarted": "2026-12-12T16:54:42.579Z",
+            "lastReportReceived": "2026-12-12T16:54:44.017Z",
+            "cursor": "33297284347-33297284346012",
             "eventsHeld": 12,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1675,19 +1675,19 @@
                 "label": "Wishlist",
                 "source": "jotai",
                 "events": 5,
-                "msSinceLastChange": 152
+                "msSinceLastChange": 155
               },
               {
                 "label": "WishlistCount",
                 "source": "jotai",
                 "events": 5,
-                "msSinceLastChange": 152
+                "msSinceLastChange": 155
               },
               {
                 "label": "Seen",
                 "source": "jotai",
                 "events": 2,
-                "msSinceLastChange": 304
+                "msSinceLastChange": 309
               }
             ],
             "labelledPods": [
@@ -1717,13 +1717,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58565",
-            "appsReportTo": "http://127.0.0.1:58565/events",
+            "url": "http://127.0.0.1:52040",
+            "appsReportTo": "http://127.0.0.1:52040/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:50.584Z",
-            "lastReportReceived": "2026-12-12T06:01:50.600Z",
-            "cursor": "53797625591-53797625590001",
+            "sessionStarted": "2026-12-12T16:54:44.435Z",
+            "lastReportReceived": "2026-12-12T16:54:44.452Z",
+            "cursor": "27112376298-27112376297001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1735,7 +1735,7 @@
                 "label": "Wishlist",
                 "source": "valtio",
                 "events": 1,
-                "msSinceLastChange": 798
+                "msSinceLastChange": 800
               }
             ],
             "labelledPods": [
@@ -1747,7 +1747,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "53797625591-53797625590001",
+            "cursor": "27112376298-27112376297001",
             "state": {
               "Wishlist": {
                 "items": [],
@@ -1763,7 +1763,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "53797625591-53797625590001",
+            "since": "27112376298-27112376297001",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1771,8 +1771,8 @@
           "result": {
             "events": [
               {
-                "id": 53797625590002,
-                "msSinceSessionStart": 815,
+                "id": 27112376297002,
+                "msSinceSessionStart": 819,
                 "type": "valtio/Wishlist",
                 "changes": [
                   {
@@ -1787,14 +1787,14 @@
                 ]
               }
             ],
-            "cursor": "53797625591-53797625590002",
+            "cursor": "27112376298-27112376297002",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "53797625591-53797625590002",
+            "since": "27112376298-27112376297002",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1802,8 +1802,8 @@
           "result": {
             "events": [
               {
-                "id": 53797625590003,
-                "msSinceSessionStart": 968,
+                "id": 27112376297003,
+                "msSinceSessionStart": 975,
                 "type": "valtio/Wishlist",
                 "changes": [
                   {
@@ -1818,14 +1818,14 @@
                 ]
               }
             ],
-            "cursor": "53797625591-53797625590003",
+            "cursor": "27112376298-27112376297003",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "53797625591-53797625590003",
+            "since": "27112376298-27112376297003",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1833,8 +1833,8 @@
           "result": {
             "events": [
               {
-                "id": 53797625590004,
-                "msSinceSessionStart": 1120,
+                "id": 27112376297004,
+                "msSinceSessionStart": 1129,
                 "type": "valtio/Wishlist",
                 "changes": [
                   {
@@ -1850,14 +1850,14 @@
                 ]
               }
             ],
-            "cursor": "53797625591-53797625590004",
+            "cursor": "27112376298-27112376297004",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "53797625591-53797625590004",
+            "since": "27112376298-27112376297004",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 800
@@ -1865,8 +1865,8 @@
           "result": {
             "events": [
               {
-                "id": 53797625590005,
-                "msSinceSessionStart": 1273,
+                "id": 27112376297005,
+                "msSinceSessionStart": 1284,
                 "type": "valtio/Wishlist",
                 "changes": [
                   {
@@ -1885,7 +1885,7 @@
                 ]
               }
             ],
-            "cursor": "53797625591-53797625590005",
+            "cursor": "27112376298-27112376297005",
             "timedOut": false
           }
         },
@@ -1893,7 +1893,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "53797625591-53797625590005",
+            "cursor": "27112376298-27112376297005",
             "state": {
               "Wishlist": {
                 "items": [
@@ -1913,7 +1913,7 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "53797625591-53797625590005",
+            "since": "27112376298-27112376297005",
             "detail": "changes",
             "settleMs": 150,
             "timeoutMs": 1500
@@ -1921,8 +1921,8 @@
           "result": {
             "events": [
               {
-                "id": 53797625590006,
-                "msSinceSessionStart": 1425,
+                "id": 27112376297006,
+                "msSinceSessionStart": 1438,
                 "type": "valtio/Wishlist",
                 "changes": [
                   {
@@ -1937,7 +1937,7 @@
                 ]
               }
             ],
-            "cursor": "53797625591-53797625590006",
+            "cursor": "27112376298-27112376297006",
             "timedOut": false
           }
         },
@@ -1945,7 +1945,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "53797625591-53797625590006",
+            "cursor": "27112376298-27112376297006",
             "state": {
               "Wishlist": {
                 "items": [
@@ -1968,13 +1968,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58565",
-            "appsReportTo": "http://127.0.0.1:58565/events",
+            "url": "http://127.0.0.1:52040",
+            "appsReportTo": "http://127.0.0.1:52040/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:50.584Z",
-            "lastReportReceived": "2026-12-12T06:01:52.009Z",
-            "cursor": "53797625591-53797625590006",
+            "sessionStarted": "2026-12-12T16:54:44.435Z",
+            "lastReportReceived": "2026-12-12T16:54:45.874Z",
+            "cursor": "27112376298-27112376297006",
             "eventsHeld": 6,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -1986,7 +1986,7 @@
                 "label": "Wishlist",
                 "source": "valtio",
                 "events": 6,
-                "msSinceLastChange": 152
+                "msSinceLastChange": 154
               }
             ],
             "labelledPods": [
@@ -2010,13 +2010,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58567",
-            "appsReportTo": "http://127.0.0.1:58567/events",
+            "url": "http://127.0.0.1:52042",
+            "appsReportTo": "http://127.0.0.1:52042/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:01:56.174Z",
-            "lastReportReceived": "2026-12-12T06:01:57.695Z",
-            "cursor": "7251068547-7251068544021",
+            "sessionStarted": "2026-12-12T16:54:50.069Z",
+            "lastReportReceived": "2026-12-12T16:54:51.594Z",
+            "cursor": "66398217006-66398217003021",
             "eventsHeld": 5,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -2028,7 +2028,7 @@
                 "label": "Wishlist",
                 "source": "valtio",
                 "events": 5,
-                "msSinceLastChange": 1110
+                "msSinceLastChange": 1107
               }
             ],
             "labelledPods": [

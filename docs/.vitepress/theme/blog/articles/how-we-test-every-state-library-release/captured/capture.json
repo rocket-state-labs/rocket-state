@@ -1,9 +1,9 @@
 {
   "article": "how-we-test-every-state-library-release",
   "capturedWith": {
-    "release": "0.1.0-alpha.1",
+    "release": "0.1.0-alpha.1 and unreleased changes",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "79e43ab",
+    "commit": "dcfae30",
     "node": "24.5.0",
     "libraries": {}
   },

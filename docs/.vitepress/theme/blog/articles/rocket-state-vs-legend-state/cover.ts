@@ -53,7 +53,7 @@ export function cover(): string {
     // The planet: the state
     layers.push(
       `<circle cx="${side.centre.x}" cy="${side.centre.y}" r="34" fill="${palette.panelBar}" stroke="${palette.textFaint}" stroke-width="2"/><text x="${side.centre.x}" y="${side.centre.y + 5}" text-anchor="middle" font-family="${MONO}" font-size="15" fill="${palette.text}">app$</text>`,
-      `<text x="${side.centre.x}" y="${side.centre.y - 78}" text-anchor="middle" font-family="${SANS}" font-size="22" font-weight="700" fill="${palette.text}">${escapeXml(side.library.replace(/ [\d.]+[\w.-]*$/, ''))}</text>`,
+      `<text x="${side.centre.x}" y="${side.centre.y - 78}" text-anchor="middle" font-family="${SANS}" font-size="22" font-weight="700" fill="${palette.text}">${escapeXml(side.library.replace(/ \d.*$/, ''))}</text>`,
     );
     for (const moon of moons) {
       layers.push(

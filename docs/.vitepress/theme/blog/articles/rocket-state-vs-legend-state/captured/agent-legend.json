@@ -1,2 +1,2 @@
-{ "id": 30708559566009, "type": "legend/Cart (Legend)",
+{ "id": 42356894261009, "type": "legend/Cart (Legend)",
   "changes": [{ "path": "Cart (Legend).items[1]", "after": { "id": "fuel-cell", "qty": 1 } }] }

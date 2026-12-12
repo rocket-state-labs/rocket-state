@@ -1,9 +1,9 @@
 {
   "article": "connect-redux-to-ai-coding-agents",
   "capturedWith": {
-    "release": "0.1.0-alpha.1",
+    "release": "0.1.0-alpha.1 and unreleased changes",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "1f4f3c1",
+    "commit": "dcfae30",
     "node": "24.5.0",
     "libraries": {
       "@reduxjs/toolkit": "2.15.0",
@@ -21,13 +21,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58147",
-            "appsReportTo": "http://127.0.0.1:58147/events",
+            "url": "http://127.0.0.1:51826",
+            "appsReportTo": "http://127.0.0.1:51826/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:51:47.301Z",
-            "lastReportReceived": "2026-12-12T05:51:47.316Z",
-            "cursor": "34053125240-34053125239001",
+            "sessionStarted": "2026-12-12T16:52:33.123Z",
+            "lastReportReceived": "2026-12-12T16:52:33.136Z",
+            "cursor": "2130070958-2130070957001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -39,7 +39,7 @@
                 "label": "Shop",
                 "source": "redux",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 600
               }
             ],
             "labelledPods": [
@@ -50,14 +50,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "34053125240-34053125239001",
+            "since": "2130070958-2130070957001",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 34053125239002,
-                "msSinceSessionStart": 617,
+                "id": 2130070957002,
+                "msSinceSessionStart": 616,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -82,7 +82,7 @@
                 ]
               }
             ],
-            "cursor": "34053125240-34053125239002",
+            "cursor": "2130070958-2130070957002",
             "timedOut": false
           }
         },
@@ -92,7 +92,7 @@
             "path": "Shop.cart"
           },
           "result": {
-            "cursor": "34053125240-34053125239002",
+            "cursor": "2130070958-2130070957002",
             "path": "Shop.cart",
             "state": {
               "items": [
@@ -108,13 +108,13 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "34053125240-34053125239002"
+            "since": "2130070958-2130070957002"
           },
           "result": {
             "events": [
               {
-                "id": 34053125239003,
-                "msSinceSessionStart": 623,
+                "id": 2130070957003,
+                "msSinceSessionStart": 622,
                 "type": "redux/Shop",
                 "action": {
                   "type": "cart/added",
@@ -129,19 +129,19 @@
                 ]
               }
             ],
-            "cursor": "34053125240-34053125239003",
+            "cursor": "2130070958-2130070957003",
             "timedOut": false
           }
         },
         {
           "tool": "get_event",
           "args": {
-            "id": 34053125239002,
+            "id": 2130070957002,
             "include": "value"
           },
           "result": {
-            "id": 34053125239002,
-            "msSinceSessionStart": 617,
+            "id": 2130070957002,
+            "msSinceSessionStart": 616,
             "type": "redux/Shop",
             "action": {
               "type": "cart/added",
@@ -183,7 +183,7 @@
             "text": "antenna"
           },
           "result": {
-            "cursor": "34053125240-34053125239003",
+            "cursor": "2130070958-2130070957003",
             "matches": [
               {
                 "path": "Shop.cart.items[1].id",
@@ -205,13 +205,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58149",
-            "appsReportTo": "http://127.0.0.1:58149/events",
+            "url": "http://127.0.0.1:51828",
+            "appsReportTo": "http://127.0.0.1:51828/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:51:48.226Z",
-            "lastReportReceived": "2026-12-12T05:51:48.239Z",
-            "cursor": "62398260394-62398260393000",
+            "sessionStarted": "2026-12-12T16:52:34.032Z",
+            "lastReportReceived": "2026-12-12T16:52:34.045Z",
+            "cursor": "37067313394-37067313393000",
             "eventsHeld": 0,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -227,13 +227,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58149",
-            "appsReportTo": "http://127.0.0.1:58149/events",
+            "url": "http://127.0.0.1:51828",
+            "appsReportTo": "http://127.0.0.1:51828/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:51:48.226Z",
-            "lastReportReceived": "2026-12-12T05:51:48.846Z",
-            "cursor": "62398260394-62398260393001",
+            "sessionStarted": "2026-12-12T16:52:34.032Z",
+            "lastReportReceived": "2026-12-12T16:52:34.654Z",
+            "cursor": "37067313394-37067313393001",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -256,14 +256,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "62398260394-62398260393001",
+            "since": "37067313394-37067313393001",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 62398260393002,
-                "msSinceSessionStart": 923,
+                "id": 37067313393002,
+                "msSinceSessionStart": 924,
                 "type": "redux/Account",
                 "action": {
                   "type": "session/signedIn",
@@ -283,21 +283,21 @@
                 ]
               }
             ],
-            "cursor": "62398260394-62398260393002",
+            "cursor": "37067313394-37067313393002",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "62398260394-62398260393002",
+            "since": "37067313394-37067313393002",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 62398260393003,
-                "msSinceSessionStart": 927,
+                "id": 37067313393003,
+                "msSinceSessionStart": 928,
                 "type": "redux/Account",
                 "action": {
                   "type": "session/tokenRefreshed",
@@ -305,7 +305,7 @@
                 }
               }
             ],
-            "cursor": "62398260394-62398260393003",
+            "cursor": "37067313394-37067313393003",
             "timedOut": false
           }
         },
@@ -315,7 +315,7 @@
             "path": "Account"
           },
           "result": {
-            "cursor": "62398260394-62398260393003",
+            "cursor": "37067313394-37067313393003",
             "path": "Account",
             "state": {
               "session": {
@@ -332,13 +332,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58149",
-            "appsReportTo": "http://127.0.0.1:58149/events",
+            "url": "http://127.0.0.1:51828",
+            "appsReportTo": "http://127.0.0.1:51828/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:51:48.226Z",
-            "lastReportReceived": "2026-12-12T05:51:49.158Z",
-            "cursor": "62398260394-62398260393005",
+            "sessionStarted": "2026-12-12T16:52:34.032Z",
+            "lastReportReceived": "2026-12-12T16:52:34.965Z",
+            "cursor": "37067313394-37067313393005",
             "eventsHeld": 5,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -350,7 +350,7 @@
                 "label": "Account",
                 "source": "redux",
                 "events": 5,
-                "msSinceLastChange": 300
+                "msSinceLastChange": 301
               }
             ],
             "labelledPods": [
@@ -361,14 +361,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "62398260394-62398260393005",
+            "since": "37067313394-37067313393005",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 62398260393006,
-                "msSinceSessionStart": 1233,
+                "id": 37067313393006,
+                "msSinceSessionStart": 1235,
                 "type": "redux/Account",
                 "action": {
                   "type": "session/signedIn",
@@ -388,28 +388,28 @@
                 ]
               }
             ],
-            "cursor": "62398260394-62398260393006",
+            "cursor": "37067313394-37067313393006",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "62398260394-62398260393006",
+            "since": "37067313394-37067313393006",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 62398260393007,
-                "msSinceSessionStart": 1236,
+                "id": 37067313393007,
+                "msSinceSessionStart": 1239,
                 "type": "redux/Account",
                 "action": {
                   "type": "session/tokenRefreshed"
                 }
               }
             ],
-            "cursor": "62398260394-62398260393007",
+            "cursor": "37067313394-37067313393007",
             "timedOut": false
           }
         },
@@ -419,7 +419,7 @@
             "path": "Account"
           },
           "result": {
-            "cursor": "62398260394-62398260393007",
+            "cursor": "37067313394-37067313393007",
             "path": "Account",
             "state": {
               "session": {
@@ -443,13 +443,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58151",
-            "appsReportTo": "http://127.0.0.1:58151/events",
+            "url": "http://127.0.0.1:51830",
+            "appsReportTo": "http://127.0.0.1:51830/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:51:49.750Z",
-            "lastReportReceived": "2026-12-12T05:51:49.765Z",
-            "cursor": "11020594720-11020594719002",
+            "sessionStarted": "2026-12-12T16:52:35.527Z",
+            "lastReportReceived": "2026-12-12T16:52:35.541Z",
+            "cursor": "9257193881-9257193880002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -461,13 +461,13 @@
                 "label": "ReporterFirst",
                 "source": "redux",
                 "events": 1,
-                "msSinceLastChange": 600
+                "msSinceLastChange": 599
               },
               {
                 "label": "ReporterLast",
                 "source": "redux",
                 "events": 1,
-                "msSinceLastChange": 600
+                "msSinceLastChange": 599
               }
             ],
             "labelledPods": [
@@ -479,15 +479,15 @@
         {
           "tool": "list_events",
           "args": {
-            "since": "11020594720-11020594719002",
+            "since": "9257193881-9257193880002",
             "label": "ReporterFirst",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 11020594719003,
-                "msSinceSessionStart": 618,
+                "id": 9257193880003,
+                "msSinceSessionStart": 617,
                 "type": "redux/ReporterFirst",
                 "action": {
                   "type": "cart/added",
@@ -501,8 +501,8 @@
                 ]
               },
               {
-                "id": 11020594719004,
-                "msSinceSessionStart": 619,
+                "id": 9257193880004,
+                "msSinceSessionStart": 617,
                 "type": "redux/ReporterFirst",
                 "action": {
                   "type": "cart/added",
@@ -510,21 +510,21 @@
                 }
               }
             ],
-            "cursor": "11020594720-11020594719005"
+            "cursor": "9257193881-9257193880005"
           }
         },
         {
           "tool": "list_events",
           "args": {
-            "since": "11020594720-11020594719002",
+            "since": "9257193881-9257193880002",
             "label": "ReporterLast",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 11020594719005,
-                "msSinceSessionStart": 619,
+                "id": 9257193880005,
+                "msSinceSessionStart": 618,
                 "type": "redux/ReporterLast",
                 "action": {
                   "type": "cart/added",
@@ -538,7 +538,7 @@
                 ]
               }
             ],
-            "cursor": "11020594720-11020594719005"
+            "cursor": "9257193881-9257193880005"
           }
         },
         {
@@ -550,7 +550,7 @@
             ]
           },
           "result": {
-            "cursor": "11020594720-11020594719005",
+            "cursor": "9257193881-9257193880005",
             "values": {
               "ReporterFirst.cart": {
                 "items": [
@@ -577,13 +577,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58153",
-            "appsReportTo": "http://127.0.0.1:58153/events",
+            "url": "http://127.0.0.1:51832",
+            "appsReportTo": "http://127.0.0.1:51832/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:51:51.244Z",
-            "lastReportReceived": "2026-12-12T05:51:51.257Z",
-            "cursor": "61744472983-61744472982002",
+            "sessionStarted": "2026-12-12T16:52:37.021Z",
+            "lastReportReceived": "2026-12-12T16:52:37.034Z",
+            "cursor": "11612381034-11612381033002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -595,13 +595,13 @@
                 "label": "Shop",
                 "source": "redux",
                 "events": 1,
-                "msSinceLastChange": 601
+                "msSinceLastChange": 598
               },
               {
                 "label": "Legacy",
                 "source": "redux",
                 "events": 1,
-                "msSinceLastChange": 601
+                "msSinceLastChange": 598
               }
             ],
             "labelledPods": [
@@ -613,14 +613,14 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "61744472983-61744472982002",
+            "since": "11612381034-11612381033002",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 61744472982003,
-                "msSinceSessionStart": 615,
+                "id": 11612381033003,
+                "msSinceSessionStart": 613,
                 "type": "redux/Shop",
                 "action": {
                   "type": "ADD_TO_CART",
@@ -639,21 +639,21 @@
                 ]
               }
             ],
-            "cursor": "61744472983-61744472982003",
+            "cursor": "11612381034-11612381033003",
             "timedOut": false
           }
         },
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "61744472983-61744472982003",
+            "since": "11612381034-11612381033003",
             "detail": "changes"
           },
           "result": {
             "events": [
               {
-                "id": 61744472982004,
-                "msSinceSessionStart": 619,
+                "id": 11612381033004,
+                "msSinceSessionStart": 617,
                 "type": "redux/Legacy",
                 "action": {
                   "type": "ADD_TO_CART",
@@ -668,18 +668,18 @@
                 ]
               }
             ],
-            "cursor": "61744472983-61744472982004",
+            "cursor": "11612381034-11612381033004",
             "timedOut": false
           }
         },
         {
           "tool": "get_event",
           "args": {
-            "id": 61744472982004
+            "id": 11612381033004
           },
           "result": {
-            "id": 61744472982004,
-            "msSinceSessionStart": 619,
+            "id": 11612381033004,
+            "msSinceSessionStart": 617,
             "type": "redux/Legacy",
             "action": {
               "type": "ADD_TO_CART",
@@ -710,13 +710,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58155",
-            "appsReportTo": "http://127.0.0.1:58155/events",
+            "url": "http://127.0.0.1:51834",
+            "appsReportTo": "http://127.0.0.1:51834/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:51:52.149Z",
-            "lastReportReceived": "2026-12-12T05:51:52.165Z",
-            "cursor": "27919522685-27919522684002",
+            "sessionStarted": "2026-12-12T16:52:37.909Z",
+            "lastReportReceived": "2026-12-12T16:52:37.923Z",
+            "cursor": "33013113907-33013113906002",
             "eventsHeld": 1,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -743,7 +743,7 @@
       "name": "production",
       "app": "recipes/blog/connect-redux-to-ai-coding-agents/main.ts",
       "screen": [
-        "{\"mode\":\"development\",\"minify\":false,\"bytes\":25497,\"mentionsReporter\":true,\"mentionsSwitch\":true,\"mentionsPackage\":false,\"mentionsServerAddress\":true}",
+        "{\"mode\":\"development\",\"minify\":false,\"bytes\":25990,\"mentionsReporter\":true,\"mentionsSwitch\":true,\"mentionsPackage\":false,\"mentionsServerAddress\":true}",
         "{\"mode\":\"production\",\"minify\":false,\"bytes\":804,\"mentionsReporter\":true,\"mentionsSwitch\":true,\"mentionsPackage\":false,\"mentionsServerAddress\":false}",
         "{\"mode\":\"production\",\"minify\":true,\"bytes\":334,\"mentionsReporter\":false,\"mentionsSwitch\":false,\"mentionsPackage\":false,\"mentionsServerAddress\":false}"
       ],

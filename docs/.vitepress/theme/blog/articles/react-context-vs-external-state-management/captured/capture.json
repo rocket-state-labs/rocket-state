@@ -1,9 +1,9 @@
 {
   "article": "react-context-vs-external-state-management",
   "capturedWith": {
-    "release": "0.1.0-alpha.1",
+    "release": "0.1.0-alpha.1 and unreleased changes",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "1f4f3c1",
+    "commit": "dcfae30",
     "node": "24.5.0",
     "libraries": {
       "react": "19.3.1",
@@ -118,13 +118,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58283",
-            "appsReportTo": "http://127.0.0.1:58283/events",
+            "url": "http://127.0.0.1:52075",
+            "appsReportTo": "http://127.0.0.1:52075/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:53:31.306Z",
-            "lastReportReceived": "2026-12-12T05:53:31.328Z",
-            "cursor": "5772107997-5772107996002",
+            "sessionStarted": "2026-12-12T16:54:59.940Z",
+            "lastReportReceived": "2026-12-12T16:54:59.963Z",
+            "cursor": "74457698-74457697002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -154,15 +154,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "5772107997-5772107996002",
+            "since": "74457698-74457697002",
             "detail": "changes",
             "timeoutMs": 1000
           },
           "result": {
             "events": [
               {
-                "id": 5772107996003,
-                "msSinceSessionStart": 620,
+                "id": 74457697003,
+                "msSinceSessionStart": 622,
                 "type": "useReducer/Cart",
                 "origin": "AddButton",
                 "action": {
@@ -177,7 +177,7 @@
                 ]
               }
             ],
-            "cursor": "5772107997-5772107996003",
+            "cursor": "74457698-74457697003",
             "timedOut": false
           }
         },
@@ -185,7 +185,7 @@
           "tool": "get_state",
           "args": {},
           "result": {
-            "cursor": "5772107997-5772107996003",
+            "cursor": "74457698-74457697003",
             "state": {
               "Cart": [
                 "fuel-cell"

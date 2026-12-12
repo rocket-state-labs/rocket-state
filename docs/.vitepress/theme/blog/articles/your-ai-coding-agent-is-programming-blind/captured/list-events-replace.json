@@ -1,8 +1,8 @@
 {
   "events": [
     {
-      "id": 12069087869002,
-      "msSinceSessionStart": 501,
+      "id": 48394716753002,
+      "msSinceSessionStart": 502,
       "type": "zustand/Cart",
       "action": {
         "type": "cart/add"
@@ -15,16 +15,16 @@
       ]
     },
     {
-      "id": 12069087869003,
-      "msSinceSessionStart": 1001,
+      "id": 48394716753003,
+      "msSinceSessionStart": 1003,
       "type": "zustand/Cart",
       "action": {
         "type": "cart/stockChecked"
       }
     },
     {
-      "id": 12069087869004,
-      "msSinceSessionStart": 1501,
+      "id": 48394716753004,
+      "msSinceSessionStart": 1503,
       "type": "zustand/Cart",
       "action": {
         "type": "cart/loaded"

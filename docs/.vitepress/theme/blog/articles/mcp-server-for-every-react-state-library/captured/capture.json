@@ -1,9 +1,9 @@
 {
   "article": "mcp-server-for-every-react-state-library",
   "capturedWith": {
-    "release": "0.1.0-alpha.1",
+    "release": "0.1.0-alpha.1 and unreleased changes",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "1f4f3c1",
+    "commit": "dcfae30",
     "node": "24.5.0",
     "libraries": {
       "@reduxjs/toolkit": "2.15.0",
@@ -29,13 +29,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58244",
-            "appsReportTo": "http://127.0.0.1:58244/events",
+            "url": "http://127.0.0.1:51998",
+            "appsReportTo": "http://127.0.0.1:51998/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:53:03.887Z",
-            "lastReportReceived": "2026-12-12T05:53:03.907Z",
-            "cursor": "63230062797-63230062796011",
+            "sessionStarted": "2026-12-12T16:54:09.376Z",
+            "lastReportReceived": "2026-12-12T16:54:09.400Z",
+            "cursor": "56478256975-56478256974011",
             "eventsHeld": 11,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -47,67 +47,67 @@
                 "label": "Redux",
                 "source": "redux",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               },
               {
                 "label": "Zustand",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               },
               {
                 "label": "MobX",
                 "source": "mobx",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               },
               {
                 "label": "Valtio",
                 "source": "valtio",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               },
               {
                 "label": "Jotai",
                 "source": "jotai",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               },
               {
                 "label": "Legend",
                 "source": "legend",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               },
               {
                 "label": "XState",
                 "source": "xstate",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               },
               {
                 "label": "XStateStore",
                 "source": "xstateStore",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               },
               {
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               },
               {
                 "label": "OwnStore",
                 "source": "store",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               },
               {
                 "label": "Pod",
                 "source": "pod",
                 "events": 1,
-                "msSinceLastChange": 599
+                "msSinceLastChange": 597
               }
             ],
             "labelledPods": [
@@ -128,15 +128,15 @@
         {
           "tool": "list_events",
           "args": {
-            "since": "63230062797-63230062796011",
+            "since": "56478256975-56478256974011",
             "detail": "changes",
             "limit": 40
           },
           "result": {
             "events": [
               {
-                "id": 63230062796012,
-                "msSinceSessionStart": 622,
+                "id": 56478256974012,
+                "msSinceSessionStart": 625,
                 "type": "redux/Redux",
                 "action": {
                   "type": "cart/added",
@@ -150,8 +150,8 @@
                 ]
               },
               {
-                "id": 63230062796013,
-                "msSinceSessionStart": 622,
+                "id": 56478256974013,
+                "msSinceSessionStart": 626,
                 "type": "zustand/Zustand",
                 "action": {
                   "type": "cart/add"
@@ -164,8 +164,8 @@
                 ]
               },
               {
-                "id": 63230062796014,
-                "msSinceSessionStart": 623,
+                "id": 56478256974014,
+                "msSinceSessionStart": 627,
                 "type": "mobx/MobX",
                 "action": {
                   "type": "add",
@@ -181,8 +181,8 @@
                 ]
               },
               {
-                "id": 63230062796015,
-                "msSinceSessionStart": 623,
+                "id": 56478256974015,
+                "msSinceSessionStart": 628,
                 "type": "jotai/Jotai",
                 "action": {
                   "type": "Jotai"
@@ -195,8 +195,8 @@
                 ]
               },
               {
-                "id": 63230062796016,
-                "msSinceSessionStart": 624,
+                "id": 56478256974016,
+                "msSinceSessionStart": 629,
                 "type": "legend/Legend",
                 "changes": [
                   {
@@ -206,8 +206,8 @@
                 ]
               },
               {
-                "id": 63230062796017,
-                "msSinceSessionStart": 624,
+                "id": 56478256974017,
+                "msSinceSessionStart": 630,
                 "type": "xstate/XState",
                 "action": {
                   "type": "ADD",
@@ -221,8 +221,8 @@
                 ]
               },
               {
-                "id": 63230062796018,
-                "msSinceSessionStart": 625,
+                "id": 56478256974018,
+                "msSinceSessionStart": 630,
                 "type": "xstateStore/XStateStore",
                 "action": {
                   "item": "fuel-cell",
@@ -236,8 +236,8 @@
                 ]
               },
               {
-                "id": 63230062796019,
-                "msSinceSessionStart": 626,
+                "id": 56478256974019,
+                "msSinceSessionStart": 631,
                 "type": "tanstackQuery/Queries [\"cart\"]",
                 "action": {
                   "type": "added"
@@ -265,8 +265,8 @@
                 ]
               },
               {
-                "id": 63230062796020,
-                "msSinceSessionStart": 626,
+                "id": 56478256974020,
+                "msSinceSessionStart": 631,
                 "type": "tanstackQuery/Queries [\"cart\"]",
                 "action": {
                   "type": "fetch"
@@ -285,8 +285,8 @@
                 ]
               },
               {
-                "id": 63230062796021,
-                "msSinceSessionStart": 627,
+                "id": 56478256974021,
+                "msSinceSessionStart": 632,
                 "type": "valtio/Valtio",
                 "changes": [
                   {
@@ -296,8 +296,8 @@
                 ]
               },
               {
-                "id": 63230062796022,
-                "msSinceSessionStart": 627,
+                "id": 56478256974022,
+                "msSinceSessionStart": 632,
                 "type": "tanstackQuery/Queries [\"cart\"]",
                 "action": {
                   "type": "success"
@@ -326,7 +326,7 @@
                   {
                     "path": "[\"Queries [\\\"cart\\\"]\"].dataUpdatedAt",
                     "before": 0,
-                    "after": 1797054784514
+                    "after": 1797094450008
                   },
                   {
                     "path": "[\"Queries [\\\"cart\\\"]\"].data",
@@ -339,8 +339,8 @@
                 ]
               },
               {
-                "id": 63230062796023,
-                "msSinceSessionStart": 627,
+                "id": 56478256974023,
+                "msSinceSessionStart": 633,
                 "type": "store/OwnStore",
                 "action": {
                   "type": "add"
@@ -353,8 +353,8 @@
                 ]
               },
               {
-                "id": 63230062796024,
-                "msSinceSessionStart": 628,
+                "id": 56478256974024,
+                "msSinceSessionStart": 633,
                 "type": "pod/Pod",
                 "changes": [
                   {
@@ -364,7 +364,7 @@
                 ]
               }
             ],
-            "cursor": "63230062797-63230062796024"
+            "cursor": "56478256975-56478256974024"
           }
         },
         {
@@ -374,7 +374,7 @@
             "maxResults": 40
           },
           "result": {
-            "cursor": "63230062797-63230062796024",
+            "cursor": "56478256975-56478256974024",
             "matches": [
               {
                 "path": "Redux.cart.items[0]",
@@ -439,13 +439,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58244",
-            "appsReportTo": "http://127.0.0.1:58244/events",
+            "url": "http://127.0.0.1:51998",
+            "appsReportTo": "http://127.0.0.1:51998/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:53:03.887Z",
-            "lastReportReceived": "2026-12-12T05:53:04.518Z",
-            "cursor": "63230062797-63230062796024",
+            "sessionStarted": "2026-12-12T16:54:09.376Z",
+            "lastReportReceived": "2026-12-12T16:54:10.015Z",
+            "cursor": "56478256975-56478256974024",
             "eventsHeld": 24,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -457,25 +457,25 @@
                 "label": "Valtio",
                 "source": "valtio",
                 "events": 2,
-                "msSinceLastChange": 802
+                "msSinceLastChange": 800
               },
               {
                 "label": "OwnStore",
                 "source": "store",
                 "events": 2,
-                "msSinceLastChange": 802
+                "msSinceLastChange": 800
               },
               {
                 "label": "Pod",
                 "source": "pod",
                 "events": 2,
-                "msSinceLastChange": 802
+                "msSinceLastChange": 800
               },
               {
                 "label": "Queries [\"cart\"]",
                 "source": "tanstackQuery",
                 "events": 3,
-                "msSinceLastChange": 802
+                "msSinceLastChange": 800
               },
               {
                 "label": "Redux",
@@ -523,7 +523,7 @@
                 "label": "Queries mutations",
                 "source": "tanstackQuery",
                 "events": 1,
-                "msSinceLastChange": 1413
+                "msSinceLastChange": 1415
               }
             ],
             "labelledPods": [

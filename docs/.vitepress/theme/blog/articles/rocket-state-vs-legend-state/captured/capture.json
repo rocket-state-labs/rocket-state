@@ -1,9 +1,9 @@
 {
   "article": "rocket-state-vs-legend-state",
   "capturedWith": {
-    "release": "0.1.0-alpha.1",
+    "release": "0.1.0-alpha.1 and unreleased changes",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "24aef39",
+    "commit": "dcfae30",
     "node": "24.5.0",
     "libraries": {
       "@legendapp/state": "2.1.15",
@@ -18,17 +18,17 @@
       "name": "counts",
       "app": "recipes/blog/rocket-state-vs-legend-state/render-counts.tsx",
       "screen": [
-        "Rocket State 0.1.0-alpha.1 | 1 rename the user | rows: - | titles: - | other: commit:Header, commit:Header.name",
-        "Rocket State 0.1.0-alpha.1 | 2 switch the theme | rows: - | titles: - | other: commit:Theme, render:ThemeBadge",
-        "Rocket State 0.1.0-alpha.1 | 3 edit the title of todo 3 | rows: - | titles: 3 | other: commit:List",
-        "Rocket State 0.1.0-alpha.1 | 4 tick todo 3 done | rows: 3 | titles: 3 | other: commit:List, commit:Remaining, render:Remaining",
-        "Rocket State 0.1.0-alpha.1 | 5 select todo 5 | rows: 5 | titles: 5 | other: commit:List",
-        "Rocket State 0.1.0-alpha.1 | 6 select todo 7 | rows: 5 7 | titles: 5 7 | other: commit:List",
-        "Rocket State 0.1.0-alpha.1 | 7 push todo 21 | rows: 21 | titles: 21 | other: commit:List, commit:Remaining, render:Remaining",
-        "Rocket State 0.1.0-alpha.1 | 8 remove todo 10 from the middle | rows: - | titles: - | other: commit:List, commit:Remaining, render:Remaining",
-        "Rocket State 0.1.0-alpha.1 | 9 three writes in one batch | rows: - | titles: 4 | other: commit:Header, commit:Header.name, commit:List, commit:Theme, render:ThemeBadge",
-        "Rocket State 0.1.0-alpha.1 | 10 swap todos 1 and 18 | rows: 1 18 | titles: 1 18 | other: commit:List",
-        "Rocket State 0.1.0-alpha.1 | 11 rename to the name it already has | rows: - | titles: - | other: -",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 1 rename the user | rows: - | titles: - | other: commit:Header, commit:Header.name",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 2 switch the theme | rows: - | titles: - | other: commit:Theme, render:ThemeBadge",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 3 edit the title of todo 3 | rows: - | titles: 3 | other: commit:List",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 4 tick todo 3 done | rows: 3 | titles: 3 | other: commit:List, commit:Remaining, render:Remaining",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 5 select todo 5 | rows: 5 | titles: 5 | other: commit:List",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 6 select todo 7 | rows: 5 7 | titles: 5 7 | other: commit:List",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 7 push todo 21 | rows: 21 | titles: 21 | other: commit:List, commit:Remaining, render:Remaining",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 8 remove todo 10 from the middle | rows: - | titles: - | other: commit:List, commit:Remaining, render:Remaining",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 9 three writes in one batch | rows: - | titles: 4 | other: commit:Header, commit:Header.name, commit:List, commit:Theme, render:ThemeBadge",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 10 swap todos 1 and 18 | rows: 1 18 | titles: 1 18 | other: commit:List",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | 11 rename to the name it already has | rows: - | titles: - | other: -",
         "Legend-State 2.1.15 | 1 rename the user | rows: - | titles: - | other: commit:Header, commit:Header.name",
         "Legend-State 2.1.15 | 2 switch the theme | rows: - | titles: - | other: commit:Theme, render:ThemeBadge",
         "Legend-State 2.1.15 | 3 edit the title of todo 3 | rows: - | titles: 3 | other: commit:List",
@@ -58,7 +58,7 @@
       "name": "naive",
       "app": "recipes/blog/rocket-state-vs-legend-state/naive-get.tsx",
       "screen": [
-        "Rocket State 0.1.0-alpha.1 | renders: none | screen: plain get(): dark",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes | renders: none | screen: plain get(): dark",
         "Legend-State 2.1.15 | renders: render:Observed | screen: plain get(): darkobserver + get(): light",
         "Legend-State 3.0.0-beta.48 | renders: render:Observed | screen: plain get(): darkobserver + get(): light"
       ],
@@ -68,7 +68,7 @@
       "name": "snapshots",
       "app": "recipes/blog/rocket-state-vs-legend-state/snapshots.ts",
       "screen": [
-        "Rocket State 0.1.0-alpha.1: before.user.name = Ada; after === before: false; after.user === before.user: false; after.settings === before.settings: true",
+        "Rocket State 0.1.0-alpha.1 and unreleased changes: before.user.name = Ada; after === before: false; after.user === before.user: false; after.settings === before.settings: true",
         "Legend-State 2.1.15: before.user.name = Grace; after === before: true; after.user === before.user: true; after.settings === before.settings: true",
         "Legend-State 3.0.0-beta.48: before.user.name = Grace; after === before: true; after.user === before.user: true; after.settings === before.settings: true"
       ],
@@ -97,13 +97,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58746",
-            "appsReportTo": "http://127.0.0.1:58746/events",
+            "url": "http://127.0.0.1:52143",
+            "appsReportTo": "http://127.0.0.1:52143/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:07:04.731Z",
-            "lastReportReceived": "2026-12-12T06:07:05.350Z",
-            "cursor": "30708559567-30708559566007",
+            "sessionStarted": "2026-12-12T16:55:11.438Z",
+            "lastReportReceived": "2026-12-12T16:55:12.056Z",
+            "cursor": "42356894262-42356894261007",
             "eventsHeld": 7,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -115,19 +115,19 @@
                 "label": "Cart (Legend)",
                 "source": "legend",
                 "events": 2,
-                "msSinceLastChange": 600
+                "msSinceLastChange": 601
               },
               {
                 "label": "ItemCount (Legend)",
                 "source": "legend",
                 "events": 2,
-                "msSinceLastChange": 600
+                "msSinceLastChange": 601
               },
               {
                 "label": "Wishlist (pod)",
                 "source": "pod",
                 "events": 1,
-                "msSinceLastChange": 600
+                "msSinceLastChange": 601
               }
             ],
             "labelledPods": [
@@ -140,15 +140,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "30708559567-30708559566007",
+            "since": "42356894262-42356894261007",
             "detail": "changes",
             "settleMs": 150
           },
           "result": {
             "events": [
               {
-                "id": 30708559566008,
-                "msSinceSessionStart": 1222,
+                "id": 42356894261008,
+                "msSinceSessionStart": 1220,
                 "type": "legend/ItemCount (Legend)",
                 "changes": [
                   {
@@ -159,8 +159,8 @@
                 ]
               },
               {
-                "id": 30708559566009,
-                "msSinceSessionStart": 1222,
+                "id": 42356894261009,
+                "msSinceSessionStart": 1220,
                 "type": "legend/Cart (Legend)",
                 "changes": [
                   {
@@ -173,7 +173,7 @@
                 ]
               }
             ],
-            "cursor": "30708559567-30708559566009",
+            "cursor": "42356894262-42356894261009",
             "timedOut": false
           }
         },
@@ -182,13 +182,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58746",
-            "appsReportTo": "http://127.0.0.1:58746/events",
+            "url": "http://127.0.0.1:52143",
+            "appsReportTo": "http://127.0.0.1:52143/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T06:07:04.731Z",
-            "lastReportReceived": "2026-12-12T06:07:05.954Z",
-            "cursor": "30708559567-30708559566009",
+            "sessionStarted": "2026-12-12T16:55:11.438Z",
+            "lastReportReceived": "2026-12-12T16:55:12.660Z",
+            "cursor": "42356894262-42356894261009",
             "eventsHeld": 9,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -200,19 +200,19 @@
                 "label": "Cart (Legend)",
                 "source": "legend",
                 "events": 3,
-                "msSinceLastChange": 154
+                "msSinceLastChange": 152
               },
               {
                 "label": "ItemCount (Legend)",
                 "source": "legend",
                 "events": 3,
-                "msSinceLastChange": 154
+                "msSinceLastChange": 152
               },
               {
                 "label": "Wishlist (pod)",
                 "source": "pod",
                 "events": 1,
-                "msSinceLastChange": 758
+                "msSinceLastChange": 756
               }
             ],
             "labelledPods": [
@@ -225,15 +225,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "30708559567-30708559566009",
+            "since": "42356894262-42356894261009",
             "detail": "changes",
             "settleMs": 150
           },
           "result": {
             "events": [
               {
-                "id": 30708559566010,
-                "msSinceSessionStart": 1377,
+                "id": 42356894261010,
+                "msSinceSessionStart": 1374,
                 "type": "pod/Wishlist (pod)",
                 "origin": "WishlistButton",
                 "changes": [
@@ -244,15 +244,15 @@
                 ]
               },
               {
-                "id": 30708559566011,
-                "msSinceSessionStart": 1377,
+                "id": 42356894261011,
+                "msSinceSessionStart": 1374,
                 "type": "satellite/WishlistBadge",
                 "triggeredBy": [
                   "Wishlist (pod).items"
                 ]
               }
             ],
-            "cursor": "30708559567-30708559566011",
+            "cursor": "42356894262-42356894261011",
             "timedOut": false
           }
         }
@@ -271,7 +271,7 @@
           "result": {
             "events": [
               {
-                "id": 13221755999001,
+                "id": 66577560503001,
                 "msSinceSessionStart": 2,
                 "type": "legend/Todos",
                 "changes": [
@@ -284,7 +284,7 @@
                 ]
               },
               {
-                "id": 13221755999002,
+                "id": 66577560503002,
                 "msSinceSessionStart": 2,
                 "type": "legend/Todos sync",
                 "changes": [
@@ -305,8 +305,8 @@
                 ]
               },
               {
-                "id": 13221755999003,
-                "msSinceSessionStart": 42,
+                "id": 66577560503003,
+                "msSinceSessionStart": 43,
                 "type": "legend/Todos sync",
                 "changes": [
                   {
@@ -317,8 +317,8 @@
                 ]
               },
               {
-                "id": 13221755999004,
-                "msSinceSessionStart": 42,
+                "id": 66577560503004,
+                "msSinceSessionStart": 43,
                 "type": "legend/Todos",
                 "origin": "sync",
                 "changes": [
@@ -329,8 +329,8 @@
                 ]
               },
               {
-                "id": 13221755999005,
-                "msSinceSessionStart": 42,
+                "id": 66577560503005,
+                "msSinceSessionStart": 43,
                 "type": "legend/Todos sync",
                 "changes": [
                   {
@@ -346,7 +346,7 @@
                 ]
               }
             ],
-            "cursor": "13221756000-13221755999005"
+            "cursor": "66577560504-66577560503005"
           }
         },
         {
@@ -354,13 +354,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:58748",
-            "appsReportTo": "http://127.0.0.1:58748/events",
+            "url": "http://127.0.0.1:52145",
+            "appsReportTo": "http://127.0.0.1:52145/events",
             "connected": true,
             "app": "Orbit Tasks",
-            "sessionStarted": "2026-12-12T06:07:06.554Z",
-            "lastReportReceived": "2026-12-12T06:07:06.597Z",
-            "cursor": "13221756000-13221755999005",
+            "sessionStarted": "2026-12-12T16:55:13.251Z",
+            "lastReportReceived": "2026-12-12T16:55:13.295Z",
+            "cursor": "66577560504-66577560503005",
             "eventsHeld": 5,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -372,13 +372,13 @@
                 "label": "Todos",
                 "source": "legend",
                 "events": 2,
-                "msSinceLastChange": 574
+                "msSinceLastChange": 571
               },
               {
                 "label": "Todos sync",
                 "source": "legend",
                 "events": 3,
-                "msSinceLastChange": 574
+                "msSinceLastChange": 571
               }
             ],
             "labelledPods": [
@@ -390,15 +390,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "13221756000-13221755999005",
+            "since": "66577560504-66577560503005",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 13221755999006,
-                "msSinceSessionStart": 617,
+                "id": 66577560503006,
+                "msSinceSessionStart": 616,
                 "type": "legend/Todos",
                 "changes": [
                   {
@@ -408,8 +408,8 @@
                 ]
               },
               {
-                "id": 13221755999007,
-                "msSinceSessionStart": 620,
+                "id": 66577560503007,
+                "msSinceSessionStart": 619,
                 "type": "legend/Todos sync",
                 "changes": [
                   {
@@ -427,8 +427,8 @@
                 ]
               },
               {
-                "id": 13221755999008,
-                "msSinceSessionStart": 620,
+                "id": 66577560503008,
+                "msSinceSessionStart": 619,
                 "type": "legend/Todos sync",
                 "changes": [
                   {
@@ -439,8 +439,8 @@
                 ]
               },
               {
-                "id": 13221755999009,
-                "msSinceSessionStart": 662,
+                "id": 66577560503009,
+                "msSinceSessionStart": 660,
                 "type": "legend/Todos sync",
                 "changes": [
                   {
@@ -453,7 +453,7 @@
                 ]
               }
             ],
-            "cursor": "13221756000-13221755999009",
+            "cursor": "66577560504-66577560503009",
             "timedOut": false
           }
         },
@@ -463,7 +463,7 @@
             "path": "Todos sync"
           },
           "result": {
-            "cursor": "13221756000-13221755999009",
+            "cursor": "66577560504-66577560503009",
             "path": "Todos sync",
             "state": {
               "isPersistLoaded": true,

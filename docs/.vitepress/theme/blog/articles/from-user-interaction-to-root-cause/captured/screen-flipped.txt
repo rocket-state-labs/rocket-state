@@ -1,5 +1,5 @@
-3 ms screen: 1 item(s), shipping -, total 40
-205 ms screen: 2 item(s), shipping -, total 65
-307 ms screen: 2 item(s), shipping 5, total 70
-855 ms screen: 2 item(s), shipping 5, total 70
-1107 ms screen: 2 item(s), shipping 9, total 74
+4 ms screen: 1 item(s), shipping -, total 40
+206 ms screen: 2 item(s), shipping -, total 65
+308 ms screen: 2 item(s), shipping 5, total 70
+857 ms screen: 2 item(s), shipping 5, total 70
+1109 ms screen: 2 item(s), shipping 9, total 74

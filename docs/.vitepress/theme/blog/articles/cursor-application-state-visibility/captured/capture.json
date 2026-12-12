@@ -1,9 +1,9 @@
 {
   "article": "cursor-application-state-visibility",
   "capturedWith": {
-    "release": "0.1.0-alpha.1",
+    "release": "0.1.0-alpha.1 and unreleased changes",
     "server": "rocket-state 0.1.0-alpha.0",
-    "commit": "4369a2c",
+    "commit": "dcfae30",
     "node": "24.5.0",
     "libraries": {
       "zustand": "5.1.0",
@@ -27,13 +27,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:56267",
-            "appsReportTo": "http://127.0.0.1:56267/events",
+            "url": "http://127.0.0.1:51837",
+            "appsReportTo": "http://127.0.0.1:51837/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:13:55.654Z",
-            "lastReportReceived": "2026-12-12T05:13:56.039Z",
-            "cursor": "9759416221-9759416220002",
+            "sessionStarted": "2026-12-12T16:52:38.859Z",
+            "lastReportReceived": "2026-12-12T16:52:39.201Z",
+            "cursor": "19950484012-19950484011002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -45,13 +45,13 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 668
+                "msSinceLastChange": 671
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 668
+                "msSinceLastChange": 671
               }
             ],
             "labelledPods": [
@@ -63,15 +63,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "9759416221-9759416220002",
+            "since": "19950484012-19950484011002",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 9759416220003,
-                "msSinceSessionStart": 1063,
+                "id": 19950484011003,
+                "msSinceSessionStart": 1019,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/add"
@@ -84,8 +84,8 @@
                 ]
               },
               {
-                "id": 9759416220004,
-                "msSinceSessionStart": 1063,
+                "id": 19950484011004,
+                "msSinceSessionStart": 1019,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "drawer/opened"
@@ -99,7 +99,7 @@
                 ]
               }
             ],
-            "cursor": "9759416221-9759416220004",
+            "cursor": "19950484012-19950484011004",
             "timedOut": false
           }
         },
@@ -112,7 +112,7 @@
             ]
           },
           "result": {
-            "cursor": "9759416221-9759416220004",
+            "cursor": "19950484012-19950484011004",
             "values": {
               "Ui": {
                 "drawerOpen": true,
@@ -148,13 +148,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:56270",
-            "appsReportTo": "http://127.0.0.1:56270/events",
+            "url": "http://127.0.0.1:51848",
+            "appsReportTo": "http://127.0.0.1:51848/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:13:57.723Z",
-            "lastReportReceived": "2026-12-12T05:13:58.105Z",
-            "cursor": "5198199155-5198199154002",
+            "sessionStarted": "2026-12-12T16:52:40.870Z",
+            "lastReportReceived": "2026-12-12T16:52:41.243Z",
+            "cursor": "34859894682-34859894681002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -166,13 +166,13 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 666
+                "msSinceLastChange": 665
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 666
+                "msSinceLastChange": 665
               }
             ],
             "labelledPods": [
@@ -184,15 +184,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "5198199155-5198199154002",
+            "since": "34859894682-34859894681002",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 5198199154003,
-                "msSinceSessionStart": 1051,
+                "id": 34859894681003,
+                "msSinceSessionStart": 1044,
                 "type": "zustand/Cart",
                 "action": {
                   "type": "cart/add"
@@ -205,8 +205,8 @@
                 ]
               },
               {
-                "id": 5198199154004,
-                "msSinceSessionStart": 1051,
+                "id": 34859894681004,
+                "msSinceSessionStart": 1044,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "drawer/opened"
@@ -220,7 +220,7 @@
                 ]
               }
             ],
-            "cursor": "5198199155-5198199154004",
+            "cursor": "34859894682-34859894681004",
             "timedOut": false
           }
         },
@@ -229,13 +229,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:56270",
-            "appsReportTo": "http://127.0.0.1:56270/events",
+            "url": "http://127.0.0.1:51848",
+            "appsReportTo": "http://127.0.0.1:51848/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:13:57.723Z",
-            "lastReportReceived": "2026-12-12T05:13:58.777Z",
-            "cursor": "5198199155-5198199154004",
+            "sessionStarted": "2026-12-12T16:52:40.870Z",
+            "lastReportReceived": "2026-12-12T16:52:41.919Z",
+            "cursor": "34859894682-34859894681004",
             "eventsHeld": 4,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -247,13 +247,13 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 2,
-                "msSinceLastChange": 903
+                "msSinceLastChange": 906
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 2,
-                "msSinceLastChange": 903
+                "msSinceLastChange": 906
               }
             ],
             "labelledPods": [
@@ -265,15 +265,15 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "5198199155-5198199154004",
+            "since": "34859894682-34859894681004",
             "detail": "changes",
             "settleMs": 300
           },
           "result": {
             "events": [
               {
-                "id": 5198199154005,
-                "msSinceSessionStart": 1958,
+                "id": 34859894681005,
+                "msSinceSessionStart": 1956,
                 "type": "zustand/Ui",
                 "action": {
                   "type": "drawer/closed"
@@ -287,7 +287,7 @@
                 ]
               }
             ],
-            "cursor": "5198199155-5198199154005",
+            "cursor": "34859894682-34859894681005",
             "timedOut": false
           }
         }
@@ -303,8 +303,8 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:56273",
-            "appsReportTo": "http://127.0.0.1:56273/events",
+            "url": "http://127.0.0.1:51851",
+            "appsReportTo": "http://127.0.0.1:51851/events",
             "connected": false,
             "hint": "No app has reported to this server yet. The app turns reporting on with this server's port: rocketStateMcp.enable({ port }) of rocket-state/adapters when its state is in other libraries, or rocketStateReduxDevTools.enable({ mcp: { port } }) of rocket-state/devtools when it has Rocket State pods. Then a store reports once an adapter is given it, and a pod created with { identify } from its first write. Reload the page if the server was started after the app."
           }
@@ -314,8 +314,8 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:56273",
-            "appsReportTo": "http://127.0.0.1:56273/events",
+            "url": "http://127.0.0.1:51851",
+            "appsReportTo": "http://127.0.0.1:51851/events",
             "connected": false,
             "hint": "No app has reported to this server yet. The app turns reporting on with this server's port: rocketStateMcp.enable({ port }) of rocket-state/adapters when its state is in other libraries, or rocketStateReduxDevTools.enable({ mcp: { port } }) of rocket-state/devtools when it has Rocket State pods. Then a store reports once an adapter is given it, and a pod created with { identify } from its first write. Reload the page if the server was started after the app."
           }
@@ -325,13 +325,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:56273",
-            "appsReportTo": "http://127.0.0.1:56273/events",
+            "url": "http://127.0.0.1:51851",
+            "appsReportTo": "http://127.0.0.1:51851/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:14:02.082Z",
-            "lastReportReceived": "2026-12-12T05:14:02.088Z",
-            "cursor": "4741182228-4741182227002",
+            "sessionStarted": "2026-12-12T16:52:45.210Z",
+            "lastReportReceived": "2026-12-12T16:52:45.225Z",
+            "cursor": "48476082510-48476082509002",
             "eventsHeld": 2,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -343,13 +343,13 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 595
+                "msSinceLastChange": 588
               },
               {
                 "label": "Ui",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 595
+                "msSinceLastChange": 588
               }
             ],
             "labelledPods": [
@@ -361,13 +361,13 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "4741182228-4741182227002",
+            "since": "48476082510-48476082509002",
             "label": "Drawer",
             "timeoutMs": 1500
           },
           "result": {
             "events": [],
-            "cursor": "4741182228-4741182227003",
+            "cursor": "48476082510-48476082509003",
             "timedOut": true,
             "notMatching": "1 events arrived after the cursor that the filters left out: the app did act"
           }
@@ -377,13 +377,13 @@
           "args": {},
           "result": {
             "running": true,
-            "url": "http://127.0.0.1:56273",
-            "appsReportTo": "http://127.0.0.1:56273/events",
+            "url": "http://127.0.0.1:51851",
+            "appsReportTo": "http://127.0.0.1:51851/events",
             "connected": true,
             "app": "Orbit Supply",
-            "sessionStarted": "2026-12-12T05:14:02.082Z",
-            "lastReportReceived": "2026-12-12T05:14:02.685Z",
-            "cursor": "4741182228-4741182227003",
+            "sessionStarted": "2026-12-12T16:52:45.210Z",
+            "lastReportReceived": "2026-12-12T16:52:45.816Z",
+            "cursor": "48476082510-48476082509003",
             "eventsHeld": 3,
             "eventLimit": 100,
             "eventsDroppedOverLimit": 0,
@@ -401,7 +401,7 @@
                 "label": "Cart",
                 "source": "zustand",
                 "events": 1,
-                "msSinceLastChange": 2701
+                "msSinceLastChange": 2695
               }
             ],
             "labelledPods": [
@@ -413,12 +413,12 @@
         {
           "tool": "wait_for_event",
           "args": {
-            "since": "4741182228-4741182227003",
+            "since": "48476082510-48476082509003",
             "timeoutMs": 1500
           },
           "result": {
             "events": [],
-            "cursor": "4741182228-4741182227003",
+            "cursor": "48476082510-48476082509003",
             "timedOut": true
           }
         }
@@ -438,8 +438,8 @@
         "/* assert on the output */",
         "",
         "This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act",
-        "✖ shows the drawer after \"Add a fuel cell\" is clicked (69.046833ms)",
-        "✔ hides the drawer again after \"Close\" is clicked (7.94875ms)",
+        "✖ shows the drawer after \"Add a fuel cell\" is clicked (61.795583ms)",
+        "✔ hides the drawer again after \"Close\" is clicked (6.858208ms)",
         "ℹ tests 2",
         "ℹ suites 0",
         "ℹ pass 1",
@@ -447,12 +447,12 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 495.6995",
+        "ℹ duration_ms 441.5635",
         "",
         "✖ failing tests:",
         "",
         "test at drawer.spec.tsx:11:1",
-        "✖ shows the drawer after \"Add a fuel cell\" is clicked (69.046833ms)",
+        "✖ shows the drawer after \"Add a fuel cell\" is clicked (61.795583ms)",
         "  AssertionError [ERR_ASSERTION]: the drawer should be shown after the click",
         "  + actual - expected",
         "  ",
@@ -477,8 +477,8 @@
       "name": "testAfter",
       "app": "recipes/blog/cursor-application-state-visibility/drawer.spec.tsx",
       "screen": [
-        "✔ shows the drawer after \"Add a fuel cell\" is clicked (72.195542ms)",
-        "✔ hides the drawer again after \"Close\" is clicked (6.268375ms)",
+        "✔ shows the drawer after \"Add a fuel cell\" is clicked (61.305875ms)",
+        "✔ hides the drawer again after \"Close\" is clicked (6.978542ms)",
         "ℹ tests 2",
         "ℹ suites 0",
         "ℹ pass 2",
@@ -486,7 +486,7 @@
         "ℹ cancelled 0",
         "ℹ skipped 0",
         "ℹ todo 0",
-        "ℹ duration_ms 497.7505"
+        "ℹ duration_ms 451.280708"
       ],
       "calls": []
     }
