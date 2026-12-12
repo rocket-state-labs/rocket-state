@@ -15,17 +15,55 @@ const props = defineProps<{ data: FlowData }>();
 const steps = computed<VisualStep[]>(() => props.data.steps.map((step) => ({ caption: step.caption })));
 
 const WIDTH = 640;
-const TILE_WIDTH = 150;
-const TILE_HEIGHT = 46;
-const COLUMN_X = [0, (WIDTH - TILE_WIDTH) / 2, WIDTH - TILE_WIDTH];
 const ROW_Y = [66, 196];
+/** A tile's padding on each side, and its narrowest and widest. */
+const TILE_PADDING = 12;
+const NARROWEST_TILE = 150;
+const WIDEST_TILE = 196;
+/**
+ * Character widths, so that the first frame, drawn on the server, is the final one: a tile's value
+ * (the display face at 15.5px, semibold) runs about 8.1 units a character at most; its small upper
+ * line, in spaced capitals at 9.5px, 6.6.
+ */
+const VALUE_CHARACTER = 8.1;
+const DETAIL_CHARACTER = 6.6;
+const DETAIL_LINE_HEIGHT = 11;
 
-const height = computed(() => ROW_Y[Math.max(...props.data.parties.map((party) => party.row))] + TILE_HEIGHT + 34);
+/**
+ * Every tile of a drawing has one width: wide enough for its longest value, within bounds, so the
+ * three columns keep their places. A small upper line longer than the tile wraps inside it, and
+ * every tile grows by a line, so that the rows stay even.
+ */
+const tileWidth = computed(() => {
+  const longestValue = Math.max(...props.data.parties.map((party) => party.label.length));
+  return Math.min(WIDEST_TILE, Math.max(NARROWEST_TILE, Math.ceil(longestValue * VALUE_CHARACTER) + 2 * TILE_PADDING));
+});
+const columnX = computed(() => [0, (WIDTH - tileWidth.value) / 2, WIDTH - tileWidth.value]);
+
+/** A tile's upper line, wrapped by words into lines that fit the tile. */
+function detailLinesOf(detail: string | undefined, characters: number): string[] {
+  if (detail === undefined || detail === '') return [];
+  const lines: string[] = [];
+  for (const word of detail.split(' ')) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && last.length + 1 + word.length <= characters) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
+
+const detailLines = computed(() => {
+  const characters = Math.floor((tileWidth.value - 2 * TILE_PADDING) / DETAIL_CHARACTER);
+  return new Map(props.data.parties.map((party) => [party.id, detailLinesOf(party.detail, characters)]));
+});
+const tileHeight = computed(() => 46 + (Math.max(1, ...[...detailLines.value.values()].map((lines) => lines.length)) - 1) * DETAIL_LINE_HEIGHT);
+
+const height = computed(() => ROW_Y[Math.max(...props.data.parties.map((party) => party.row))] + tileHeight.value + 34);
 
 function boxOf(id: string): { x: number; y: number } {
   const party = props.data.parties.find((candidate) => candidate.id === id);
   if (party === undefined) throw new Error(`A link names "${id}", which is no party of the drawing`);
-  return { x: COLUMN_X[party.column], y: ROW_Y[party.row] };
+  return { x: columnX.value[party.column], y: ROW_Y[party.row] };
 }
 
 /** A link leaves the side of its tile that faces the other, and bends once when they are on different rows. */
@@ -33,10 +71,10 @@ function pathOf(link: FlowLink): string {
   const from = boxOf(link.from);
   const to = boxOf(link.to);
   const goesRight = to.x > from.x;
-  const startX = goesRight ? from.x + TILE_WIDTH : from.x;
-  const endX = goesRight ? to.x : to.x + TILE_WIDTH;
-  const startY = from.y + TILE_HEIGHT / 2;
-  const endY = to.y + TILE_HEIGHT / 2;
+  const startX = goesRight ? from.x + tileWidth.value : from.x;
+  const endX = goesRight ? to.x : to.x + tileWidth.value;
+  const startY = from.y + tileHeight.value / 2;
+  const endY = to.y + tileHeight.value / 2;
   if (startY === endY) return `M${startX} ${startY} L${endX} ${endY}`;
   const middleX = (startX + endX) / 2;
   return `M${startX} ${startY} C${middleX} ${startY} ${middleX} ${endY} ${endX} ${endY}`;
@@ -77,17 +115,17 @@ function linesOf(label: string): string[] {
 function labelOf(link: FlowLink, index: number): LabelPlace {
   const from = boxOf(link.from);
   const to = boxOf(link.to);
-  const middleX = (from.x + to.x) / 2 + TILE_WIDTH / 2;
+  const middleX = (from.x + to.x) / 2 + tileWidth.value / 2;
   if (from.y !== to.y) {
     const lines = linesOf(link.label);
-    const middleY = (from.y + to.y) / 2 + TILE_HEIGHT / 2;
+    const middleY = (from.y + to.y) / 2 + tileHeight.value / 2;
     // The first baseline, so that the lines' block is centred on the curve's middle
     const y = middleY - ((lines.length - 1) * LINE_HEIGHT) / 2 + 4;
     if (middleX < WIDTH / 2) return { x: middleX - CURVE_CLEARANCE, y, anchor: 'end', lines };
     return { x: middleX + CURVE_CLEARANCE, y, anchor: 'start', lines };
   }
   const isReturn = props.data.links.slice(0, index).some((other) => other.from === link.to && other.to === link.from);
-  return { x: middleX, y: isReturn ? from.y + TILE_HEIGHT + 18 : from.y - 10, anchor: 'middle', lines: [link.label] };
+  return { x: middleX, y: isReturn ? from.y + tileHeight.value + 18 : from.y - 10, anchor: 'middle', lines: [link.label] };
 }
 
 function wireState(step: number, index: number): 'idle' | 'lit' | 'dim' {
@@ -100,7 +138,7 @@ function wireState(step: number, index: number): 'idle' | 'lit' | 'dim' {
 <template>
   <StepFrame :title="data.title" :steps="steps" v-slot="{ step }">
     <svg class="bv-flow" :viewBox="`0 0 ${WIDTH} ${height}`" role="img" :aria-label="data.alt">
-      <text v-for="(heading, column) in data.columns" :key="heading" class="bv-flow-heading" :x="COLUMN_X[column] + TILE_WIDTH / 2" y="18" text-anchor="middle">{{ heading }}</text>
+      <text v-for="(heading, column) in data.columns" :key="heading" class="bv-flow-heading" :x="columnX[column] + tileWidth / 2" y="18" text-anchor="middle">{{ heading }}</text>
       <g
         v-for="(link, index) in data.links"
         :key="`${link.from}-${link.to}`"
@@ -119,17 +157,27 @@ function wireState(step: number, index: number): 'idle' | 'lit' | 'dim' {
           </tspan>
         </text>
       </g>
-      <VisualNode
-        v-for="party in data.parties"
-        :key="party.id"
-        :x="COLUMN_X[party.column]"
-        :y="ROW_Y[party.row]"
-        :width="TILE_WIDTH"
-        :height="TILE_HEIGHT"
-        :label="party.detail ?? ''"
-        :value="party.label"
-        :state="party.isOurs ? 'lit' : 'idle'"
-      />
+      <template v-for="party in data.parties" :key="party.id">
+        <!-- The tile draws its value; its upper line is drawn here, wrapped to fit it -->
+        <VisualNode
+          :x="columnX[party.column]"
+          :y="ROW_Y[party.row]"
+          :width="tileWidth"
+          :height="tileHeight"
+          label=""
+          :value="party.label"
+          :state="party.isOurs ? 'lit' : 'idle'"
+        />
+        <text
+          v-for="(line, lineIndex) in detailLines.get(party.id)"
+          :key="`${party.id}-${lineIndex}`"
+          class="rv-node-label"
+          :x="columnX[party.column] + TILE_PADDING"
+          :y="ROW_Y[party.row] + 17 + lineIndex * DETAIL_LINE_HEIGHT"
+        >
+          {{ line }}
+        </text>
+      </template>
     </svg>
   </StepFrame>
 </template>
