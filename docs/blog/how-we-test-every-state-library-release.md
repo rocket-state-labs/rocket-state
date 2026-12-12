@@ -48,7 +48,7 @@ Each line maps a version to the day it was recorded. Rendered from that file, th
 
 Three things the numbers are not:
 
-- **Not every release that exists.** When we wrote this, npm listed <Fact name="testing.reactOnNpm" /> versions of the `react` package, <Fact name="testing.reactPreReleases" /> of them pre-releases (canary, experimental and release candidates). A line follows an anchored version pattern, so a stable line never takes a pre-release. Legend-State 3 has no stable release yet, so its `alpha`, `beta` and `next` releases are its line, in that order.
+- **Not every release that exists.** When we wrote this, npm listed <Fact name="testing.reactOnNpm" /> versions of the `react` package, <Fact name="testing.reactPreReleases" /> of them pre-releases (canary, experimental and release candidates; the listing is kept unchanged beside this article). A line follows an anchored version pattern, so a stable line never takes a pre-release. Legend-State 3 has no stable release yet, so its `alpha`, `beta` and `next` releases are its line, in that order.
 - **Not a count of combinations.** The adapter lines run the adapter's tests with one library release installed at a time. React's line runs the library's whole suite on one React release at a time. The two sets are never multiplied into pairs.
 - **Not releases of Rocket State.** They are releases of other people's libraries, and of React, that Rocket State's code was tried against.
 
@@ -103,7 +103,7 @@ A small pinned set runs on every pull request, and the back catalogue and each n
 
 On a pull request, `ci.yml` runs the whole suite on React 16.8.0, 17.0.2, 18.3.1 and 19.0.0, and one job per pinned release of each library. The pins span each library's major versions and the releases where its behaviour changed. For Jotai, the source says why: 2.0.0 and 2.8.4 are the first and last that write a `status` on an async atom's promise, and 2.9.0 and 2.9.3 the first and last that hand an async atom one promise for all its requests. The pinned list is <Fact name="testing.pinnedAdapters" /> jobs plus <Fact name="testing.pinnedReact" /> React jobs. A test fails the build when `supported-versions.ts` and the `ci.yml` matrices disagree.
 
-Here is the real run of that matrix on the commit that put the adapters on `main` (2ae9477), read from GitHub with `gh run view`:
+Here is the real run of that matrix on the commit that put the adapters on `main` (2ae9477), read from GitHub with `gh run view` and kept unchanged beside this article as a record of that run:
 
 <<< @/.vitepress/theme/blog/articles/how-we-test-every-state-library-release/captured/ci-run.txt
 
@@ -137,13 +137,13 @@ That is <Fact name="testing.excluded" /> releases, each with a reason a maintain
 
 Each count is the number of keys in one line of `verified.json`, and each date is the day a release was recorded, not the day it was published. The back catalogue was run through the engine and recorded together, and new releases are added as they appear.
 
-The record equals what the registry lists inside each line's series, with the excluded releases removed. We checked that by running the repository's own planner read-only against the registry: for every line it reported nothing new, and the number of releases in the series was <Fact name="testing.inSeries" />, the same as the record's. The plan step is the one in the list above, so the check and the daily workflow ask the same question.
+The record equals what the registry lists inside each line's series, with the excluded releases removed. We checked that by running the repository's own planner read-only against the registry, and kept its output unchanged beside this article: for every line it reported nothing new, and the number of releases in the series was <Fact name="testing.inSeries" />, the same as the record's. The plan step is the one in the list above, so the check and the daily workflow ask the same question.
 
 The workflows are the whole of the operation: the plan, the containers, the exit statuses, the report job, the pull request or the issue. Each part of the failure path (the plan, the validation of results, the container arguments, the limit on issues, the review-branch rules) has unit tests in the repository.
 
 ## Can you reproduce a representative test?
 
-Yes. For any pinned release, from a checkout: `node .github/scripts/compatibility/run-pinned.ts --line zustand --version 4.5.7`. That installs the release as the daily check does and runs the line's tests. It needs pnpm and the network, and we did not run it. What we ran is the same test command against Zustand versions already in a copy of the repository, with no install:
+Yes. For any pinned release, from a checkout: `node .github/scripts/compatibility/run-pinned.ts --line zustand --version 4.5.7`. That installs the release as the daily check does and runs the line's tests. It needs pnpm and the network, and we did not run it. What we ran is the same test command against Zustand versions already in a copy of the repository, with no install; the table reads the record of that run, kept unchanged beside this article:
 
 | Zustand | Pinned on every PR | Test files | Tests passed | Tests skipped | Exit |
 | :-- | :-- | :-- | :-- | :-- | :-- |

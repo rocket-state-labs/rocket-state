@@ -36,7 +36,7 @@ The short answer: the trouble sat in what a release shipped, in a few versions w
 
 It means a list, a record and a daily check. A scheduled job (we call it a watchdog) lists the published releases of each library from the oldest one supported, compares them with a record, installs each new one on its own in a container, and runs the adapter's tests against it ([how each release is tested](/why/adapter-compatibility#daily)). The record, `compatibility/verified.json`, holds <Fact name="releases.redux,redux-toolkit,zustand,mobx,valtio,jotai,recoil,legend-state-2,legend-state-3,xstate,xstate-store,tanstack-query" /> of them, and <Fact name="releases.react" /> React releases beside them. The machinery is the subject of [how we test Rocket State against over 1,100 state library releases](/blog/how-we-test-every-state-library-release).
 
-This is selected lines from the two jobs of one real run, on a day with nothing new:
+This is selected lines from the two jobs of one real run, on a day with nothing new, read from its log as we kept it unchanged beside this article:
 
 <<< @/.vitepress/theme/blog/articles/what-testing-every-release-taught-us/captured/watchdog-log.txt
 
