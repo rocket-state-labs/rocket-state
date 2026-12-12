@@ -1,0 +1,19 @@
+{
+  "queryKey": [
+    "stock"
+  ],
+  "state": "fresh",
+  "status": "success",
+  "fetchStatus": "idle",
+  "isStale": false,
+  "isInvalidated": false,
+  "observers": 1,
+  "data": {
+    "fuelCells": 12
+  },
+  "dataUpdatedAt": 1797051286279,
+  "error": null,
+  "errorUpdatedAt": 0,
+  "fetchFailureCount": 0,
+  "fetchFailureReason": null
+}
